@@ -89,6 +89,14 @@ Les trois questions sont générées en parallèle ; dès qu'une échoue, les au
 - **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier une réponse efface sa correction ; renvoyer le même texte la garde.
 - **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
 
+## Correction d'une réponse
+
+- **Déclenchement** : bouton « Faire corriger » sur une réponse enregistrée et pas encore corrigée, `POST /api/quizzes/:id/answers/:position/grading` (202). Une correction par version de la réponse : pour en obtenir une nouvelle, il faut modifier la réponse.
+- **Ce que lit Claude** (Opus 5.5, effort high) : l'énoncé, la solution de référence vérifiée, et la réponse. La réponse peut contenir une demande (« rappelle-moi la définition… ») : Claude y répond. Une demande d'aide sans tentative compte comme « faux ».
+- **Ce qu'il renvoie** : une note (juste, partiel, faux), un verdict court et une correction détaillée qui nomme les théorèmes utilisés, tous deux adaptés à ce que l'utilisateur a écrit.
+- **Tâche de fond** : `answer.grading_status` vaut `grading` pendant la correction (la page interroge l'API toutes les 3 s), `failed` en cas d'échec, avec la même raison qu'une génération. Le résultat n'est écrit que si le texte corrigé est toujours celui de la réponse : une réponse modifiée entre-temps n'hérite pas d'une correction périmée. Au démarrage, une correction restée en cours est marquée `interrupted`.
+- **Coût** : enregistré dans `claude_usage` avec `purpose = 'grading'`, et compté dans le coût du quiz.
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -138,4 +146,5 @@ Filtrer un projet : `pnpm test --project api:unit`.
 - [x] Génération d'un quiz par Claude : tâche de fond, vérification à l'aveugle, références via web search
 - [x] Coût de chaque quiz : tokens et coût figé, affichés dans le registre et sur la page du quiz
 - [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse
-- [ ] Correction par Claude
+- [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse
+- [ ] Approfondissements : fil de questions de suivi sous chaque correction
