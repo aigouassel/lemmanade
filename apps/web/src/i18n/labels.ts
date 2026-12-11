@@ -52,6 +52,15 @@ export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
   internal: "Erreur inattendue pendant la génération.",
 };
 
+/** Why a correction failed: the same reasons as a generation, said for a correction. */
+export const GRADING_FAILURE_LABELS: Record<GenerationFailure, string> = {
+  ...GENERATION_FAILURE_LABELS,
+  refused: "Claude a refusé de corriger cette réponse.",
+  unverified: "La correction n'a pas pu aboutir.",
+  interrupted: "La correction a été interrompue (redémarrage du serveur).",
+  internal: "Erreur inattendue pendant la correction.",
+};
+
 /** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, the others in shared). */
 export function apiErrorMessage(code: string | undefined, status: number): string {
   switch (code) {
@@ -71,6 +80,12 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Ce quiz n'a pas (encore) de questions.";
     case QUIZ_ERRORS.invalidAnswer:
       return "Ta réponse est vide, ou trop longue (20 000 caractères au plus).";
+    case QUIZ_ERRORS.answerRequired:
+      return "Enregistre d'abord ta réponse.";
+    case QUIZ_ERRORS.alreadyGraded:
+      return "Cette réponse est déjà corrigée : modifie-la pour une nouvelle correction.";
+    case QUIZ_ERRORS.gradingInProgress:
+      return "Claude corrige déjà cette réponse.";
     case QUIZ_ERRORS.notRemovable:
       return "Seul un quiz en échec peut être retiré.";
     case "authentication_required":

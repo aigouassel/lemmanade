@@ -8,19 +8,44 @@ export type QuizState = { kind: "loading" } | { kind: "error"; message: string }
 export const quizErrorMessage = (err: unknown) =>
   err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 
-/** A quiz for its page, and saving an answer (the API answers with the updated quiz). */
+/** How often the quiz is reloaded while Claude grades an answer. */
+const POLL_INTERVAL_MS = 3_000;
+
+/**
+ * A quiz for its page, saving an answer and asking for its correction (the API answers both
+ * with the updated quiz). While a correction runs, the quiz reloads itself until it lands.
+ */
 export function useQuiz(id: string) {
   const [state, setState] = useState<QuizState>({ kind: "loading" });
 
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        setState({ kind: "ok", quiz: QuizDetail.parse(await apiGet(`/quizzes/${id}`, signal)) });
+      } catch (err) {
+        if (!signal.aborted) setState({ kind: "error", message: quizErrorMessage(err) });
+      }
+    },
+    [id],
+  );
+
   useEffect(() => {
     const controller = new AbortController();
-    apiGet(`/quizzes/${id}`, controller.signal)
-      .then((data) => setState({ kind: "ok", quiz: QuizDetail.parse(data) }))
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) setState({ kind: "error", message: quizErrorMessage(err) });
-      });
+    void load(controller.signal);
     return () => controller.abort();
-  }, [id]);
+  }, [load]);
+
+  const grading = state.kind === "ok" && state.quiz.questions.some((q) => q.answer?.gradingStatus === "grading");
+
+  useEffect(() => {
+    if (!grading) return;
+    const controller = new AbortController();
+    const timer = setInterval(() => void load(controller.signal), POLL_INTERVAL_MS);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+    };
+  }, [grading, load]);
 
   /** Throws on failure: the caller shows the error next to the answer. */
   const saveAnswer = useCallback(
@@ -31,5 +56,14 @@ export function useQuiz(id: string) {
     [id],
   );
 
-  return { state, saveAnswer };
+  /** Starts Claude's correction of the saved answer; throws on failure, like `saveAnswer`. */
+  const requestGrading = useCallback(
+    async (position: number) => {
+      const data = await apiRequest("POST", `/quizzes/${id}/answers/${position}/grading`);
+      setState({ kind: "ok", quiz: QuizDetail.parse(data) });
+    },
+    [id],
+  );
+
+  return { state, saveAnswer, requestGrading };
 }

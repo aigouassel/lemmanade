@@ -182,3 +182,19 @@
   font-size: var(--text-body-size-small);
   color: var(--fgColor-muted);
 }
+
+.gradingNow {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.gradingFailed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-8) var(--base-size-16);
+  justify-content: space-between;
+}

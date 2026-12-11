@@ -3,7 +3,8 @@ import { Banner, Button, Flash, Heading, Label, Link, Spinner, Text, Textarea } 
 import type { Grade, QuestionDetail, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink, useParams } from "react-router";
-import { BADGE_LABELS, DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
+import { FailureAction } from "../byok/FailureAction.tsx";
+import { BADGE_LABELS, DOMAIN_LABELS, GRADING_FAILURE_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
 import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
 import { quizErrorMessage, useQuiz } from "../quiz/useQuiz.ts";
@@ -21,7 +22,7 @@ const GRADE_STYLES: Record<Grade, string | undefined> = {
 
 export function QuizPage() {
   const { id = "" } = useParams();
-  const { state, saveAnswer } = useQuiz(id);
+  const { state, saveAnswer, requestGrading } = useQuiz(id);
 
   return (
     <article className={styles.page}>
@@ -45,7 +46,12 @@ export function QuizPage() {
             )}
           </header>
           {state.quiz.questions.map((q) => (
-            <QuestionCard key={q.position} question={q} onSave={(content) => saveAnswer(q.position, content)} />
+            <QuestionCard
+              key={q.position}
+              question={q}
+              onSave={(content) => saveAnswer(q.position, content)}
+              onGrade={() => requestGrading(q.position)}
+            />
           ))}
         </>
       )}
@@ -53,7 +59,9 @@ export function QuizPage() {
   );
 }
 
-function QuestionCard({ question, onSave }: { question: QuestionDetail; onSave: (content: string) => Promise<void> }) {
+type AnswerActions = { onSave: (content: string) => Promise<void>; onGrade: () => Promise<void> };
+
+function QuestionCard({ question, onSave, onGrade }: { question: QuestionDetail } & AnswerActions) {
   const headingId = `question-${question.position}`;
   return (
     <section className={styles.card} aria-labelledby={headingId}>
@@ -66,7 +74,7 @@ function QuestionCard({ question, onSave }: { question: QuestionDetail; onSave: 
       </header>
       <div className={styles.cardBody}>
         <MathText className={styles.statement}>{question.statement}</MathText>
-        <AnswerEditor question={question} onSave={onSave} />
+        <AnswerEditor question={question} onSave={onSave} onGrade={onGrade} />
         {question.answer?.grading && <GradingBlock grading={question.answer.grading} />}
         <SolutionBlock reveal={question.reveal} />
       </div>
@@ -74,23 +82,26 @@ function QuestionCard({ question, onSave }: { question: QuestionDetail; onSave: 
   );
 }
 
-function AnswerEditor({ question, onSave }: { question: QuestionDetail; onSave: (content: string) => Promise<void> }) {
-  const saved = question.answer?.content ?? "";
+function AnswerEditor({ question, onSave, onGrade }: { question: QuestionDetail } & AnswerActions) {
+  const answer = question.answer;
+  const saved = answer?.content ?? "";
   const [draft, setDraft] = useState(saved);
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState<"saving" | "grading" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const textareaId = `answer-${question.position}`;
   const dirty = draft.trim() !== saved;
+  // One correction per version of the answer: offered once saved, unchanged and not graded.
+  const gradable = answer !== null && !dirty && answer.grading === null && answer.gradingStatus !== "grading";
 
-  async function save() {
-    setSaving(true);
+  async function run(kind: "saving" | "grading", action: () => Promise<void>) {
+    setBusy(kind);
     setError(null);
     try {
-      await onSave(draft);
+      await action();
     } catch (err) {
       setError(quizErrorMessage(err));
     } finally {
-      setSaving(false);
+      setBusy(null);
     }
   }
 
@@ -116,15 +127,39 @@ function AnswerEditor({ question, onSave }: { question: QuestionDetail; onSave: 
         </div>
       )}
       <div className={styles.answerActions}>
-        <Button variant="primary" loading={saving} disabled={!dirty || draft.trim() === ""} onClick={() => void save()}>
+        <Button
+          variant={gradable ? "default" : "primary"}
+          loading={busy === "saving"}
+          disabled={!dirty || draft.trim() === "" || busy !== null}
+          onClick={() => void run("saving", () => onSave(draft))}
+        >
           Enregistrer
         </Button>
+        {gradable && (
+          <Button
+            variant="primary"
+            loading={busy === "grading"}
+            disabled={busy !== null}
+            onClick={() => void run("grading", onGrade)}
+          >
+            {answer.gradingStatus === "failed" ? "Relancer la correction" : "Faire corriger"}
+          </Button>
+        )}
         <Text className={styles.muted}>
-          {dirty
-            ? "Modifications non enregistrées."
-            : question.answer && `Enregistrée le ${formatSavedAt.format(new Date(question.answer.updatedAt))}.`}
+          {dirty ? "Modifications non enregistrées." : answer && `Enregistrée le ${formatSavedAt.format(new Date(answer.updatedAt))}.`}
         </Text>
       </div>
+      {!dirty && answer?.gradingStatus === "grading" && (
+        <p className={styles.gradingNow} role="status">
+          <Spinner size="small" /> Claude corrige ta réponse : compte de dix secondes à une minute.
+        </p>
+      )}
+      {!dirty && answer?.gradingStatus === "failed" && answer.gradingFailure && (
+        <Flash variant="warning" className={styles.gradingFailed}>
+          <span>{GRADING_FAILURE_LABELS[answer.gradingFailure]}</span>
+          <FailureAction failure={answer.gradingFailure} />
+        </Flash>
+      )}
       {error && <Flash variant="danger">{error}</Flash>}
     </div>
   );
