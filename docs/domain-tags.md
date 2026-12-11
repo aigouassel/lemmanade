@@ -11,21 +11,21 @@ La correspondance est définie dans [`apps/web/src/quiz/domainColors.ts`](../app
 
 ## Correspondance
 
-| Couleur | Variante Primer | Branche | Domaines (clé → libellé affiché) |
+| Couleur | Teinte (`Tag tone`) | Branche | Domaines (clé → libellé affiché) |
 | --- | --- | --- | --- |
-| Bleu | `accent` | Analyse | `real-analysis` → analyse réelle, `complex-analysis` → analyse complexe, `functional-analysis` → analyse fonctionnelle, `measure-and-integration` → mesure et intégration, `differential-calculus` → calcul différentiel, `odes` → EDO, `series` → séries |
-| Violet | `done` | Algèbre | `linear-algebra` → algèbre linéaire, `groups` → groupes, `rings-and-fields` → anneaux et corps |
-| Rose | `sponsors` | Arithmétique | `number-theory` → arithmétique, `combinatorics` → combinatoire |
-| Vert | `success` | Géométrie | `topology` → topologie, `geometry` → géométrie |
-| Orange | `severe` | Probabilités | `probability` → probabilités |
+| Bleu | `analysis` | Analyse | `real-analysis` → analyse réelle, `complex-analysis` → analyse complexe, `functional-analysis` → analyse fonctionnelle, `measure-and-integration` → mesure et intégration, `differential-calculus` → calcul différentiel, `odes` → EDO, `series` → séries |
+| Violet | `algebra` | Algèbre | `linear-algebra` → algèbre linéaire, `groups` → groupes, `rings-and-fields` → anneaux et corps |
+| Rose | `arithmetic` | Arithmétique | `number-theory` → arithmétique, `combinatorics` → combinatoire |
+| Vert | `geometry` | Géométrie | `topology` → topologie, `geometry` → géométrie |
+| Orange | `probability` | Probabilités | `probability` → probabilités |
 
 Les libellés français viennent de `DOMAIN_LABELS`, dans `apps/web/src/i18n/labels.ts`.
 
 ## Règles
 
-- **Pas de rouge (`danger`).** Le rouge signifie déjà « réponse fausse » dans les pastilles du registre ; un tag rouge serait lu comme une erreur.
-- **Le niveau reste neutre.** Sur la page d'un quiz, le tag de niveau (L1–L2, L3, M1) utilise la variante `secondary` (gris), pour ne pas être confondu avec un domaine.
-- **Des variantes Primer uniquement.** Les couleurs viennent des variantes de `Label` de Primer : elles sont réglées pour le thème clair comme pour le thème sombre, sans CSS à maintenir. Primer n'en propose que 9 (dont `danger`, exclue), ce qui explique le regroupement par branche plutôt qu'une couleur par domaine.
+- **Pas de rouge.** Le rouge signifie déjà « réponse fausse » (pastilles de note) et c'est la couleur du stylo de correction ; un tag rouge serait lu comme une erreur.
+- **Le niveau reste neutre.** Le tag de niveau (L1–L2, L3, M1) utilise la teinte `neutral` (gris), pour ne pas être confondu avec un domaine.
+- **Les teintes viennent du design system.** Ce sont les tokens `--dom-*` de `packages/ui` (`src/styles/tokens.css`), réglés pour le thème clair comme pour le thème sombre ; les voir dans Storybook, page *Composants/Tag*. Le design system ne connaît pas les domaines : il propose une teinte par branche, et c'est `apps/web` qui fait la correspondance. D'où le regroupement par branche plutôt qu'une couleur par domaine.
 
 ## Ajouter un domaine
 

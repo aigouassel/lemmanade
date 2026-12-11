@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { BaseStyles } from "@primer/react";
-import { ThemeProvider } from "@primer/react/next";
 import { AppHeader, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
 import { ChevronLeft } from "lucide-react";
 import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
@@ -40,14 +38,6 @@ function RequireSession({ children }: { children: ReactNode }) {
   return session.data ? children : <Navigate to="/connexion" replace />;
 }
 
-/**
- * Migration to @lemmanade/ui: a page not migrated yet still renders with Primer, inside the
- * old centred container. Removed with Primer once every page uses the design system.
- */
-function LegacyPage({ children }: { children: ReactNode }) {
-  return <main className={styles.legacy}>{children}</main>;
-}
-
 export function App() {
   const { mode, setMode, theme } = useColorMode();
   const session = authClient.useSession();
@@ -73,52 +63,48 @@ export function App() {
 
   return (
     <LinkProvider component={RouterAnchor}>
-      <ThemeProvider colorMode={theme === "dark" ? "night" : "day"} dayScheme="light" nightScheme="dark">
-        <BaseStyles >
-          <AppHeader
-            start={start}
-            end={
-              <>
-                <ThemeToggle theme={theme} onChange={setMode} />
-                {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
-                {pathname !== "/connexion" && (
-                  <UserMenu signUp={offerSignUp} colorMode={mode} onColorModeChange={setMode} />
-                )}
-              </>
-            }
-          />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/connexion" element={<SignInPage />} />
-            {/* Discovery mode: open to everyone, signed in or not. */}
-            <Route path="/decouverte" element={<DiscoveryPage />} />
-            <Route
-              path="/quiz/:id"
-              element={
-                <RequireSession>
-                  <QuizPage />
-                </RequireSession>
-              }
-            />
-            <Route
-              path="/consommation"
-              element={
-                <RequireSession>
-                  <UsagePage />
-                </RequireSession>
-              }
-            />
-            <Route
-              path="/parametres"
-              element={
-                <RequireSession>
-                  <SettingsPage />
-                </RequireSession>
-              }
-            />
-          </Routes>
-        </BaseStyles>
-      </ThemeProvider>
+      <AppHeader
+        start={start}
+        end={
+          <>
+            <ThemeToggle theme={theme} onChange={setMode} />
+            {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
+            {pathname !== "/connexion" && (
+              <UserMenu signUp={offerSignUp} colorMode={mode} onColorModeChange={setMode} />
+            )}
+          </>
+        }
+      />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/connexion" element={<SignInPage />} />
+        {/* Discovery mode: open to everyone, signed in or not. */}
+        <Route path="/decouverte" element={<DiscoveryPage />} />
+        <Route
+          path="/quiz/:id"
+          element={
+            <RequireSession>
+              <QuizPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/consommation"
+          element={
+            <RequireSession>
+              <UsagePage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/parametres"
+          element={
+            <RequireSession>
+              <SettingsPage />
+            </RequireSession>
+          }
+        />
+      </Routes>
     </LinkProvider>
   );
 }

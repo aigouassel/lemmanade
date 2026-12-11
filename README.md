@@ -7,7 +7,7 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 ## Structure
 
 ```
-apps/web         React 19 + Vite + Primer React (design GitHub, thèmes clair/sombre)
+apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
 packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 packages/ui      Design system « Carnet » (tokens, composants, Storybook)
@@ -15,7 +15,7 @@ packages/ui      Design system « Carnet » (tokens, composants, Storybook)
 
 Monorepo en workspaces pnpm. `@lemmanade/shared` et `@lemmanade/ui` sont consommés directement en source TypeScript (pas d'étape de build).
 
-Design system : `pnpm storybook` (http://localhost:6006). Voir [packages/ui](packages/ui/README.md). La migration de `apps/web` (aujourd'hui sur Primer) vers `@lemmanade/ui` se fait écran par écran.
+Design system : `pnpm storybook` (http://localhost:6006). Voir [packages/ui](packages/ui/README.md).
 
 ## Conventions
 
