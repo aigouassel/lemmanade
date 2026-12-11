@@ -23,9 +23,10 @@
   gap: var(--base-size-4);
 }
 
+/* Kept above the question titles (20px), so the page still reads as their parent. */
 .title {
   margin: 0;
-  font-size: var(--text-title-size-medium);
+  font-size: 1.5rem;
 }
 
 .muted {
@@ -60,8 +61,7 @@
 
 .cardTitle {
   margin: 0;
-  /* Between Primer's small (16px) and medium (20px, the page title) title sizes. */
-  font-size: 1.125rem;
+  font-size: var(--text-title-size-medium);
 }
 
 .cardBody {
