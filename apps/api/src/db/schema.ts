@@ -2,6 +2,7 @@ import { DOMAINS, GRADES, LEVELS, SCOPES } from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
+  customType,
   date,
   foreignKey,
   index,
@@ -118,5 +119,34 @@ export const answer = pgTable(
       sql`(${t.grade} is null and ${t.verdict} is null and ${t.feedback} is null and ${t.gradedAt} is null)
        or (${t.grade} is not null and ${t.verdict} is not null and ${t.feedback} is not null and ${t.gradedAt} is not null)`,
     ),
+  ],
+);
+
+/** Raw bytes. Drizzle has no built-in `bytea`; postgres.js reads and writes it as a Buffer. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/*
+ * A user's Anthropic API key (BYOK), encrypted by the API (see src/byok/keyring.ts).
+ * Only ciphertext is stored; `last_four` lets the UI show `sk-ant-…abcd` without decrypting.
+ * One key per user: the primary key is the user id.
+ */
+export const anthropicKey = pgTable(
+  "anthropic_key",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => userProfile.id, { onDelete: "cascade" }),
+    ciphertext: bytea("ciphertext").notNull(),
+    iv: bytea("iv").notNull(),
+    authTag: bytea("auth_tag").notNull(),
+    keyVersion: smallint("key_version").notNull(),
+    lastFour: text("last_four").notNull(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+    createdAt: timestampNow("created_at"),
+    updatedAt: timestampNow("updated_at"),
+  },
+  (t) => [
+    check("anthropic_key_iv_length_check", sql`octet_length(${t.iv}) = 12`),
+    check("anthropic_key_auth_tag_length_check", sql`octet_length(${t.authTag}) = 16`),
   ],
 );
