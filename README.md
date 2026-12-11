@@ -98,6 +98,13 @@ Les trois questions sont générées en parallèle ; dès qu'une échoue, les au
 - **Tâche de fond** : `answer.grading_status` vaut `grading` pendant la correction (la page interroge l'API toutes les 3 s), `failed` en cas d'échec, avec la même raison qu'une génération. Le résultat n'est écrit que si le texte corrigé est toujours celui de la réponse : une réponse modifiée entre-temps n'hérite pas d'une correction périmée. Au démarrage, une correction restée en cours est marquée `interrupted`.
 - **Coût** : enregistré dans `claude_usage` avec `purpose = 'grading'`, et compté dans le coût du quiz.
 
+## Consommation
+
+- **Page** : `/consommation`, depuis le menu du compte. En tête, le total depuis la création du compte (date de `user_profile.created_at`), puis la part de la génération et celle de la correction.
+- **Par période** : `GET /api/usage?period=day|week|month&tz=<fuseau IANA>` renvoie les 30 derniers jours, 12 dernières semaines ou 12 derniers mois, période en cours comprise, périodes vides incluses. Le découpage se fait dans le **fuseau du navigateur** (`Intl.DateTimeFormat().resolvedOptions().timeZone`), les semaines commencent le lundi (`date_trunc('week')` de Postgres). Un appel à 0 h 30 à Paris compte donc pour ce jour-là, pas pour la veille en UTC.
+- **Affichage** : histogramme empilé (génération en bas, correction au-dessus), dessiné en HTML/CSS sans librairie de graphiques, avec une info-bulle au survol ou au focus clavier ; le même détail en tableau en dessous (périodes avec consommation seulement). Les deux couleurs viennent d'une palette vérifiée pour les daltonismes, dans les deux thèmes.
+- **Montants** : calculés avec la grille de prix figée à chaque appel (voir « Génération d'un quiz »). Ils restent une estimation : le montant facturé fait foi dans la Console Anthropic.
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -117,9 +124,9 @@ Utiliser l'URL de connexion **directe** (sans `-pooler`).
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
-| `web`      | utilitaires purs du front (normalisation du LaTeX) | aucun                           |
+| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation) | aucun |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL) | aucun — clés générées en test, réponses d'Anthropic simulées |
-| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.
@@ -148,4 +155,5 @@ Filtrer un projet : `pnpm test --project api:unit`.
 - [x] Coût de chaque quiz : tokens et coût figé, affichés dans le registre et sur la page du quiz
 - [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse
 - [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse
+- [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction
