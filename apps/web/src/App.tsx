@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BaseStyles, Label, Spinner, Text } from "@primer/react";
 import { ThemeProvider } from "@primer/react/next";
 import { Navigate, Link as RouterLink, Route, Routes, useLocation } from "react-router";
@@ -12,7 +12,6 @@ import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
 import { UsagePage } from "./pages/UsagePage.tsx";
-import { SubnavSlotContext } from "./layout/subnav.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
 import { useColorMode, useDocumentColorMode } from "./theme/useColorMode.ts";
 
@@ -33,7 +32,6 @@ function RequireSession({ children }: { children: ReactNode }) {
 export function App() {
   const [colorMode, setColorMode] = useColorMode();
   useDocumentColorMode(colorMode);
-  const [subnavSlot, setSubnavSlot] = useState<HTMLElement | null>(null);
   const session = authClient.useSession();
   // Discovery without an account: the header says where the visitor is and invites to sign up.
   const discoveryVisitor = useLocation().pathname === "/decouverte" && !session.isPending && !session.data;
@@ -52,41 +50,38 @@ export function App() {
             <UserMenu signUp={discoveryVisitor} />
           </div>
         </header>
-        <div ref={setSubnavSlot} className={styles.subnav} />
-        <SubnavSlotContext value={subnavSlot}>
-          <main className={styles.main}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/connexion" element={<SignInPage />} />
-              {/* Discovery mode: open to everyone, signed in or not. */}
-              <Route path="/decouverte" element={<DiscoveryPage />} />
-              <Route
-                path="/quiz/:id"
-                element={
-                  <RequireSession>
-                    <QuizPage />
-                  </RequireSession>
-                }
-              />
-              <Route
-                path="/consommation"
-                element={
-                  <RequireSession>
-                    <UsagePage />
-                  </RequireSession>
-                }
-              />
-              <Route
-                path="/parametres"
-                element={
-                  <RequireSession>
-                    <SettingsPage />
-                  </RequireSession>
-                }
-              />
-            </Routes>
-          </main>
-        </SubnavSlotContext>
+        <main className={styles.main}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/connexion" element={<SignInPage />} />
+            {/* Discovery mode: open to everyone, signed in or not. */}
+            <Route path="/decouverte" element={<DiscoveryPage />} />
+            <Route
+              path="/quiz/:id"
+              element={
+                <RequireSession>
+                  <QuizPage />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="/consommation"
+              element={
+                <RequireSession>
+                  <UsagePage />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="/parametres"
+              element={
+                <RequireSession>
+                  <SettingsPage />
+                </RequireSession>
+              }
+            />
+          </Routes>
+        </main>
       </BaseStyles>
     </ThemeProvider>
   );

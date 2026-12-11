@@ -1,10 +1,9 @@
-import { InfoIcon, SyncIcon } from "@primer/octicons-react";
+import { InfoIcon } from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Link, Spinner, Text, Textarea } from "@primer/react";
 import type { DiscoveryQuestion, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { authClient } from "../auth/client.ts";
-import { Subnav } from "../layout/subnav.tsx";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionCardShell } from "../quiz/QuestionCardShell.tsx";
 import { revealDiscovery, useDiscovery } from "../quiz/useDiscovery.ts";
@@ -23,28 +22,30 @@ export function DiscoveryPage() {
 
   return (
     <article className={quizStyles.page} data-layout="wide">
-      <Subnav>
-        <div className={styles.subnav}>
-          <Heading as="h1" className={styles.subnavTitle}>
-            Mode découverte
-          </Heading>
-          <Button size="small" leadingVisual={SyncIcon} onClick={redraw} disabled={state.kind === "loading"}>
-            Un autre quiz
-          </Button>
-        </div>
-      </Subnav>
+      {/* The header's "Découverte" label says where we are; the heading stays for screen readers. */}
+      <Heading as="h1" className={styles.visuallyHidden}>
+        Mode découverte
+      </Heading>
 
-      {!session.isPending && !session.data && (
-        <p className={styles.notice}>
-          <InfoIcon size={16} className={styles.noticeIcon} />
-          <span>
-            Sans compte, Claude ne corrige pas tes réponses et rien n'est enregistré.{" "}
-            <Link as={RouterLink} to="/connexion">
-              Créer un compte
-            </Link>
-          </span>
-        </p>
-      )}
+      <p className={styles.notice}>
+        <InfoIcon size={16} className={styles.noticeIcon} />
+        <span>
+          {!session.isPending && !session.data && (
+            <>
+              Sans compte, Claude ne corrige pas tes réponses et rien n'est enregistré.{" "}
+              <Link as={RouterLink} to="/connexion">
+                Créer un compte
+              </Link>
+              .{" "}
+            </>
+          )}
+          Pour un nouveau quiz, rafraîchis la page ou{" "}
+          <Link as="button" type="button" className={styles.inlineButton} onClick={redraw}>
+            tires-en un ici
+          </Link>
+          .
+        </span>
+      </p>
 
       {state.kind === "loading" && <Spinner size="medium" />}
       {state.kind === "error" && <Banner variant="critical" title="Impossible de tirer un quiz" description={state.message} />}

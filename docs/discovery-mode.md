@@ -10,12 +10,13 @@ Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz tiré d
 2. **Nav bar** (visiteur sans compte) : le logo suivi d'un label « Découverte » ; à droite, le thème,
    « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
    « Se connecter » disparaît : il mène à la même page que « Créer un compte ».
-3. **Deuxième barre**, sous la nav bar et sur toute la largeur : « Mode découverte » et le bouton
-   **« Un autre quiz »**, qui tire un nouveau quiz (les réponses en cours sont effacées). La page la
-   remplit via un portail React (`apps/web/src/layout/subnav.tsx`) ; vide, la barre n'est pas affichée.
-4. **Une ligne d'information**, discrète, rappelle que Claude ne corrige pas sans compte et que rien
-   n'est enregistré, avec un lien « Créer un compte ». Elle n'est affichée qu'aux visiteurs non connectés.
-5. Trois cartes de questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents, repliables
+3. **Une ligne d'information**, discrète, au-dessus des questions. Pour un visiteur sans compte, elle
+   rappelle que Claude ne corrige pas et que rien n'est enregistré, avec un lien « Créer un compte ».
+   Pour tout le monde, elle indique que rafraîchir la page donne un nouveau quiz, avec un lien en ligne
+   « tires-en un ici » qui fait la même chose sans recharger (les réponses en cours sont effacées).
+   Le titre « Mode découverte » n'est pas affiché (le label de la nav bar suffit) : il reste un `h1`
+   lu par les lecteurs d'écran.
+4. Trois cartes de questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents, repliables
    comme sur la page d'un quiz. Le visiteur écrit sa réponse (Markdown + LaTeX, avec aperçu), puis clique
    sur **« Voir la solution »** : solution, explication et références s'affichent dépliées.
    **Pas de verdict** : c'est au visiteur de comparer.

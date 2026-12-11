@@ -1,17 +1,14 @@
-/* The second navigation bar, aligned with the page content below it (1140px container). */
-.subnav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--base-size-16);
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: var(--base-size-8) var(--base-size-16);
-}
-
-.subnavTitle {
-  margin: 0;
-  font-size: var(--text-title-size-small);
+/* Kept for screen readers: the header's "Découverte" label is the visible marker. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* One discreet line instead of a banner. */
@@ -31,4 +28,10 @@
 .noticeIcon {
   flex-shrink: 0;
   color: var(--fgColor-accent);
+}
+
+/* A link-styled button, inline in the sentence. */
+.inlineButton {
+  font-size: inherit;
+  vertical-align: baseline;
 }

@@ -34,15 +34,6 @@
   gap: var(--base-size-8);
 }
 
-/* Second navigation bar (discovery): full width under the header, hidden when no page fills it. */
-.subnav {
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
-}
-
-.subnav:empty {
-  display: none;
-}
-
 .loading {
   display: block;
   margin: var(--base-size-40) auto;
