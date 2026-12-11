@@ -10,6 +10,7 @@ import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
 import { createGeneratingQuiz, runGeneration } from "./generation/runner.ts";
 import type { GenerationSteps } from "./generation/steps.ts";
+import { UsageMeter } from "./usage/meter.ts";
 import { listRegistry } from "./quiz/repository.ts";
 
 /** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
@@ -24,8 +25,8 @@ export type AppDeps = {
   ping: () => Promise<unknown>;
   keyring: Keyring;
   verifyAnthropicKey: VerifyAnthropicKey;
-  /** Claude, with the user's own key. */
-  createSteps: (apiKey: string) => GenerationSteps;
+  /** Claude, with the user's own key, reporting each call's consumption to `meter`. */
+  createSteps: (apiKey: string, meter: UsageMeter) => GenerationSteps;
   /** Starts a task the response does not wait for (a generation takes minutes). */
   runInBackground: (task: () => Promise<void>) => void;
 };
@@ -64,7 +65,8 @@ export function createApp(deps: AppDeps) {
     const created = await createGeneratingQuiz(deps.db, userId);
     if (!created) return c.json({ error: QUIZ_ERRORS.generationInProgress }, 409);
 
-    deps.runInBackground(() => runGeneration(deps.db, deps.createSteps(apiKey), created.id, userId));
+    const meter = new UsageMeter();
+    deps.runInBackground(() => runGeneration(deps.db, deps.createSteps(apiKey, meter), meter, created.id, userId));
     return c.json(created, 202);
   });
 

@@ -7,6 +7,7 @@ import type {
   MessageCreateParamsBase,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { z } from "zod";
+import type { UsageMeter } from "../usage/meter.ts";
 import {
   CHECKER_SYSTEM,
   comparePrompt,
@@ -87,21 +88,30 @@ function assertNotRefused(message: BetaMessage): void {
  */
 export function claudeSteps(
   apiKey: string,
+  meter: UsageMeter,
   options: { fetch?: typeof fetch; maxRetries?: number } = {},
 ): GenerationSteps {
   // `apiKey` given explicitly: the SDK then ignores ANTHROPIC_* environment credentials.
   const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 10 * 60_000, ...options });
 
+  /** Every response is billed, refusals included: record it before looking at it. */
+  function billed<M extends BetaMessage>(message: M): M {
+    meter.record(message);
+    return message;
+  }
+
   return {
     async write(slot, avoid, rejected, signal) {
-      const message = await client.beta.messages.parse(
-        {
-          ...COMMON,
-          output_config: { effort: "high", format: betaZodOutputFormat(DraftOutput) },
-          system: WRITER_SYSTEM,
-          messages: [{ role: "user", content: writerPrompt(slot, avoid, rejected) }],
-        },
-        { signal },
+      const message = billed(
+        await client.beta.messages.parse(
+          {
+            ...COMMON,
+            output_config: { effort: "high", format: betaZodOutputFormat(DraftOutput) },
+            system: WRITER_SYSTEM,
+            messages: [{ role: "user", content: writerPrompt(slot, avoid, rejected) }],
+          },
+          { signal },
+        ),
       );
       assertNotRefused(message);
       if (!message.parsed_output) throw new Error(`Unparseable draft (stop_reason: ${message.stop_reason})`);
@@ -111,26 +121,30 @@ export function claudeSteps(
     async check(slot, draft, signal) {
       // Turn 1, blind: the checker solves the statement without seeing the intended answer.
       const solve: BetaMessageParam = { role: "user", content: solvePrompt(slot, draft.statement) };
-      const solved = await client.beta.messages.create(
-        { ...COMMON, output_config: { effort: "high" }, system: CHECKER_SYSTEM, messages: [solve] },
-        { signal },
+      const solved = billed(
+        await client.beta.messages.create(
+          { ...COMMON, output_config: { effort: "high" }, system: CHECKER_SYSTEM, messages: [solve] },
+          { signal },
+        ),
       );
       assertNotRefused(solved);
 
       // Turn 2: its own solution stays in context (sent back unchanged, thinking included),
       // and only now does it see the answer to compare.
-      const compared = await client.beta.messages.parse(
-        {
-          ...COMMON,
-          output_config: { effort: "high", format: betaZodOutputFormat(CheckOutput) },
-          system: CHECKER_SYSTEM,
-          messages: [
-            solve,
-            { role: "assistant", content: solved.content },
-            { role: "user", content: comparePrompt(draft) },
-          ],
-        },
-        { signal },
+      const compared = billed(
+        await client.beta.messages.parse(
+          {
+            ...COMMON,
+            output_config: { effort: "high", format: betaZodOutputFormat(CheckOutput) },
+            system: CHECKER_SYSTEM,
+            messages: [
+              solve,
+              { role: "assistant", content: solved.content },
+              { role: "user", content: comparePrompt(draft) },
+            ],
+          },
+          { signal },
+        ),
       );
       assertNotRefused(compared);
       const verdict = compared.parsed_output;
@@ -144,9 +158,11 @@ export function claudeSteps(
       let nudged = false;
 
       for (let turn = 0; turn < MAX_REFERENCE_TURNS; turn++) {
-        const message = await client.beta.messages.create(
-          { ...COMMON, output_config: { effort: "medium" }, system: REFERENCES_SYSTEM, tools: REFERENCE_TOOLS, messages },
-          { signal },
+        const message = billed(
+          await client.beta.messages.create(
+            { ...COMMON, output_config: { effort: "medium" }, system: REFERENCES_SYSTEM, tools: REFERENCE_TOOLS, messages },
+            { signal },
+          ),
         );
         if (message.stop_reason === "refusal") return [];
         collectSeenUrls(message.content, seen);

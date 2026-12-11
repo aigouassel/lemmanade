@@ -1,11 +1,13 @@
 import { DOMAINS, GENERATION_FAILURES, GRADES, LEVELS, QUIZ_STATUSES, SCOPES } from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   check,
   customType,
   date,
   foreignKey,
   index,
+  integer,
   pgEnum,
   pgTable,
   primaryKey,
@@ -27,6 +29,8 @@ export const gradeEnum = pgEnum("grade", GRADES);
 export const scopeEnum = pgEnum("scope", SCOPES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
+/** What a batch of Claude calls was for. Grading will join "generation". */
+export const usagePurposeEnum = pgEnum("usage_purpose", ["generation"]);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -163,4 +167,32 @@ export const anthropicKey = pgTable(
     check("anthropic_key_iv_length_check", sql`octet_length(${t.iv}) = 12`),
     check("anthropic_key_auth_tag_length_check", sql`octet_length(${t.authTag}) = 16`),
   ],
+);
+
+/*
+ * Consumption of Claude calls made with a user's key: one row per task (a generation, later a
+ * grading), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
+ * the day (src/usage/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
+ * then set to NULL, and the spending stays on record.
+ */
+export const claudeUsage = pgTable(
+  "claude_usage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfile.id, { onDelete: "cascade" }),
+    quizId: uuid("quiz_id").references(() => quiz.id, { onDelete: "set null" }),
+    purpose: usagePurposeEnum("purpose").notNull(),
+    calls: integer("calls").notNull(),
+    inputTokens: integer("input_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    cacheReadTokens: integer("cache_read_tokens").notNull(),
+    cacheWriteTokens: integer("cache_write_tokens").notNull(),
+    webSearches: integer("web_searches").notNull(),
+    /** Integer micro-dollars (1 USD = 1,000,000). */
+    costMicroUsd: bigint("cost_micro_usd", { mode: "number" }).notNull(),
+    createdAt: timestampNow("created_at"),
+  },
+  (t) => [index("claude_usage_quiz_idx").on(t.quizId), index("claude_usage_user_idx").on(t.userId, t.createdAt)],
 );

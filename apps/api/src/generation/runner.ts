@@ -1,7 +1,8 @@
 import type { Domain, QuizSummary } from "@lemmanade/shared";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { question, quiz, reference } from "../db/schema.ts";
+import { claudeUsage, question, quiz, reference } from "../db/schema.ts";
+import type { UsageMeter } from "../usage/meter.ts";
 import { pickSlots } from "./domains.ts";
 import { classifyFailure } from "./failure.ts";
 import { generateQuestions } from "./pipeline.ts";
@@ -33,8 +34,21 @@ export async function createGeneratingQuiz(db: Db, userId: string): Promise<Quiz
   return created ? { ...created, status: "generating" } : null;
 }
 
-/** Runs the whole generation of a quiz. Never throws: a failure is stored on the quiz. */
-export async function runGeneration(db: Db, steps: GenerationSteps, quizId: string, userId: string): Promise<void> {
+/**
+ * Runs the whole generation of a quiz. Never throws: a failure is stored on the quiz.
+ * `meter` is the one the steps report to: its totals are recorded whatever the outcome, and
+ * before the quiz leaves `generating`, so the registry never shows a finished quiz without
+ * its cost.
+ */
+export async function runGeneration(
+  db: Db,
+  steps: GenerationSteps,
+  meter: UsageMeter,
+  quizId: string,
+  userId: string,
+): Promise<void> {
+  let questions: GeneratedQuestion[] | undefined;
+  let failure: unknown;
   try {
     const lastUsed = await domainsLastUsed(db, userId);
     const slots = pickSlots(lastUsed);
@@ -43,15 +57,34 @@ export async function runGeneration(db: Db, steps: GenerationSteps, quizId: stri
       userId,
       slots.map((s) => s.domain),
     );
-    const questions = await generateQuestions(steps, slots, avoid);
-    await saveQuestions(db, quizId, questions);
+    questions = await generateQuestions(steps, slots, avoid);
   } catch (e) {
-    const failure = classifyFailure(e);
-    if (failure === "internal") console.error(`[generation] quiz ${quizId} failed:`, e);
-    await db
-      .update(quiz)
-      .set({ status: "failed", failure })
-      .where(and(eq(quiz.id, quizId), eq(quiz.status, "generating")));
+    failure = e;
+  }
+
+  await recordUsage(db, meter, userId, quizId);
+
+  try {
+    if (questions) return await saveQuestions(db, quizId, questions);
+  } catch (e) {
+    failure = e;
+  }
+  const reason = classifyFailure(failure);
+  if (reason === "internal") console.error(`[generation] quiz ${quizId} failed:`, failure);
+  await db
+    .update(quiz)
+    .set({ status: "failed", failure: reason })
+    .where(and(eq(quiz.id, quizId), eq(quiz.status, "generating")));
+}
+
+/** Stores what the generation cost. Losing this row must not lose the quiz: errors are logged. */
+async function recordUsage(db: Db, meter: UsageMeter, userId: string, quizId: string): Promise<void> {
+  const { calls, ...totals } = meter.totals;
+  if (calls === 0) return;
+  try {
+    await db.insert(claudeUsage).values({ userId, quizId, purpose: "generation", calls, ...totals });
+  } catch (e) {
+    console.error(`[usage] could not record the usage of quiz ${quizId}:`, e);
   }
 }
 

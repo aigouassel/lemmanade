@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { UsageMeter } from "../usage/meter.ts";
 import { claudeSteps, MODEL } from "./claude.ts";
 import { classifyFailure } from "./failure.ts";
 import { GenerationError, type Draft, type Slot } from "./steps.ts";
@@ -21,8 +22,9 @@ function fakeAnthropic(...responses: Scripted[]) {
       headers: { "content-type": "application/json" },
     });
   });
-  const steps = claudeSteps("sk-ant-test", { fetch: fetch as unknown as typeof globalThis.fetch, maxRetries: 0 });
-  return { steps, requests };
+  const meter = new UsageMeter();
+  const steps = claudeSteps("sk-ant-test", meter, { fetch: fetch as unknown as typeof globalThis.fetch, maxRetries: 0 });
+  return { steps, requests, meter };
 }
 
 const message = (content: unknown[], stop_reason = "end_turn"): Scripted => ({
@@ -34,7 +36,7 @@ const message = (content: unknown[], stop_reason = "end_turn"): Scripted => ({
     content,
     stop_reason,
     stop_sequence: null,
-    usage: { input_tokens: 1, output_tokens: 1 },
+    usage: { input_tokens: 100, output_tokens: 1_000, server_tool_use: null },
   },
 });
 
@@ -61,10 +63,11 @@ describe("write", () => {
     expect(requests[0]).toMatchObject({ model: "claude-opus-5-5", fallbacks: "default", output_config: { effort: "high" } });
   });
 
-  it("fails as \"refused\" when Claude declines", async () => {
-    const { steps } = fakeAnthropic(message([], "refusal"));
+  it("fails as \"refused\" when Claude declines, and still records the billed call", async () => {
+    const { steps, meter } = fakeAnthropic(message([], "refusal"));
 
     await expect(steps.write(SLOT, [], [], signal())).rejects.toEqual(new GenerationError("refused"));
+    expect(meter.totals).toMatchObject({ calls: 1, inputTokens: 100, outputTokens: 1_000 });
   });
 });
 
@@ -85,9 +88,14 @@ describe("check", () => {
   });
 
   it("reports the issue when the checker disagrees", async () => {
-    const { steps } = fakeAnthropic(message([{ type: "text", text: "…" }]), json({ verdict: "disagree", issue: "Diverge." }));
+    const { steps, meter } = fakeAnthropic(
+      message([{ type: "text", text: "…" }]),
+      json({ verdict: "disagree", issue: "Diverge." }),
+    );
 
     expect(await steps.check(SLOT, DRAFT, signal())).toEqual({ agrees: false, issue: "Diverge." });
+    // Both turns of the check are billed.
+    expect(meter.totals).toMatchObject({ calls: 2, inputTokens: 200, outputTokens: 2_000 });
   });
 });
 

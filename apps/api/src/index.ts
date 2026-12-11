@@ -18,7 +18,7 @@ const app = createApp({
   ping: () => sqlClient`select 1`,
   keyring: createKeyring(env.BYOK_MASTER_KEYS),
   verifyAnthropicKey: anthropicKeyVerifier(),
-  createSteps: (apiKey) => claudeSteps(apiKey),
+  createSteps: (apiKey, meter) => claudeSteps(apiKey, meter),
   // runGeneration stores its own failures; this only catches a failure to store one.
   runInBackground: (task) => {
     task().catch((e: unknown) => console.error("[background] task failed:", e));

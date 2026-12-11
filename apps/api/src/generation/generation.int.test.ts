@@ -7,7 +7,8 @@ import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { saveAnthropicKey } from "../byok/repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { question, quiz, reference, userProfile } from "../db/schema.ts";
+import { claudeUsage, question, quiz, reference, userProfile } from "../db/schema.ts";
+import { UsageMeter } from "../usage/meter.ts";
 import { markInterruptedGenerations } from "./runner.ts";
 
 /*
@@ -55,7 +56,7 @@ describe("POST /api/quizzes", () => {
       const created = await res.json();
       expect(created).toMatchObject({ status: "generating" });
       // Claude is called with the user's own key, decrypted for the occasion.
-      expect(createSteps).toHaveBeenCalledWith(USER_KEY);
+      expect(createSteps).toHaveBeenCalledWith(USER_KEY, expect.any(UsageMeter));
 
       await background.settle();
 
@@ -162,6 +163,50 @@ describe("POST /api/quizzes", () => {
       const oldest = DOMAINS.slice(0, 3);
       expect([...avoided.keys()].sort()).toEqual([...oldest].sort());
       for (const domain of oldest) expect(avoided.get(domain)).toEqual([`Old ${domain}`]);
+    });
+  });
+});
+
+describe("usage of a generation", () => {
+  /** Fake steps that report one Opus 5.5 call: 1,000 tokens in, 2,000 out = 44,000 µ$. */
+  const billedSteps =
+    (overrides: Parameters<typeof fakeSteps>[0] = {}) =>
+    (_key: string, meter: UsageMeter) => {
+      meter.record({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } });
+      return fakeSteps(overrides);
+    };
+
+  it("is recorded with the quiz, at the prices of the day", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const background = backgroundTasks();
+
+      const res = await call(tx, "POST", "/quizzes", { createSteps: billedSteps(), runInBackground: background.runInBackground });
+      await background.settle();
+
+      const id = (await res.json()).id;
+      expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.quizId, id))).toMatchObject([
+        { userId: testUserId, purpose: "generation", calls: 1, inputTokens: 1_000, outputTokens: 2_000, costMicroUsd: 44_000 },
+      ]);
+    });
+  });
+
+  it("is recorded for a failed generation too, and outlives the removal of the quiz", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const background = backgroundTasks();
+      const createSteps = billedSteps({ check: async () => ({ agrees: false, issue: "Wrong." }) });
+
+      const res = await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+      await background.settle();
+      const id = (await res.json()).id;
+      expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.quizId, id))).toHaveLength(1);
+
+      expect((await call(tx, "DELETE", `/quizzes/${id}`)).status).toBe(204);
+
+      expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.userId, testUserId))).toMatchObject([
+        { quizId: null, costMicroUsd: 44_000 },
+      ]);
     });
   });
 });
