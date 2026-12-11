@@ -6,10 +6,11 @@ import { z } from "zod";
  * Les champs texte sont du texte brut avec du LaTeX entre `$…$`.
  */
 
-export const Niveau = z.enum(["L1-L2", "L3", "M1"]);
+export const NIVEAUX = ["L1-L2", "L3", "M1"] as const;
+export const Niveau = z.enum(NIVEAUX);
 export type Niveau = z.infer<typeof Niveau>;
 
-export const Domaine = z.enum([
+export const DOMAINES = [
   "analyse réelle",
   "algèbre linéaire",
   "groupes",
@@ -25,14 +26,17 @@ export const Domaine = z.enum([
   "géométrie",
   "EDO",
   "séries",
-]);
+] as const;
+export const Domaine = z.enum(DOMAINES);
 export type Domaine = z.infer<typeof Domaine>;
+
+export const PORTEES = ["sujet", "question"] as const;
 
 export const Reference = z.object({
   titre: z.string(),
   url: z.url(),
   source: z.string(),
-  portee: z.enum(["sujet", "question"]),
+  portee: z.enum(PORTEES),
   note: z.string().optional(),
 });
 export type Reference = z.infer<typeof Reference>;
@@ -47,8 +51,11 @@ export const Question = z.object({
 });
 export type Question = z.infer<typeof Question>;
 
-/** id = `AAAA-MM-JJ` ou `AAAA-MM-JJ-suffixe`. */
-export const QuizId = z.string().regex(/^\d{4}-\d{2}-\d{2}(-[a-z0-9-]+)?$/);
+/**
+ * UUID. Petit Lemme utilisait `AAAA-MM-JJ`, mais la création à la demande et le multi-utilisateur
+ * rendent les collisions probables : la date vit dans son propre champ.
+ */
+export const QuizId = z.uuid();
 
 export const Quiz = z.object({
   id: QuizId,
@@ -59,7 +66,8 @@ export const Quiz = z.object({
 export type Quiz = z.infer<typeof Quiz>;
 
 /** Statut d'une réponse côté carnet : corrigée (3 verdicts), en attente, ou absente. */
-export const Statut = z.enum(["juste", "partiel", "faux"]);
+export const STATUTS = ["juste", "partiel", "faux"] as const;
+export const Statut = z.enum(STATUTS);
 export type Statut = z.infer<typeof Statut>;
 export type Pastille = Statut | "non-corrigee" | "vide";
 
