@@ -1,4 +1,11 @@
-import { ANTHROPIC_KEY_ERRORS, QUIZ_ERRORS, type Badge, type Domain, type GenerationFailure } from "@lemmanade/shared";
+import {
+  ANTHROPIC_KEY_ERRORS,
+  QUIZ_ERRORS,
+  type Badge,
+  type Domain,
+  type GenerationFailure,
+  type Level,
+} from "@lemmanade/shared";
 
 /*
  * French display labels for the stable English keys of the data contract.
@@ -22,6 +29,8 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   odes: "EDO",
   series: "séries",
 };
+
+export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };
 
 export const BADGE_LABELS: Record<Badge, string> = {
   correct: "juste",
@@ -58,6 +67,10 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:
       return "Ce quiz n'existe plus.";
+    case QUIZ_ERRORS.notReady:
+      return "Ce quiz n'a pas (encore) de questions.";
+    case QUIZ_ERRORS.invalidAnswer:
+      return "Ta réponse est vide, ou trop longue (20 000 caractères au plus).";
     case QUIZ_ERRORS.notRemovable:
       return "Seul un quiz en échec peut être retiré.";
     case "authentication_required":

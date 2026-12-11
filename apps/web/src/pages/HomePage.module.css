@@ -86,6 +86,11 @@
   gap: var(--base-size-8);
 }
 
+.rowLink {
+  font-weight: var(--base-text-weight-semibold);
+  color: var(--fgColor-default);
+}
+
 /* What the generation cost: discreet, the detail is in the tooltip. */
 .cost {
   font-size: var(--text-body-size-small);

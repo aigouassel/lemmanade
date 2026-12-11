@@ -7,6 +7,7 @@ import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
+import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
@@ -46,6 +47,14 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/connexion" element={<SignInPage />} />
+            <Route
+              path="/quiz/:id"
+              element={
+                <RequireSession>
+                  <QuizPage />
+                </RequireSession>
+              }
+            />
             <Route
               path="/parametres"
               element={

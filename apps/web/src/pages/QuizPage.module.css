@@ -1,0 +1,184 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-24);
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  align-self: flex-start;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-size-medium);
+}
+
+.muted {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.mono {
+  font-family: var(--fontStack-monospace);
+}
+
+.usageDetail {
+  font-size: var(--text-body-size-small);
+}
+
+/* GitHub "timeline comment": a bordered box with a muted header bar. */
+.card {
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-8);
+  padding: var(--base-size-8) var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-body-size-medium);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+  padding: var(--base-size-16);
+}
+
+.statement {
+  font-size: var(--text-body-size-large);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+}
+
+.answerLabel {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.answerInput textarea {
+  font-family: var(--fontStack-monospace);
+}
+
+.preview {
+  padding: var(--base-size-12);
+  border: var(--borderWidth-thin) dashed var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.previewLabel {
+  display: block;
+  margin-bottom: var(--base-size-4);
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+}
+
+.answerActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-12);
+}
+
+/* The correction: a colored left rule, like a review comment. */
+.grading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  padding: var(--base-size-12) var(--base-size-16);
+  border-left: var(--base-size-4) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-small);
+  background-color: var(--bgColor-muted);
+}
+
+.correct {
+  border-left-color: var(--borderColor-success-emphasis);
+}
+
+.partial {
+  border-left-color: var(--borderColor-attention-emphasis);
+}
+
+.incorrect {
+  border-left-color: var(--borderColor-danger-emphasis);
+}
+
+.gradingTitle {
+  margin: 0;
+}
+
+.feedback {
+  color: var(--fgColor-muted);
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.solution {
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+  padding-top: var(--base-size-12);
+}
+
+.solution summary {
+  cursor: pointer;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.solutionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+  margin-top: var(--base-size-12);
+}
+
+.solutionAnswer {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.furtherTitle {
+  margin: var(--base-size-8) 0 0;
+  font-size: var(--text-body-size-medium);
+}
+
+.references {
+  margin: 0;
+  padding-left: var(--base-size-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+}
+
+.referenceNote {
+  margin: var(--base-size-2) 0 0;
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+}

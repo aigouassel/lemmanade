@@ -8,7 +8,7 @@ import {
   XIcon,
   type Icon,
 } from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
+import { Banner, Button, Flash, Heading, Label, Link, Spinner, Text } from "@primer/react";
 import { Link as RouterLink } from "react-router";
 import { type Badge, type GenerationFailure, type QuizSummary, score } from "@lemmanade/shared";
 import type { ReactNode } from "react";
@@ -169,9 +169,17 @@ function Registry({ quizzes, onRemove }: { quizzes: QuizSummary[]; onRemove: (id
 
 function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
   const usage = quiz.status === "generating" ? null : quiz.usage;
+  const dateText = formatDate.format(new Date(quiz.date));
   const date = (
     <span className={styles.rowHeading}>
-      <Text weight="semibold">{formatDate.format(new Date(quiz.date))}</Text>
+      {quiz.status === "ready" ? (
+        // Only a ready quiz has a page to open.
+        <Link as={RouterLink} to={`/quiz/${quiz.id}`} className={styles.rowLink}>
+          {dateText}
+        </Link>
+      ) : (
+        <Text weight="semibold">{dateText}</Text>
+      )}
       {usage && (
         <span className={styles.cost} title={formatUsageDetail(usage)} aria-label={formatUsageDetail(usage)}>
           {formatCost(usage)}
