@@ -86,6 +86,7 @@ Les trois questions sont générées en parallèle ; dès qu'une échoue, les au
 
 - **Route** : `/quiz/:id`, ouverte depuis le registre (seuls les quiz prêts ont une page).
 - **Rendu** : Markdown + LaTeX (`react-markdown`, `remark-math`, `rehype-katex`), sans HTML brut. Les `$$…$$` écrits en ligne sont mis sur leurs propres lignes pour être centrés. `katex` doit rester sur la même version que celle de `rehype-katex` (0.16) : la feuille de style et le HTML doivent venir de la même version.
+- **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques, comme dans le registre : voir [Tags de domaine](docs/domain-tags.md).
 - **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier une réponse efface sa correction ; renvoyer le même texte la garde.
 - **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
 

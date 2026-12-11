@@ -1,7 +1,10 @@
 import type { LabelColorOptions } from "@primer/react";
 import type { Domain } from "@lemmanade/shared";
 
-/** Domains grouped by branch of mathematics: one color per branch. */
+/**
+ * Domains grouped by branch of mathematics: one color per branch.
+ * Documented in docs/domain-tags.md: keep that table in sync when changing this file.
+ */
 type Branch = "analysis" | "algebra" | "arithmetic" | "geometry" | "probability";
 
 const DOMAIN_BRANCH: Record<Domain, Branch> = {
