@@ -299,17 +299,17 @@ describe("composing a quiz from the bank", () => {
     });
   });
 
-  it("keeps in the bank the questions completed before a failure, and serves them to the next quiz", async () => {
+  it("lets the other levels finish after a failure, keeps them in the bank and serves them to the next quiz", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const background = backgroundTasks();
-      // M1 is rejected every time, once the two other levels are done.
+      // M1 is rejected at once; the two other levels only finish afterwards.
       const failingM1 = () =>
         fakeSteps({
           check: async (slot) => {
-            if (slot.level !== "M1") return { agrees: true };
+            if (slot.level === "M1") return { agrees: false, issue: "Wrong." };
             await new Promise((resolve) => setTimeout(resolve, 5));
-            return { agrees: false, issue: "Wrong." };
+            return { agrees: true };
           },
         });
 

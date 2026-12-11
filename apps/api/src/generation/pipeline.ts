@@ -14,9 +14,9 @@ export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unkn
  * Generates the questions of the given slots, in parallel (one slot each): write →
  * independent check → (regenerate if the check disagrees) → references.
  *
- * As soon as one slot fails, the others are aborted: every call is billed to the user's own
- * key, so we stop spending on a quiz that can no longer be completed. Questions already
- * completed by then are kept in the outcome.
+ * When one slot fails, the others still run to the end: what they complete joins the bank.
+ * A failure from the credit or the network makes them fail too, so letting them run costs
+ * little; a question that never passes its check says nothing about the other slots.
  *
  * @param avoid per domain, statements already asked to this user
  */
@@ -25,16 +25,14 @@ export async function generateQuestions(
   slots: readonly Slot[],
   avoid: ReadonlyMap<string, readonly string[]>,
 ): Promise<GenerationOutcome> {
-  const controller = new AbortController();
+  // Never aborted today; kept so a step can still be cancelled (a timeout, a shutdown).
+  const signal = new AbortController().signal;
   let failure: { reason: unknown } | undefined;
   const results = await Promise.all(
     slots.map((slot) =>
-      generateQuestion(steps, slot, avoid.get(slot.domain) ?? [], controller.signal).catch((e: unknown) => {
-        // Only the first failure is the real cause: the next ones are the aborts it triggered.
-        if (!failure) {
-          failure = { reason: e };
-          controller.abort();
-        }
+      generateQuestion(steps, slot, avoid.get(slot.domain) ?? [], signal).catch((e: unknown) => {
+        // The first failure is the one reported on the quiz.
+        failure ??= { reason: e };
         return null;
       }),
     ),

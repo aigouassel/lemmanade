@@ -74,34 +74,38 @@ describe("generateQuestions", () => {
     expect(steps.write).toHaveBeenCalledTimes(MAX_ATTEMPTS);
   });
 
-  it("aborts the other slots as soon as one fails, to stop spending the user's credit", async () => {
+  it("lets the other slots finish when one fails, and keeps what they complete", async () => {
     const signals: AbortSignal[] = [];
     const steps = fakeSteps({
       write: vi.fn(async (slot: Slot, _avoid, _rejected, signal: AbortSignal) => {
         signals.push(signal);
+        // groups fails at once; the two others only finish afterwards.
         if (slot.domain === "groups") throw new GenerationError("refused");
-        return draft(slot.domain);
-      }),
-    });
-
-    expect((await generateQuestions(steps, SLOTS, new Map())).failure).toEqual(new GenerationError("refused"));
-    expect(signals.every((s) => s.aborted)).toBe(true);
-  });
-
-  it("keeps the questions completed before a failure, and reports the first failure, not the aborts", async () => {
-    const steps = fakeSteps({
-      // topology fails only once the two others are done (a few microtasks later).
-      check: vi.fn(async (slot: Slot) => {
-        if (slot.domain !== "topology") return { agrees: true as const };
         await new Promise((resolve) => setTimeout(resolve, 5));
-        return { agrees: false as const, issue: "no" };
+        return draft(slot.domain);
       }),
     });
 
     const outcome = await generateQuestions(steps, SLOTS, new Map());
 
-    expect(outcome.generated.map((q) => q.domain)).toEqual(["series", "groups"]);
-    expect(outcome.failure).toEqual(new GenerationError("unverified"));
+    expect(outcome.generated.map((q) => q.domain)).toEqual(["series", "topology"]);
+    expect(outcome.failure).toEqual(new GenerationError("refused"));
+    expect(signals.some((s) => s.aborted)).toBe(false);
+  });
+
+  it("reports the first failure when several slots fail", async () => {
+    const steps = fakeSteps({
+      write: vi.fn(async (slot: Slot) => {
+        if (slot.domain === "series") throw new GenerationError("insufficient_credit");
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        throw new GenerationError("unavailable");
+      }),
+    });
+
+    expect(await generateQuestions(steps, SLOTS, new Map())).toEqual({
+      generated: [],
+      failure: new GenerationError("insufficient_credit"),
+    });
   });
 
   it("keeps the question without references when the search fails", async () => {
