@@ -1,5 +1,7 @@
 import {
   ANTHROPIC_KEY_ERRORS,
+  DISCOVERY_ERRORS,
+  DiscoveryQuestion,
   AnthropicKeyInput,
   AnswerInput,
   QUIZ_ERRORS,
@@ -19,6 +21,7 @@ import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
 import { runGeneration } from "./generation/runner.ts";
 import { composeQuiz } from "./quiz/compose.ts";
+import { drawDiscoveryQuiz, revealQuestion } from "./discovery/discovery.ts";
 import type { Grader } from "./grading/grader.ts";
 import { runGrading, startGrading } from "./grading/runner.ts";
 import type { GenerationSteps } from "./generation/steps.ts";
@@ -58,6 +61,24 @@ export function createApp(deps: AppDeps) {
     await deps.ping();
     return c.json({ ok: true, db: true });
   });
+
+  // Discovery mode, public (no account): a random quiz from the bank, statements only.
+  app.get("/discovery", async (c) => c.json(await drawDiscoveryQuiz(deps.db)));
+
+  // The solution of a bank question, once the visitor has written an answer (never stored):
+  // the same "no solution before an answer" contract as for signed-in users, without grading.
+  app.post(
+    "/discovery/questions/:id/reveal",
+    bodyLimit({ maxSize: 128 * 1024, onError: (c) => c.json({ error: DISCOVERY_ERRORS.invalidAnswer }, 413) }),
+    async (c) => {
+      const id = DiscoveryQuestion.shape.id.safeParse(c.req.param("id"));
+      if (!id.success) return c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
+      const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
+      if (!input.success) return c.json({ error: DISCOVERY_ERRORS.invalidAnswer }, 400);
+      const reveal = await revealQuestion(deps.db, id.data);
+      return reveal ? c.json(reveal) : c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
+    },
+  );
 
   const authenticated = authenticate(deps.verifyToken, async (id) => {
     try {
