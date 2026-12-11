@@ -12,22 +12,28 @@ export class ApiError extends Error {
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
+type Options = { body?: unknown; signal?: AbortSignal };
+
 /**
  * Authenticated call to our API: adds the Neon Auth JWT as `Authorization: Bearer`, sends
  * `body` as JSON, and returns the parsed JSON (or `undefined` for 204 No Content).
  */
-export async function apiRequest(
-  method: Method,
-  path: string,
-  options: { body?: unknown; signal?: AbortSignal } = {},
-): Promise<unknown> {
+export async function apiRequest(method: Method, path: string, options: Options = {}): Promise<unknown> {
   const token = await apiToken();
   if (!token) throw new ApiError(401, "authentication_required");
+  return send(method, path, options, token);
+}
 
+/** Call to a public route of our API (discovery mode): no token, even when signed in. */
+export function publicRequest(method: Method, path: string, options: Options = {}): Promise<unknown> {
+  return send(method, path, options);
+}
+
+async function send(method: Method, path: string, options: Options, token?: string): Promise<unknown> {
   const res = await fetch(`/api${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token && { Authorization: `Bearer ${token}` }),
       ...(options.body !== undefined && { "Content-Type": "application/json" }),
     },
     ...(options.body !== undefined && { body: JSON.stringify(options.body) }),

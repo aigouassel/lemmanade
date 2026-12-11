@@ -1,5 +1,6 @@
 import {
   ANTHROPIC_KEY_ERRORS,
+  DISCOVERY_ERRORS,
   QUIZ_ERRORS,
   type Badge,
   type Domain,
@@ -76,6 +77,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:
       return "Ce quiz n'existe plus.";
+    case DISCOVERY_ERRORS.notFound:
+      return "Cette question n'existe plus.";
     case QUIZ_ERRORS.notReady:
       return "Ce quiz n'a pas (encore) de questions.";
     case QUIZ_ERRORS.invalidAnswer:

@@ -21,9 +21,14 @@ export function LandingPage() {
           Des quiz de maths courts et élégants pour garder la main. Pas de calcul fastidieux : des idées, des pièges
           classiques, et un professeur patient.
         </Text>
-        <Button as={RouterLink} to="/connexion" variant="primary" size="large">
-          Se connecter
-        </Button>
+        <div className={styles.actions}>
+          <Button as={RouterLink} to="/connexion" variant="primary" size="large">
+            Se connecter
+          </Button>
+          <Button as={RouterLink} to="/decouverte" size="large">
+            Essayer sans compte
+          </Button>
+        </div>
       </section>
 
       <ol className={styles.steps}>

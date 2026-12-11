@@ -7,6 +7,13 @@
   padding: var(--base-size-40) var(--base-size-16);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--base-size-8);
+}
+
 .title {
   margin: 0;
   font-size: var(--text-title-size-large);

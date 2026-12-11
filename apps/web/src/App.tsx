@@ -5,6 +5,7 @@ import { Navigate, Link as RouterLink, Route, Routes } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
+import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
@@ -49,6 +50,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/connexion" element={<SignInPage />} />
+            {/* Discovery mode: open to everyone, signed in or not. */}
+            <Route path="/decouverte" element={<DiscoveryPage />} />
             <Route
               path="/quiz/:id"
               element={

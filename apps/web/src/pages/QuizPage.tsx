@@ -179,17 +179,28 @@ function GradingBlock({ grading }: { grading: NonNullable<NonNullable<QuestionDe
   );
 }
 
-/** The reference solution: only sent by the API once the question has been answered. */
-function SolutionBlock({ reveal }: { reveal: Reveal | null }) {
+/**
+ * The reference solution: only sent by the API once the question has been answered.
+ * Discovery mode shows it unfolded at once (`open`), with its own locked message.
+ */
+export function SolutionBlock({
+  reveal,
+  open = false,
+  lockedText = "La solution s'affiche une fois ta réponse enregistrée.",
+}: {
+  reveal: Reveal | null;
+  open?: boolean;
+  lockedText?: string;
+}) {
   if (!reveal) {
     return (
       <p className={styles.locked}>
-        <LockIcon size={16} /> La solution s'affiche une fois ta réponse enregistrée.
+        <LockIcon size={16} /> {lockedText}
       </p>
     );
   }
   return (
-    <details className={styles.solution}>
+    <details className={styles.solution} open={open}>
       <summary>Solution</summary>
       <div className={styles.solutionBody}>
         <MathText className={styles.solutionAnswer}>{reveal.solution}</MathText>
