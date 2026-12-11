@@ -1,7 +1,34 @@
-.header {
+/* The second navigation bar, aligned with the page content below it (1140px container). */
+.subnav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--base-size-16);
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: var(--base-size-8) var(--base-size-16);
+}
+
+.subnavTitle {
+  margin: 0;
+  font-size: var(--text-title-size-small);
+}
+
+/* One discreet line instead of a banner. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin: 0;
+  padding: var(--base-size-6, 6px) var(--base-size-12);
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+  background-color: var(--bgColor-accent-muted);
+  border: var(--borderWidth-thin) solid var(--borderColor-accent-muted);
+  border-radius: var(--borderRadius-medium);
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+  color: var(--fgColor-accent);
 }

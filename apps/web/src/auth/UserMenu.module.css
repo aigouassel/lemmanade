@@ -1,0 +1,6 @@
+/* Next to "Créer un compte", which leads to the same page, "Se connecter" can go on a phone. */
+@media (max-width: 543px) {
+  .hideNarrow {
+    display: none;
+  }
+}

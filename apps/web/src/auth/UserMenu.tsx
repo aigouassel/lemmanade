@@ -2,18 +2,29 @@ import { GearIcon, GraphIcon, SignOutIcon } from "@primer/octicons-react";
 import { ActionList, ActionMenu, Avatar, Button } from "@primer/react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import { authClient } from "./client.ts";
+import styles from "./UserMenu.module.css";
 
-/** "Se connecter" button, or avatar + menu (email, usage, settings, sign out), depending on the session. */
-export function UserMenu() {
+/**
+ * "Se connecter" button, or avatar + menu (email, usage, settings, sign out), depending on the
+ * session. `signUp`: also offer "Créer un compte" to a signed-out visitor (discovery mode).
+ */
+export function UserMenu({ signUp = false }: { signUp?: boolean }) {
   const session = authClient.useSession();
   const navigate = useNavigate();
 
   if (session.isPending) return null;
   if (!session.data) {
     return (
-      <Button as={RouterLink} to="/connexion" size="small">
-        Se connecter
-      </Button>
+      <>
+        <Button as={RouterLink} to="/connexion" size="small" className={signUp ? styles.hideNarrow : undefined}>
+          Se connecter
+        </Button>
+        {signUp && (
+          <Button as={RouterLink} to="/connexion" size="small" variant="primary">
+            Créer un compte
+          </Button>
+        )}
+      </>
     );
   }
 

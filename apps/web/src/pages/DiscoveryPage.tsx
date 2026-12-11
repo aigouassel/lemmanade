@@ -1,9 +1,10 @@
-import { SyncIcon } from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Spinner, Text, Textarea } from "@primer/react";
+import { InfoIcon, SyncIcon } from "@primer/octicons-react";
+import { Banner, Button, Flash, Heading, Link, Spinner, Text, Textarea } from "@primer/react";
 import type { DiscoveryQuestion, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { authClient } from "../auth/client.ts";
+import { Subnav } from "../layout/subnav.tsx";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionCardShell } from "../quiz/QuestionCardShell.tsx";
 import { revealDiscovery, useDiscovery } from "../quiz/useDiscovery.ts";
@@ -22,30 +23,27 @@ export function DiscoveryPage() {
 
   return (
     <article className={quizStyles.page} data-layout="wide">
-      <header className={styles.header}>
-        <div>
-          <Heading as="h1" className={quizStyles.title}>
+      <Subnav>
+        <div className={styles.subnav}>
+          <Heading as="h1" className={styles.subnavTitle}>
             Mode découverte
           </Heading>
-          <Text as="p" className={quizStyles.muted}>
-            Trois questions tirées au hasard de la banque. Réponds, puis compare avec la solution.
-          </Text>
+          <Button size="small" leadingVisual={SyncIcon} onClick={redraw} disabled={state.kind === "loading"}>
+            Un autre quiz
+          </Button>
         </div>
-        <Button leadingVisual={SyncIcon} onClick={redraw} disabled={state.kind === "loading"}>
-          Un autre quiz
-        </Button>
-      </header>
+      </Subnav>
 
       {!session.isPending && !session.data && (
-        <Banner
-          title="Sans compte, pas de correction"
-          description="Claude ne corrige pas tes réponses et rien n'est enregistré. Avec un compte et ta clé API Anthropic, Claude corrige chaque réponse et suit tes progrès."
-          primaryAction={
-            <Banner.PrimaryAction as={RouterLink} to="/connexion">
+        <p className={styles.notice}>
+          <InfoIcon size={16} className={styles.noticeIcon} />
+          <span>
+            Sans compte, Claude ne corrige pas tes réponses et rien n'est enregistré.{" "}
+            <Link as={RouterLink} to="/connexion">
               Créer un compte
-            </Banner.PrimaryAction>
-          }
-        />
+            </Link>
+          </span>
+        </p>
       )}
 
       {state.kind === "loading" && <Spinner size="medium" />}
