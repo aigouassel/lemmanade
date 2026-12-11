@@ -10,6 +10,7 @@ import styles from "./MathText.module.css";
  * Safe by default: react-markdown never renders raw HTML (no rehype-raw), and drops
  * dangerous link protocols; KaTeX runs with `trust: false`, so \href and friends are off.
  * A malformed formula is shown in red instead of breaking the page (`throwOnError: false`).
+ * Typography comes from the design system: wrap it in a <Prose> (statement, ink, verdict).
  */
 export function MathText({ children, className }: { children: string; className?: string | undefined }) {
   return (

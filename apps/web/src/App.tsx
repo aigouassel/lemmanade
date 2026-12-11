@@ -30,7 +30,13 @@ function Loading() {
 function Home() {
   const session = authClient.useSession();
   if (session.isPending) return <Loading />;
-  return session.data ? <HomePage /> : <LandingPage />;
+  return session.data ? (
+    <LegacyPage>
+      <HomePage />
+    </LegacyPage>
+  ) : (
+    <LandingPage />
+  );
 }
 
 /** Pages for signed-in users only: signed-out visitors are sent to the sign-in page. */
@@ -54,8 +60,9 @@ export function App() {
   const { pathname } = useLocation();
   const signedIn = !session.isPending && Boolean(session.data);
   const visitor = !session.isPending && !session.data;
-  // Landing and discovery invite a visitor to sign up, next to "Se connecter".
-  const offerSignUp = visitor && (pathname === "/" || pathname === "/decouverte");
+  // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
+  // in its own hero).
+  const offerSignUp = visitor && pathname === "/decouverte";
 
   // Home shows the logo; every other page leads back to it.
   const start =
@@ -79,27 +86,16 @@ export function App() {
             end={
               <>
                 <ThemeToggle theme={theme} onChange={setMode} />
-                <UserMenu signUp={offerSignUp} colorMode={mode} onColorModeChange={setMode} />
+                {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
+                {pathname !== "/connexion" && (
+                  <UserMenu signUp={offerSignUp} colorMode={mode} onColorModeChange={setMode} />
+                )}
               </>
             }
           />
           <Routes>
-            <Route
-              path="/"
-              element={
-                <LegacyPage>
-                  <Home />
-                </LegacyPage>
-              }
-            />
-            <Route
-              path="/connexion"
-              element={
-                <LegacyPage>
-                  <SignInPage />
-                </LegacyPage>
-              }
-            />
+            <Route path="/" element={<Home />} />
+            <Route path="/connexion" element={<SignInPage />} />
             {/* Discovery mode: open to everyone, signed in or not. */}
             <Route
               path="/decouverte"

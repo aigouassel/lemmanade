@@ -10,13 +10,9 @@
   margin-bottom: 0;
 }
 
-.text p {
-  margin: 0 0 var(--base-size-8);
-}
-
 /* Display formulas scroll sideways on a narrow screen instead of overflowing it. */
 .text :global(.katex-display) {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--base-size-4) 0;
+  padding: var(--space-1) 0;
 }
