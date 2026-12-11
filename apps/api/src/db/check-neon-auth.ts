@@ -6,9 +6,11 @@
  */
 import postgres from "postgres";
 
-const url = process.env.DATABASE_URL;
+// Same target as drizzle.config.ts: `DB_TARGET=main` aims at the main branch.
+const variable = process.env.DB_TARGET === "main" ? "MAIN_DATABASE_URL" : "DATABASE_URL";
+const url = process.env[variable];
 if (!url) {
-  console.error("Missing DATABASE_URL (see apps/api/.env.example)");
+  console.error(`Missing ${variable} (see apps/api/.env.example)`);
   process.exit(1);
 }
 

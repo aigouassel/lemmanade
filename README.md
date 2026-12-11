@@ -111,11 +111,30 @@ Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, 
 
 | Branche Neon | Usage                                                   |
 | ------------ | ------------------------------------------------------- |
-| `main`       | future prod — Neon Auth activé, aucune migration appliquée pour l'instant |
+| `main`       | future prod — Neon Auth activé, migrations à jour, reçoit la banque de questions de `dev` |
 | `dev`        | développement local, peut être réinitialisée depuis `main` |
 
 Schéma et migrations avec [Drizzle](https://orm.drizzle.team) : `apps/api/src/db/schema.ts` → `apps/api/drizzle/*.sql`.
 Utiliser l'URL de connexion **directe** (sans `-pooler`).
+
+### Règle : aucune question générée en dev n'est perdue
+
+Chaque question est vérifiée et payée sur une clé Anthropic : **avant la fin de chaque session de développement**,
+la banque de `dev` est copiée sur `main`.
+
+```sh
+pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main
+pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références, dev → main
+```
+
+- `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
+- La copie est idempotente : une question garde son `id` sur les deux branches, et une question déjà présente
+  sur `main` (même `id`, ou même niveau, domaine et énoncé) est ignorée.
+- Seule la banque est copiée (`question`, `reference`) : quiz, réponses et questions vues dépendent des comptes,
+  propres à chaque branche.
+- Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
+
+`apps/api/.env` contient pour cela `MAIN_DATABASE_URL` (URL directe de `main`, jamais commitée).
 
 ## Tests
 
@@ -141,7 +160,9 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api db:generate`    | génère une migration SQL depuis le schéma   |
-| `pnpm --filter @lemmanade/api db:migrate`     | applique les migrations en attente          |
+| `pnpm --filter @lemmanade/api db:migrate`     | applique les migrations en attente (`dev`)  |
+| `pnpm --filter @lemmanade/api db:migrate:main` | applique les migrations en attente sur `main` |
+| `pnpm --filter @lemmanade/api db:copy-bank`   | copie la banque de questions de `dev` vers `main` |
 | `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 

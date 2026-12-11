@@ -1,0 +1,97 @@
+import { readFileSync } from "node:fs";
+import postgres from "postgres";
+
+/*
+ * Copies the question bank of the dev branch (DATABASE_URL) to the main branch
+ * (MAIN_DATABASE_URL), with the references of each question. A strict rule of the project:
+ * questions generated during development are never lost, so run this before ending a session.
+ *
+ * Both branches must first have every migration of the repository (`pnpm db:migrate` and
+ * `pnpm db:migrate:main`): the copy refuses otherwise.
+ *
+ * Idempotent: a question keeps its id on both branches, and one already on main (same id, or
+ * same level, domain and statement) is left alone. Only the bank is copied: quizzes, answers
+ * and what each user has seen belong to accounts, and each Neon branch has its own.
+ */
+
+const sourceUrl = process.env.DATABASE_URL;
+const targetUrl = process.env.MAIN_DATABASE_URL;
+if (!sourceUrl || !targetUrl) {
+  console.error("DATABASE_URL (dev branch) and MAIN_DATABASE_URL (main branch) must both be set in apps/api/.env.");
+  process.exit(1);
+}
+if (new URL(sourceUrl).host === new URL(targetUrl).host) {
+  console.error("DATABASE_URL and MAIN_DATABASE_URL point at the same branch: nothing to copy.");
+  process.exit(1);
+}
+
+const source = postgres(sourceUrl, { max: 1 });
+const target = postgres(targetUrl, { max: 1 });
+
+/** The last migration of the repository: drizzle stores its journal timestamp as `created_at`. */
+const journal = JSON.parse(readFileSync(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8")) as {
+  entries: { tag: string; when: number }[];
+};
+const latest = journal.entries.at(-1)!;
+
+async function isUpToDate(sql: postgres.Sql): Promise<boolean> {
+  const [row] = await sql<{ last: string | null }[]>`
+    select max(created_at)::text as last from drizzle.__drizzle_migrations`.catch(() => [{ last: null }]);
+  return row?.last === String(latest.when);
+}
+
+try {
+  const behind = [
+    ...((await isUpToDate(source)) ? [] : ["dev (pnpm db:migrate)"]),
+    ...((await isUpToDate(target)) ? [] : ["main (pnpm db:migrate:main)"]),
+  ];
+  if (behind.length > 0) {
+    console.error(`✗ Not every migration is applied, up to ${latest.tag}. Migrate first: ${behind.join(", ")}.`);
+    process.exit(1);
+  }
+
+  // Oldest first: when two questions share their content, the original is the one copied.
+  const questions = await source`
+    select id, domain, level, statement, solution, explanation, created_at
+    from question order by created_at, id`;
+  const references = await source`
+    select id, question_id, title, url, source, scope, note from reference order by id`;
+
+  const { copiedQuestions, copiedReferences } = await target.begin(async (tx) => {
+    let copiedQuestions = 0;
+    for (const q of questions) {
+      const inserted = await tx`
+        insert into question (id, domain, level, statement, solution, explanation, created_at)
+        select ${q.id}::uuid, ${q.domain}::domain, ${q.level}::level, ${q.statement}, ${q.solution},
+               ${q.explanation}, ${q.created_at}
+        where not exists (
+          select 1 from question
+          where id = ${q.id}::uuid
+             or (level = ${q.level}::level and domain = ${q.domain}::domain and statement = ${q.statement})
+        )
+        returning id`;
+      copiedQuestions += inserted.length;
+    }
+
+    let copiedReferences = 0;
+    for (const r of references) {
+      // Only for questions present on main under the same id (a skipped duplicate has its own).
+      const inserted = await tx`
+        insert into reference (id, question_id, title, url, source, scope, note)
+        select ${r.id}::uuid, ${r.question_id}::uuid, ${r.title}, ${r.url}, ${r.source}, ${r.scope}::scope, ${r.note}
+        where exists (select 1 from question where id = ${r.question_id}::uuid)
+        on conflict (id) do nothing
+        returning id`;
+      copiedReferences += inserted.length;
+    }
+    return { copiedQuestions, copiedReferences };
+  });
+
+  const [{ total }] = (await target`select count(*)::int as total from question`) as unknown as [{ total: number }];
+  console.log(
+    `Bank copied to main: ${copiedQuestions} new question(s), ${copiedReferences} new reference(s); ` +
+      `${questions.length} question(s) on dev, ${total} on main.`,
+  );
+} finally {
+  await Promise.all([source.end(), target.end()]);
+}
