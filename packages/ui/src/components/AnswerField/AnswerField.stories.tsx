@@ -7,7 +7,7 @@ import { AnswerField, AnswerStatus } from "./AnswerField.tsx";
 const meta = preview.meta({
   title: "Composites/AnswerField",
   component: AnswerField,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 const ANSWER = "Pour $i \\in \\{1,\\dots,n\\}$, on pose $X_i = \\mathbf 1_{\\sigma(i)=i}$. Alors $\\mathbb E[X_i] = \\frac 1n$, et par linéarité $\\mathbb E[F_n] = 1$.";

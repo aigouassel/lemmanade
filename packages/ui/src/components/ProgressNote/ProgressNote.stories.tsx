@@ -4,7 +4,7 @@ import { ProgressNote } from "./ProgressNote.tsx";
 const meta = preview.meta({
   title: "Composites/ProgressNote",
   component: ProgressNote,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 export const Grading = meta.story({

@@ -89,7 +89,8 @@
   --shadow-popover: 0 12px 32px rgb(20 16 10 / 14%);
 
   /* Layout */
-  --measure: 680px;
+  --measure: 760px;
+  --measure-narrow: 448px;
   --target-min: 44px;
   --header-height: 56px;
 

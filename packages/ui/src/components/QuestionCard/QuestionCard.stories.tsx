@@ -10,7 +10,7 @@ import { QuestionCard } from "./QuestionCard.tsx";
 const meta = preview.meta({
   title: "Composites/QuestionCard",
   component: QuestionCard,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 const statement = (

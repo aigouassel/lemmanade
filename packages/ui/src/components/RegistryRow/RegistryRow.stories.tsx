@@ -7,7 +7,7 @@ import { RegistryItem, RegistryList, RegistryRow } from "./RegistryRow.tsx";
 const meta = preview.meta({
   title: "Composites/RegistryRow",
   component: RegistryRow,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 const ready = (

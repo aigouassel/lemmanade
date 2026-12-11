@@ -9,7 +9,7 @@
 }
 
 .narrow {
-  max-width: calc(400px + 2 * var(--space-6));
+  max-width: calc(var(--measure-narrow) + 2 * var(--space-6));
 }
 
 @media (width < 544px) {

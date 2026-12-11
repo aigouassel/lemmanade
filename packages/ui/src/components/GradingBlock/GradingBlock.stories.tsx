@@ -5,7 +5,7 @@ import { GradingBlock } from "./GradingBlock.tsx";
 const meta = preview.meta({
   title: "Composites/GradingBlock",
   component: GradingBlock,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 export const Correct = meta.story({

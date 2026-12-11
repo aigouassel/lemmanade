@@ -4,7 +4,7 @@ import { ReferenceList } from "./ReferenceList.tsx";
 const meta = preview.meta({
   title: "Composites/ReferenceList",
   component: ReferenceList,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 export const Default = meta.story({

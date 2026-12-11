@@ -7,7 +7,7 @@ import { SolutionBox } from "./SolutionBox.tsx";
 const meta = preview.meta({
   title: "Composites/SolutionBox",
   component: SolutionBox,
-  decorators: [(Story) => <div style={{ maxWidth: 680 }}>{Story()}</div>],
+  decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
 export const Locked = meta.story({
