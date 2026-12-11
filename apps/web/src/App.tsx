@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BaseStyles, Label, Spinner, Text } from "@primer/react";
+import { BaseStyles, Spinner, Text } from "@primer/react";
 import { ThemeProvider } from "@primer/react/next";
 import { Navigate, Link as RouterLink, Route, Routes, useLocation } from "react-router";
 import styles from "./App.module.css";
@@ -35,8 +35,6 @@ export function App() {
   const session = authClient.useSession();
   const { pathname } = useLocation();
   const visitor = !session.isPending && !session.data;
-  // Discovery without an account: the header says where the visitor is.
-  const discoveryVisitor = visitor && pathname === "/decouverte";
   // Landing and discovery invite a visitor to sign up, next to "Se connecter".
   const offerSignUp = visitor && (pathname === "/" || pathname === "/decouverte");
 
@@ -48,7 +46,6 @@ export function App() {
             <span aria-hidden="true">🍋</span>
             <Text weight="semibold">lemmanade</Text>
           </RouterLink>
-          {discoveryVisitor && <Label variant="accent">Découverte</Label>}
           <div className={styles.actions}>
             <ThemeMenu mode={colorMode} onChange={setColorMode} />
             <UserMenu signUp={offerSignUp} />

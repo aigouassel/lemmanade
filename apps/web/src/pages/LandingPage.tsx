@@ -23,7 +23,7 @@ export function LandingPage() {
         </Text>
         <div className={styles.actions}>
           <Button as={RouterLink} to="/decouverte" size="large">
-            Essayer sans compte
+            Mode découverte
           </Button>
         </div>
       </section>

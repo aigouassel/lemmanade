@@ -96,7 +96,7 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 ## Mode découverte
 
-Sans compte, `/decouverte` (bouton « Essayer sans compte » de la landing page) propose un quiz tiré au hasard de la banque, sans Claude et sans rien enregistrer : la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
+Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) propose un quiz tiré au hasard de la banque, sans Claude et sans rien enregistrer : la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
 
 ## Correction d'une réponse
 

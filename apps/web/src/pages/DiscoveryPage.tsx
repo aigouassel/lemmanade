@@ -22,7 +22,7 @@ export function DiscoveryPage() {
 
   return (
     <article className={quizStyles.page} data-layout="wide">
-      {/* The header's "Découverte" label says where we are; the heading stays for screen readers. */}
+      {/* No visible title: the page heading stays for screen readers. */}
       <Heading as="h1" className={styles.visuallyHidden}>
         Mode découverte
       </Heading>

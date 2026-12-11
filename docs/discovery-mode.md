@@ -5,17 +5,16 @@ Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz tiré d
 
 ## Parcours
 
-1. Sur la landing page, le bouton **« Essayer sans compte »** mène à `/decouverte`. La page est aussi
+1. Sur la landing page, le bouton **« Mode découverte »** mène à `/decouverte`. La page est aussi
    ouverte aux utilisateurs connectés.
-2. **Nav bar** (visiteur sans compte) : le logo suivi d'un label « Découverte » ; à droite, le thème,
+2. **Nav bar** (visiteur sans compte) : comme sur la landing page, le logo ; à droite, le thème,
    « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
    « Se connecter » disparaît : il mène à la même page que « Créer un compte ».
 3. **Une ligne d'information**, discrète, au-dessus des questions. Pour un visiteur sans compte, elle
    rappelle que Claude ne corrige pas et que rien n'est enregistré, avec un lien « Créer un compte ».
    Pour tout le monde, elle indique que rafraîchir la page donne un nouveau quiz, avec un lien en ligne
    « tires-en un ici » qui fait la même chose sans recharger (les réponses en cours sont effacées).
-   Le titre « Mode découverte » n'est pas affiché (le label de la nav bar suffit) : il reste un `h1`
-   lu par les lecteurs d'écran.
+   Le titre « Mode découverte » n'est pas affiché : il reste un `h1` lu par les lecteurs d'écran.
 4. Trois cartes de questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents, repliables
    comme sur la page d'un quiz. Le visiteur écrit sa réponse (Markdown + LaTeX, avec aperçu), puis clique
    sur **« Voir la solution »** : solution, explication et références s'affichent dépliées.
