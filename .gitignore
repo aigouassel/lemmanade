@@ -8,3 +8,6 @@ dist/
 
 # notes personnelles du plugin Remember
 .remember/
+
+# temporary
+tmp/
