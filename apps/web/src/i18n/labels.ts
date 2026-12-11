@@ -1,4 +1,4 @@
-import { ANTHROPIC_KEY_ERRORS, type Badge, type Domain, type GenerationFailure } from "@lemmanade/shared";
+import { ANTHROPIC_KEY_ERRORS, QUIZ_ERRORS, type Badge, type Domain, type GenerationFailure } from "@lemmanade/shared";
 
 /*
  * French display labels for the stable English keys of the data contract.
@@ -42,7 +42,7 @@ export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
   internal: "Erreur inattendue pendant la génération.",
 };
 
-/** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, ANTHROPIC_KEY_ERRORS in shared). */
+/** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, the others in shared). */
 export function apiErrorMessage(code: string | undefined, status: number): string {
   switch (code) {
     case ANTHROPIC_KEY_ERRORS.invalidFormat:
@@ -51,6 +51,14 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Anthropic a refusé cette clé : vérifie qu'elle est active et complète.";
     case ANTHROPIC_KEY_ERRORS.unavailable:
       return "Impossible de vérifier la clé auprès d'Anthropic pour l'instant. Rien n'a été enregistré : réessaie dans un moment.";
+    case QUIZ_ERRORS.keyRequired:
+      return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
+    case QUIZ_ERRORS.generationInProgress:
+      return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
+    case QUIZ_ERRORS.notFound:
+      return "Ce quiz n'existe plus.";
+    case QUIZ_ERRORS.notRemovable:
+      return "Seul un quiz en échec peut être retiré.";
     case "authentication_required":
     case "invalid_token":
       return "Ta session a expiré : reconnecte-toi.";

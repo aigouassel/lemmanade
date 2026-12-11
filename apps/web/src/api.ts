@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = "GET" | "PUT" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 /**
  * Authenticated call to our API: adds the Neon Auth JWT as `Authorization: Bearer`, sends

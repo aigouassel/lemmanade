@@ -1,14 +1,16 @@
 import { AlertIcon, CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
 import { Link as RouterLink } from "react-router";
-import { type Badge, QuizSummary, score } from "@lemmanade/shared";
-import { useEffect, useState } from "react";
-import { ApiError, apiGet } from "../api.ts";
+import { type Badge, type QuizSummary, score } from "@lemmanade/shared";
+import { useState } from "react";
+import { ApiError, apiRequest } from "../api.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
+import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
 
-type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quizzes: QuizSummary[] };
+const errorMessage = (err: unknown) =>
+  err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 
 const BADGE_STYLES: Record<Badge, { icon: Icon | null; className: string | undefined }> = {
   correct: { icon: CheckIcon, className: styles.correct },
@@ -28,25 +30,35 @@ const formatDate = new Intl.DateTimeFormat("fr-FR", {
 });
 
 export function HomePage() {
-  const [state, setState] = useState<State>({ kind: "loading" });
-  const [creationRequested, setCreationRequested] = useState(false);
+  const { state, refresh, generating } = useRegistry();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
   const { state: keyState } = useAnthropicKey();
   // Generating a quiz needs the user's key: without one, invite them to add it instead.
   const missingKey = keyState.kind === "ready" && !keyState.status.present;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    apiGet("/quizzes", controller.signal)
-      // Validate the response with the shared schema: if the API drifts, it shows up here.
-      .then((data) => setState({ kind: "ok", quizzes: QuizSummary.array().parse(data) }))
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        const message =
-          err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
-        setState({ kind: "error", message });
-      });
-    return () => controller.abort();
-  }, []);
+  async function startQuiz() {
+    setStarting(true);
+    setStartError(null);
+    try {
+      await apiRequest("POST", "/quizzes");
+      // The new quiz appears as "generating"; the registry then polls until it is ready.
+      await refresh();
+    } catch (err) {
+      setStartError(errorMessage(err));
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function removeQuiz(id: string) {
+    try {
+      await apiRequest("DELETE", `/quizzes/${id}`);
+      await refresh();
+    } catch (err) {
+      setStartError(errorMessage(err));
+    }
+  }
 
   return (
     <>
@@ -73,14 +85,17 @@ export function HomePage() {
             variant="primary"
             size="large"
             leadingVisual={PlusIcon}
-            disabled={keyState.kind !== "ready"}
-            onClick={() => setCreationRequested(true)}
+            loading={starting}
+            disabled={keyState.kind !== "ready" || generating}
+            onClick={() => void startQuiz()}
           >
-            Nouveau quiz
+            {generating ? "Quiz en préparation…" : "Nouveau quiz"}
           </Button>
         )}
-        {creationRequested && (
-          <Flash className={styles.heroFlash}>La génération par Claude arrive à la prochaine étape.</Flash>
+        {startError && (
+          <Flash variant="danger" className={styles.heroFlash}>
+            {startError}
+          </Flash>
         )}
       </section>
 
@@ -93,13 +108,13 @@ export function HomePage() {
         {state.kind === "error" && (
           <Banner variant="critical" title="Impossible de charger les quiz" description={state.message} />
         )}
-        {state.kind === "ok" && <Registry quizzes={state.quizzes} />}
+        {state.kind === "ok" && <Registry quizzes={state.quizzes} onRemove={(id) => void removeQuiz(id)} />}
       </section>
     </>
   );
 }
 
-function Registry({ quizzes }: { quizzes: QuizSummary[] }) {
+function Registry({ quizzes, onRemove }: { quizzes: QuizSummary[]; onRemove: (id: string) => void }) {
   if (quizzes.length === 0) {
     return <Text className={styles.muted}>Aucun quiz pour l'instant.</Text>;
   }
@@ -118,7 +133,7 @@ function Registry({ quizzes }: { quizzes: QuizSummary[] }) {
       <ul className={styles.list}>
         {quizzes.map((q) => (
           <li key={q.id} className={styles.row}>
-            <RegistryRow quiz={q} />
+            <RegistryRow quiz={q} onRemove={onRemove} />
           </li>
         ))}
       </ul>
@@ -126,7 +141,7 @@ function Registry({ quizzes }: { quizzes: QuizSummary[] }) {
   );
 }
 
-function RegistryRow({ quiz }: { quiz: QuizSummary }) {
+function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
   const date = <Text weight="semibold">{formatDate.format(new Date(quiz.date))}</Text>;
 
   switch (quiz.status) {
@@ -142,13 +157,18 @@ function RegistryRow({ quiz }: { quiz: QuizSummary }) {
       );
     case "failed":
       return (
-        <div className={styles.rowText}>
-          {date}
-          <span className={`${styles.status} ${styles.failed}`}>
-            <AlertIcon size={16} />
-            {GENERATION_FAILURE_LABELS[quiz.failure]}
-          </span>
-        </div>
+        <>
+          <div className={styles.rowText}>
+            {date}
+            <span className={`${styles.status} ${styles.failed}`}>
+              <AlertIcon size={16} />
+              {GENERATION_FAILURE_LABELS[quiz.failure]}
+            </span>
+          </div>
+          <Button size="small" onClick={() => onRemove(quiz.id)}>
+            Retirer
+          </Button>
+        </>
       );
     case "ready":
       return (
