@@ -1,8 +1,9 @@
 import type { Domain, QuizSummary } from "@lemmanade/shared";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { claudeUsage, question, quiz, reference } from "../db/schema.ts";
+import { question, quiz, reference } from "../db/schema.ts";
 import type { UsageMeter } from "../usage/meter.ts";
+import { recordUsage } from "../usage/record.ts";
 import { pickSlots } from "./domains.ts";
 import { classifyFailure } from "./failure.ts";
 import { generateQuestions } from "./pipeline.ts";
@@ -62,7 +63,7 @@ export async function runGeneration(
     failure = e;
   }
 
-  await recordUsage(db, meter, userId, quizId);
+  await recordUsage(db, meter, { userId, quizId, purpose: "generation" });
 
   try {
     if (questions) return await saveQuestions(db, quizId, questions);
@@ -75,17 +76,6 @@ export async function runGeneration(
     .update(quiz)
     .set({ status: "failed", failure: reason })
     .where(and(eq(quiz.id, quizId), eq(quiz.status, "generating")));
-}
-
-/** Stores what the generation cost. Losing this row must not lose the quiz: errors are logged. */
-async function recordUsage(db: Db, meter: UsageMeter, userId: string, quizId: string): Promise<void> {
-  const { calls, ...totals } = meter.totals;
-  if (calls === 0) return;
-  try {
-    await db.insert(claudeUsage).values({ userId, quizId, purpose: "generation", calls, ...totals });
-  } catch (e) {
-    console.error(`[usage] could not record the usage of quiz ${quizId}:`, e);
-  }
 }
 
 /**

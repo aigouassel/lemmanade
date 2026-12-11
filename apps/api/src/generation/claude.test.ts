@@ -1,51 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { apiError, json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
 import { UsageMeter } from "../usage/meter.ts";
-import { claudeSteps, MODEL } from "./claude.ts";
+import { claudeSteps } from "./claude.ts";
 import { classifyFailure } from "./failure.ts";
 import { GenerationError, type Draft, type Slot } from "./steps.ts";
 
-/*
- * claude.ts against a fake Anthropic: a `fetch` that plays scripted responses and records
- * the requests. No network, no real key: what is tested is our use of the SDK.
- */
-
-type Scripted = { status?: number; body: unknown };
+/* claude.ts against a fake Anthropic (test/anthropic.ts): no network, no real key. */
 
 function fakeAnthropic(...responses: Scripted[]) {
-  const requests: Record<string, unknown>[] = [];
-  const fetch = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-    requests.push(JSON.parse(String(init?.body)));
-    const next = responses.shift();
-    if (!next) throw new Error("No scripted response left");
-    return new Response(JSON.stringify(next.body), {
-      status: next.status ?? 200,
-      headers: { "content-type": "application/json" },
-    });
-  });
+  const { fetch, requests } = scriptedFetch(...responses);
   const meter = new UsageMeter();
-  const steps = claudeSteps("sk-ant-test", meter, { fetch: fetch as unknown as typeof globalThis.fetch, maxRetries: 0 });
+  const steps = claudeSteps("sk-ant-test", meter, { fetch, maxRetries: 0 });
   return { steps, requests, meter };
 }
-
-const message = (content: unknown[], stop_reason = "end_turn"): Scripted => ({
-  body: {
-    id: "msg_test",
-    type: "message",
-    role: "assistant",
-    model: MODEL,
-    content,
-    stop_reason,
-    stop_sequence: null,
-    usage: { input_tokens: 100, output_tokens: 1_000, server_tool_use: null },
-  },
-});
-
-const json = (value: unknown) => message([{ type: "text", text: JSON.stringify(value) }]);
-
-const apiError = (status: number, type: string, message: string = type): Scripted => ({
-  status,
-  body: { type: "error", error: { type, message } },
-});
 
 const SLOT: Slot = { domain: "series", level: "L1-L2" };
 const DRAFT: Draft = {

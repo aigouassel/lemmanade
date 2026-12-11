@@ -9,6 +9,8 @@ import type { VerifyAnthropicKey } from "./byok/verify-anthropic-key.ts";
 import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
 import { createGeneratingQuiz, runGeneration } from "./generation/runner.ts";
+import type { Grader } from "./grading/grader.ts";
+import { runGrading, startGrading } from "./grading/runner.ts";
 import type { GenerationSteps } from "./generation/steps.ts";
 import { UsageMeter } from "./usage/meter.ts";
 import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
@@ -28,6 +30,8 @@ export type AppDeps = {
   verifyAnthropicKey: VerifyAnthropicKey;
   /** Claude, with the user's own key, reporting each call's consumption to `meter`. */
   createSteps: (apiKey: string, meter: UsageMeter) => GenerationSteps;
+  /** The same, for grading answers. */
+  createGrader: (apiKey: string, meter: UsageMeter) => Grader;
   /** Starts a task the response does not wait for (a generation takes minutes). */
   runInBackground: (task: () => Promise<void>) => void;
 };
@@ -103,6 +107,36 @@ export function createApp(deps: AppDeps) {
       return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
     },
   );
+
+  const gradingRefusals = {
+    answer_required: [QUIZ_ERRORS.answerRequired, 409],
+    already_graded: [QUIZ_ERRORS.alreadyGraded, 409],
+    grading_in_progress: [QUIZ_ERRORS.gradingInProgress, 409],
+  } as const;
+
+  // Asks Claude to grade a saved answer, in the background: answers at once with the quiz,
+  // the answer marked as being graded. The page polls until the correction lands.
+  app.post("/quizzes/:id/answers/:position/grading", authenticated, async (c) => {
+    const { userId } = c.get("identity");
+    const id = QuizId.safeParse(c.req.param("id"));
+    const position = Number(c.req.param("position"));
+    if (!id.success || !Number.isInteger(position)) return refuse(c, "not_found");
+
+    const apiKey = await loadAnthropicKey(deps.db, deps.keyring, userId);
+    if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
+
+    const job = await startGrading(deps.db, userId, id.data, position);
+    if (typeof job === "string") {
+      if (job === "not_found" || job === "not_ready") return refuse(c, job);
+      const [error, status] = gradingRefusals[job];
+      return c.json({ error }, status);
+    }
+    const meter = new UsageMeter();
+    deps.runInBackground(() => runGrading(deps.db, deps.createGrader(apiKey, meter), meter, job));
+
+    const detail = await getQuizDetail(deps.db, userId, id.data);
+    return typeof detail === "string" ? refuse(c, detail) : c.json(detail, 202);
+  });
 
   // Removes a failed quiz from the registry. A quiz with questions keeps its history.
   app.delete("/quizzes/:id", authenticated, async (c) => {

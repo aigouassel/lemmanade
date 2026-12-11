@@ -28,7 +28,7 @@ export const MODEL = "claude-opus-5-5";
  * sets its depth. The server-side fallback re-runs a request on another model if Opus
  * declines it for safety reasons, instead of failing the quiz.
  */
-const COMMON = {
+export const COMMON = {
   model: MODEL,
   max_tokens: 16_000,
   betas: ["server-side-fallback-2026-07-01"],
@@ -78,7 +78,7 @@ const REFERENCE_TOOLS: BetaToolUnion[] = [
 const MAX_REFERENCE_TURNS = 6;
 
 /** Claude declined (safety): the quiz fails with a clear reason rather than a parse error. */
-function assertNotRefused(message: BetaMessage): void {
+export function assertNotRefused(message: BetaMessage): void {
   if (message.stop_reason === "refusal") throw new GenerationError("refused");
 }
 

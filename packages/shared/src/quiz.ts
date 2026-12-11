@@ -152,11 +152,20 @@ export const Grading = z.object({
 });
 export type Grading = z.infer<typeof Grading>;
 
+/** A correction under way (Claude is grading in the background), or one that failed. */
+export const GRADING_STATUSES = ["grading", "failed"] as const;
+export const GradingStatus = z.enum(GRADING_STATUSES);
+export type GradingStatus = z.infer<typeof GradingStatus>;
+
 export const Answer = z.object({
   content: z.string(),
   updatedAt: z.iso.datetime({ offset: true }),
   /** `null` until graded, and again as soon as the answer changes. */
   grading: Grading.nullable(),
+  /** `null` when no correction is running or has failed for this version of the answer. */
+  gradingStatus: GradingStatus.nullable(),
+  /** Why the last correction failed (same reasons as a generation); set only when `failed`. */
+  gradingFailure: GenerationFailure.nullable(),
 });
 export type Answer = z.infer<typeof Answer>;
 
@@ -205,6 +214,12 @@ export const QUIZ_ERRORS = {
   notReady: "quiz_not_ready",
   /** 400: a blank answer, or one longer than 20,000 characters. */
   invalidAnswer: "invalid_answer",
+  /** 409: nothing to grade, the answer has not been saved. */
+  answerRequired: "answer_required",
+  /** 409: this version of the answer is already graded; change it to have it graded again. */
+  alreadyGraded: "answer_already_graded",
+  /** 409: a correction of this answer is already running. */
+  gradingInProgress: "grading_in_progress",
 } as const;
 
 const WEIGHTS: Record<Badge, number> = {

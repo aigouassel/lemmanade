@@ -1,4 +1,4 @@
-import { DOMAINS, GENERATION_FAILURES, GRADES, LEVELS, QUIZ_STATUSES, SCOPES } from "@lemmanade/shared";
+import { DOMAINS, GENERATION_FAILURES, GRADES, GRADING_STATUSES, LEVELS, QUIZ_STATUSES, SCOPES } from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -30,7 +30,8 @@ export const scopeEnum = pgEnum("scope", SCOPES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
 /** What a batch of Claude calls was for. Grading will join "generation". */
-export const usagePurposeEnum = pgEnum("usage_purpose", ["generation"]);
+export const gradingStatusEnum = pgEnum("grading_status", GRADING_STATUSES);
+export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading"]);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -125,6 +126,10 @@ export const answer = pgTable(
     verdict: text("verdict"),
     feedback: text("feedback"),
     gradedAt: timestamp("graded_at", { withTimezone: true }),
+    // A correction running in the background, or failed; the result only lands if `content`
+    // is still the text that was sent for grading.
+    gradingStatus: gradingStatusEnum("grading_status"),
+    gradingFailure: generationFailureEnum("grading_failure"),
     updatedAt: timestampNow("updated_at"),
   },
   (t) => [
@@ -137,6 +142,9 @@ export const answer = pgTable(
       sql`(${t.grade} is null and ${t.verdict} is null and ${t.feedback} is null and ${t.gradedAt} is null)
        or (${t.grade} is not null and ${t.verdict} is not null and ${t.feedback} is not null and ${t.gradedAt} is not null)`,
     ),
+    check("answer_grading_failure_check", sql`(${t.gradingStatus} is not distinct from 'failed') = (${t.gradingFailure} is not null)`),
+    // A graded answer has nothing running or failed: one correction per version of the answer.
+    check("answer_graded_or_grading_check", sql`${t.grade} is null or ${t.gradingStatus} is null`),
   ],
 );
 

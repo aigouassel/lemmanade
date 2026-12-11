@@ -3,6 +3,7 @@ import { createApp, type AppDeps } from "../src/app.ts";
 import { createKeyring } from "../src/byok/keyring.ts";
 import type { Db } from "../src/db/client.ts";
 import type { GenerationSteps } from "../src/generation/steps.ts";
+import type { Grader } from "../src/grading/grader.ts";
 import type { createTestIssuer } from "./jwt.ts";
 
 /** A throwaway master key: tests never touch the real BYOK_MASTER_KEYS. */
@@ -18,6 +19,11 @@ export function fakeSteps(overrides: Partial<GenerationSteps> = {}): GenerationS
     ],
     ...overrides,
   };
+}
+
+/** A grader that answers at once, without Claude. */
+export function fakeGrader(grade: Grader["grade"] = async () => ({ grade: "partial", verdict: "Verdict", feedback: "Feedback" })): Grader {
+  return { grade };
 }
 
 /**
@@ -51,6 +57,7 @@ export function createTestApp(
     keyring: testKeyring,
     verifyAnthropicKey: async () => "valid",
     createSteps: () => fakeSteps(),
+    createGrader: () => fakeGrader(),
     runInBackground: (task) => void task(),
     ...overrides,
   });

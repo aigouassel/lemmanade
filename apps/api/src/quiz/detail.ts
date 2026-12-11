@@ -62,6 +62,8 @@ export async function getQuizDetail(db: Db, userId: string, quizId: string): Pro
             a.grade && a.verdict !== null && a.feedback !== null && a.gradedAt
               ? { grade: a.grade, verdict: a.verdict, feedback: a.feedback, gradedAt: a.gradedAt.toISOString() }
               : null,
+          gradingStatus: a.gradingStatus,
+          gradingFailure: a.gradingFailure,
         },
         // The rule "no solution before an answer" lives here, on the server.
         reveal: a ? { solution: q.solution, explanation: q.explanation, references: own } : null,
@@ -72,7 +74,8 @@ export async function getQuizDetail(db: Db, userId: string, quizId: string): Pro
 
 /**
  * Saves the user's answer to a question. A changed answer loses its grading (it graded
- * another text); saving the same text again keeps it, and keeps `updated_at`.
+ * another text), and any correction running or failed on the old text; saving the same text
+ * again keeps all of it, and keeps `updated_at`.
  */
 export async function saveAnswer(
   db: Db,
@@ -104,6 +107,8 @@ export async function saveAnswer(
         verdict: sql`case when ${unchanged} then ${answer.verdict} end`,
         feedback: sql`case when ${unchanged} then ${answer.feedback} end`,
         gradedAt: sql`case when ${unchanged} then ${answer.gradedAt} end`,
+        gradingStatus: sql`case when ${unchanged} then ${answer.gradingStatus} end`,
+        gradingFailure: sql`case when ${unchanged} then ${answer.gradingFailure} end`,
         updatedAt: sql`case when ${unchanged} then ${answer.updatedAt} else now() end`,
       },
     });
