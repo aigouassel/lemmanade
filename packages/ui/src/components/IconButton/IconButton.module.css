@@ -1,0 +1,27 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.button:hover {
+  background: var(--color-sunk);
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

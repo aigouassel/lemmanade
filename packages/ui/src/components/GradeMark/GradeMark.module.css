@@ -1,0 +1,62 @@
+.mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-grade);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.md {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+
+.sm {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+.correct {
+  --grade-fg: var(--grade-ok-fg);
+  --grade-bg: var(--grade-ok-bg);
+}
+
+.partial {
+  --grade-fg: var(--grade-part-fg);
+  --grade-bg: var(--grade-part-bg);
+}
+
+.incorrect {
+  --grade-fg: var(--grade-ko-fg);
+  --grade-bg: var(--grade-ko-bg);
+}
+
+.ungraded {
+  --grade-fg: var(--grade-none-fg);
+  --grade-bg: var(--grade-none-bg);
+}
+
+.mark:not(.empty) {
+  background: var(--grade-bg);
+  color: var(--grade-fg);
+}
+
+.mark.empty {
+  border: 1.5px dashed var(--color-border-strong);
+}
+
+.labelled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--grade-fg, var(--color-text-muted));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}

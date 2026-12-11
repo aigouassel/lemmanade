@@ -1,0 +1,43 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.neutral {
+  border-color: var(--color-border);
+  background: var(--color-sunk);
+  color: var(--color-text-muted);
+}
+
+.analysis {
+  background: var(--dom-analysis-bg);
+  color: var(--dom-analysis-fg);
+}
+
+.algebra {
+  background: var(--dom-algebra-bg);
+  color: var(--dom-algebra-fg);
+}
+
+.arithmetic {
+  background: var(--dom-arithmetic-bg);
+  color: var(--dom-arithmetic-fg);
+}
+
+.geometry {
+  background: var(--dom-geometry-bg);
+  color: var(--dom-geometry-fg);
+}
+
+.probability {
+  background: var(--dom-probability-bg);
+  color: var(--dom-probability-fg);
+}

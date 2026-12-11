@@ -11,3 +11,6 @@ dist/
 
 # temporary
 tmp/
+
+# Storybook build output
+storybook-static/

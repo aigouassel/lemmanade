@@ -1,0 +1,40 @@
+.banner {
+  display: flex;
+  gap: 10px;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  padding-top: 1px;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.warning {
+  background: var(--color-warn-bg);
+  color: var(--color-warn-fg);
+}
+
+.critical {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+
+.info {
+  background: var(--color-sunk);
+  color: var(--color-text);
+}
+
+/* Actions inside a banner take its colour: they read as part of the sentence. */
+.banner a,
+.banner button {
+  color: inherit;
+}

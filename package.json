@@ -10,6 +10,8 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
+    "storybook": "pnpm --filter @lemmanade/ui storybook",
+    "build-storybook": "pnpm --filter @lemmanade/ui build-storybook",
     "test": "vitest run",
     "test:watch": "vitest"
   },

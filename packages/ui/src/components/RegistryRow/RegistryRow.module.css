@@ -1,0 +1,105 @@
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.link {
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+/* The hover tint bleeds past the column's edge rather than shifting the text. */
+.link:hover {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-grade);
+  background: var(--color-sunk);
+}
+
+.failedRow {
+  gap: 6px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.date {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.figures {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  font-weight: 600;
+}
+
+.cost {
+  color: var(--color-text-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.grades {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.pending,
+.failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pending {
+  color: var(--color-text-muted);
+}
+
+.failed {
+  color: var(--color-danger-fg);
+  font-weight: 500;
+}
+
+.reason {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}

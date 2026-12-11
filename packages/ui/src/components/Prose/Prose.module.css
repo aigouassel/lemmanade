@@ -1,0 +1,75 @@
+.prose {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 0.75em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.25em;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-sm);
+  background: var(--color-sunk);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.ink {
+  color: var(--color-ink);
+}
+
+.verdict {
+  color: var(--color-pen);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+/*
+ * Formulas: the app renders them with KaTeX. KaTeX sets 1.21em by default, a size meant for
+ * Computer Modern next to a smaller text face; next to Source Serif 4, 1.04em lines up the
+ * x-heights. Display formulas get 19 px, centred. (Only a size: the DS does not load KaTeX.)
+ */
+.prose :global(.katex) {
+  font-size: 1.04em;
+}
+
+.prose :global(.katex-display) {
+  margin: 0.9em 0;
+}
+
+.prose :global(.katex-display > .katex) {
+  font-size: 19px;
+}

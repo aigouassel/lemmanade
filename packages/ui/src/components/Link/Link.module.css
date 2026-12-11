@@ -1,0 +1,38 @@
+.link {
+  display: inline;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.default {
+  color: var(--color-text);
+}
+
+.inherit {
+  color: inherit;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.asButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+}
+
+.arrow {
+  display: inline;
+  margin-left: 2px;
+  vertical-align: -2px;
+}

@@ -1,0 +1,159 @@
+/*
+ * Design tokens, "Carnet" direction.
+ *
+ * Every component reads these variables and nothing else: a colour or a size never appears
+ * as a literal in a CSS Module. The dark theme redefines the same names under
+ * [data-theme="dark"], set on <html> by the app (or by Storybook's theme toolbar).
+ *
+ * Contrast: every text/background pair below passes WCAG AA on --color-bg and --color-surface.
+ * Red belongs to "incorrect" and to the correction pen: no domain is red.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Typefaces: serif for what is read, sans for what is handled, mono for what is typed. */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Surfaces */
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-sunk: #f2efe8;
+  --color-border: #e4dfd4;
+  --color-border-strong: #cfc8ba;
+
+  /* Text */
+  --color-text: #26231f;
+  --color-text-muted: #655f56;
+
+  /* The two school inks */
+  --color-ink: #1d4db3; /* the student's answer, blue ink */
+  --color-pen: #b8321f; /* the correction's verdict, red pen */
+
+  /* Primary action: the colour of the text, never a hue */
+  --color-action: #26231f;
+  --color-action-hover: #3a362f;
+  --color-on-action: #faf8f4;
+
+  --color-focus: #3d6fe0;
+
+  /* Banners */
+  --color-warn-bg: #f7ead3;
+  --color-warn-fg: #6e4100;
+  --color-danger-bg: #f8e1dc;
+  --color-danger-fg: #b3261e;
+
+  /* Grades */
+  --grade-ok-fg: #2e7438;
+  --grade-ok-bg: #e4f0e1;
+  --grade-part-fg: #8c5300;
+  --grade-part-bg: #f7ead3;
+  --grade-ko-fg: #b3261e;
+  --grade-ko-bg: #f8e1dc;
+  --grade-none-fg: #5f5a52;
+  --grade-none-bg: #ece8e0;
+
+  /* Domain tones, one per branch of mathematics */
+  --dom-analysis-fg: #1f4e99;
+  --dom-analysis-bg: #e3ecfa;
+  --dom-algebra-fg: #5a3a9c;
+  --dom-algebra-bg: #eee7fa;
+  --dom-arithmetic-fg: #9a2d5f;
+  --dom-arithmetic-bg: #fae5ee;
+  --dom-geometry-fg: #256a41;
+  --dom-geometry-bg: #e1f0e6;
+  --dom-probability-fg: #964810;
+  --dom-probability-bg: #fbeadb;
+
+  /* Charts */
+  --chart-generation: #3f5e99;
+  --chart-correction: #b58410;
+
+  /* Spacing, 4 px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Shapes */
+  --radius-sm: 4px;
+  --radius-grade: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-popover: 0 12px 32px rgb(20 16 10 / 14%);
+
+  /* Layout */
+  --measure: 680px;
+  --target-min: 44px;
+  --header-height: 56px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration: 200ms;
+  --ease: ease-out;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #1b1a18;
+  --color-surface: #232220;
+  --color-sunk: #161513;
+  --color-border: #34322e;
+  --color-border-strong: #4a4741;
+
+  --color-text: #eae6dd;
+  --color-text-muted: #a8a296;
+
+  --color-ink: #8fb3ff;
+  --color-pen: #f08b76;
+
+  --color-action: #eae6dd;
+  --color-action-hover: #d6d1c6;
+  --color-on-action: #1b1a18;
+
+  --color-focus: #3d6fe0;
+
+  --color-warn-bg: #3a2c17;
+  --color-warn-fg: #f2c688;
+  --color-danger-bg: #3e201c;
+  --color-danger-fg: #f28b7d;
+
+  --grade-ok-fg: #8bd198;
+  --grade-ok-bg: #1f3123;
+  --grade-part-fg: #edb15c;
+  --grade-part-bg: #3a2c17;
+  --grade-ko-fg: #f28b7d;
+  --grade-ko-bg: #3e201c;
+  --grade-none-fg: #b5afa3;
+  --grade-none-bg: #2c2a27;
+
+  --dom-analysis-fg: #a3c1f4;
+  --dom-analysis-bg: #1d2a3f;
+  --dom-algebra-fg: #c6b2f2;
+  --dom-algebra-bg: #2a2340;
+  --dom-arithmetic-fg: #f2a9ca;
+  --dom-arithmetic-bg: #38212d;
+  --dom-geometry-fg: #93d5ab;
+  --dom-geometry-bg: #1c3226;
+  --dom-probability-fg: #f3b57e;
+  --dom-probability-bg: #382819;
+
+  --chart-generation: #6f94dc;
+  --chart-correction: #b48720;
+
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration: 0ms;
+  }
+}

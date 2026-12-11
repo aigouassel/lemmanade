@@ -1,0 +1,134 @@
+import type { ReactNode } from "react";
+import preview from "../../.storybook/preview.tsx";
+import { TokenValue } from "./TokenValue.tsx";
+
+const meta = preview.meta({ title: "Fondations/Couleurs", tags: ["!autodocs"] });
+
+type Token = { name: string; role: string };
+
+function Swatches({ tokens }: { tokens: Token[] }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
+      {tokens.map((token) => (
+        <div key={token.name} style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <span
+            style={{
+              width: 44,
+              height: 44,
+              flex: "none",
+              borderRadius: 8,
+              border: "1px solid var(--color-border)",
+              background: `var(${token.name})`,
+            }}
+          />
+          <span style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 13 }}>
+            <strong style={{ fontWeight: 600 }}>{token.role}</strong>
+            <code style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>{token.name}</code>
+            <TokenValue name={token.name} />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Pairs({ pairs }: { pairs: Array<{ prefix: string; label: string }> }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+      {pairs.map(({ prefix, label }) => (
+        <div
+          key={prefix}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 4,
+            padding: "10px 12px",
+            borderRadius: 6,
+            background: `var(${prefix}-bg)`,
+            color: `var(${prefix}-fg)`,
+            minWidth: 170,
+          }}
+        >
+          <strong style={{ fontSize: 14 }}>{label}</strong>
+          <code style={{ fontFamily: "var(--font-mono)", fontSize: 11 }}>{prefix}-fg / -bg</code>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
+      <h2 style={{ margin: 0, fontFamily: "var(--font-serif)", fontSize: 19 }}>{title}</h2>
+      {note && <p style={{ margin: 0, fontSize: 13, color: "var(--color-text-muted)" }}>{note}</p>}
+      {children}
+    </section>
+  );
+}
+
+export const Palette = meta.story({
+  name: "Palette",
+  render: () => (
+    <div>
+      <Section title="Surfaces et texte" note="Un papier chaud en clair, un sombre doux (pas de noir pur) en sombre.">
+        <Swatches
+          tokens={[
+            { name: "--color-bg", role: "Fond de page" },
+            { name: "--color-surface", role: "Cartes, menus, champs" },
+            { name: "--color-sunk", role: "Saisie, encadrés, squelettes" },
+            { name: "--color-border", role: "Filets" },
+            { name: "--color-border-strong", role: "Bords de champs" },
+            { name: "--color-text", role: "Texte courant" },
+            { name: "--color-text-muted", role: "Métadonnées, aides" },
+          ]}
+        />
+      </Section>
+      <Section title="Les deux encres" note="La réponse de l’élève à l’encre bleue ; le verdict au stylo rouge.">
+        <Swatches
+          tokens={[
+            { name: "--color-ink", role: "Encre bleue" },
+            { name: "--color-pen", role: "Stylo rouge" },
+            { name: "--color-action", role: "Bouton principal" },
+            { name: "--color-focus", role: "Anneau de focus" },
+          ]}
+        />
+      </Section>
+      <Section title="Notes" note="Toujours accompagnées d’un symbole : la couleur seule ne porte jamais le sens.">
+        <Pairs
+          pairs={[
+            { prefix: "--grade-ok", label: "✓ Juste" },
+            { prefix: "--grade-part", label: "≈ Partiel" },
+            { prefix: "--grade-ko", label: "✗ Faux" },
+            { prefix: "--grade-none", label: "? Non corrigée" },
+          ]}
+        />
+      </Section>
+      <Section title="Domaines" note="Une teinte par branche des mathématiques. Jamais de rouge : le rouge veut dire « faux ».">
+        <Pairs
+          pairs={[
+            { prefix: "--dom-analysis", label: "Analyse" },
+            { prefix: "--dom-algebra", label: "Algèbre" },
+            { prefix: "--dom-arithmetic", label: "Arithmétique, combinatoire" },
+            { prefix: "--dom-geometry", label: "Géométrie, topologie" },
+            { prefix: "--dom-probability", label: "Probabilités" },
+          ]}
+        />
+      </Section>
+      <Section title="Bandeaux et graphiques">
+        <Pairs
+          pairs={[
+            { prefix: "--color-warn", label: "Avertissement" },
+            { prefix: "--color-danger", label: "Erreur" },
+          ]}
+        />
+        <Swatches
+          tokens={[
+            { name: "--chart-generation", role: "Graphique : génération" },
+            { name: "--chart-correction", role: "Graphique : correction" },
+          ]}
+        />
+      </Section>
+    </div>
+  ),
+});

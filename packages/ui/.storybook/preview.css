@@ -1,0 +1,4 @@
+/* Docs pages: render the stories on the theme's paper, like the app. */
+.docs-story {
+  background-color: var(--color-bg);
+}

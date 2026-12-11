@@ -1,0 +1,12 @@
+/*
+ * Self-hosted fonts (Fontsource): no request to Google, works offline and in Storybook.
+ * Source Serif 4 is variable with an optical-size axis: the browser picks the right
+ * design for 13 px metadata as for a 34 px headline (font-optical-sizing: auto).
+ */
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
