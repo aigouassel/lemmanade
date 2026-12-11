@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { neonAuthVerifier } from "./auth.ts";
@@ -9,6 +11,7 @@ import { claudeSteps } from "./generation/claude.ts";
 import { markInterruptedGenerations } from "./generation/runner.ts";
 import { claudeGrader } from "./grading/grader.ts";
 import { markInterruptedGradings } from "./grading/runner.ts";
+import { withWebApp } from "./web/serve-web.ts";
 
 // Generations and corrections run inside this process: those of a previous process will never finish.
 const interrupted = await markInterruptedGenerations(db);
@@ -30,8 +33,18 @@ const app = createApp({
   },
 });
 
-const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
-  console.log(`lemmanade api → http://localhost:${info.port}/api`);
+// Production: the same service also serves the built web app (one origin, no CORS).
+let fetchHandler = app.fetch;
+if (env.WEB_DIST_DIR) {
+  const webRoot = resolve(env.WEB_DIST_DIR);
+  if (!existsSync(resolve(webRoot, "index.html"))) {
+    throw new Error(`WEB_DIST_DIR: no index.html in ${webRoot}. Build the web app first.`);
+  }
+  fetchHandler = withWebApp(app, webRoot).fetch;
+}
+
+const server = serve({ fetch: fetchHandler, port: env.PORT }, (info) => {
+  console.log(`lemmanade → http://localhost:${info.port}${env.WEB_DIST_DIR ? "" : "/api"}`);
 });
 
 // Close the Postgres pool cleanly (useful with `tsx watch`, which restarts often).

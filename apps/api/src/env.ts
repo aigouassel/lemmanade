@@ -11,6 +11,11 @@ const Env = z.object({
    */
   BYOK_MASTER_KEYS: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(8787),
+  /**
+   * Built web app (apps/web/dist) served next to the API, in production only. Unset in dev,
+   * where Vite serves the web app and proxies /api.
+   */
+  WEB_DIST_DIR: z.string().min(1).optional(),
 });
 
 export const env = Env.parse(process.env);
