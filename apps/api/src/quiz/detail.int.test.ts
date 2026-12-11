@@ -1,0 +1,185 @@
+import { QUIZ_ERRORS } from "@lemmanade/shared";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestApp } from "../../test/app.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createTestIssuer } from "../../test/jwt.ts";
+import { sqlClient, type Db } from "../db/client.ts";
+import { answer, question, quiz, reference, userProfile } from "../db/schema.ts";
+
+/*
+ * The quiz page routes against the real database (Neon dev branch), with the test account.
+ * Each test runs in a rolled-back transaction.
+ */
+
+let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
+let testUserId: string;
+
+beforeAll(async () => {
+  issuer = await createTestIssuer();
+  testUserId = await testAccountId();
+});
+
+afterAll(async () => {
+  await sqlClient.end();
+});
+
+async function resetTestAccount(tx: Db) {
+  await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
+  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+}
+
+/** A ready quiz whose solutions are recognisable, with one reference on Q1. */
+async function quizWithSecrets(tx: Db, answers: Parameters<typeof createQuiz>[3] = [null, null, null]) {
+  const id = await createQuiz(tx, testUserId, "2026-12-11", answers);
+  for (const position of [1, 2, 3]) {
+    await tx
+      .update(question)
+      .set({ solution: `SECRET-SOLUTION-${position}`, explanation: `SECRET-PROOF-${position}` })
+      .where(and(eq(question.quizId, id), eq(question.position, position)));
+  }
+  await tx.insert(reference).values({
+    quizId: id,
+    position: 1,
+    title: "SECRET-REFERENCE",
+    url: "https://fr.wikipedia.org/wiki/Lemme",
+    source: "Wikipédia",
+    scope: "question",
+  });
+  return id;
+}
+
+async function call(tx: Db, method: string, path: string, body?: unknown) {
+  const app = createTestApp(tx, issuer);
+  const token = await issuer.sign(testUserId, { email: TEST_EMAIL });
+  return app.request(`/api${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  });
+}
+
+describe("GET /api/quizzes/:id", () => {
+  it("serves the questions but withholds every solution until it is answered", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx);
+
+      const res = await call(tx, "GET", `/quizzes/${id}`);
+
+      expect(res.status).toBe(200);
+      const raw = await res.text();
+      // Not hidden by the page: absent from what the browser receives.
+      expect(raw).not.toContain("SECRET");
+      const detail = JSON.parse(raw);
+      expect(detail.questions.map((q: { statement: string }) => q.statement)).toEqual([
+        "Statement 1",
+        "Statement 2",
+        "Statement 3",
+      ]);
+      expect(detail.questions.every((q: { reveal: unknown }) => q.reveal === null)).toBe(true);
+    });
+  });
+
+  it("reveals the solution, explanation and references of an answered question only", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx, [{ content: "My answer", grade: "correct" }, null, null]);
+
+      const detail = await (await call(tx, "GET", `/quizzes/${id}`)).json();
+
+      expect(detail.questions[0]).toMatchObject({
+        answer: { content: "My answer", grading: { grade: "correct", verdict: "v", feedback: "f" } },
+        reveal: {
+          solution: "SECRET-SOLUTION-1",
+          explanation: "SECRET-PROOF-1",
+          references: [{ title: "SECRET-REFERENCE", scope: "question" }],
+        },
+      });
+      expect(detail.questions[1]).toMatchObject({ answer: null, reveal: null });
+    });
+  });
+
+  it("answers 409 for a quiz without questions, 404 for another user's or a malformed id", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const [generating] = await tx
+        .insert(quiz)
+        .values({ userId: testUserId, date: "2026-12-11", status: "generating" })
+        .returning({ id: quiz.id });
+      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      await tx.insert(userProfile).values({ id: other });
+      const theirs = await createQuiz(tx, other, "2026-12-11", [null, null, null]);
+
+      const notReady = await call(tx, "GET", `/quizzes/${generating!.id}`);
+      expect(notReady.status).toBe(409);
+      expect(await notReady.json()).toEqual({ error: QUIZ_ERRORS.notReady });
+      expect((await call(tx, "GET", `/quizzes/${theirs}`)).status).toBe(404);
+      expect((await call(tx, "GET", "/quizzes/nope")).status).toBe(404);
+    });
+  });
+});
+
+describe("PUT /api/quizzes/:id/answers/:position", () => {
+  it("saves a trimmed answer and answers with the quiz, now revealing that solution", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx);
+
+      const res = await call(tx, "PUT", `/quizzes/${id}/answers/2`, { content: "  $x = 1$  " });
+
+      expect(res.status).toBe(200);
+      const detail = await res.json();
+      expect(detail.questions[1]).toMatchObject({
+        answer: { content: "$x = 1$", grading: null },
+        reveal: { solution: "SECRET-SOLUTION-2" },
+      });
+      expect(detail.questions[0].reveal).toBeNull();
+    });
+  });
+
+  it("drops the grading when the answer changes, keeps it when the same text is saved again", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx, [{ content: "Graded", grade: "partial" }, null, null]);
+      const [before] = await tx.select().from(answer).where(eq(answer.quizId, id));
+
+      const same = await (await call(tx, "PUT", `/quizzes/${id}/answers/1`, { content: "Graded" })).json();
+      expect(same.questions[0].answer).toMatchObject({
+        grading: { grade: "partial" },
+        updatedAt: before!.updatedAt.toISOString(),
+      });
+
+      const changed = await (await call(tx, "PUT", `/quizzes/${id}/answers/1`, { content: "Better" })).json();
+      expect(changed.questions[0].answer).toMatchObject({ content: "Better", grading: null });
+    });
+  });
+
+  it("refuses a blank or oversized answer", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx);
+
+      for (const content of ["   ", "x".repeat(20_001)]) {
+        const res = await call(tx, "PUT", `/quizzes/${id}/answers/1`, { content });
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: QUIZ_ERRORS.invalidAnswer });
+      }
+      expect(await tx.select().from(answer).where(eq(answer.quizId, id))).toHaveLength(0);
+    });
+  });
+
+  it("answers 404 for a question that doesn't exist or another user's quiz", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await quizWithSecrets(tx);
+      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      await tx.insert(userProfile).values({ id: other });
+      const theirs = await createQuiz(tx, other, "2026-12-11", [null, null, null]);
+
+      expect((await call(tx, "PUT", `/quizzes/${id}/answers/4`, { content: "x" })).status).toBe(404);
+      expect((await call(tx, "PUT", `/quizzes/${theirs}/answers/1`, { content: "x" })).status).toBe(404);
+      expect(await tx.select().from(answer).where(eq(answer.quizId, theirs))).toHaveLength(0);
+    });
+  });
+});

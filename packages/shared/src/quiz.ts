@@ -139,6 +139,58 @@ export const QuizSummary = z.discriminatedUnion("status", [
 ]);
 export type QuizSummary = z.infer<typeof QuizSummary>;
 
+/** Body of `PUT /api/quizzes/:id/answers/:position`: plain text with LaTeX, never blank. */
+export const AnswerInput = z.object({ content: z.string().trim().min(1).max(20_000) });
+export type AnswerInput = z.infer<typeof AnswerInput>;
+
+/** Claude's correction of an answer. */
+export const Grading = z.object({
+  grade: Grade,
+  verdict: z.string(),
+  feedback: z.string(),
+  gradedAt: z.iso.datetime({ offset: true }),
+});
+export type Grading = z.infer<typeof Grading>;
+
+export const Answer = z.object({
+  content: z.string(),
+  updatedAt: z.iso.datetime({ offset: true }),
+  /** `null` until graded, and again as soon as the answer changes. */
+  grading: Grading.nullable(),
+});
+export type Answer = z.infer<typeof Answer>;
+
+/** What the reference solution unlocks once the user has answered. */
+export const Reveal = z.object({
+  solution: z.string(),
+  explanation: z.string(),
+  references: z.array(Reference),
+});
+export type Reveal = z.infer<typeof Reveal>;
+
+export const QuestionDetail = z.object({
+  position: z.number().int().min(1).max(3),
+  domain: Domain,
+  level: Level,
+  statement: z.string(),
+  answer: Answer.nullable(),
+  /**
+   * `null` until an answer is saved for this question. Withheld by the API itself, not just
+   * hidden by the page: the solution never reaches the browser before the user has answered.
+   */
+  reveal: Reveal.nullable(),
+});
+export type QuestionDetail = z.infer<typeof QuestionDetail>;
+
+/** Response of `GET /api/quizzes/:id`: a ready quiz, for its page. */
+export const QuizDetail = z.object({
+  id: QuizId,
+  date: z.iso.date(),
+  usage: QuizUsage.nullable(),
+  questions: z.array(QuestionDetail).length(3),
+});
+export type QuizDetail = z.infer<typeof QuizDetail>;
+
 /** Error codes of the quiz routes, in `{ error }` bodies. */
 export const QUIZ_ERRORS = {
   /** 409: no Anthropic key saved, and generating a quiz needs one. */
@@ -149,6 +201,10 @@ export const QUIZ_ERRORS = {
   notFound: "quiz_not_found",
   /** 409: only a failed quiz can be removed; a quiz with questions keeps its history. */
   notRemovable: "quiz_not_removable",
+  /** 409: the quiz has no questions yet (generating) or never will (failed). */
+  notReady: "quiz_not_ready",
+  /** 400: a blank answer, or one longer than 20,000 characters. */
+  invalidAnswer: "invalid_answer",
 } as const;
 
 const WEIGHTS: Record<Badge, number> = {

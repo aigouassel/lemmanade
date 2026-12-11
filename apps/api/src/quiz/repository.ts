@@ -10,15 +10,12 @@ function badge(a: { content: string | null; grade: Badge | null }): Badge {
 }
 
 /**
- * A user's registry, newest first.
- * One query (quiz ⟕ question ⟕ answer), then grouped in memory: up to 3 rows per quiz, and
- * the SQL order is already the display order. A quiz still generating, or failed, has no
- * question yet: the outer join keeps it, with a single row of NULL question columns.
+ * Claude usage summed per quiz, as a subquery to join on `quiz.id`. Summing first keeps one
+ * row per quiz: joining usage rows directly would multiply the question rows. Postgres
+ * returns `sum` as numeric (a string): mapped to numbers. Cached tokens count as input.
  */
-export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[]> {
-  // Usage summed per quiz in a subquery: joining usage rows directly would multiply the
-  // question rows. Postgres returns `sum` as numeric (a string): mapped to numbers.
-  const usage = db
+export function usageByQuiz(db: Db) {
+  return db
     .select({
       quizId: claudeUsage.quizId,
       costMicroUsd: sql<number>`sum(${claudeUsage.costMicroUsd})`.mapWith(Number).as("cost_micro_usd"),
@@ -31,6 +28,32 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
     .from(claudeUsage)
     .groupBy(claudeUsage.quizId)
     .as("usage");
+}
+
+/** The joined usage columns of a quiz as the contract's `QuizUsage` (`null`: no Claude call recorded). */
+export function toQuizUsage(row: {
+  costMicroUsd: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  webSearches: number | null;
+}): QuizUsage | null {
+  if (row.costMicroUsd === null) return null;
+  return {
+    costUsd: row.costMicroUsd / 1_000_000,
+    inputTokens: row.inputTokens ?? 0,
+    outputTokens: row.outputTokens ?? 0,
+    webSearches: row.webSearches ?? 0,
+  };
+}
+
+/**
+ * A user's registry, newest first.
+ * One query (quiz ⟕ question ⟕ answer), then grouped in memory: up to 3 rows per quiz, and
+ * the SQL order is already the display order. A quiz still generating, or failed, has no
+ * question yet: the outer join keeps it, with a single row of NULL question columns.
+ */
+export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[]> {
+  const usage = usageByQuiz(db);
 
   const rows = await db
     .select({
@@ -64,15 +87,7 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
     const first = group[0]!;
     const { id, date, status, failure } = first;
     if (status === "generating") return { id, date, status };
-    const quizUsage: QuizUsage | null =
-      first.costMicroUsd === null
-        ? null
-        : {
-            costUsd: first.costMicroUsd / 1_000_000,
-            inputTokens: first.inputTokens ?? 0,
-            outputTokens: first.outputTokens ?? 0,
-            webSearches: first.webSearches ?? 0,
-          };
+    const quizUsage = toQuizUsage(first);
     // The check constraint `quiz_failure_check` guarantees a reason for a failed quiz.
     if (status === "failed") return { id, date, status, failure: failure ?? "internal", usage: quizUsage };
     return {

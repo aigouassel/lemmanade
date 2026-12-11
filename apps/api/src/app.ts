@@ -1,6 +1,6 @@
-import { ANTHROPIC_KEY_ERRORS, AnthropicKeyInput, QUIZ_ERRORS, QuizId } from "@lemmanade/shared";
+import { ANTHROPIC_KEY_ERRORS, AnthropicKeyInput, AnswerInput, QUIZ_ERRORS, QuizId } from "@lemmanade/shared";
 import { and, eq } from "drizzle-orm";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, UnknownAccountError, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
@@ -11,6 +11,7 @@ import { quiz, userProfile } from "./db/schema.ts";
 import { createGeneratingQuiz, runGeneration } from "./generation/runner.ts";
 import type { GenerationSteps } from "./generation/steps.ts";
 import { UsageMeter } from "./usage/meter.ts";
+import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
 import { listRegistry } from "./quiz/repository.ts";
 
 /** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
@@ -69,6 +70,39 @@ export function createApp(deps: AppDeps) {
     deps.runInBackground(() => runGeneration(deps.db, deps.createSteps(apiKey, meter), meter, created.id, userId));
     return c.json(created, 202);
   });
+
+  const unavailable = { not_found: [QUIZ_ERRORS.notFound, 404], not_ready: [QUIZ_ERRORS.notReady, 409] } as const;
+  const refuse = (c: Context<AuthEnv>, reason: QuizUnavailable) =>
+    c.json({ error: unavailable[reason][0] }, unavailable[reason][1]);
+
+  // A ready quiz for its page. Solutions are withheld until the question is answered.
+  app.get("/quizzes/:id", authenticated, async (c) => {
+    const id = QuizId.safeParse(c.req.param("id"));
+    if (!id.success) return refuse(c, "not_found");
+    const detail = await getQuizDetail(deps.db, c.get("identity").userId, id.data);
+    return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
+  });
+
+  // Saves the answer to one question; answers with the whole quiz, now revealing its solution.
+  app.put(
+    "/quizzes/:id/answers/:position",
+    authenticated,
+    bodyLimit({ maxSize: 128 * 1024, onError: (c) => c.json({ error: QUIZ_ERRORS.invalidAnswer }, 413) }),
+    async (c) => {
+      const { userId } = c.get("identity");
+      const id = QuizId.safeParse(c.req.param("id"));
+      const position = Number(c.req.param("position"));
+      if (!id.success || !Number.isInteger(position)) return refuse(c, "not_found");
+
+      const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
+      if (!input.success) return c.json({ error: QUIZ_ERRORS.invalidAnswer }, 400);
+
+      const saved = await saveAnswer(deps.db, userId, id.data, position, input.data.content);
+      if (saved !== "saved") return refuse(c, saved);
+      const detail = await getQuizDetail(deps.db, userId, id.data);
+      return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
+    },
+  );
 
   // Removes a failed quiz from the registry. A quiz with questions keeps its history.
   app.delete("/quizzes/:id", authenticated, async (c) => {
