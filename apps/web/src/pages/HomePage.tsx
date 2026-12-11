@@ -73,12 +73,14 @@ export function HomePage() {
   return (
     <>
       <section className={styles.hero}>
-        <Heading as="h1" className={styles.heroTitle}>
-          Prêt·e pour un lemme ?
-        </Heading>
-        <Text as="p" className={styles.heroSubtitle}>
-          Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
-        </Text>
+        <div className={styles.heroText}>
+          <Heading as="h1" className={styles.heroTitle}>
+            Prêt·e pour un lemme ?
+          </Heading>
+          <Text as="p" className={styles.heroSubtitle}>
+            Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
+          </Text>
+        </div>
         {missingKey ? (
           <Banner
             className={styles.heroFlash}
@@ -93,7 +95,6 @@ export function HomePage() {
         ) : (
           <Button
             variant="primary"
-            size="large"
             leadingVisual={PlusIcon}
             loading={starting}
             disabled={keyState.kind !== "ready" || generating}
