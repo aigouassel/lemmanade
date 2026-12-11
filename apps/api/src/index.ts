@@ -5,6 +5,12 @@ import { createKeyring } from "./byok/keyring.ts";
 import { anthropicKeyVerifier } from "./byok/verify-anthropic-key.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
+import { claudeSteps } from "./generation/claude.ts";
+import { markInterruptedGenerations } from "./generation/runner.ts";
+
+// Generations run inside this process: those of a previous process will never finish.
+const interrupted = await markInterruptedGenerations(db);
+if (interrupted > 0) console.log(`Marked ${interrupted} interrupted generation(s) as failed.`);
 
 const app = createApp({
   db,
@@ -12,6 +18,11 @@ const app = createApp({
   ping: () => sqlClient`select 1`,
   keyring: createKeyring(env.BYOK_MASTER_KEYS),
   verifyAnthropicKey: anthropicKeyVerifier(),
+  createSteps: (apiKey) => claudeSteps(apiKey),
+  // runGeneration stores its own failures; this only catches a failure to store one.
+  runInBackground: (task) => {
+    task().catch((e: unknown) => console.error("[background] task failed:", e));
+  },
 });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {

@@ -120,6 +120,18 @@ export const QuizSummary = z.discriminatedUnion("status", [
 ]);
 export type QuizSummary = z.infer<typeof QuizSummary>;
 
+/** Error codes of the quiz routes, in `{ error }` bodies. */
+export const QUIZ_ERRORS = {
+  /** 409: no Anthropic key saved, and generating a quiz needs one. */
+  keyRequired: "anthropic_key_required",
+  /** 409: a generation is already running for this user (one at a time). */
+  generationInProgress: "generation_in_progress",
+  /** 404: no such quiz for this user. */
+  notFound: "quiz_not_found",
+  /** 409: only a failed quiz can be removed; a quiz with questions keeps its history. */
+  notRemovable: "quiz_not_removable",
+} as const;
+
 const WEIGHTS: Record<Badge, number> = {
   correct: 1,
   partial: 0.5,
