@@ -1,13 +1,13 @@
 import { ArrowLeftIcon, LinkExternalIcon, LockIcon } from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Label, Link, Spinner, Text, Textarea } from "@primer/react";
+import { Banner, Button, Flash, Heading, Link, Spinner, Text, Textarea } from "@primer/react";
 import type { Grade, QuestionDetail, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink, useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
-import { domainLabelVariant } from "../quiz/domainColors.ts";
-import { BADGE_LABELS, DOMAIN_LABELS, GRADING_FAILURE_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
+import { BADGE_LABELS, GRADING_FAILURE_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
 import { quizCost } from "../quiz/formatUsage.ts";
+import { QuestionCardShell } from "../quiz/QuestionCardShell.tsx";
 import { quizErrorMessage, useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
@@ -64,23 +64,18 @@ export function QuizPage() {
 type AnswerActions = { onSave: (content: string) => Promise<void>; onGrade: () => Promise<void> };
 
 function QuestionCard({ question, onSave, onGrade }: { question: QuestionDetail } & AnswerActions) {
-  const headingId = `question-${question.position}`;
   return (
-    <section className={styles.card} aria-labelledby={headingId}>
-      <header className={styles.cardHeader}>
-        <Heading as="h2" id={headingId} className={styles.cardTitle}>
-          Question {question.position}
-        </Heading>
-        <Label variant={domainLabelVariant(question.domain)}>{DOMAIN_LABELS[question.domain]}</Label>
-        <Label variant="secondary">{LEVEL_LABELS[question.level]}</Label>
-      </header>
-      <div className={styles.cardBody}>
-        <MathText className={styles.statement}>{question.statement}</MathText>
-        <AnswerEditor question={question} onSave={onSave} onGrade={onGrade} />
-        {question.answer?.grading && <GradingBlock grading={question.answer.grading} />}
-        <SolutionBlock reveal={question.reveal} />
-      </div>
-    </section>
+    <QuestionCardShell
+      id={`question-${question.position}`}
+      position={question.position}
+      domain={question.domain}
+      level={question.level}
+    >
+      <MathText className={styles.statement}>{question.statement}</MathText>
+      <AnswerEditor question={question} onSave={onSave} onGrade={onGrade} />
+      {question.answer?.grading && <GradingBlock grading={question.answer.grading} />}
+      <SolutionBlock reveal={question.reveal} />
+    </QuestionCardShell>
   );
 }
 

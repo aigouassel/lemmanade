@@ -59,6 +59,35 @@
   border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
 }
 
+.cardHeaderFolded {
+  border-bottom: none;
+  border-radius: var(--borderRadius-medium);
+}
+
+/* The whole title (chevron + "Question N") folds and unfolds the card. */
+.cardToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cardToggle:focus-visible {
+  outline: 2px solid var(--focus-outline-color, var(--borderColor-accent-emphasis));
+  outline-offset: 2px;
+  border-radius: var(--borderRadius-small);
+}
+
+.cardChevron {
+  color: var(--fgColor-muted);
+}
+
 .cardTitle {
   margin: 0;
   font-size: var(--text-title-size-medium);
@@ -69,6 +98,11 @@
   flex-direction: column;
   gap: var(--base-size-16);
   padding: var(--base-size-16);
+}
+
+/* `display: flex` above would beat the browser's `[hidden] { display: none }`. */
+.cardBody[hidden] {
+  display: none;
 }
 
 .statement {

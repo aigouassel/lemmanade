@@ -1,12 +1,11 @@
 import { SyncIcon } from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Label, Spinner, Text, Textarea } from "@primer/react";
+import { Banner, Button, Flash, Heading, Spinner, Text, Textarea } from "@primer/react";
 import type { DiscoveryQuestion, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { authClient } from "../auth/client.ts";
-import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
-import { domainLabelVariant } from "../quiz/domainColors.ts";
+import { QuestionCardShell } from "../quiz/QuestionCardShell.tsx";
 import { revealDiscovery, useDiscovery } from "../quiz/useDiscovery.ts";
 import { quizErrorMessage } from "../quiz/useQuiz.ts";
 import styles from "./DiscoveryPage.module.css";
@@ -77,7 +76,6 @@ function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const headingId = `discovery-${question.position}`;
   const textareaId = `discovery-answer-${question.position}`;
 
   async function showSolution() {
@@ -93,47 +91,43 @@ function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
   }
 
   return (
-    <section className={quizStyles.card} aria-labelledby={headingId}>
-      <header className={quizStyles.cardHeader}>
-        <Heading as="h2" id={headingId} className={quizStyles.cardTitle}>
-          Question {question.position}
-        </Heading>
-        <Label variant={domainLabelVariant(question.domain)}>{DOMAIN_LABELS[question.domain]}</Label>
-        <Label variant="secondary">{LEVEL_LABELS[question.level]}</Label>
-      </header>
-      <div className={quizStyles.cardBody}>
-        <MathText className={quizStyles.statement}>{question.statement}</MathText>
-        <div className={quizStyles.answer}>
-          <label htmlFor={textareaId} className={quizStyles.answerLabel}>
-            Ta réponse
-          </label>
-          <Textarea
-            id={textareaId}
-            block
-            rows={5}
-            resize="vertical"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Écris ta réponse. Formules entre $…$ (en ligne) ou $$…$$ (centrées)."
-            className={quizStyles.answerInput}
-          />
-          {draft.trim() !== "" && (
-            <div className={quizStyles.preview} aria-label="Aperçu de ta réponse">
-              <span className={quizStyles.previewLabel}>Aperçu</span>
-              <MathText>{draft}</MathText>
-            </div>
-          )}
-          {!reveal && (
-            <div className={quizStyles.answerActions}>
-              <Button variant="primary" loading={busy} disabled={draft.trim() === "" || busy} onClick={() => void showSolution()}>
-                Voir la solution
-              </Button>
-            </div>
-          )}
-          {error && <Flash variant="danger">{error}</Flash>}
-        </div>
-        <SolutionBlock reveal={reveal} open lockedText="Écris ta réponse pour voir la solution." />
+    <QuestionCardShell
+      id={`discovery-${question.position}`}
+      position={question.position}
+      domain={question.domain}
+      level={question.level}
+    >
+      <MathText className={quizStyles.statement}>{question.statement}</MathText>
+      <div className={quizStyles.answer}>
+        <label htmlFor={textareaId} className={quizStyles.answerLabel}>
+          Ta réponse
+        </label>
+        <Textarea
+          id={textareaId}
+          block
+          rows={5}
+          resize="vertical"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Écris ta réponse. Formules entre $…$ (en ligne) ou $$…$$ (centrées)."
+          className={quizStyles.answerInput}
+        />
+        {draft.trim() !== "" && (
+          <div className={quizStyles.preview} aria-label="Aperçu de ta réponse">
+            <span className={quizStyles.previewLabel}>Aperçu</span>
+            <MathText>{draft}</MathText>
+          </div>
+        )}
+        {!reveal && (
+          <div className={quizStyles.answerActions}>
+            <Button variant="primary" loading={busy} disabled={draft.trim() === "" || busy} onClick={() => void showSolution()}>
+              Voir la solution
+            </Button>
+          </div>
+        )}
+        {error && <Flash variant="danger">{error}</Flash>}
       </div>
-    </section>
+      <SolutionBlock reveal={reveal} open lockedText="Écris ta réponse pour voir la solution." />
+    </QuestionCardShell>
   );
 }
