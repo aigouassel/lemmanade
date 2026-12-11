@@ -80,7 +80,7 @@ Les trois questions sont générées en parallèle ; dès qu'une échoue, les au
 
 - **Une génération à la fois par utilisateur** : garantie par un index unique partiel (`quiz_one_generating_per_user_idx`).
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
-- **Coût** : de l'ordre d'une dizaine d'appels à Opus 5.5 par quiz, plus les recherches web, sur la clé de l'utilisateur.
+- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`apps/api/src/usage/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol.
 
 ## Base de données
 
