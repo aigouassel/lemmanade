@@ -10,4 +10,8 @@ import * as schema from "./schema.ts";
 export const sqlClient = postgres(env.DATABASE_URL, { max: 5 });
 
 export const db = drizzle(sqlClient, { schema });
-export type Db = typeof db;
+/**
+ * Ce qu'attendent les fonctions d'accès aux données : la base, ou une transaction en cours
+ * (les tests d'intégration exécutent tout dans une transaction annulée à la fin).
+ */
+export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];

@@ -1,7 +1,5 @@
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
-import type { Db } from "./db/client.ts";
-import { utilisateur } from "./db/schema.ts";
 
 /** Ce que l'API retient d'un token valide. */
 export type Identite = { utilisateurId: string; email: string | undefined };
@@ -31,11 +29,20 @@ export function verificateurNeonAuth(neonAuthUrl: string, jwks?: JWTVerifyGetKey
   };
 }
 
+/** Le token est valide mais le compte n'existe plus côté Neon Auth (supprimé entre-temps). */
+export class CompteInconnu extends Error {}
+
+/**
+ * Garantit l'existence du profil applicatif d'un utilisateur. Injectable pour les tests.
+ * Lève `CompteInconnu` si le compte Neon Auth n'existe pas.
+ */
+export type AssurerProfil = (utilisateurId: string) => Promise<void>;
+
 /**
  * Exige un `Authorization: Bearer <jwt>` valide, puis garantit l'existence du profil
  * applicatif (`utilisateur`) : créé à la première requête authentifiée.
  */
-export function authentification(db: Db, verifier: VerifierToken) {
+export function authentification(verifier: VerifierToken, assurerProfil: AssurerProfil) {
   return createMiddleware<AuthEnv>(async (c, next) => {
     const entete = c.req.header("Authorization");
     const token = entete?.startsWith("Bearer ") ? entete.slice("Bearer ".length) : undefined;
@@ -49,8 +56,12 @@ export function authentification(db: Db, verifier: VerifierToken) {
       return c.json({ erreur: "Token invalide ou expiré" }, 401);
     }
 
-    // Idempotent : no-op si le profil existe déjà (un aller-retour, sans verrou).
-    await db.insert(utilisateur).values({ id: identite.utilisateurId }).onConflictDoNothing();
+    try {
+      await assurerProfil(identite.utilisateurId);
+    } catch (e) {
+      if (e instanceof CompteInconnu) return c.json({ erreur: "Compte inconnu" }, 401);
+      throw e;
+    }
 
     c.set("identite", identite);
     await next();
