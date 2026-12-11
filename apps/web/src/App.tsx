@@ -30,13 +30,7 @@ function Loading() {
 function Home() {
   const session = authClient.useSession();
   if (session.isPending) return <Loading />;
-  return session.data ? (
-    <LegacyPage>
-      <HomePage />
-    </LegacyPage>
-  ) : (
-    <LandingPage />
-  );
+  return session.data ? <HomePage /> : <LandingPage />;
 }
 
 /** Pages for signed-in users only: signed-out visitors are sent to the sign-in page. */

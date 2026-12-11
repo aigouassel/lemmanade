@@ -1,26 +1,25 @@
-import { LinkExternalIcon } from "@primer/octicons-react";
-import { Button } from "@primer/react";
+import { Link } from "@lemmanade/ui";
 import type { GenerationFailure } from "@lemmanade/shared";
-import { Link as RouterLink } from "react-router";
 import { CONSOLE_BILLING_URL } from "./console.ts";
 
 /**
  * What the user can do about a failed Claude task (generation or correction), when it is
- * about their Anthropic account rather than something to simply retry.
+ * about their Anthropic account rather than something to simply retry: a link that ends the
+ * failure's sentence.
  */
 export function FailureAction({ failure }: { failure: GenerationFailure }) {
   switch (failure) {
     case "insufficient_credit":
       return (
-        <Button as="a" size="small" href={CONSOLE_BILLING_URL} target="_blank" rel="noreferrer" trailingVisual={LinkExternalIcon}>
+        <Link href={CONSOLE_BILLING_URL} external tone="inherit">
           Ajouter du crédit
-        </Button>
+        </Link>
       );
     case "key_rejected":
       return (
-        <Button as={RouterLink} size="small" to="/parametres">
+        <Link href="/parametres" tone="inherit">
           Remplacer ma clé
-        </Button>
+        </Link>
       );
     default:
       return null;

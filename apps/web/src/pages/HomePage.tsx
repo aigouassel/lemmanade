@@ -1,21 +1,25 @@
 import {
-  AlertIcon,
-  CheckIcon,
-  DashIcon,
-  PlusIcon,
-  QuestionIcon,
-  XIcon,
-  type Icon,
-} from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Label, Link, Spinner, Text } from "@primer/react";
-import { Link as RouterLink } from "react-router";
-import { type Badge, type QuizSummary, score } from "@lemmanade/shared";
+  Banner,
+  Button,
+  GradeMark,
+  Link,
+  Page,
+  PageTitle,
+  RegistryItem,
+  RegistryList,
+  RegistryRow,
+  Spinner,
+  Tag,
+  TextButton,
+} from "@lemmanade/ui";
+import { type QuizSummary, score } from "@lemmanade/shared";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { ApiError, apiRequest } from "../api.ts";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
-import { domainLabelVariant } from "../quiz/domainColors.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
+import { domainTone } from "../quiz/domainColors.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
@@ -23,22 +27,29 @@ import styles from "./HomePage.module.css";
 const errorMessage = (err: unknown) =>
   err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 
-const BADGE_STYLES: Record<Badge, { icon: Icon | null; className: string | undefined }> = {
-  correct: { icon: CheckIcon, className: styles.correct },
-  partial: { icon: DashIcon, className: styles.partial },
-  incorrect: { icon: XIcon, className: styles.incorrect },
-  ungraded: { icon: QuestionIcon, className: styles.ungraded },
-  empty: { icon: null, className: styles.empty },
-};
-
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
-const formatDate = new Intl.DateTimeFormat("fr-FR", {
+const shortDate = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const dateWithYear = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
   day: "numeric",
-  month: "long",
+  month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
+
+/** "ven. 11 déc.", with the year only when it isn't this one. */
+function formatDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  const thisYear = date.getUTCFullYear() === new Date().getFullYear();
+  return (thisYear ? shortDate : dateWithYear).format(date);
+}
+
+/** "1,5 / 3", or "— / 3" while no question is corrected yet. Narrow no-break spaces around the slash. */
+function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
+  const corrected = quiz.badges.some((b) => b !== "ungraded");
+  const value = corrected ? String(score(quiz.badges)).replace(".", ",") : "—";
+  return `${value} / 3`;
+}
 
 export function HomePage() {
   const { state, refresh, generating } = useRegistry();
@@ -72,171 +83,146 @@ export function HomePage() {
   }
 
   return (
-    <>
-      <section className={styles.hero}>
-        <div className={styles.heroText}>
-          <Heading as="h1" className={styles.heroTitle}>
-            Prêt·e pour un lemme ?
-          </Heading>
-          <Text as="p" className={styles.heroSubtitle}>
-            Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
-          </Text>
-        </div>
-        {missingKey ? (
-          <Banner
-            className={styles.heroFlash}
-            title="Ajoute ta clé API Anthropic"
-            description="Claude génère et corrige tes quiz avec ta propre clé. Elle est vérifiée et stockée chiffrée."
-            primaryAction={
-              <Banner.PrimaryAction as={RouterLink} to="/parametres">
-                Ajouter ma clé
-              </Banner.PrimaryAction>
-            }
-          />
-        ) : (
-          <Button
-            variant="primary"
-            leadingVisual={PlusIcon}
-            loading={starting}
-            disabled={keyState.kind !== "ready" || generating}
-            onClick={() => void startQuiz()}
-          >
-            {generating ? "Quiz en préparation…" : "Nouveau quiz"}
-          </Button>
-        )}
-        {startError && (
-          <Flash variant="danger" className={styles.heroFlash}>
-            {startError}
-          </Flash>
-        )}
-      </section>
+    <Page>
+      <PageTitle meta={state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined}>Registre</PageTitle>
 
-      <section aria-labelledby="registry-title">
-        <Heading as="h2" id="registry-title" className={styles.sectionTitle}>
-          Registre
-        </Heading>
+      {missingKey && (
+        <Banner
+          variant="warning"
+          title="Ajoute ta clé API Anthropic."
+          action={
+            <Link href="/parametres" tone="inherit">
+              Ajouter ma clé
+            </Link>
+          }
+        >
+          Claude génère et corrige tes quiz avec ta propre clé. Elle est vérifiée et stockée chiffrée.
+        </Banner>
+      )}
 
-        {state.kind === "loading" && <Spinner size="medium" />}
-        {state.kind === "error" && (
-          <Banner variant="critical" title="Impossible de charger les quiz" description={state.message} />
-        )}
-        {state.kind === "ok" && <Registry quizzes={state.quizzes} onRemove={(id) => void removeQuiz(id)} />}
-      </section>
-    </>
+      <Button
+        variant="primary"
+        block="narrow"
+        leadingIcon={<Plus size={18} strokeWidth={1.75} aria-hidden="true" />}
+        loading={starting}
+        disabled={keyState.kind !== "ready" || missingKey || generating}
+        onClick={() => void startQuiz()}
+      >
+        {generating ? "Quiz en préparation…" : "Nouveau quiz"}
+      </Button>
+      {startError && <Banner variant="critical">{startError}</Banner>}
+
+      {state.kind === "loading" && (
+        <p className={styles.muted} role="status">
+          <Spinner size={14} />
+          Chargement du registre…
+        </p>
+      )}
+      {state.kind === "error" && (
+        <Banner variant="critical" title="Impossible de charger les quiz.">
+          {state.message}
+        </Banner>
+      )}
+      {state.kind === "ok" && (
+        <Registry quizzes={state.quizzes} missingKey={missingKey} onRemove={(id) => void removeQuiz(id)} />
+      )}
+    </Page>
   );
 }
 
-function Registry({ quizzes, onRemove }: { quizzes: QuizSummary[]; onRemove: (id: string) => void }) {
-  if (quizzes.length === 0) {
-    return <Text className={styles.muted}>Aucun quiz pour l'instant.</Text>;
-  }
-
-  // The tally only counts quizzes that have questions.
+/** "12 soirs · 30 questions corrigées · 21 justes · 5 partielles": ready quizzes only. */
+function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
   const ready = quizzes.filter((q) => q.status === "ready");
+  if (ready.length === 0) return null;
   const graded = ready.flatMap((q) => q.badges).filter((b) => b === "correct" || b === "partial" || b === "incorrect");
-
+  const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
   return (
     <>
-      <p className={styles.summary}>
-        <strong>{ready.length}</strong> soirs · <strong>{graded.length}</strong> questions corrigées ·{" "}
-        <strong>{graded.filter((b) => b === "correct").length}</strong> justes ·{" "}
-        <strong>{graded.filter((b) => b === "partial").length}</strong> partielles
-      </p>
-      <ul className={styles.list}>
-        {quizzes.map((q) => (
-          <li key={q.id} className={styles.row}>
-            <RegistryRow quiz={q} onRemove={onRemove} />
-          </li>
-        ))}
-      </ul>
+      {[
+        plural(ready.length, "soir", "soirs"),
+        plural(graded.length, "question corrigée", "questions corrigées"),
+        plural(graded.filter((b) => b === "correct").length, "juste", "justes"),
+        plural(graded.filter((b) => b === "partial").length, "partielle", "partielles"),
+      ].join(" · ")}
     </>
   );
 }
 
-function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
-  const cost = quiz.status === "ready" ? quizCost(quiz.usage, quiz.fromBank) : quiz.status === "failed" ? quizCost(quiz.usage, 0) : null;
-  const dateText = formatDate.format(new Date(quiz.date));
-  const date = (
-    <span className={styles.rowHeading}>
-      {quiz.status === "ready" ? (
-        // Only a ready quiz has a page to open.
-        <Link as={RouterLink} to={`/quiz/${quiz.id}`} className={styles.rowLink}>
-          {dateText}
-        </Link>
-      ) : (
-        <Text weight="semibold">{dateText}</Text>
-      )}
-      {cost && (
-        <span className={styles.cost} title={cost.detail} aria-label={`${cost.amount}. ${cost.detail}`}>
-          {cost.amount}
-        </span>
-      )}
-    </span>
+function Registry({
+  quizzes,
+  missingKey,
+  onRemove,
+}: {
+  quizzes: QuizSummary[];
+  missingKey: boolean;
+  onRemove: (id: string) => void;
+}) {
+  if (quizzes.length === 0) {
+    return (
+      <p className={styles.empty}>
+        Aucun quiz pour l’instant.{" "}
+        {missingKey
+          ? "Une fois ta clé ajoutée, lance ton premier soir : trois questions, une par niveau."
+          : "Lance ton premier soir : trois questions, une par niveau."}
+      </p>
+    );
+  }
+
+  return (
+    <RegistryList label="Quiz">
+      {quizzes.map((q) => (
+        <RegistryItem key={q.id}>
+          <Row quiz={q} onRemove={onRemove} />
+        </RegistryItem>
+      ))}
+    </RegistryList>
   );
+}
+
+function Row({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
+  const date = formatDate(quiz.date);
 
   switch (quiz.status) {
     case "generating":
-      return (
-        <div className={styles.rowText}>
-          {date}
-          <span className={styles.status}>
-            <Spinner size="small" srText={null} />
-            Claude prépare ce quiz, puis le vérifie : compte une à trois minutes.
-          </span>
-        </div>
-      );
+      return <RegistryRow status="generating" date={date} statusLabel="En préparation" />;
     case "failed":
       return (
-        <>
-          <div className={styles.rowText}>
-            {date}
-            <span className={`${styles.status} ${styles.failed}`}>
-              <AlertIcon size={16} />
-              {GENERATION_FAILURE_LABELS[quiz.failure]}
-            </span>
-          </div>
-          <div className={styles.rowActions}>
-            <FailureAction failure={quiz.failure} />
-            <Button size="small" onClick={() => onRemove(quiz.id)}>
-              Retirer
-            </Button>
-          </div>
-        </>
+        <RegistryRow
+          status="failed"
+          date={date}
+          statusLabel="Échec"
+          reason={
+            <>
+              {GENERATION_FAILURE_LABELS[quiz.failure]} <FailureAction failure={quiz.failure} />
+            </>
+          }
+          actions={
+            <TextButton tone="muted" onClick={() => onRemove(quiz.id)}>
+              Retirer ce quiz
+            </TextButton>
+          }
+        />
       );
-    case "ready":
+    case "ready": {
+      const cost = quizCost(quiz.usage, quiz.fromBank);
       return (
-        <>
-          <div className={styles.rowText}>
-            {date}
-            <div className={styles.domains}>
-              {quiz.domains.map((d) => (
-                <Label key={d} variant={domainLabelVariant(d)}>
-                  {DOMAIN_LABELS[d]}
-                </Label>
-              ))}
-            </div>
-          </div>
-          <div className={styles.badges}>
-            {quiz.badges.map((b, i) => (
-              <QuestionBadge key={i} badge={b} position={i + 1} />
-            ))}
-            <Text className={styles.score}>{String(score(quiz.badges)).replace(".", ",")}/3</Text>
-          </div>
-        </>
+        <RegistryRow
+          status="ready"
+          date={date}
+          href={`/quiz/${quiz.id}`}
+          score={formatScore(quiz)}
+          cost={cost?.amount ?? ""}
+          {...(cost ? { costDetail: cost.detail } : {})}
+          tags={quiz.domains.map((d) => (
+            <Tag key={d} tone={domainTone(d)}>
+              {DOMAIN_LABELS[d]}
+            </Tag>
+          ))}
+          grades={quiz.badges.map((b, i) => (
+            <GradeMark key={i} grade={b} label={`Question ${i + 1} : ${BADGE_LABELS[b]}`} />
+          ))}
+        />
       );
+    }
   }
-}
-
-function QuestionBadge({ badge, position }: { badge: Badge; position: number }) {
-  const { icon: BadgeIcon, className } = BADGE_STYLES[badge];
-  const label = BADGE_LABELS[badge];
-  return (
-    <span
-      className={`${styles.badge} ${className}`}
-      title={`Q${position} : ${label}`}
-      aria-label={`Question ${position} : ${label}`}
-    >
-      {BadgeIcon && <BadgeIcon size={12} />}
-    </span>
-  );
 }
