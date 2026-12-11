@@ -50,7 +50,9 @@ gestionnaire de mots de passe : la perdre rend illisibles toutes les clés Anthr
 4. **Créer le service** : dans Render, *New → Blueprint*, choisir le dépôt `lemmanade`, puis saisir
    les variables marquées `sync: false`. Render lance un premier build.
 5. **Autoriser le domaine dans Neon Auth** : ajouter `https://<service>.onrender.com` aux domaines
-   de confiance de Neon Auth sur la branche `main`. Sans ça, la connexion est refusée.
+   de confiance de Neon Auth sur la branche `main`. Sans ça, la connexion est refusée. Désactiver
+   aussi `localhost` sur `main` (`allow_localhost: false`) : seule l'URL de prod peut alors utiliser
+   le Neon Auth de prod. Sur `dev`, `localhost` reste autorisé pour `pnpm dev`.
 6. **Brancher GitHub sur le deploy hook** : copier l'URL du hook (Render → service → *Settings →
    Deploy Hook*), puis `gh secret set RENDER_DEPLOY_HOOK_URL` (la valeur est demandée en saisie
    masquée). Cette URL est un secret : en cas de fuite, la régénérer dans Render et refaire cette
