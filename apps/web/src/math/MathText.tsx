@@ -2,6 +2,7 @@ import "katex/dist/katex.min.css";
 import Markdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
+import { displayMathOnOwnLines } from "./displayMath.ts";
 import styles from "./MathText.module.css";
 
 /*
@@ -18,7 +19,7 @@ export function MathText({ children, className }: { children: string; className?
         rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: "ignore", trust: false }]]}
         components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}
       >
-        {children}
+        {displayMathOnOwnLines(children)}
       </Markdown>
     </div>
   );

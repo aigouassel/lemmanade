@@ -3,6 +3,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 /*
  * A single `pnpm test` for the whole monorepo, split into Vitest projects:
  *   shared    → pure tests of the data contract
+ *   web       → pure front-end helpers (no DOM)
  *   api:unit  → offline API (locally signed JWTs, injected dependencies)
  *   api:int   → API + real database (Neon `dev` branch), each test in a rolled-back transaction
  * Filter: `pnpm test --project api:unit`.
@@ -14,6 +15,13 @@ export default defineConfig({
         test: {
           name: "shared",
           root: "./packages/shared",
+          include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "web",
+          root: "./apps/web",
           include: ["src/**/*.test.ts"],
         },
       },
