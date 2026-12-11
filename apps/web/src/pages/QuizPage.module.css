@@ -60,7 +60,7 @@
 
 .cardTitle {
   margin: 0;
-  font-size: var(--text-body-size-medium);
+  font-size: var(--text-title-size-small);
 }
 
 .cardBody {
