@@ -104,9 +104,7 @@ export function App() {
               path="/consommation"
               element={
                 <RequireSession>
-                  <LegacyPage>
-                    <UsagePage />
-                  </LegacyPage>
+                  <UsagePage />
                 </RequireSession>
               }
             />

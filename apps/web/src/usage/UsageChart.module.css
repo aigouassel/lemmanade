@@ -1,40 +1,23 @@
-/*
- * Series colors: slots 1 and 2 of the dataviz reference palette (validated for color-vision
- * deficiencies in both modes). Dark steps follow the theme set on <html> (see useDocumentColorMode).
- */
+/* Series colours: the design system's chart tokens, which follow the theme. */
 .figure {
-  --series-generation: #257de0;
-  --series-grading: #f47230;
   margin: 0;
-}
-
-:global([data-color-mode="dark"]) .figure {
-  --series-generation: #338ced;
-  --series-grading: #e76624;
-}
-
-@media (prefers-color-scheme: dark) {
-  :global([data-color-mode="auto"]) .figure {
-    --series-generation: #338ced;
-    --series-grading: #e76624;
-  }
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--base-size-16);
-  margin: 0 0 var(--base-size-16);
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-default);
+  font-size: 13px;
+  color: var(--color-text);
 }
 
 .legend li {
   display: inline-flex;
   align-items: center;
-  gap: var(--base-size-6);
+  gap: 6px;
 }
 
 .swatch {
@@ -45,11 +28,11 @@
 }
 
 .generation {
-  background-color: var(--series-generation);
+  background-color: var(--chart-generation);
 }
 
 .grading {
-  background-color: var(--series-grading);
+  background-color: var(--chart-correction);
 }
 
 /* Grid: y labels | plot, then the x labels under the plot. */
@@ -57,15 +40,15 @@
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: 200px auto;
-  column-gap: var(--base-size-8);
+  column-gap: var(--space-2);
 }
 
 .yAxis {
   position: relative;
   min-width: 4.5rem;
-  font-size: var(--text-body-size-small);
-  font-family: var(--fontStack-monospace);
-  color: var(--fgColor-muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
 }
 
 .yAxis span {
@@ -85,7 +68,7 @@
   left: 0;
   right: 0;
   height: 0;
-  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-top: 1px solid var(--color-border);
 }
 
 .columns {
@@ -111,14 +94,14 @@
 }
 
 .column:focus-visible {
-  outline: 2px solid var(--focus-outlineColor);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
-  border-radius: var(--borderRadius-small);
+  border-radius: var(--radius-sm);
 }
 
 .activeColumn {
-  background-color: var(--bgColor-neutral-muted);
-  border-radius: var(--borderRadius-small);
+  background-color: var(--color-sunk);
+  border-radius: var(--radius-sm);
 }
 
 /* Thin bars (<= 24px), square at the baseline, 4px rounded at the top of the stack. */
@@ -138,39 +121,39 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-4);
+  gap: var(--space-1);
   min-width: 12rem;
-  padding: var(--base-size-8) var(--base-size-12);
-  transform: translateX(var(--base-size-8));
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-default);
-  background-color: var(--bgColor-default);
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
-  box-shadow: var(--shadow-floating-small);
+  padding: var(--space-2) var(--space-3);
+  transform: translateX(var(--space-2));
+  font-size: 13px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
   pointer-events: none;
 }
 
 .tooltip[data-side="left"] {
-  transform: translateX(calc(-100% - var(--base-size-8)));
+  transform: translateX(calc(-100% - var(--space-2)));
 }
 
 .tooltip b {
-  font-family: var(--fontStack-monospace);
-  font-weight: var(--base-text-weight-semibold);
+  font-family: var(--font-mono);
+  font-weight: 600;
 }
 
 .tooltipTotal {
-  padding-top: var(--base-size-4);
-  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
 }
 
 .xAxis {
   grid-column: 2;
   display: flex;
-  padding-top: var(--base-size-4);
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-muted);
+  padding-top: var(--space-1);
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 .xAxis span {
@@ -186,7 +169,7 @@
   justify-content: flex-end;
 }
 
-@media (max-width: 543px) {
+@media (width < 544px) {
   .minorTick {
     visibility: hidden;
   }

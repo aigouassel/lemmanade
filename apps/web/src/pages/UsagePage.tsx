@@ -1,5 +1,5 @@
-import { addUsage, USAGE_PERIODS, type UsageAmount, type UsageBucket, type UsagePeriod } from "@lemmanade/shared";
-import { Banner, Heading, SegmentedControl, Spinner, Text } from "@primer/react";
+import { Banner, Card, Page, PageTitle, SegmentedControl, Spinner } from "@lemmanade/ui";
+import { addUsage, type UsageAmount, type UsageBucket, type UsagePeriod } from "@lemmanade/shared";
 import { useState } from "react";
 import { formatCost } from "../quiz/formatUsage.ts";
 import { formatLongDate, longBucketLabel } from "../usage/format.ts";
@@ -7,11 +7,21 @@ import { UsageChart } from "../usage/UsageChart.tsx";
 import { useUsageReport } from "../usage/useUsageReport.ts";
 import styles from "./UsagePage.module.css";
 
-const PERIOD_LABELS: Record<UsagePeriod, string> = { day: "Jour", week: "Semaine", month: "Mois" };
-const PERIOD_SPANS: Record<UsagePeriod, string> = {
-  day: "30 derniers jours",
-  week: "12 dernières semaines",
-  month: "12 derniers mois",
+const PERIOD_OPTIONS = [
+  { value: "day", label: "Jour" },
+  { value: "week", label: "Semaine" },
+  { value: "month", label: "Mois" },
+] as const satisfies ReadonlyArray<{ value: UsagePeriod; label: string }>;
+
+const PERIOD_TITLES: Record<UsagePeriod, string> = {
+  day: "Par jour · 30 derniers jours",
+  week: "Par semaine · 12 dernières semaines",
+  month: "Par mois · 12 derniers mois",
+};
+const PERIOD_CAPTIONS: Record<UsagePeriod, string> = {
+  day: "Coût par jour",
+  week: "Coût par semaine",
+  month: "Coût par mois",
 };
 const count = new Intl.NumberFormat("fr-FR");
 
@@ -21,120 +31,112 @@ export function UsagePage() {
   const state = useUsageReport(period);
 
   return (
-    <>
-      <Heading as="h1" className={styles.title}>
+    <Page>
+      <PageTitle
+        meta={state.kind === "ok" ? `Depuis la création du compte, le ${formatLongDate(state.report.since)}` : undefined}
+      >
         Consommation
-      </Heading>
-      <Text as="p" className={styles.muted}>
-        Ce que coûtent les appels à Claude, facturés sur ta clé API Anthropic. Le montant exact reste celui de la
-        Console Anthropic : ces chiffres sont calculés avec la grille de prix du jour de chaque appel.
-      </Text>
+      </PageTitle>
 
-      {state.kind === "loading" && <Spinner size="medium" className={styles.loading} />}
+      {state.kind === "loading" && (
+        <p className={styles.muted} role="status">
+          <Spinner size={14} />
+          Chargement de la consommation…
+        </p>
+      )}
       {state.kind === "error" && (
-        <Banner variant="critical" title="Impossible de charger la consommation" description={state.message} />
+        <Banner variant="critical" title="Impossible de charger la consommation.">
+          {state.message}
+        </Banner>
       )}
       {state.kind === "ok" && (
         <>
-          <section aria-labelledby="usage-total-title" className={styles.section}>
-            <Heading as="h2" id="usage-total-title" className={styles.subhead}>
-              Depuis la création de ton compte
-            </Heading>
-            <TotalTiles
-              since={state.report.since}
-              generation={state.report.total.generation}
-              grading={state.report.total.grading}
-            />
-          </section>
+          <Total generation={state.report.total.generation} grading={state.report.total.grading} />
 
           <section aria-labelledby="usage-history-title" className={styles.section}>
-            <div className={styles.historyHeader}>
-              <Heading as="h2" id="usage-history-title" className={styles.subheadInline}>
-                Par période <span className={styles.span}>· {PERIOD_SPANS[period]}</span>
-              </Heading>
-              <SegmentedControl
-                aria-label="Découpage"
-                size="small"
-                onChange={(i) => setPeriod(USAGE_PERIODS[i] ?? "day")}
-              >
-                {USAGE_PERIODS.map((p) => (
-                  <SegmentedControl.Button key={p} selected={p === period}>
-                    {PERIOD_LABELS[p]}
-                  </SegmentedControl.Button>
-                ))}
-              </SegmentedControl>
-            </div>
+            <SegmentedControl aria-label="Découpage" value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />
+            <h2 id="usage-history-title" className={styles.subhead}>
+              {PERIOD_TITLES[period]}
+            </h2>
             <UsageChart period={state.report.period} buckets={state.report.buckets} />
             <UsageTable period={state.report.period} buckets={state.report.buckets} />
           </section>
+
+          <p className={styles.note}>
+            Ces montants sont facturés sur ta clé API Anthropic, calculés avec la grille de prix du jour de chaque appel.
+            Le montant exact reste celui de la Console Anthropic.
+          </p>
         </>
       )}
-    </>
+    </Page>
   );
 }
 
-function TotalTiles({ since, generation, grading }: { since: string; generation: UsageAmount; grading: UsageAmount }) {
+function Total({ generation, grading }: { generation: UsageAmount; grading: UsageAmount }) {
   const total = addUsage(generation, grading);
   return (
-    <div className={styles.tiles}>
-      <div className={`${styles.tile} ${styles.mainTile}`}>
-        <span className={styles.tileLabel}>Total depuis le {formatLongDate(since)}</span>
-        <span className={styles.hero}>{formatCost(total)}</span>
-        <span className={styles.tileDetail}>
-          {count.format(total.calls)} appels · {count.format(total.inputTokens)} tokens en entrée ·{" "}
-          {count.format(total.outputTokens)} en sortie · {count.format(total.webSearches)} recherches web
-        </span>
-      </div>
-      <div className={styles.tile}>
-        <span className={styles.tileLabel}>Génération des quiz</span>
-        <span className={styles.tileValue}>{formatCost(generation)}</span>
-        <span className={styles.tileDetail}>{count.format(generation.calls)} appels</span>
-      </div>
-      <div className={styles.tile}>
-        <span className={styles.tileLabel}>Correction des réponses</span>
-        <span className={styles.tileValue}>{formatCost(grading)}</span>
-        <span className={styles.tileDetail}>{count.format(grading.calls)} appels</span>
-      </div>
-    </div>
+    <Card className={styles.total}>
+      <span className={styles.amount}>{formatCost(total)}</span>
+      <dl className={styles.split}>
+        <div>
+          <dt>Génération</dt>
+          <dd>{formatCost(generation)}</dd>
+        </div>
+        <div>
+          <dt>Correction</dt>
+          <dd>{formatCost(grading)}</dd>
+        </div>
+      </dl>
+      <p className={styles.detail}>
+        {count.format(total.calls)} appels · {count.format(total.inputTokens)} tokens en entrée ·{" "}
+        {count.format(total.outputTokens)} en sortie · {count.format(total.webSearches)} recherches web
+      </p>
+    </Card>
   );
 }
+
+const amount = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Amounts in the table: the unit is in the caption, "< 0,01" for a non-zero cent fraction. */
+const cell = (usage: { costUsd: number }) =>
+  usage.costUsd > 0 && usage.costUsd < 0.01 ? `< ${amount.format(0.01)}` : amount.format(usage.costUsd);
 
 /** The same data as the chart, as a table: only the periods with usage, newest first. */
 function UsageTable({ period, buckets }: { period: UsagePeriod; buckets: UsageBucket[] }) {
   const rows = buckets.filter((b) => b.generation.calls + b.grading.calls > 0).reverse();
-  if (rows.length === 0) {
-    return <Text as="p" className={styles.muted}>Aucun appel à Claude sur cette période.</Text>;
-  }
+  if (rows.length === 0) return <p className={styles.muted}>Aucun appel à Claude sur cette période.</p>;
+
+  const generation = rows.reduce((sum, b) => sum + b.generation.costUsd, 0);
+  const grading = rows.reduce((sum, b) => sum + b.grading.costUsd, 0);
   return (
     <div className={styles.tableWrapper}>
       <table className={styles.table}>
+        <caption>{PERIOD_CAPTIONS[period]}, en dollars US</caption>
         <thead>
           <tr>
             <th scope="col">Période</th>
             <th scope="col">Génération</th>
             <th scope="col">Correction</th>
             <th scope="col">Total</th>
-            <th scope="col">Tokens (entrée / sortie)</th>
-            <th scope="col">Recherches web</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((b) => {
-            const total = addUsage(b.generation, b.grading);
-            return (
-              <tr key={b.start}>
-                <th scope="row">{longBucketLabel(period, b.start)}</th>
-                <td>{formatCost(b.generation)}</td>
-                <td>{formatCost(b.grading)}</td>
-                <td className={styles.strong}>{formatCost(total)}</td>
-                <td>
-                  {count.format(total.inputTokens)} / {count.format(total.outputTokens)}
-                </td>
-                <td>{count.format(total.webSearches)}</td>
-              </tr>
-            );
-          })}
+          {rows.map((b) => (
+            <tr key={b.start}>
+              <th scope="row">{longBucketLabel(period, b.start)}</th>
+              <td>{cell(b.generation)}</td>
+              <td>{cell(b.grading)}</td>
+              <td>{cell(addUsage(b.generation, b.grading))}</td>
+            </tr>
+          ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total ($US)</th>
+            <td>{cell({ costUsd: generation })}</td>
+            <td>{cell({ costUsd: grading })}</td>
+            <td>{cell({ costUsd: generation + grading })}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

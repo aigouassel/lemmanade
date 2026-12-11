@@ -1,144 +1,120 @@
-.title {
-  margin: 0 0 var(--base-size-8);
-  font-size: var(--text-title-size-medium);
-}
-
 .muted {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  color: var(--fgColor-muted);
+  color: var(--color-text-muted);
+  font-size: 15px;
 }
 
-.loading {
-  display: block;
-  margin: var(--base-size-40) auto;
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.amount {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  font-size: 15px;
+}
+
+.split div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.split dt {
+  color: var(--color-text-muted);
+}
+
+.split dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-16);
-  margin-top: var(--base-size-32);
+  gap: var(--space-4);
 }
 
-/* GitHub settings "Subhead": a heading with a hairline underneath. */
 .subhead {
   margin: 0;
-  padding-bottom: var(--base-size-8);
-  font-size: var(--text-title-size-small);
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
-}
-
-.historyHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--base-size-8);
-  padding-bottom: var(--base-size-8);
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
-}
-
-.subheadInline {
-  margin: 0;
-  font-size: var(--text-title-size-small);
-}
-
-.span {
-  font-weight: var(--base-text-weight-normal);
-  color: var(--fgColor-muted);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: var(--base-size-16);
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--base-size-4);
-  padding: var(--base-size-16);
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
-}
-
-.mainTile {
-  background-color: var(--bgColor-muted);
-}
-
-.tileLabel {
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-muted);
-}
-
-.hero {
-  font-size: var(--text-title-size-large);
-  font-weight: var(--base-text-weight-semibold);
-  font-family: var(--fontStack-monospace);
-}
-
-.tileValue {
-  font-size: var(--text-title-size-medium);
-  font-weight: var(--base-text-weight-semibold);
-  font-family: var(--fontStack-monospace);
-}
-
-.tileDetail {
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-muted);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .tableWrapper {
   overflow-x: auto;
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-body-size-small);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: left;
 }
 
 .table th,
 .table td {
-  padding: var(--base-size-8) var(--base-size-12);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
   text-align: right;
   white-space: nowrap;
-  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
-}
-
-.table thead th {
-  border-top: 0;
-  color: var(--fgColor-muted);
-  font-weight: var(--base-text-weight-semibold);
-  background-color: var(--bgColor-muted);
 }
 
 .table th:first-child {
+  padding-left: 0;
   text-align: left;
-  font-weight: var(--base-text-weight-normal);
+  font-weight: 400;
 }
 
-.table thead th:first-child {
-  font-weight: var(--base-text-weight-semibold);
+.table td:last-child {
+  padding-right: 0;
+  font-weight: 600;
 }
 
-.table td {
-  font-family: var(--fontStack-monospace);
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.strong {
-  font-weight: var(--base-text-weight-semibold);
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  font-weight: 600;
 }
 
-@media (max-width: 543px) {
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .mainTile {
-    grid-column: 1 / -1;
-  }
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
