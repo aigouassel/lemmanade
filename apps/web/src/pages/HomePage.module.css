@@ -1,0 +1,134 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--base-size-16);
+  padding: var(--base-size-40) var(--base-size-16);
+  margin-bottom: var(--base-size-32);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+  background-color: var(--bgColor-muted);
+}
+
+.heroTitle {
+  margin: 0;
+}
+
+.heroSubtitle {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--fgColor-muted);
+}
+
+.heroFlash {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--base-size-8);
+  font-size: var(--text-title-size-medium);
+}
+
+.muted {
+  color: var(--fgColor-muted);
+}
+
+.bilan {
+  margin: 0 0 var(--base-size-16);
+  color: var(--fgColor-muted);
+}
+
+.bilan strong {
+  color: var(--fgColor-default);
+}
+
+/* Liste « à la GitHub » : une boîte bordée, des lignes séparées par un filet. */
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+  padding: var(--base-size-12) var(--base-size-16);
+}
+
+.ligne + .ligne {
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.ligneTexte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  min-width: 0;
+}
+
+.domaines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-4);
+}
+
+.pastilles {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  flex-shrink: 0;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--base-size-20);
+  height: var(--base-size-20);
+  border-radius: 50%;
+  border: var(--borderWidth-thin) solid transparent;
+}
+
+.juste {
+  color: var(--fgColor-success);
+  background-color: var(--bgColor-success-muted);
+}
+
+.partiel {
+  color: var(--fgColor-attention);
+  background-color: var(--bgColor-attention-muted);
+}
+
+.faux {
+  color: var(--fgColor-danger);
+  background-color: var(--bgColor-danger-muted);
+}
+
+.nonCorrigee {
+  color: var(--fgColor-muted);
+  background-color: var(--bgColor-neutral-muted);
+}
+
+.vide {
+  border-color: var(--borderColor-default);
+  border-style: dashed;
+}
+
+.score {
+  margin-left: var(--base-size-8);
+  font-family: var(--fontStack-monospace);
+  color: var(--fgColor-muted);
+}
+
+@media (max-width: 543px) {
+  .ligne {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
