@@ -22,9 +22,6 @@ export function LandingPage() {
           classiques, et un professeur patient.
         </Text>
         <div className={styles.actions}>
-          <Button as={RouterLink} to="/connexion" variant="primary" size="large">
-            Se connecter
-          </Button>
           <Button as={RouterLink} to="/decouverte" size="large">
             Essayer sans compte
           </Button>
