@@ -1,23 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
- * 3-state theme preference, like GitHub's settings:
+ * 3-state theme preference:
  * - "auto"  → follows the OS setting (prefers-color-scheme)
  * - "day"   → always light
  * - "night" → always dark
  *
- * Only the *preference* is stored; resolving auto → light/dark is done by Primer
- * (ThemeProvider colorMode="auto"), which listens to the media query itself.
- * No need for matchMedia here.
+ * The preference is stored; the *resolved* theme (light or dark) is written on <html> as
+ * `data-theme`, which switches every token of @lemmanade/ui. index.html applies the stored
+ * preference before React starts, so a dark-mode user never sees a white flash.
  */
 export type ColorModePreference = "auto" | "day" | "night";
+export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "lemmanade:color-mode";
+export const COLOR_MODE_STORAGE_KEY = "lemmanade:color-mode";
 const VALUES: readonly ColorModePreference[] = ["auto", "day", "night"];
 
 function readStored(): ColorModePreference {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(COLOR_MODE_STORAGE_KEY);
     return VALUES.includes(raw as ColorModePreference) ? (raw as ColorModePreference) : "auto";
   } catch {
     // localStorage can throw (private browsing, blocked cookies): fall back to "auto".
@@ -25,34 +26,40 @@ function readStored(): ColorModePreference {
   }
 }
 
-export function useColorMode(): [ColorModePreference, (mode: ColorModePreference) => void] {
+const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+/** The OS preference, kept up to date when the user switches it while the page is open. */
+function useSystemPrefersDark(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = darkQuery();
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => darkQuery().matches,
+  );
+}
+
+export function useColorMode(): {
+  mode: ColorModePreference;
+  setMode: (mode: ColorModePreference) => void;
+  theme: ResolvedTheme;
+} {
   const [mode, setMode] = useState<ColorModePreference>(readStored);
+  const systemDark = useSystemPrefersDark();
+  const theme: ResolvedTheme = mode === "night" || (mode === "auto" && systemDark) ? "dark" : "light";
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, mode);
+      localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode);
     } catch {
       // Best-effort persistence: the choice still holds for the current session.
     }
   }, [mode]);
 
-  return [mode, setMode];
-}
-
-const DOCUMENT_MODE: Record<ColorModePreference, string> = { auto: "auto", day: "light", night: "dark" };
-
-/**
- * Mirrors the preference onto <html>. Primer's theme variables only exist under an element
- * carrying `data-color-mode`, and ThemeProvider sets it on its own <div>: without this, <body>
- * (and the space below the content) falls back to the browser's canvas, which follows the OS.
- */
-export function useDocumentColorMode(mode: ColorModePreference): void {
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.colorMode = DOCUMENT_MODE[mode];
-    root.dataset.lightTheme = "light";
-    root.dataset.darkTheme = "dark";
-    // Native widgets (scrollbars, form controls) follow `color-scheme`, not Primer's variables.
-    root.style.colorScheme = mode === "auto" ? "light dark" : DOCUMENT_MODE[mode]!;
-  }, [mode]);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  return { mode, setMode, theme };
 }

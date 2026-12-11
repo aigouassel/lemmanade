@@ -1,14 +1,38 @@
-import { GearIcon, GraphIcon, SignOutIcon } from "@primer/octicons-react";
-import { ActionList, ActionMenu, Avatar, Button } from "@primer/react";
-import { Link as RouterLink, useNavigate } from "react-router";
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownSection,
+  DropdownSeparator,
+  IconButton,
+  LinkButton,
+  SegmentedControl,
+} from "@lemmanade/ui";
+import { ChartColumn, CircleUserRound, LogOut, Settings } from "lucide-react";
+import { useNavigate } from "react-router";
+import type { ColorModePreference } from "../theme/useColorMode.ts";
 import { authClient } from "./client.ts";
 import styles from "./UserMenu.module.css";
 
+const THEME_OPTIONS = [
+  { value: "day", label: "Clair" },
+  { value: "night", label: "Sombre" },
+  { value: "auto", label: "Auto" },
+] as const satisfies ReadonlyArray<{ value: ColorModePreference; label: string }>;
+
+const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
+
+type Props = {
+  /** Also offer "Créer un compte" to a signed-out visitor (landing page, discovery mode). */
+  signUp?: boolean;
+  colorMode: ColorModePreference;
+  onColorModeChange: (mode: ColorModePreference) => void;
+};
+
 /**
- * "Se connecter" button, or avatar + menu (email, usage, settings, sign out), depending on the
- * session. `signUp`: also offer "Créer un compte" to a signed-out visitor (discovery mode).
+ * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
+ * usage, settings, theme, sign out).
  */
-export function UserMenu({ signUp = false }: { signUp?: boolean }) {
+export function UserMenu({ signUp = false, colorMode, onColorModeChange }: Props) {
   const session = authClient.useSession();
   const navigate = useNavigate();
 
@@ -16,20 +40,19 @@ export function UserMenu({ signUp = false }: { signUp?: boolean }) {
   if (!session.data) {
     return (
       <>
-        <Button as={RouterLink} to="/connexion" size="small" className={signUp ? styles.hideNarrow : undefined}>
+        <LinkButton variant="invisible" href="/connexion" className={signUp ? styles.hideNarrow : undefined}>
           Se connecter
-        </Button>
+        </LinkButton>
         {signUp && (
-          <Button as={RouterLink} to="/connexion" state={{ signUp: true }} size="small" variant="primary">
+          <LinkButton variant="primary" href="/connexion?inscription">
             Créer un compte
-          </Button>
+          </LinkButton>
         )}
       </>
     );
   }
 
   const { user } = session.data;
-  const initial = (user.name || user.email).charAt(0).toUpperCase();
 
   async function signOut() {
     await authClient.signOut();
@@ -37,38 +60,44 @@ export function UserMenu({ signUp = false }: { signUp?: boolean }) {
   }
 
   return (
-    <ActionMenu>
-      <ActionMenu.Anchor>
-        <Button variant="invisible" aria-label={`Compte ${user.email}`}>
-          {user.image ? <Avatar src={user.image} size={24} alt="" /> : <span aria-hidden="true">{initial}</span>}
-        </Button>
-      </ActionMenu.Anchor>
-      <ActionMenu.Overlay width="medium" align="end">
-        <ActionList>
-          <ActionList.Group>
-            <ActionList.GroupHeading>{user.email}</ActionList.GroupHeading>
-          </ActionList.Group>
-          <ActionList.Item onSelect={() => navigate("/consommation")}>
-            <ActionList.LeadingVisual>
-              <GraphIcon />
-            </ActionList.LeadingVisual>
+    <Dropdown
+      label="Menu du compte"
+      trigger={(props) => (
+        <IconButton aria-label="Menu du compte" icon={<CircleUserRound size={22} strokeWidth={1.75} aria-hidden="true" />} {...props} />
+      )}
+    >
+      {(close) => (
+        <>
+          <DropdownSection>
+            <span>
+              Connecté·e en tant que
+              <br />
+              <span className={styles.email}>{user.email}</span>
+            </span>
+          </DropdownSection>
+          <DropdownSeparator />
+          <DropdownItem href="/consommation" onClick={close} icon={<ChartColumn {...icon} />}>
             Consommation
-          </ActionList.Item>
-          <ActionList.Item onSelect={() => navigate("/parametres")}>
-            <ActionList.LeadingVisual>
-              <GearIcon />
-            </ActionList.LeadingVisual>
+          </DropdownItem>
+          <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
-          </ActionList.Item>
-          <ActionList.Divider />
-          <ActionList.Item variant="danger" onSelect={signOut}>
-            <ActionList.LeadingVisual>
-              <SignOutIcon />
-            </ActionList.LeadingVisual>
+          </DropdownItem>
+          <DropdownSection>
+            Thème
+            <SegmentedControl aria-label="Thème" size="sm" value={colorMode} onChange={onColorModeChange} options={THEME_OPTIONS} />
+          </DropdownSection>
+          <DropdownSeparator />
+          <DropdownItem
+            onClick={() => {
+              close();
+              void signOut();
+            }}
+            icon={<LogOut {...icon} />}
+          >
             Se déconnecter
-          </ActionList.Item>
-        </ActionList>
-      </ActionMenu.Overlay>
-    </ActionMenu>
+          </DropdownItem>
+        </>
+      )}
+    </Dropdown>
   );
 }

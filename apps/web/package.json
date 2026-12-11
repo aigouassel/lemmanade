@@ -11,11 +11,13 @@
   },
   "dependencies": {
     "@lemmanade/shared": "workspace:*",
+    "@lemmanade/ui": "workspace:*",
     "@neon/neon-js": "^0.10.2",
     "@primer/octicons-react": "^19.43.1",
     "@primer/primitives": "^11.10.1",
     "@primer/react": "^38.49.0",
     "katex": "^0.16.47",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",

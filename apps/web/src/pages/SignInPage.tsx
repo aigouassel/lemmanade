@@ -1,15 +1,9 @@
 import { ArrowLeftIcon, MailIcon } from "@primer/octicons-react";
 import { Button, Flash, FormControl, Heading, Link, Text, TextInput } from "@primer/react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { authClient, sendCode, signInWithCode } from "../auth/client.ts";
 import styles from "./SignInPage.module.css";
-
-/**
- * Router state of a link to /connexion: `{ signUp: true }` when it was a "Créer un compte"
- * button. The page is the same (an email code creates the account if needed), only its title changes.
- */
-export type SignInState = { signUp?: boolean } | null;
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
 
@@ -17,7 +11,9 @@ type Step = { kind: "email" } | { kind: "code"; email: string };
 export function SignInPage() {
   const session = authClient.useSession();
   const navigate = useNavigate();
-  const signUp = (useLocation().state as SignInState)?.signUp === true;
+  // `/connexion?inscription`: the "Créer un compte" buttons. Same page (an email code creates
+  // the account if needed), only the title changes.
+  const signUp = useSearchParams()[0].has("inscription");
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");

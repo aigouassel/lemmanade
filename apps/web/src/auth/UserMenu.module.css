@@ -1,6 +1,12 @@
 /* Next to "Créer un compte", which leads to the same page, "Se connecter" can go on a phone. */
-@media (max-width: 543px) {
+@media (width < 544px) {
   .hideNarrow {
     display: none;
   }
+}
+
+.email {
+  color: var(--color-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }

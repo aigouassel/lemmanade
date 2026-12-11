@@ -1,40 +1,17 @@
-.header {
+.loading {
   display: flex;
-  align-items: center;
-  gap: var(--base-size-8);
-  padding: var(--base-size-12) var(--base-size-16);
-  background-color: var(--bgColor-muted);
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  justify-content: center;
+  padding: var(--space-12) 0;
+  color: var(--color-text-muted);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--base-size-8);
-  color: var(--fgColor-default);
-  text-decoration: none;
-  font-size: var(--text-title-size-small);
-}
-
-.main {
+/* Pages not migrated to @lemmanade/ui yet (see LegacyPage in App.tsx). */
+.legacy {
   max-width: 1012px;
   margin: 0 auto;
-  padding: var(--base-size-24) var(--base-size-16);
+  padding: var(--space-6) var(--space-4);
 }
 
-/* Reading pages (a quiz, discovery) get a wider container than the rest of the app. */
-.main:has([data-layout="wide"]) {
+.legacy:has([data-layout="wide"]) {
   max-width: 1140px;
-}
-
-.actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--base-size-8);
-}
-
-.loading {
-  display: block;
-  margin: var(--base-size-40) auto;
 }
