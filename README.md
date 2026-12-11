@@ -65,6 +65,23 @@ echo "BYOK_MASTER_KEYS=1:$(openssl rand -base64 32)" >> apps/api/.env
 > Perdre la clé maîtresse rend les clés enregistrées illisibles (les utilisateurs devront les ressaisir).
 > Rotation : ajouter `,2:<nouvelle clé>` ; les nouvelles clés sont chiffrées en v2, les anciennes restent lisibles en v1.
 
+## Génération d'un quiz
+
+Le bouton « Nouveau quiz » appelle `POST /api/quizzes`, qui répond tout de suite (`202`) avec un quiz `generating`. La génération tourne en tâche de fond dans le processus de l'API, puis le quiz passe `ready` ou `failed` (avec une raison). Le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation.
+
+Le pipeline (`apps/api/src/generation/`) suit la spec de [Petit Lemme](docs/petit-lemme.md) :
+
+1. **Domaines choisis par le code** : les trois les moins récemment utilisés par l'utilisateur (jamais utilisés d'abord), répartis au hasard sur L1-L2, L3 et M1.
+2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés déjà posés dans le domaine.
+3. **Vérification à l'aveugle** : dans une conversation neuve, Claude résout l'énoncé *sans voir* la solution, puis compare. En cas de désaccord, la question est régénérée (3 essais au plus, sinon échec `unverified`).
+4. **Références** via `web_search` et `web_fetch` : seules les URL renvoyées par les serveurs d'Anthropic (résultats de recherche ou pages ouvertes) sont gardées. Une question sans référence reste publiée.
+
+Les trois questions sont générées en parallèle ; dès qu'une échoue, les autres sont annulées pour ne pas dépenser le crédit de l'utilisateur. Tous les appels utilisent sa clé, avec le *fallback* côté serveur d'Anthropic en cas de refus de sécurité.
+
+- **Une génération à la fois par utilisateur** : garantie par un index unique partiel (`quiz_one_generating_per_user_idx`).
+- **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
+- **Coût** : de l'ordre d'une dizaine d'appels à Opus 5.5 par quiz, plus les recherches web, sur la clé de l'utilisateur.
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -84,11 +101,11 @@ Utiliser l'URL de connexion **directe** (sans `-pooler`).
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic | aucun — clés générées en test, réponses d'Anthropic simulées |
-| `api:int`  | `/api/quizzes` et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL) | aucun — clés générées en test, réponses d'Anthropic simulées |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
-Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur est remplacé par un faux, et la clé maîtresse par une clé jetable.
+Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.
 Filtrer un projet : `pnpm test --project api:unit`.
 
 ## Scripts
@@ -110,5 +127,5 @@ Filtrer un projet : `pnpm test --project api:unit`.
 - [x] Persistance : Neon + Drizzle, utilisateurs, registre servi depuis la base
 - [x] Authentification : Neon Auth (code email + Google), landing page, JWT vérifié par l'API
 - [x] BYOK : l'utilisateur fournit sa clé API Anthropic, vérifiée puis stockée chiffrée côté API
-- [ ] Génération d'un quiz par Claude (`@anthropic-ai/sdk`, structured outputs, références via web search)
+- [x] Génération d'un quiz par Claude : tâche de fond, vérification à l'aveugle, références via web search
 - [ ] Page d'un quiz : réponse en LaTeX avec aperçu, correction par Claude
