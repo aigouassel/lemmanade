@@ -1,5 +1,5 @@
-/* Carte de connexion « à la GitHub » : étroite, centrée, bordée. */
-.carte {
+/* GitHub-style sign-in card: narrow, centered, bordered. */
+.card {
   display: flex;
   flex-direction: column;
   gap: var(--base-size-16);
@@ -11,19 +11,19 @@
   background-color: var(--bgColor-muted);
 }
 
-.titre {
+.title {
   margin: 0;
   text-align: center;
   font-size: var(--text-title-size-medium);
 }
 
-.formulaire {
+.form {
   display: flex;
   flex-direction: column;
   gap: var(--base-size-12);
 }
 
-.aide {
+.hint {
   margin: 0;
   color: var(--fgColor-muted);
 }
@@ -33,14 +33,14 @@
   letter-spacing: 0.3em;
 }
 
-.retour {
+.back {
   display: inline-flex;
   align-items: center;
   gap: var(--base-size-4);
   align-self: center;
 }
 
-.separateur {
+.separator {
   display: flex;
   align-items: center;
   gap: var(--base-size-8);
@@ -48,8 +48,8 @@
   font-size: var(--text-body-size-small);
 }
 
-.separateur::before,
-.separateur::after {
+.separator::before,
+.separator::after {
   content: "";
   flex: 1;
   border-top: var(--borderWidth-thin) solid var(--borderColor-default);

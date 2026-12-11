@@ -1,57 +1,57 @@
 /*
- * Couche d'adaptation Neon Auth : seul fichier de l'app qui connaît @neon/neon-js.
- * Le reste du front n'utilise que `authClient`, `envoyerCode`, `seConnecterAvecCode`, `jetonApi`.
+ * Neon Auth adapter layer: the only file of the app that knows about @neon/neon-js.
+ * The rest of the web app only uses `authClient`, `sendCode`, `signInWithCode`, `apiToken`.
  */
 import { createAuthClient } from "@neon/neon-js/auth";
 import { BetterAuthReactAdapter } from "@neon/neon-js/auth/react/adapters";
-// Imports de types uniquement (effacés à la compilation) : aucun code Better Auth en plus dans le bundle.
+// Type-only imports (erased at compile time): no extra Better Auth code in the bundle.
 import type { emailOTPClient } from "better-auth/client/plugins";
 import type { createAuthClient as creerClientBetterAuthReact } from "better-auth/react";
 
 const url = import.meta.env.VITE_NEON_AUTH_URL;
-if (!url) throw new Error("VITE_NEON_AUTH_URL manquant (voir apps/web/.env.example)");
+if (!url) throw new Error("Missing VITE_NEON_AUTH_URL (see apps/web/.env.example)");
 
 /*
- * Le type qu'aurait dû produire @neon/auth.
- * Le SDK charge bien le plugin email-otp à l'exécution, mais déclare ses plugins comme un
- * tableau (`Plugin[]`) : Better Auth ne sait fusionner les méthodes des plugins qu'à partir
- * d'un tuple, donc `emailOtp.*` et `signIn.emailOtp` disparaissent des types.
- * On reconstruit le type avec un tuple, à partir des types officiels de Better Auth.
- * TODO : supprimer ce contournement quand Neon aura corrigé ses types (problème à leur signaler).
+ * The type @neon/auth should have produced.
+ * The SDK does load the email-otp plugin at runtime, but declares its plugins as an array
+ * (`Plugin[]`): Better Auth can only merge plugin methods from a tuple, so `emailOtp.*` and
+ * `signIn.emailOtp` vanish from the types.
+ * We rebuild the type with a tuple, from Better Auth's own types.
+ * TODO: remove this workaround once Neon fixes its types (issue to report to them).
  */
 type ClientNeonAuth = ReturnType<typeof creerClientBetterAuthReact<{ plugins: [ReturnType<typeof emailOTPClient>] }>>;
 
 /*
- * Client Neon Auth (Managed Better Auth), adaptateur React pour disposer de useSession().
- * L'auth vit sur *.neon.tech, l'app sur localhost : `credentials: "include"` fait
- * envoyer le cookie de session sur ces requêtes cross-origin.
+ * Neon Auth client (Managed Better Auth), React adapter to get useSession().
+ * Auth lives on *.neon.tech and the app on localhost: `credentials: "include"` makes the
+ * browser send the session cookie on these cross-origin requests.
  */
 const client = createAuthClient(url, {
   adapter: BetterAuthReactAdapter({ fetchOptions: { credentials: "include" } }),
 });
 
-// Le cast ci-dessous repose sur une seule hypothèse : le plugin est chargé. On la vérifie dès le démarrage.
+// The cast below relies on a single assumption: the plugin is loaded. Check it at startup.
 const otp = (client as Partial<ClientNeonAuth>).emailOtp;
 if (typeof otp?.sendVerificationOtp !== "function") {
-  throw new Error("Plugin email-otp absent du client Neon Auth : vérifier la version de @neon/neon-js.");
+  throw new Error("email-otp plugin missing from the Neon Auth client: check the @neon/neon-js version.");
 }
 
 export const authClient = client as unknown as ClientNeonAuth;
 
-export function envoyerCode(email: string) {
+export function sendCode(email: string) {
   return authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
 }
 
-export function seConnecterAvecCode(email: string, code: string) {
+export function signInWithCode(email: string, code: string) {
   return authClient.signIn.emailOtp({ email, otp: code });
 }
 
 /**
- * JWT de la session courante (15 min, renouvelé par le SDK), à envoyer à notre API.
- * Spécificité Neon : son adaptateur place le JWT (lu dans l'en-tête `set-auth-jwt`) dans
- * `session.token`, là où Better Auth seul mettrait le jeton de session opaque.
+ * JWT of the current session (15 min, renewed by the SDK), to send to our API.
+ * Neon-specific: its adapter puts the JWT (read from the `set-auth-jwt` header) in
+ * `session.token`, where plain Better Auth would put the opaque session token.
  */
-export async function jetonApi(): Promise<string | undefined> {
+export async function apiToken(): Promise<string | undefined> {
   const { data } = await authClient.getSession();
   return data?.session.token;
 }

@@ -1,94 +1,101 @@
 import { z } from "zod";
 
 /**
- * Contrat de données partagé entre l'API et le front.
- * Les noms de champs suivent le modèle de docs/petit-lemme.md.
- * Les champs texte sont du texte brut avec du LaTeX entre `$…$`.
+ * Data contract shared by the API and the web app.
+ * The model follows the original product spec (docs/petit-lemme.md).
+ * Values are stable English keys; the web app maps them to French labels for display.
+ * Text fields are plain text with LaTeX between `$…$`.
  */
 
-export const NIVEAUX = ["L1-L2", "L3", "M1"] as const;
-export const Niveau = z.enum(NIVEAUX);
-export type Niveau = z.infer<typeof Niveau>;
+export const LEVELS = ["L1-L2", "L3", "M1"] as const;
+export const Level = z.enum(LEVELS);
+export type Level = z.infer<typeof Level>;
 
-export const DOMAINES = [
-  "analyse réelle",
-  "algèbre linéaire",
-  "groupes",
-  "anneaux et corps",
-  "arithmétique",
-  "topologie",
-  "calcul différentiel",
-  "analyse complexe",
-  "mesure et intégration",
-  "analyse fonctionnelle",
-  "probabilités",
-  "combinatoire",
-  "géométrie",
-  "EDO",
-  "séries",
+export const DOMAINS = [
+  "real-analysis",
+  "linear-algebra",
+  "groups",
+  "rings-and-fields",
+  "number-theory",
+  "topology",
+  "differential-calculus",
+  "complex-analysis",
+  "measure-and-integration",
+  "functional-analysis",
+  "probability",
+  "combinatorics",
+  "geometry",
+  "odes",
+  "series",
 ] as const;
-export const Domaine = z.enum(DOMAINES);
-export type Domaine = z.infer<typeof Domaine>;
+export const Domain = z.enum(DOMAINS);
+export type Domain = z.infer<typeof Domain>;
 
-export const PORTEES = ["sujet", "question"] as const;
+/** Whether a reference covers the whole topic or this question only. */
+export const SCOPES = ["topic", "question"] as const;
 
 export const Reference = z.object({
-  titre: z.string(),
+  title: z.string(),
   url: z.url(),
   source: z.string(),
-  portee: z.enum(PORTEES),
+  scope: z.enum(SCOPES),
   note: z.string().optional(),
 });
 export type Reference = z.infer<typeof Reference>;
 
 export const Question = z.object({
-  domaine: Domaine,
-  niveau: Niveau,
-  enonce: z.string(),
-  reponse: z.string(),
-  explication: z.string(),
+  domain: Domain,
+  level: Level,
+  statement: z.string(),
+  /** The expected answer, short. */
+  solution: z.string(),
+  explanation: z.string(),
   references: z.array(Reference),
 });
 export type Question = z.infer<typeof Question>;
 
 /**
- * UUID. Petit Lemme utilisait `AAAA-MM-JJ`, mais la création à la demande et le multi-utilisateur
- * rendent les collisions probables : la date vit dans son propre champ.
+ * UUID. Petit Lemme used `YYYY-MM-DD`, but on-demand creation and multiple users make
+ * collisions likely: the date lives in its own field.
  */
 export const QuizId = z.uuid();
 
 export const Quiz = z.object({
   id: QuizId,
   date: z.iso.date(),
-  creeLe: z.iso.datetime(),
+  createdAt: z.iso.datetime(),
   questions: z.array(Question).length(3),
 });
 export type Quiz = z.infer<typeof Quiz>;
 
-/** Statut d'une réponse côté carnet : corrigée (3 verdicts), en attente, ou absente. */
-export const STATUTS = ["juste", "partiel", "faux"] as const;
-export const Statut = z.enum(STATUTS);
-export type Statut = z.infer<typeof Statut>;
-export type Pastille = Statut | "non-corrigee" | "vide";
+/** Claude's grade for an answer. */
+export const GRADES = ["correct", "partial", "incorrect"] as const;
+export const Grade = z.enum(GRADES);
+export type Grade = z.infer<typeof Grade>;
 
-/** Vue résumée d'un quiz pour la liste de la page d'accueil. */
-export const QuizResume = z.object({
+/** What the registry shows per question: a grade, an answer awaiting grading, or no answer. */
+export const BADGES = [...GRADES, "ungraded", "empty"] as const;
+export const Badge = z.enum(BADGES);
+export type Badge = z.infer<typeof Badge>;
+
+/** Summary of a quiz for the home page registry. */
+export const QuizSummary = z.object({
   id: QuizId,
   date: z.iso.date(),
-  domaines: z.array(Domaine).length(3),
-  pastilles: z.array(z.enum(["juste", "partiel", "faux", "non-corrigee", "vide"])).length(3),
+  domains: z.array(Domain).length(3),
+  badges: z.array(Badge).length(3),
 });
-export type QuizResume = z.infer<typeof QuizResume>;
+export type QuizSummary = z.infer<typeof QuizSummary>;
 
-const POIDS: Record<Pastille, number> = {
-  juste: 1,
-  partiel: 0.5,
-  faux: 0,
-  "non-corrigee": 0,
-  vide: 0,
+const WEIGHTS: Record<Badge, number> = {
+  correct: 1,
+  partial: 0.5,
+  incorrect: 0,
+  ungraded: 0,
+  empty: 0,
 };
 
-/** Score sur 3 (partiel = 0,5), comme défini dans le registre. */
-export function score(pastilles: readonly Pastille[]): number {
-  return pastilles.reduce((total, p) => total + POIDS[p], 0);
+/** Score out of 3 (partial = 0.5), as defined by the registry. */
+export function score(badges: readonly Badge[]): number {
+  return badges.reduce((total, b) => total + WEIGHTS[b], 0);
 }

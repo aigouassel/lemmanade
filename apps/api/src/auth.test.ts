@@ -1,101 +1,99 @@
 import { generateKeyPair } from "jose";
 import { Hono } from "hono";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { creerEmetteurDeTest } from "../test/jwt.ts";
-import { authentification, CompteInconnu, type AuthEnv } from "./auth.ts";
+import { createTestIssuer } from "../test/jwt.ts";
+import { AUTH_ERRORS, authenticate, UnknownAccountError, type AuthEnv } from "./auth.ts";
 
 const SUB = "51b65d52-9c44-4982-9762-7f3a151f1689";
-let emetteur: Awaited<ReturnType<typeof creerEmetteurDeTest>>;
+let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
 
 beforeAll(async () => {
-  emetteur = await creerEmetteurDeTest();
+  issuer = await createTestIssuer();
 });
 
-describe("verificateurNeonAuth", () => {
-  it("accepte un token bien signé et renvoie l'identité", async () => {
-    const token = await emetteur.signer(SUB, { email: "dev@lemmanade.local" });
-    await expect(emetteur.verifier(token)).resolves.toEqual({ utilisateurId: SUB, email: "dev@lemmanade.local" });
+describe("neonAuthVerifier", () => {
+  it("accepts a properly signed token and returns the identity", async () => {
+    const token = await issuer.sign(SUB, { email: "dev@lemmanade.local" });
+    await expect(issuer.verify(token)).resolves.toEqual({ userId: SUB, email: "dev@lemmanade.local" });
   });
 
-  it("refuse un token signé par une autre clé", async () => {
-    const { privateKey: autreCle } = await generateKeyPair("EdDSA", { crv: "Ed25519" });
-    const token = await emetteur.signer(SUB, {}, autreCle);
-    await expect(emetteur.verifier(token)).rejects.toThrow();
+  it("rejects a token signed with another key", async () => {
+    const { privateKey: otherKey } = await generateKeyPair("EdDSA", { crv: "Ed25519" });
+    const token = await issuer.sign(SUB, {}, otherKey);
+    await expect(issuer.verify(token)).rejects.toThrow();
   });
 
-  it("refuse un autre émetteur", async () => {
-    const token = await emetteur.signer(SUB, { issuer: "https://pirate.example" });
-    await expect(emetteur.verifier(token)).rejects.toThrow();
+  it("rejects another issuer", async () => {
+    const token = await issuer.sign(SUB, { issuer: "https://attacker.example" });
+    await expect(issuer.verify(token)).rejects.toThrow();
   });
 
-  it("refuse une autre audience", async () => {
-    const token = await emetteur.signer(SUB, { audience: "https://autre-app.example" });
-    await expect(emetteur.verifier(token)).rejects.toThrow();
+  it("rejects another audience", async () => {
+    const token = await issuer.sign(SUB, { audience: "https://other-app.example" });
+    await expect(issuer.verify(token)).rejects.toThrow();
   });
 
-  it("refuse un token expiré", async () => {
-    const token = await emetteur.signer(SUB, { exp: Math.floor(Date.now() / 1000) - 60 });
-    await expect(emetteur.verifier(token)).rejects.toThrow();
+  it("rejects an expired token", async () => {
+    const token = await issuer.sign(SUB, { exp: Math.floor(Date.now() / 1000) - 60 });
+    await expect(issuer.verify(token)).rejects.toThrow();
   });
 
-  it("refuse un token altéré", async () => {
-    const token = await emetteur.signer(SUB);
-    const [entete, , signature] = token.split(".");
-    const charge = Buffer.from(JSON.stringify({ sub: "quelqu-un-d-autre" })).toString("base64url");
-    await expect(emetteur.verifier(`${entete}.${charge}.${signature}`)).rejects.toThrow();
+  it("rejects a tampered token", async () => {
+    const token = await issuer.sign(SUB);
+    const [header, , signature] = token.split(".");
+    const payload = Buffer.from(JSON.stringify({ sub: "someone-else" })).toString("base64url");
+    await expect(issuer.verify(`${header}.${payload}.${signature}`)).rejects.toThrow();
   });
 });
 
-describe("middleware authentification", () => {
-  function appDeTest() {
-    const assurerProfil = vi.fn(async (_id: string) => {});
-    const app = new Hono<AuthEnv>().get("/moi", authentification(emetteur.verifier, assurerProfil), (c) =>
-      c.json(c.get("identite")),
+describe("authenticate middleware", () => {
+  function testApp(ensureProfile = vi.fn(async (_id: string) => {})) {
+    const app = new Hono<AuthEnv>().get("/me", authenticate(issuer.verify, ensureProfile), (c) =>
+      c.json(c.get("identity")),
     );
-    return { app, assurerProfil };
+    return { app, ensureProfile };
   }
 
-  it("répond 401 sans en-tête Authorization", async () => {
-    const { app, assurerProfil } = appDeTest();
-    const res = await app.request("/moi");
+  it("answers 401 without an Authorization header", async () => {
+    const { app, ensureProfile } = testApp();
+    const res = await app.request("/me");
     expect(res.status).toBe(401);
-    expect(assurerProfil).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ error: AUTH_ERRORS.missing });
+    expect(ensureProfile).not.toHaveBeenCalled();
   });
 
-  it("répond 401 avec un schéma autre que Bearer", async () => {
-    const { app } = appDeTest();
-    const res = await app.request("/moi", { headers: { Authorization: "Basic abc" } });
+  it("answers 401 with a scheme other than Bearer", async () => {
+    const { app } = testApp();
+    const res = await app.request("/me", { headers: { Authorization: "Basic abc" } });
     expect(res.status).toBe(401);
   });
 
-  it("répond 401 avec un token invalide, sans créer de profil", async () => {
-    const { app, assurerProfil } = appDeTest();
-    const res = await app.request("/moi", { headers: { Authorization: "Bearer pas.un.jwt" } });
+  it("answers 401 with an invalid token, without creating a profile", async () => {
+    const { app, ensureProfile } = testApp();
+    const res = await app.request("/me", { headers: { Authorization: "Bearer not.a.jwt" } });
     expect(res.status).toBe(401);
-    expect(assurerProfil).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ error: AUTH_ERRORS.invalid });
+    expect(ensureProfile).not.toHaveBeenCalled();
   });
 
-  it("laisse passer un token valide, crée le profil et expose l'identité", async () => {
-    const { app, assurerProfil } = appDeTest();
-    const token = await emetteur.signer(SUB, { email: "dev@lemmanade.local" });
-    const res = await app.request("/moi", { headers: { Authorization: `Bearer ${token}` } });
+  it("lets a valid token through, creates the profile and exposes the identity", async () => {
+    const { app, ensureProfile } = testApp();
+    const token = await issuer.sign(SUB, { email: "dev@lemmanade.local" });
+    const res = await app.request("/me", { headers: { Authorization: `Bearer ${token}` } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ utilisateurId: SUB, email: "dev@lemmanade.local" });
-    expect(assurerProfil).toHaveBeenCalledExactlyOnceWith(SUB);
+    expect(await res.json()).toEqual({ userId: SUB, email: "dev@lemmanade.local" });
+    expect(ensureProfile).toHaveBeenCalledExactlyOnceWith(SUB);
   });
-});
 
-describe("middleware authentification — compte supprimé", () => {
-  it("répond 401 si le profil ne peut pas être rattaché à un compte", async () => {
-    const app = new Hono<AuthEnv>().get(
-      "/moi",
-      authentification(emetteur.verifier, async () => {
-        throw new CompteInconnu();
+  it("answers 401 when the profile cannot be linked to an account", async () => {
+    const { app } = testApp(
+      vi.fn(async () => {
+        throw new UnknownAccountError();
       }),
-      (c) => c.text("ok"),
     );
-    const token = await emetteur.signer(SUB);
-    const res = await app.request("/moi", { headers: { Authorization: `Bearer ${token}` } });
+    const token = await issuer.sign(SUB);
+    const res = await app.request("/me", { headers: { Authorization: `Bearer ${token}` } });
     expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: AUTH_ERRORS.unknownAccount });
   });
 });

@@ -3,7 +3,7 @@ import { ActionList, ActionMenu, Avatar, Button } from "@primer/react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import { authClient } from "./client.ts";
 
-/** Bouton « Se connecter » ou avatar + menu (email, déconnexion), selon la session. */
+/** "Se connecter" button, or avatar + menu (email, sign out), depending on the session. */
 export function UserMenu() {
   const session = authClient.useSession();
   const navigate = useNavigate();
@@ -18,9 +18,9 @@ export function UserMenu() {
   }
 
   const { user } = session.data;
-  const initiale = (user.name || user.email).charAt(0).toUpperCase();
+  const initial = (user.name || user.email).charAt(0).toUpperCase();
 
-  async function seDeconnecter() {
+  async function signOut() {
     await authClient.signOut();
     navigate("/", { replace: true });
   }
@@ -29,7 +29,7 @@ export function UserMenu() {
     <ActionMenu>
       <ActionMenu.Anchor>
         <Button variant="invisible" aria-label={`Compte ${user.email}`}>
-          {user.image ? <Avatar src={user.image} size={24} alt="" /> : <span aria-hidden="true">{initiale}</span>}
+          {user.image ? <Avatar src={user.image} size={24} alt="" /> : <span aria-hidden="true">{initial}</span>}
         </Button>
       </ActionMenu.Anchor>
       <ActionMenu.Overlay width="medium" align="end">
@@ -38,7 +38,7 @@ export function UserMenu() {
             <ActionList.GroupHeading>{user.email}</ActionList.GroupHeading>
           </ActionList.Group>
           <ActionList.Divider />
-          <ActionList.Item variant="danger" onSelect={seDeconnecter}>
+          <ActionList.Item variant="danger" onSelect={signOut}>
             <ActionList.LeadingVisual>
               <SignOutIcon />
             </ActionList.LeadingVisual>

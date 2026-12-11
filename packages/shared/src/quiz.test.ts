@@ -1,35 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { QuizResume, score } from "./quiz.ts";
+import { QuizSummary, score } from "./quiz.ts";
 
 describe("score", () => {
-  it("compte 1 par juste, 0,5 par partiel, 0 sinon", () => {
-    expect(score(["juste", "partiel", "faux"])).toBe(1.5);
-    expect(score(["juste", "juste", "juste"])).toBe(3);
-    expect(score(["non-corrigee", "vide", "faux"])).toBe(0);
+  it("counts 1 per correct, 0.5 per partial, 0 otherwise", () => {
+    expect(score(["correct", "partial", "incorrect"])).toBe(1.5);
+    expect(score(["correct", "correct", "correct"])).toBe(3);
+    expect(score(["ungraded", "empty", "incorrect"])).toBe(0);
   });
 });
 
-describe("QuizResume", () => {
-  const valide = {
+describe("QuizSummary", () => {
+  const valid = {
     id: "88a9dc07-13d7-4d6f-9d8e-a8f0c26f6d38",
     date: "2026-12-10",
-    domaines: ["séries", "groupes", "analyse fonctionnelle"],
-    pastilles: ["juste", "partiel", "vide"],
+    domains: ["series", "groups", "functional-analysis"],
+    badges: ["correct", "partial", "empty"],
   };
 
-  it("accepte un résumé conforme", () => {
-    expect(QuizResume.parse(valide)).toEqual(valide);
+  it("accepts a well-formed summary", () => {
+    expect(QuizSummary.parse(valid)).toEqual(valid);
   });
 
-  it("refuse un id au format date (ancien format Petit Lemme)", () => {
-    expect(QuizResume.safeParse({ ...valide, id: "2026-12-10" }).success).toBe(false);
+  it("rejects a date-shaped id (legacy Petit Lemme format)", () => {
+    expect(QuizSummary.safeParse({ ...valid, id: "2026-12-10" }).success).toBe(false);
   });
 
-  it("refuse un domaine inconnu", () => {
-    expect(QuizResume.safeParse({ ...valide, domaines: ["séries", "groupes", "cuisine"] }).success).toBe(false);
+  it("rejects an unknown domain", () => {
+    expect(QuizSummary.safeParse({ ...valid, domains: ["series", "groups", "cooking"] }).success).toBe(false);
   });
 
-  it("exige exactement trois pastilles", () => {
-    expect(QuizResume.safeParse({ ...valide, pastilles: ["juste"] }).success).toBe(false);
+  it("requires exactly three badges", () => {
+    expect(QuizSummary.safeParse({ ...valid, badges: ["correct"] }).success).toBe(false);
   });
 });

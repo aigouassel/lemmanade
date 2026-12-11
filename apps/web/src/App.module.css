@@ -28,7 +28,7 @@
   gap: var(--base-size-8);
 }
 
-.chargement {
+.loading {
   display: block;
   margin: var(--base-size-40) auto;
 }

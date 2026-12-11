@@ -1,15 +1,16 @@
+import type { Grade } from "@lemmanade/shared";
 import { sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { question, quiz, reponse } from "../src/db/schema.ts";
+import { answer, question, quiz } from "../src/db/schema.ts";
 
-/** Compte de test Neon Auth de la branche dev (créé une fois, cf. README). */
-export const EMAIL_TEST = process.env.DEV_TEST_EMAIL ?? "dev@lemmanade.local";
+/** Neon Auth test account of the dev branch (created once, see the README). */
+export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@lemmanade.local";
 
 /**
- * Exécute `fn` dans une transaction toujours annulée : les tests écrivent librement,
- * la base `dev` n'en garde aucune trace.
+ * Runs `fn` in a transaction that is always rolled back: tests write freely,
+ * the `dev` database keeps no trace of it.
  */
-export async function dansUneTransactionAnnulee(fn: (tx: Db) => Promise<void>): Promise<void> {
+export async function inRolledBackTransaction(fn: (tx: Db) => Promise<void>): Promise<void> {
   try {
     await db.transaction(async (tx) => {
       await fn(tx);
@@ -20,58 +21,58 @@ export async function dansUneTransactionAnnulee(fn: (tx: Db) => Promise<void>): 
   }
 }
 
-export async function idDuCompteDeTest(): Promise<string> {
-  const [compte] = await db.execute<{ id: string }>(sql`select id from neon_auth."user" where email = ${EMAIL_TEST}`);
-  if (!compte) throw new Error(`Compte de test ${EMAIL_TEST} absent de neon_auth.user (branche dev) : voir le README.`);
-  return compte.id;
+export async function testAccountId(): Promise<string> {
+  const [account] = await db.execute<{ id: string }>(sql`select id from neon_auth."user" where email = ${TEST_EMAIL}`);
+  if (!account) throw new Error(`Test account ${TEST_EMAIL} missing from neon_auth.user (dev branch): see the README.`);
+  return account.id;
 }
 
-/** Crée un utilisateur Neon Auth éphémère (à utiliser dans une transaction annulée). */
-export async function creerCompteEphemere(tx: Db, email: string): Promise<string> {
-  const [compte] = await tx.execute<{ id: string }>(
+/** Creates a throwaway Neon Auth user (use it inside a rolled-back transaction). */
+export async function createThrowawayAccount(tx: Db, email: string): Promise<string> {
+  const [account] = await tx.execute<{ id: string }>(
     sql`insert into neon_auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt")
         values (gen_random_uuid(), ${email}, ${email}, false, now(), now()) returning id`,
   );
-  if (!compte) throw new Error("Insertion du compte éphémère impossible");
-  return compte.id;
+  if (!account) throw new Error("Could not insert the throwaway account");
+  return account.id;
 }
 
-/** Remplace les quiz d'un utilisateur par un quiz connu : date, 3 domaines, réponses données. */
-export async function creerQuiz(
+/** Inserts a known quiz for a user: date, 3 domains, the given answers (null = no answer). */
+export async function createQuiz(
   tx: Db,
-  utilisateurId: string,
+  userId: string,
   date: string,
-  reponses: ({ texte: string; statut?: "juste" | "partiel" | "faux" } | null)[],
+  answers: ({ content: string; grade?: Grade } | null)[],
 ): Promise<string> {
-  const [q] = await tx.insert(quiz).values({ utilisateurId, date }).returning({ id: quiz.id });
-  if (!q) throw new Error("Insertion du quiz impossible");
+  const [q] = await tx.insert(quiz).values({ userId, date }).returning({ id: quiz.id });
+  if (!q) throw new Error("Could not insert the quiz");
 
-  const domaines = ["séries", "groupes", "topologie"] as const;
-  const niveaux = ["L1-L2", "L3", "M1"] as const;
+  const domains = ["series", "groups", "topology"] as const;
+  const levels = ["L1-L2", "L3", "M1"] as const;
   await tx.insert(question).values(
-    domaines.map((domaine, i) => ({
+    domains.map((domain, i) => ({
       quizId: q.id,
-      numero: i + 1,
-      domaine,
-      niveau: niveaux[i]!,
-      enonce: `Énoncé ${i + 1}`,
-      reponse: "Réponse",
-      explication: "Explication",
+      position: i + 1,
+      domain,
+      level: levels[i]!,
+      statement: `Statement ${i + 1}`,
+      solution: "Solution",
+      explanation: "Explanation",
     })),
   );
 
-  const lignes = reponses.flatMap((r, i) =>
-    r
+  const rows = answers.flatMap((a, i) =>
+    a
       ? [
           {
             quizId: q.id,
-            numero: i + 1,
-            texte: r.texte,
-            ...(r.statut && { statut: r.statut, verdict: "v", correction: "c", corrigeLe: new Date() }),
+            position: i + 1,
+            content: a.content,
+            ...(a.grade && { grade: a.grade, verdict: "v", feedback: "f", gradedAt: new Date() }),
           },
         ]
       : [],
   );
-  if (lignes.length > 0) await tx.insert(reponse).values(lignes);
+  if (rows.length > 0) await tx.insert(answer).values(rows);
   return q.id;
 }

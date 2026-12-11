@@ -1,69 +1,76 @@
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 
-/** Ce que l'API retient d'un token valide. */
-export type Identite = { utilisateurId: string; email: string | undefined };
+/** What the API keeps from a valid token. */
+export type Identity = { userId: string; email: string | undefined };
 
-/** Vérifie un token et renvoie l'identité, ou lève une erreur. Injectable pour les tests. */
-export type VerifierToken = (token: string) => Promise<Identite>;
+/** Verifies a token and returns the identity, or throws. Injectable for tests. */
+export type VerifyToken = (token: string) => Promise<Identity>;
 
-export type AuthEnv = { Variables: { identite: Identite } };
+export type AuthEnv = { Variables: { identity: Identity } };
+
+/** Error codes returned in `{ error }` bodies; the web app maps them to French messages. */
+export const AUTH_ERRORS = {
+  missing: "authentication_required",
+  invalid: "invalid_token",
+  unknownAccount: "unknown_account",
+} as const;
 
 /**
- * Vérificateur des JWT émis par Neon Auth (Managed Better Auth) :
- * signature EdDSA contrôlée avec les clés publiques du JWKS (mises en cache par jose),
- * `iss` et `aud` égaux à l'origine de l'URL d'auth, expiration (15 min) vérifiée.
+ * Verifier for JWTs issued by Neon Auth (Managed Better Auth):
+ * EdDSA signature checked against the JWKS public keys (cached by jose),
+ * `iss` and `aud` equal to the auth URL origin, expiry (15 min) enforced.
  */
-export function verificateurNeonAuth(neonAuthUrl: string, jwks?: JWTVerifyGetKey): VerifierToken {
-  const origine = new URL(neonAuthUrl).origin;
-  const cles = jwks ?? createRemoteJWKSet(new URL(`${neonAuthUrl}/.well-known/jwks.json`));
+export function neonAuthVerifier(neonAuthUrl: string, jwks?: JWTVerifyGetKey): VerifyToken {
+  const origin = new URL(neonAuthUrl).origin;
+  const keys = jwks ?? createRemoteJWKSet(new URL(`${neonAuthUrl}/.well-known/jwks.json`));
 
   return async (token) => {
-    const { payload } = await jwtVerify(token, cles, {
+    const { payload } = await jwtVerify(token, keys, {
       algorithms: ["EdDSA"],
-      issuer: origine,
-      audience: origine,
+      issuer: origin,
+      audience: origin,
     });
-    if (!payload.sub) throw new Error("Token sans sub");
-    return { utilisateurId: payload.sub, email: typeof payload.email === "string" ? payload.email : undefined };
+    if (!payload.sub) throw new Error("Token without sub");
+    return { userId: payload.sub, email: typeof payload.email === "string" ? payload.email : undefined };
   };
 }
 
-/** Le token est valide mais le compte n'existe plus côté Neon Auth (supprimé entre-temps). */
-export class CompteInconnu extends Error {}
+/** The token is valid but the Neon Auth account no longer exists (deleted in the meantime). */
+export class UnknownAccountError extends Error {}
 
 /**
- * Garantit l'existence du profil applicatif d'un utilisateur. Injectable pour les tests.
- * Lève `CompteInconnu` si le compte Neon Auth n'existe pas.
+ * Makes sure the app-side profile of a user exists. Injectable for tests.
+ * Throws `UnknownAccountError` if the Neon Auth account does not exist.
  */
-export type AssurerProfil = (utilisateurId: string) => Promise<void>;
+export type EnsureProfile = (userId: string) => Promise<void>;
 
 /**
- * Exige un `Authorization: Bearer <jwt>` valide, puis garantit l'existence du profil
- * applicatif (`utilisateur`) : créé à la première requête authentifiée.
+ * Requires a valid `Authorization: Bearer <jwt>`, then makes sure the app-side profile
+ * (`user_profile`) exists: it is created on the first authenticated request.
  */
-export function authentification(verifier: VerifierToken, assurerProfil: AssurerProfil) {
+export function authenticate(verify: VerifyToken, ensureProfile: EnsureProfile) {
   return createMiddleware<AuthEnv>(async (c, next) => {
-    const entete = c.req.header("Authorization");
-    const token = entete?.startsWith("Bearer ") ? entete.slice("Bearer ".length) : undefined;
-    if (!token) return c.json({ erreur: "Authentification requise" }, 401);
+    const header = c.req.header("Authorization");
+    const token = header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
+    if (!token) return c.json({ error: AUTH_ERRORS.missing }, 401);
 
-    let identite: Identite;
+    let identity: Identity;
     try {
-      identite = await verifier(token);
+      identity = await verify(token);
     } catch {
-      // Pas de détail au client : signature, expiration ou émetteur, c'est un 401 dans tous les cas.
-      return c.json({ erreur: "Token invalide ou expiré" }, 401);
+      // No detail for the client: signature, expiry or issuer, it is a 401 either way.
+      return c.json({ error: AUTH_ERRORS.invalid }, 401);
     }
 
     try {
-      await assurerProfil(identite.utilisateurId);
+      await ensureProfile(identity.userId);
     } catch (e) {
-      if (e instanceof CompteInconnu) return c.json({ erreur: "Compte inconnu" }, 401);
+      if (e instanceof UnknownAccountError) return c.json({ error: AUTH_ERRORS.unknownAccount }, 401);
       throw e;
     }
 
-    c.set("identite", identite);
+    c.set("identity", identity);
     await next();
   });
 }

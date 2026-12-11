@@ -4,16 +4,16 @@ import { Link as RouterLink, Route, Routes } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
-import { ConnexionPage } from "./pages/ConnexionPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
+import { SignInPage } from "./pages/SignInPage.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
 import { useColorMode } from "./theme/useColorMode.ts";
 
-/** « / » : le registre si connecté·e, la landing page sinon. */
-function Accueil() {
+/** "/": the registry when signed in, the landing page otherwise. */
+function Home() {
   const session = authClient.useSession();
-  if (session.isPending) return <Spinner size="medium" className={styles.chargement} />;
+  if (session.isPending) return <Spinner size="medium" className={styles.loading} />;
   return session.data ? <HomePage /> : <LandingPage />;
 }
 
@@ -35,8 +35,8 @@ export function App() {
         </header>
         <main className={styles.main}>
           <Routes>
-            <Route path="/" element={<Accueil />} />
-            <Route path="/connexion" element={<ConnexionPage />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/connexion" element={<SignInPage />} />
           </Routes>
         </main>
       </BaseStyles>

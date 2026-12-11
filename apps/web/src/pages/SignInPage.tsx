@@ -2,66 +2,66 @@ import { ArrowLeftIcon, MailIcon } from "@primer/octicons-react";
 import { Button, Flash, FormControl, Heading, Link, Text, TextInput } from "@primer/react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { authClient, envoyerCode, seConnecterAvecCode } from "../auth/client.ts";
-import styles from "./ConnexionPage.module.css";
+import { authClient, sendCode, signInWithCode } from "../auth/client.ts";
+import styles from "./SignInPage.module.css";
 
-type Etape = { kind: "email" } | { kind: "code"; email: string };
+type Step = { kind: "email" } | { kind: "code"; email: string };
 
-/** Connexion sans mot de passe : code à usage unique par email, ou Google. */
-export function ConnexionPage() {
+/** Passwordless sign-in: one-time code by email, or Google. */
+export function SignInPage() {
   const session = authClient.useSession();
   const navigate = useNavigate();
-  const [etape, setEtape] = useState<Etape>({ kind: "email" });
+  const [step, setStep] = useState<Step>({ kind: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [enCours, setEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (session.data) return <Navigate to="/" replace />;
 
-  async function demanderCode(e: FormEvent) {
+  async function requestCode(e: FormEvent) {
     e.preventDefault();
-    setEnCours(true);
-    setErreur(null);
-    const { error } = await envoyerCode(email.trim());
-    setEnCours(false);
-    if (error) return setErreur(error.message ?? "Envoi du code impossible.");
+    setPending(true);
+    setError(null);
+    const { error } = await sendCode(email.trim());
+    setPending(false);
+    if (error) return setError(error.message ?? "Envoi du code impossible.");
     setCode("");
-    setEtape({ kind: "code", email: email.trim() });
+    setStep({ kind: "code", email: email.trim() });
   }
 
-  async function validerCode(e: FormEvent) {
+  async function submitCode(e: FormEvent) {
     e.preventDefault();
-    if (etape.kind !== "code") return;
-    setEnCours(true);
-    setErreur(null);
-    const { error } = await seConnecterAvecCode(etape.email, code.trim());
-    setEnCours(false);
+    if (step.kind !== "code") return;
+    setPending(true);
+    setError(null);
+    const { error } = await signInWithCode(step.email, code.trim());
+    setPending(false);
     if (error) {
-      return setErreur(
+      return setError(
         error.code === "TOO_MANY_ATTEMPTS" ? "Trop d'essais : demande un nouveau code." : "Code invalide ou expiré.",
       );
     }
     navigate("/", { replace: true });
   }
 
-  async function google() {
-    setErreur(null);
+  async function signInWithGoogle() {
+    setError(null);
     const { error } = await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/` });
-    if (error) setErreur(error.message ?? "Connexion Google impossible.");
+    if (error) setError(error.message ?? "Connexion Google impossible.");
   }
 
   return (
-    <div className={styles.carte}>
-      <Heading as="h1" className={styles.titre}>
+    <div className={styles.card}>
+      <Heading as="h1" className={styles.title}>
         Se connecter à lemmanade
       </Heading>
 
-      {erreur && <Flash variant="danger">{erreur}</Flash>}
+      {error && <Flash variant="danger">{error}</Flash>}
 
-      {etape.kind === "email" ? (
+      {step.kind === "email" ? (
         <>
-          <form onSubmit={demanderCode} className={styles.formulaire}>
+          <form onSubmit={requestCode} className={styles.form}>
             <FormControl required>
               <FormControl.Label>Adresse email</FormControl.Label>
               <TextInput
@@ -73,23 +73,23 @@ export function ConnexionPage() {
                 leadingVisual={MailIcon}
               />
             </FormControl>
-            <Button type="submit" variant="primary" block loading={enCours}>
+            <Button type="submit" variant="primary" block loading={pending}>
               Recevoir un code
             </Button>
           </form>
 
-          <div className={styles.separateur}>
+          <div className={styles.separator}>
             <span>ou</span>
           </div>
 
-          <Button block onClick={google}>
+          <Button block onClick={signInWithGoogle}>
             Continuer avec Google
           </Button>
         </>
       ) : (
-        <form onSubmit={validerCode} className={styles.formulaire}>
-          <Text as="p" className={styles.aide}>
-            Un code a été envoyé à <strong>{etape.email}</strong>.
+        <form onSubmit={submitCode} className={styles.form}>
+          <Text as="p" className={styles.hint}>
+            Un code a été envoyé à <strong>{step.email}</strong>.
           </Text>
           <FormControl required>
             <FormControl.Label>Code reçu par email</FormControl.Label>
@@ -102,10 +102,10 @@ export function ConnexionPage() {
               className={styles.code}
             />
           </FormControl>
-          <Button type="submit" variant="primary" block loading={enCours}>
+          <Button type="submit" variant="primary" block loading={pending}>
             Se connecter
           </Button>
-          <Link as="button" type="button" onClick={() => setEtape({ kind: "email" })} className={styles.retour}>
+          <Link as="button" type="button" onClick={() => setStep({ kind: "email" })} className={styles.back}>
             <ArrowLeftIcon /> Changer d'adresse
           </Link>
         </form>

@@ -3,21 +3,21 @@ import { Button, Heading, Text } from "@primer/react";
 import { Link as RouterLink } from "react-router";
 import styles from "./LandingPage.module.css";
 
-const ETAPES: { icon: Icon; titre: string; texte: string }[] = [
-  { icon: SparkleFillIcon, titre: "Claude prépare", texte: "Trois questions courtes, du L1 au M1, dans trois domaines différents." },
-  { icon: PencilIcon, titre: "Tu réponds", texte: "En texte libre, avec LaTeX et un aperçu en direct." },
-  { icon: CheckCircleIcon, titre: "Claude corrige", texte: "Un verdict, une correction détaillée et des références pour aller plus loin." },
+const STEPS: { icon: Icon; title: string; text: string }[] = [
+  { icon: SparkleFillIcon, title: "Claude prépare", text: "Trois questions courtes, du L1 au M1, dans trois domaines différents." },
+  { icon: PencilIcon, title: "Tu réponds", text: "En texte libre, avec LaTeX et un aperçu en direct." },
+  { icon: CheckCircleIcon, title: "Claude corrige", text: "Un verdict, une correction détaillée et des références pour aller plus loin." },
 ];
 
-/** Page d'accueil des visiteurs non connectés. */
+/** Home page for signed-out visitors. */
 export function LandingPage() {
   return (
     <>
       <section className={styles.hero}>
-        <Heading as="h1" className={styles.titre}>
+        <Heading as="h1" className={styles.title}>
           Trois questions, un soir, un lemme.
         </Heading>
-        <Text as="p" className={styles.sousTitre}>
+        <Text as="p" className={styles.subtitle}>
           Des quiz de maths courts et élégants pour garder la main. Pas de calcul fastidieux : des idées, des pièges
           classiques, et un professeur patient.
         </Text>
@@ -26,12 +26,12 @@ export function LandingPage() {
         </Button>
       </section>
 
-      <ol className={styles.etapes}>
-        {ETAPES.map(({ icon: EtapeIcon, titre, texte }) => (
-          <li key={titre} className={styles.etape}>
-            <EtapeIcon size={24} className={styles.icone} />
-            <Text weight="semibold">{titre}</Text>
-            <Text className={styles.texte}>{texte}</Text>
+      <ol className={styles.steps}>
+        {STEPS.map(({ icon: StepIcon, title, text }) => (
+          <li key={title} className={styles.step}>
+            <StepIcon size={24} className={styles.icon} />
+            <Text weight="semibold">{title}</Text>
+            <Text className={styles.text}>{text}</Text>
           </li>
         ))}
       </ol>

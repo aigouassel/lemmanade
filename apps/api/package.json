@@ -8,7 +8,7 @@
     "start": "tsx --env-file=.env src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file=.env src/db/verifier-neon-auth.ts && drizzle-kit migrate",
+    "db:migrate": "tsx --env-file=.env src/db/check-neon-auth.ts && drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "db:studio": "drizzle-kit studio"
   },

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
 /**
- * Préférence de thème à 3 états, comme dans les réglages de GitHub :
- * - "auto"  → suit le réglage de l'OS (prefers-color-scheme)
- * - "day"   → toujours clair
- * - "night" → toujours sombre
+ * 3-state theme preference, like GitHub's settings:
+ * - "auto"  → follows the OS setting (prefers-color-scheme)
+ * - "day"   → always light
+ * - "night" → always dark
  *
- * On ne stocke que la *préférence* ; la résolution auto → clair/sombre
- * est faite par Primer (ThemeProvider colorMode="auto"), qui écoute lui-même
- * le media query. Pas besoin de matchMedia ici.
+ * Only the *preference* is stored; resolving auto → light/dark is done by Primer
+ * (ThemeProvider colorMode="auto"), which listens to the media query itself.
+ * No need for matchMedia here.
  */
 export type ColorModePreference = "auto" | "day" | "night";
 
@@ -20,7 +20,7 @@ function readStored(): ColorModePreference {
     const raw = localStorage.getItem(STORAGE_KEY);
     return VALUES.includes(raw as ColorModePreference) ? (raw as ColorModePreference) : "auto";
   } catch {
-    // localStorage peut lever (navigation privée, cookies bloqués) : on retombe sur "auto".
+    // localStorage can throw (private browsing, blocked cookies): fall back to "auto".
     return "auto";
   }
 }
@@ -32,7 +32,7 @@ export function useColorMode(): [ColorModePreference, (mode: ColorModePreference
     try {
       localStorage.setItem(STORAGE_KEY, mode);
     } catch {
-      // Persistance best-effort : le choix reste valable pour la session en cours.
+      // Best-effort persistence: the choice still holds for the current session.
     }
   }, [mode]);
 

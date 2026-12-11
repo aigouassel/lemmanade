@@ -1,0 +1,110 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createTestIssuer } from "../../test/jwt.ts";
+import { createApp } from "../app.ts";
+import { AUTH_ERRORS } from "../auth.ts";
+import { sqlClient, type Db } from "../db/client.ts";
+import { quiz, userProfile } from "../db/schema.ts";
+
+/*
+ * GET /api/quizzes against the real database (Neon dev branch), with the test account
+ * dev@lemmanade.local. Each test runs in a rolled-back transaction.
+ */
+
+let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
+let testUserId: string;
+
+beforeAll(async () => {
+  issuer = await createTestIssuer();
+  testUserId = await testAccountId();
+});
+
+afterAll(async () => {
+  await sqlClient.end();
+});
+
+async function getRegistry(tx: Db, sub: string) {
+  const app = createApp({ db: tx, verifyToken: issuer.verify, ping: async () => {} });
+  const token = await issuer.sign(sub, { email: TEST_EMAIL });
+  return app.request("/api/quizzes", { headers: { Authorization: `Bearer ${token}` } });
+}
+
+/** Starts the test account from an empty registry (inside the rolled-back transaction). */
+async function resetTestAccount(tx: Db) {
+  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+  await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
+}
+
+describe("GET /api/quizzes", () => {
+  it("returns the account's registry, newest first, with the right badges", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const older = await createQuiz(tx, testUserId, "2026-12-01", [null, null, null]);
+      const newer = await createQuiz(tx, testUserId, "2026-12-05", [
+        { content: "ok", grade: "correct" },
+        { content: "meh", grade: "partial" },
+        { content: "not graded yet" },
+      ]);
+
+      const res = await getRegistry(tx, testUserId);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual([
+        {
+          id: newer,
+          date: "2026-12-05",
+          domains: ["series", "groups", "topology"],
+          badges: ["correct", "partial", "ungraded"],
+        },
+        { id: older, date: "2026-12-01", domains: ["series", "groups", "topology"], badges: ["empty", "empty", "empty"] },
+      ]);
+    });
+  });
+
+  it("treats a blank answer as empty", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await createQuiz(tx, testUserId, "2026-12-05", [{ content: "   " }, null, null]);
+
+      const res = await getRegistry(tx, testUserId);
+
+      expect((await res.json())[0].badges).toEqual(["empty", "empty", "empty"]);
+    });
+  });
+
+  it("never shows another user's quizzes", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      await tx.insert(userProfile).values({ id: other });
+      await createQuiz(tx, other, "2026-12-05", [null, null, null]);
+
+      const res = await getRegistry(tx, testUserId);
+
+      expect(await res.json()).toEqual([]);
+    });
+  });
+
+  it("creates the app-side profile on a new account's first request", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const newcomer = await createThrowawayAccount(tx, "newcomer@lemmanade.test");
+      expect(await tx.select().from(userProfile).where(eq(userProfile.id, newcomer))).toHaveLength(0);
+
+      const res = await getRegistry(tx, newcomer);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual([]);
+      expect(await tx.select().from(userProfile).where(eq(userProfile.id, newcomer))).toHaveLength(1);
+    });
+  });
+
+  it("answers 401 when the Neon Auth account no longer exists (token still valid)", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const res = await getRegistry(tx, "00000000-0000-4000-8000-000000000000");
+
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: AUTH_ERRORS.unknownAccount });
+    });
+  });
+});

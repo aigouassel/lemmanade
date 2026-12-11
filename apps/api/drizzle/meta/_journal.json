@@ -13,14 +13,21 @@
       "idx": 1,
       "version": "7",
       "when": 1796994174800,
-      "tag": "0001_utilisateur_sans_email",
+      "tag": "0001_drop_user_email",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
       "when": 1796994175364,
-      "tag": "0002_utilisateur_neon_auth_fk",
+      "tag": "0002_user_neon_auth_fk",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796996558873,
+      "tag": "0003_english_names",
       "breakpoints": true
     }
   ]

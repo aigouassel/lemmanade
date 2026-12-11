@@ -1,38 +1,44 @@
 import { CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
-import { type Pastille, QuizResume, score } from "@lemmanade/shared";
+import { type Badge, QuizSummary, score } from "@lemmanade/shared";
 import { useEffect, useState } from "react";
-import { apiGet } from "../api.ts";
+import { ApiError, apiGet } from "../api.ts";
+import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS } from "../i18n/labels.ts";
 import styles from "./HomePage.module.css";
 
-type Etat =
-  | { kind: "chargement" }
-  | { kind: "erreur"; message: string }
-  | { kind: "ok"; quiz: QuizResume[] };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quizzes: QuizSummary[] };
 
-const PASTILLES: Record<Pastille, { icon: Icon | null; label: string; className: string | undefined }> = {
-  juste: { icon: CheckIcon, label: "juste", className: styles.juste },
-  partiel: { icon: DashIcon, label: "partiel", className: styles.partiel },
-  faux: { icon: XIcon, label: "faux", className: styles.faux },
-  "non-corrigee": { icon: QuestionIcon, label: "non corrigée", className: styles.nonCorrigee },
-  vide: { icon: null, label: "pas de réponse", className: styles.vide },
+const BADGE_STYLES: Record<Badge, { icon: Icon | null; className: string | undefined }> = {
+  correct: { icon: CheckIcon, className: styles.correct },
+  partial: { icon: DashIcon, className: styles.partial },
+  incorrect: { icon: XIcon, className: styles.incorrect },
+  ungraded: { icon: QuestionIcon, className: styles.ungraded },
+  empty: { icon: null, className: styles.empty },
 };
 
-// Les dates `AAAA-MM-JJ` sont parsées en minuit UTC : on formate aussi en UTC pour ne pas décaler d'un jour.
-const formatDate = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+// `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
+const formatDate = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "short",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 export function HomePage() {
-  const [etat, setEtat] = useState<Etat>({ kind: "chargement" });
-  const [creationDemandee, setCreationDemandee] = useState(false);
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [creationRequested, setCreationRequested] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     apiGet("/quizzes", controller.signal)
-      // On valide la réponse avec le schéma partagé : si l'API dérive, on le voit ici.
-      .then((data) => setEtat({ kind: "ok", quiz: QuizResume.array().parse(data) }))
+      // Validate the response with the shared schema: if the API drifts, it shows up here.
+      .then((data) => setState({ kind: "ok", quizzes: QuizSummary.array().parse(data) }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        setEtat({ kind: "erreur", message: err instanceof Error ? err.message : String(err) });
+        const message =
+          err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
+        setState({ kind: "error", message });
       });
     return () => controller.abort();
   }, []);
@@ -46,62 +52,61 @@ export function HomePage() {
         <Text as="p" className={styles.heroSubtitle}>
           Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
         </Text>
-        <Button variant="primary" size="large" leadingVisual={PlusIcon} onClick={() => setCreationDemandee(true)}>
+        <Button variant="primary" size="large" leadingVisual={PlusIcon} onClick={() => setCreationRequested(true)}>
           Nouveau quiz
         </Button>
-        {creationDemandee && (
+        {creationRequested && (
           <Flash className={styles.heroFlash}>La génération par Claude arrive à la prochaine étape.</Flash>
         )}
       </section>
 
-      <section aria-labelledby="registre-titre">
-        <Heading as="h2" id="registre-titre" className={styles.sectionTitle}>
+      <section aria-labelledby="registry-title">
+        <Heading as="h2" id="registry-title" className={styles.sectionTitle}>
           Registre
         </Heading>
 
-        {etat.kind === "chargement" && <Spinner size="medium" />}
-        {etat.kind === "erreur" && (
-          <Banner variant="critical" title="API injoignable" description={`Impossible de charger les quiz (${etat.message}).`} />
+        {state.kind === "loading" && <Spinner size="medium" />}
+        {state.kind === "error" && (
+          <Banner variant="critical" title="Impossible de charger les quiz" description={state.message} />
         )}
-        {etat.kind === "ok" && <Registre quiz={etat.quiz} />}
+        {state.kind === "ok" && <Registry quizzes={state.quizzes} />}
       </section>
     </>
   );
 }
 
-function Registre({ quiz }: { quiz: QuizResume[] }) {
-  if (quiz.length === 0) {
+function Registry({ quizzes }: { quizzes: QuizSummary[] }) {
+  if (quizzes.length === 0) {
     return <Text className={styles.muted}>Aucun quiz pour l'instant.</Text>;
   }
 
-  const toutes = quiz.flatMap((q) => q.pastilles);
-  const corrigees = toutes.filter((p) => p === "juste" || p === "partiel" || p === "faux");
+  const graded = quizzes.flatMap((q) => q.badges).filter((b) => b === "correct" || b === "partial" || b === "incorrect");
 
   return (
     <>
-      <p className={styles.bilan}>
-        <strong>{quiz.length}</strong> soirs · <strong>{corrigees.length}</strong> questions corrigées ·{" "}
-        <strong>{corrigees.filter((p) => p === "juste").length}</strong> justes ·{" "}
-        <strong>{corrigees.filter((p) => p === "partiel").length}</strong> partielles
+      <p className={styles.summary}>
+        <strong>{quizzes.length}</strong> soirs · <strong>{graded.length}</strong> questions corrigées ·{" "}
+        <strong>{graded.filter((b) => b === "correct").length}</strong> justes ·{" "}
+        <strong>{graded.filter((b) => b === "partial").length}</strong> partielles
       </p>
-      <ul className={styles.liste}>
-        {quiz.map((q) => (
-          <li key={q.id} className={styles.ligne}>
-            <div className={styles.ligneTexte}>
+      <ul className={styles.list}>
+        {quizzes.map((q) => (
+          <li key={q.id} className={styles.row}>
+            <div className={styles.rowText}>
               <Text weight="semibold">{formatDate.format(new Date(q.date))}</Text>
-              <div className={styles.domaines}>
-                {q.domaines.map((d) => (
+              <div className={styles.domains}>
+                {q.domains.map((d) => (
                   <Label key={d} variant="secondary">
-                    {d}
+                    {DOMAIN_LABELS[d]}
                   </Label>
                 ))}
               </div>
             </div>
-            <div className={styles.pastilles}>
-              {q.pastilles.map((p, i) => (
-                <PastilleBadge key={i} pastille={p} numero={i + 1} />
+            <div className={styles.badges}>
+              {q.badges.map((b, i) => (
+                <QuestionBadge key={i} badge={b} position={i + 1} />
               ))}
-              <Text className={styles.score}>{String(score(q.pastilles)).replace(".", ",")}/3</Text>
+              <Text className={styles.score}>{String(score(q.badges)).replace(".", ",")}/3</Text>
             </div>
           </li>
         ))}
@@ -110,11 +115,16 @@ function Registre({ quiz }: { quiz: QuizResume[] }) {
   );
 }
 
-function PastilleBadge({ pastille, numero }: { pastille: Pastille; numero: number }) {
-  const { icon: PastilleIcon, label, className } = PASTILLES[pastille];
+function QuestionBadge({ badge, position }: { badge: Badge; position: number }) {
+  const { icon: BadgeIcon, className } = BADGE_STYLES[badge];
+  const label = BADGE_LABELS[badge];
   return (
-    <span className={`${styles.pastille} ${className}`} title={`Q${numero} : ${label}`} aria-label={`Question ${numero} : ${label}`}>
-      {PastilleIcon && <PastilleIcon size={12} />}
+    <span
+      className={`${styles.badge} ${className}`}
+      title={`Q${position} : ${label}`}
+      aria-label={`Question ${position} : ${label}`}
+    >
+      {BadgeIcon && <BadgeIcon size={12} />}
     </span>
   );
 }
