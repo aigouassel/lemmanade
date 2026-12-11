@@ -65,6 +65,8 @@ export function App() {
     <LinkProvider component={RouterAnchor}>
       <AppHeader
         start={start}
+        // The landing page is wider: the header stays aligned with it.
+        width={visitor && pathname === "/" ? "wide" : "reading"}
         end={
           <>
             <ThemeToggle theme={theme} onChange={setMode} />

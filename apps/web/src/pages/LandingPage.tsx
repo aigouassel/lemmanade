@@ -53,7 +53,7 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
 /** Home page for signed-out visitors. */
 export function LandingPage() {
   return (
-    <Page>
+    <Page width="wide">
       <div className={styles.hero}>
         <PageTitle size="hero">Trois questions de maths, le soir.</PageTitle>
         <p className={styles.lede}>
