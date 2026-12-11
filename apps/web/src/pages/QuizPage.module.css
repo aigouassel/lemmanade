@@ -60,7 +60,8 @@
 
 .cardTitle {
   margin: 0;
-  font-size: var(--text-title-size-small);
+  /* Between Primer's small (16px) and medium (20px, the page title) title sizes. */
+  font-size: 1.125rem;
 }
 
 .cardBody {
