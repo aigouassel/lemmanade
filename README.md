@@ -18,13 +18,28 @@ Monorepo en workspaces pnpm. `@lemmanade/shared` est consommé directement en so
 
 ```zsh
 pnpm install
-cp apps/api/.env.example apps/api/.env   # puis renseigner DATABASE_URL (branche Neon dev)
+cp apps/api/.env.example apps/api/.env   # DATABASE_URL + NEON_AUTH_URL (branche Neon dev)
+cp apps/web/.env.example apps/web/.env   # VITE_NEON_AUTH_URL (même branche)
 pnpm --filter @lemmanade/api db:migrate
-pnpm --filter @lemmanade/api db:seed     # utilisateur dev@lemmanade.local + 3 quiz
 pnpm dev        # web sur http://localhost:5173, api sur http://localhost:8787/api
+# connecte-toi une première fois dans l'app, puis :
+pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple pour ce compte
 ```
 
 En dev, Vite relaie `/api/*` vers l'API.
+
+## Authentification
+
+[Neon Auth](https://neon.com/docs/auth/overview) (Managed Better Auth), provisionné par branche Neon :
+
+- le front se connecte par **code à usage unique par email** ou **Google** (`@neon/neon-js`) ;
+- il envoie à l'API le JWT de session (`Authorization: Bearer`, valable 15 min) ;
+- l'API vérifie la signature avec le JWKS de la branche (`jose`, EdDSA) — sans appel réseau par requête ;
+- `utilisateur.id` = `neon_auth.user.id` : le profil applicatif est créé à la première requête.
+
+Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env` (`DEV_TEST_PASSWORD`).
+
+> Avant de migrer une nouvelle branche (ex. `main`), y provisionner Neon Auth : la migration `0002` référence `neon_auth.user`.
 
 ## Base de données
 
@@ -47,14 +62,14 @@ Utiliser l'URL de connexion **directe** (sans `-pooler`).
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api db:generate`    | génère une migration SQL depuis le schéma   |
 | `pnpm --filter @lemmanade/api db:migrate`     | applique les migrations en attente          |
-| `pnpm --filter @lemmanade/api db:seed`        | (ré)initialise les données de dev           |
+| `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 
 ## Feuille de route
 
 - [x] Squelette : accueil (hero « Nouveau quiz », registre), bascule de thème
 - [x] Persistance : Neon + Drizzle, utilisateurs, registre servi depuis la base
-- [ ] Authentification (remplace l'utilisateur de dev codé en dur)
+- [x] Authentification : Neon Auth (code email + Google), landing page, JWT vérifié par l'API
 - [ ] BYOK : l'utilisateur fournit sa clé API Anthropic, stockée chiffrée côté API
 - [ ] Génération d'un quiz par Claude (`@anthropic-ai/sdk`, structured outputs, références via web search)
 - [ ] Page d'un quiz : réponse en LaTeX avec aperçu, correction par Claude
