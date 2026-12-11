@@ -80,6 +80,18 @@
   gap: var(--base-size-4);
 }
 
+/* A quiz without questions yet: a status line instead of the domains. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  color: var(--fgColor-muted);
+}
+
+.failed {
+  color: var(--fgColor-danger);
+}
+
 .badges {
   display: flex;
   align-items: center;

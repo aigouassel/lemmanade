@@ -1,4 +1,4 @@
-import { DOMAINS, GRADES, LEVELS, SCOPES } from "@lemmanade/shared";
+import { DOMAINS, GENERATION_FAILURES, GRADES, LEVELS, QUIZ_STATUSES, SCOPES } from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -10,6 +10,7 @@ import {
   pgTable,
   primaryKey,
   smallint,
+  uniqueIndex,
   text,
   timestamp,
   uuid,
@@ -24,6 +25,8 @@ export const levelEnum = pgEnum("level", LEVELS);
 export const domainEnum = pgEnum("domain", DOMAINS);
 export const gradeEnum = pgEnum("grade", GRADES);
 export const scopeEnum = pgEnum("scope", SCOPES);
+export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
+export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -47,10 +50,21 @@ export const quiz = pgTable(
       .notNull()
       .references(() => userProfile.id, { onDelete: "cascade" }),
     date: date("date", { mode: "string" }).notNull(),
+    // The default only backfills quizzes created before generation existed: the API always
+    // inserts `generating` explicitly.
+    status: quizStatusEnum("status").notNull().default("ready"),
+    failure: generationFailureEnum("failure"),
     createdAt: timestampNow("created_at"),
   },
-  // The registry lists a user's quizzes from newest to oldest.
-  (t) => [index("quiz_user_date_idx").on(t.userId, t.date.desc(), t.createdAt.desc())],
+  (t) => [
+    // The registry lists a user's quizzes from newest to oldest.
+    index("quiz_user_date_idx").on(t.userId, t.date.desc(), t.createdAt.desc()),
+    // A failure reason exactly when the quiz failed.
+    check("quiz_failure_check", sql`(${t.status} = 'failed') = (${t.failure} is not null)`),
+    // At most one generation at a time per user: the database refuses a second one, even
+    // when two requests race.
+    uniqueIndex("quiz_one_generating_per_user_idx").on(t.userId).where(sql`${t.status} = 'generating'`),
+  ],
 );
 
 export const question = pgTable(

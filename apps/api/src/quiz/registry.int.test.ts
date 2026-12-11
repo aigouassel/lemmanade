@@ -54,10 +54,38 @@ describe("GET /api/quizzes", () => {
         {
           id: newer,
           date: "2026-12-05",
+          status: "ready",
           domains: ["series", "groups", "topology"],
           badges: ["correct", "partial", "ungraded"],
         },
-        { id: older, date: "2026-12-01", domains: ["series", "groups", "topology"], badges: ["empty", "empty", "empty"] },
+        {
+          id: older,
+          date: "2026-12-01",
+          status: "ready",
+          domains: ["series", "groups", "topology"],
+          badges: ["empty", "empty", "empty"],
+        },
+      ]);
+    });
+  });
+
+  it("lists quizzes still generating or failed, without questions", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const [failed] = await tx
+        .insert(quiz)
+        .values({ userId: testUserId, date: "2026-12-02", status: "failed", failure: "unverified" })
+        .returning({ id: quiz.id });
+      const [generating] = await tx
+        .insert(quiz)
+        .values({ userId: testUserId, date: "2026-12-03", status: "generating" })
+        .returning({ id: quiz.id });
+
+      const res = await getRegistry(tx, testUserId);
+
+      expect(await res.json()).toEqual([
+        { id: generating!.id, date: "2026-12-03", status: "generating" },
+        { id: failed!.id, date: "2026-12-02", status: "failed", failure: "unverified" },
       ]);
     });
   });

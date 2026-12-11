@@ -1,11 +1,11 @@
-import { CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
+import { AlertIcon, CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
 import { Link as RouterLink } from "react-router";
 import { type Badge, QuizSummary, score } from "@lemmanade/shared";
 import { useEffect, useState } from "react";
 import { ApiError, apiGet } from "../api.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
-import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS } from "../i18n/labels.ts";
+import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
 import styles from "./HomePage.module.css";
 
 type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quizzes: QuizSummary[] };
@@ -104,39 +104,74 @@ function Registry({ quizzes }: { quizzes: QuizSummary[] }) {
     return <Text className={styles.muted}>Aucun quiz pour l'instant.</Text>;
   }
 
-  const graded = quizzes.flatMap((q) => q.badges).filter((b) => b === "correct" || b === "partial" || b === "incorrect");
+  // The tally only counts quizzes that have questions.
+  const ready = quizzes.filter((q) => q.status === "ready");
+  const graded = ready.flatMap((q) => q.badges).filter((b) => b === "correct" || b === "partial" || b === "incorrect");
 
   return (
     <>
       <p className={styles.summary}>
-        <strong>{quizzes.length}</strong> soirs · <strong>{graded.length}</strong> questions corrigées ·{" "}
+        <strong>{ready.length}</strong> soirs · <strong>{graded.length}</strong> questions corrigées ·{" "}
         <strong>{graded.filter((b) => b === "correct").length}</strong> justes ·{" "}
         <strong>{graded.filter((b) => b === "partial").length}</strong> partielles
       </p>
       <ul className={styles.list}>
         {quizzes.map((q) => (
           <li key={q.id} className={styles.row}>
-            <div className={styles.rowText}>
-              <Text weight="semibold">{formatDate.format(new Date(q.date))}</Text>
-              <div className={styles.domains}>
-                {q.domains.map((d) => (
-                  <Label key={d} variant="secondary">
-                    {DOMAIN_LABELS[d]}
-                  </Label>
-                ))}
-              </div>
-            </div>
-            <div className={styles.badges}>
-              {q.badges.map((b, i) => (
-                <QuestionBadge key={i} badge={b} position={i + 1} />
-              ))}
-              <Text className={styles.score}>{String(score(q.badges)).replace(".", ",")}/3</Text>
-            </div>
+            <RegistryRow quiz={q} />
           </li>
         ))}
       </ul>
     </>
   );
+}
+
+function RegistryRow({ quiz }: { quiz: QuizSummary }) {
+  const date = <Text weight="semibold">{formatDate.format(new Date(quiz.date))}</Text>;
+
+  switch (quiz.status) {
+    case "generating":
+      return (
+        <div className={styles.rowText}>
+          {date}
+          <span className={styles.status}>
+            <Spinner size="small" srText={null} />
+            Claude prépare ce quiz, puis le vérifie : compte une à trois minutes.
+          </span>
+        </div>
+      );
+    case "failed":
+      return (
+        <div className={styles.rowText}>
+          {date}
+          <span className={`${styles.status} ${styles.failed}`}>
+            <AlertIcon size={16} />
+            {GENERATION_FAILURE_LABELS[quiz.failure]}
+          </span>
+        </div>
+      );
+    case "ready":
+      return (
+        <>
+          <div className={styles.rowText}>
+            {date}
+            <div className={styles.domains}>
+              {quiz.domains.map((d) => (
+                <Label key={d} variant="secondary">
+                  {DOMAIN_LABELS[d]}
+                </Label>
+              ))}
+            </div>
+          </div>
+          <div className={styles.badges}>
+            {quiz.badges.map((b, i) => (
+              <QuestionBadge key={i} badge={b} position={i + 1} />
+            ))}
+            <Text className={styles.score}>{String(score(quiz.badges)).replace(".", ",")}/3</Text>
+          </div>
+        </>
+      );
+  }
 }
 
 function QuestionBadge({ badge, position }: { badge: Badge; position: number }) {

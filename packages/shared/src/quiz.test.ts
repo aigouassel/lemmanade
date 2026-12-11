@@ -13,6 +13,7 @@ describe("QuizSummary", () => {
   const valid = {
     id: "88a9dc07-13d7-4d6f-9d8e-a8f0c26f6d38",
     date: "2026-12-10",
+    status: "ready",
     domains: ["series", "groups", "functional-analysis"],
     badges: ["correct", "partial", "empty"],
   };
@@ -31,5 +32,17 @@ describe("QuizSummary", () => {
 
   it("requires exactly three badges", () => {
     expect(QuizSummary.safeParse({ ...valid, badges: ["correct"] }).success).toBe(false);
+  });
+
+  it("accepts a quiz still generating, without questions", () => {
+    const generating = { id: valid.id, date: valid.date, status: "generating" };
+    expect(QuizSummary.parse(generating)).toEqual(generating);
+  });
+
+  it("requires a known failure reason on a failed quiz", () => {
+    const failed = { id: valid.id, date: valid.date, status: "failed" };
+    expect(QuizSummary.safeParse({ ...failed, failure: "unverified" }).success).toBe(true);
+    expect(QuizSummary.safeParse(failed).success).toBe(false);
+    expect(QuizSummary.safeParse({ ...failed, failure: "bad luck" }).success).toBe(false);
   });
 });

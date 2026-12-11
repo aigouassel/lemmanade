@@ -78,13 +78,46 @@ export const BADGES = [...GRADES, "ungraded", "empty"] as const;
 export const Badge = z.enum(BADGES);
 export type Badge = z.infer<typeof Badge>;
 
-/** Summary of a quiz for the home page registry. */
-export const QuizSummary = z.object({
-  id: QuizId,
-  date: z.iso.date(),
-  domains: z.array(Domain).length(3),
-  badges: z.array(Badge).length(3),
-});
+/**
+ * Lifecycle of a quiz. Claude generates it in the background: the quiz exists as soon as the
+ * user asks for it (`generating`), then gets its questions (`ready`) or a failure reason (`failed`).
+ */
+export const QUIZ_STATUSES = ["generating", "ready", "failed"] as const;
+export const QuizStatus = z.enum(QUIZ_STATUSES);
+export type QuizStatus = z.infer<typeof QuizStatus>;
+
+/** Why a generation failed. Stable keys: the web app shows a French message for each. */
+export const GENERATION_FAILURES = [
+  /** Anthropic refused the user's key (revoked since it was saved). */
+  "key_rejected",
+  /** The user's Anthropic account has no credit left. */
+  "insufficient_credit",
+  /** Anthropic was unreachable, overloaded or rate-limited the key. */
+  "unavailable",
+  /** Claude declined the request (safety stop). */
+  "refused",
+  /** No question survived the independent check, even after regenerating. */
+  "unverified",
+  /** The API stopped during the generation (restart, crash). */
+  "interrupted",
+  /** Anything else: a bug on our side. */
+  "internal",
+] as const;
+export const GenerationFailure = z.enum(GENERATION_FAILURES);
+export type GenerationFailure = z.infer<typeof GenerationFailure>;
+
+/** Summary of a quiz for the home page registry: only a ready quiz has questions to show. */
+export const QuizSummary = z.discriminatedUnion("status", [
+  z.object({
+    id: QuizId,
+    date: z.iso.date(),
+    status: z.literal("ready"),
+    domains: z.array(Domain).length(3),
+    badges: z.array(Badge).length(3),
+  }),
+  z.object({ id: QuizId, date: z.iso.date(), status: z.literal("generating") }),
+  z.object({ id: QuizId, date: z.iso.date(), status: z.literal("failed"), failure: GenerationFailure }),
+]);
 export type QuizSummary = z.infer<typeof QuizSummary>;
 
 const WEIGHTS: Record<Badge, number> = {

@@ -1,4 +1,4 @@
-import { ANTHROPIC_KEY_ERRORS, type Badge, type Domain } from "@lemmanade/shared";
+import { ANTHROPIC_KEY_ERRORS, type Badge, type Domain, type GenerationFailure } from "@lemmanade/shared";
 
 /*
  * French display labels for the stable English keys of the data contract.
@@ -29,6 +29,17 @@ export const BADGE_LABELS: Record<Badge, string> = {
   incorrect: "faux",
   ungraded: "non corrigée",
   empty: "pas de réponse",
+};
+
+/** Why Claude could not prepare a quiz, shown on the failed row of the registry. */
+export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
+  key_rejected: "Anthropic a refusé ta clé API : remplace-la dans les paramètres.",
+  insufficient_credit: "Ton compte Anthropic n'a plus de crédit.",
+  unavailable: "Anthropic était indisponible ou saturé. Réessaie dans un moment.",
+  refused: "Claude a refusé de générer ce quiz.",
+  unverified: "Aucune question n'a passé la vérification indépendante, même après plusieurs essais.",
+  interrupted: "La génération a été interrompue (redémarrage du serveur).",
+  internal: "Erreur inattendue pendant la génération.",
 };
 
 /** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, ANTHROPIC_KEY_ERRORS in shared). */
