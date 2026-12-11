@@ -55,9 +55,9 @@ export function LandingPage() {
   return (
     <Page width="wide">
       <div className={styles.hero}>
-        <PageTitle size="hero">Trois questions de maths, le soir.</PageTitle>
+        <PageTitle size="hero">Un zest de maths, le soir.</PageTitle>
         <p className={styles.lede}>
-          Des exercices courts et élégants, du L1 au M1. Claude les prépare, tu réponds, et il corrige comme un
+          Trois questions allant du L1 au M1. Claude les prépare, tu réponds, et il corrige comme un
           professeur.
         </p>
       </div>
