@@ -2,12 +2,19 @@ import type { ReactNode } from "react";
 import { cx } from "../../utils/cx.ts";
 import styles from "./Page.module.css";
 
+export type PageProps = {
+  children: ReactNode;
+  /** `reading`: 680 px, every screen. `narrow`: 400 px, a short form (sign-in). */
+  width?: "reading" | "narrow";
+  className?: string;
+};
+
 /**
- * The reading column: 680 px at most, centred, 16 px of margin on a phone, 24 px above.
+ * The reading column: centred, 16 px of margin on a phone, 24 px above.
  * Every screen's <main> is one.
  */
-export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <main className={cx(styles.page, className)}>{children}</main>;
+export function Page({ children, width = "reading", className }: PageProps) {
+  return <main className={cx(styles.page, width === "narrow" && styles.narrow, className)}>{children}</main>;
 }
 
 export type PageTitleProps = {

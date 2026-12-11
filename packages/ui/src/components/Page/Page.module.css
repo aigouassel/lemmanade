@@ -8,6 +8,10 @@
   padding: var(--space-5) var(--space-6) var(--space-8);
 }
 
+.narrow {
+  max-width: calc(400px + 2 * var(--space-6));
+}
+
 @media (width < 544px) {
   .page {
     padding-inline: var(--space-4);
