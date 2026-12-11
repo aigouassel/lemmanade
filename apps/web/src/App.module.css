@@ -22,9 +22,9 @@
   padding: var(--base-size-24) var(--base-size-16);
 }
 
-/* Reading pages (a quiz, discovery) get GitHub's wide container, like a pull request page. */
+/* Reading pages (a quiz, discovery) get a wider container than the rest of the app. */
 .main:has([data-layout="wide"]) {
-  max-width: 1280px;
+  max-width: 1140px;
 }
 
 .actions {
