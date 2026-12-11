@@ -176,6 +176,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm --filter @lemmanade/api db:migrate:main` | applique les migrations en attente sur `main` |
 | `pnpm --filter @lemmanade/api db:copy-bank`   | copie la banque de questions de `dev` vers `main` |
 | `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
+| `pnpm --filter @lemmanade/api db:seed-bank`   | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` (liens vérifiés, sans doublon) |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 
 ## Déploiement

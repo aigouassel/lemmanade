@@ -11,6 +11,7 @@
     "db:migrate": "tsx --env-file=.env src/db/check-neon-auth.ts && drizzle-kit migrate",
     "db:migrate:main": "DB_TARGET=main pnpm db:migrate",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
+    "db:seed-bank": "tsx --env-file=.env src/db/seed-bank.ts",
     "db:studio": "drizzle-kit studio",
     "db:copy-bank": "tsx --env-file=.env src/db/copy-bank.ts"
   },

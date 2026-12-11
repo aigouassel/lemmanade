@@ -1,0 +1,59 @@
+/**
+ * Adds the hand-written questions of bank-questions.ts to the shared bank of the dev branch.
+ *   pnpm --filter @lemmanade/api db:seed-bank
+ * Then `pnpm db:migrate:main` and `pnpm db:copy-bank` bring them to main.
+ *
+ * Nothing is inserted unless every question passes the shared schema and every reference URL
+ * loads (HTTP 200): the product never shows a link that does not work.
+ * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
+ */
+import { LEVELS, Question } from "@lemmanade/shared";
+import { and, eq } from "drizzle-orm";
+import { addToBank, type NewQuestion } from "../quiz/bank.ts";
+import { BANK_QUESTIONS } from "./bank-questions.ts";
+import { db, sqlClient } from "./client.ts";
+import { question } from "./schema.ts";
+
+async function urlLoads(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { redirect: "follow", headers: { "user-agent": "lemmanade-bank-check/1.0" } });
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+try {
+  for (const q of BANK_QUESTIONS) Question.parse({ ...q, references: q.references ?? [] });
+  const perLevel = LEVELS.map((level) => `${level}: ${BANK_QUESTIONS.filter((q) => q.level === level).length}`);
+  console.log(`${BANK_QUESTIONS.length} questions (${perLevel.join(", ")}).`);
+
+  const urls = [...new Set(BANK_QUESTIONS.flatMap((q) => (q.references ?? []).map((r) => r.url)))];
+  const broken: string[] = [];
+  // A few at a time: polite to the sites, still quick.
+  for (let i = 0; i < urls.length; i += 8) {
+    const batch = urls.slice(i, i + 8);
+    const results = await Promise.all(batch.map(urlLoads));
+    batch.forEach((url, j) => results[j] || broken.push(url));
+  }
+  if (broken.length > 0) {
+    console.error(`✗ ${broken.length} reference URL(s) do not load, nothing inserted:\n${broken.join("\n")}`);
+    process.exit(1);
+  }
+  console.log(`✓ ${urls.length} reference URLs load.`);
+
+  const fresh: NewQuestion[] = [];
+  for (const q of BANK_QUESTIONS) {
+    const existing = await db
+      .select({ id: question.id })
+      .from(question)
+      .where(and(eq(question.level, q.level), eq(question.domain, q.domain), eq(question.statement, q.statement)))
+      .limit(1);
+    if (existing.length === 0) fresh.push(q);
+  }
+  const ids = await db.transaction((tx) => addToBank(tx, fresh));
+  console.log(`✓ ${ids.length} question(s) added to the dev bank, ${BANK_QUESTIONS.length - ids.length} already there.`);
+} finally {
+  await sqlClient.end();
+}
