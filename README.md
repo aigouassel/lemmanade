@@ -82,6 +82,13 @@ Les trois questions sont générées en parallèle ; dès qu'une échoue, les au
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
 - **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`apps/api/src/usage/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol.
 
+## Page d'un quiz
+
+- **Route** : `/quiz/:id`, ouverte depuis le registre (seuls les quiz prêts ont une page).
+- **Rendu** : Markdown + LaTeX (`react-markdown`, `remark-math`, `rehype-katex`), sans HTML brut. Les `$$…$$` écrits en ligne sont mis sur leurs propres lignes pour être centrés. `katex` doit rester sur la même version que celle de `rehype-katex` (0.16) : la feuille de style et le HTML doivent venir de la même version.
+- **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier une réponse efface sa correction ; renvoyer le même texte la garde.
+- **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -101,8 +108,9 @@ Utiliser l'URL de connexion **directe** (sans `-pooler`).
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
+| `web`      | utilitaires purs du front (normalisation du LaTeX) | aucun                           |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL) | aucun — clés générées en test, réponses d'Anthropic simulées |
-| `api:int`  | `/api/quizzes` (registre, génération, retrait) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.
@@ -128,4 +136,6 @@ Filtrer un projet : `pnpm test --project api:unit`.
 - [x] Authentification : Neon Auth (code email + Google), landing page, JWT vérifié par l'API
 - [x] BYOK : l'utilisateur fournit sa clé API Anthropic, vérifiée puis stockée chiffrée côté API
 - [x] Génération d'un quiz par Claude : tâche de fond, vérification à l'aveugle, références via web search
-- [ ] Page d'un quiz : réponse en LaTeX avec aperçu, correction par Claude
+- [x] Coût de chaque quiz : tokens et coût figé, affichés dans le registre et sur la page du quiz
+- [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse
+- [ ] Correction par Claude
