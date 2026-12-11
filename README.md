@@ -67,20 +67,24 @@ echo "BYOK_MASTER_KEYS=1:$(openssl rand -base64 32)" >> apps/api/.env
 
 ## Génération d'un quiz
 
-Le bouton « Nouveau quiz » appelle `POST /api/quizzes`, qui répond tout de suite (`202`) avec un quiz `generating`. La génération tourne en tâche de fond dans le processus de l'API, puis le quiz passe `ready` ou `failed` (avec une raison). Le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation.
+Le bouton « Nouveau quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la [banque de questions](docs/question-bank.md), partagée par tous les utilisateurs :
+
+- **Chaque niveau** reçoit, si la banque en a une, une question que l'utilisateur n'a jamais vue (tirée au hasard, trois domaines différents).
+- **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
+- **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les niveaux manquants**. Le quiz passe ensuite `ready` ou `failed` (avec une raison). Le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation.
 
 Le pipeline (`apps/api/src/generation/`) suit la spec de [Petit Lemme](docs/petit-lemme.md) :
 
-1. **Domaines choisis par le code** : les trois les moins récemment utilisés par l'utilisateur (jamais utilisés d'abord), répartis au hasard sur L1-L2, L3 et M1.
+1. **Domaines choisis par le code** : pour les niveaux à générer, les moins récemment vus par l'utilisateur (jamais vus d'abord), hors domaines déjà dans le quiz, répartis au hasard sur les niveaux.
 2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés déjà posés dans le domaine.
 3. **Vérification à l'aveugle** : dans une conversation neuve, Claude résout l'énoncé *sans voir* la solution, puis compare. En cas de désaccord, la question est régénérée (3 essais au plus, sinon échec `unverified`).
 4. **Références** via `web_search` et `web_fetch` : seules les URL renvoyées par les serveurs d'Anthropic (résultats de recherche ou pages ouvertes) sont gardées. Une question sans référence reste publiée.
 
-Les trois questions sont générées en parallèle ; dès qu'une échoue, les autres sont annulées pour ne pas dépenser le crédit de l'utilisateur. Tous les appels utilisent sa clé, avec le *fallback* côté serveur d'Anthropic en cas de refus de sécurité.
+Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les autres, et les questions terminées rejoignent la banque même si le quiz échoue. Tous les appels utilisent la clé de l'utilisateur, avec le *fallback* côté serveur d'Anthropic en cas de refus de sécurité.
 
 - **Une génération à la fois par utilisateur** : garantie par un index unique partiel (`quiz_one_generating_per_user_idx`).
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
-- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`apps/api/src/usage/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol.
+- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`apps/api/src/usage/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol ; une question reprise de la banque ne coûte rien (« 0,00 $US » pour un quiz entièrement issu de la banque).
 
 ## Page d'un quiz
 
@@ -177,4 +181,5 @@ Filtrer un projet : `pnpm test --project api:unit`.
 - [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse
 - [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse
 - [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
+- [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction

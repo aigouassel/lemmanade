@@ -1,0 +1,89 @@
+# Banque de questions
+
+Une question n'appartient pas à un quiz : elle vit dans une **banque partagée par tous les utilisateurs**.
+Un quiz n'est qu'une sélection de trois questions de la banque, une par niveau. Une question générée et
+vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à tous ceux qui ne l'ont jamais vue.
+
+## Modèle de données
+
+| Table           | Rôle                                                          | Clé                       |
+| --------------- | ------------------------------------------------------------- | ------------------------- |
+| `question`      | la banque : domaine, niveau, énoncé, solution, explication    | `id`                      |
+| `reference`     | les lectures d'une question (2 à 4 liens)                     | `id` → `question_id`      |
+| `quiz_question` | quelle question occupe quel emplacement d'un quiz             | `(quiz_id, position)`     |
+| `answer`        | la réponse de l'utilisateur à un emplacement de son quiz      | `(quiz_id, position)`     |
+| `question_seen` | les questions qu'un utilisateur a déjà vues, et quand         | `(user_id, question_id)`  |
+
+- **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.
+- **Une question ne disparaît pas avec son quiz** : `quiz_question → question` est en `ON DELETE RESTRICT`.
+- **`question_seen` est un journal, pas un état** : retirer un quiz n'efface pas ce que l'utilisateur a vu.
+
+Schéma : `apps/api/src/db/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
+`apps/api/drizzle/0008_question_bank.sql`.
+
+## Composer un quiz
+
+`POST /api/quizzes` (`apps/api/src/quiz/compose.ts`) :
+
+1. **Pour chaque niveau**, une question de la banque que l'utilisateur n'a **jamais vue**, tirée au hasard.
+   Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
+   celles qui remplissent le plus de niveaux, puis on en tire une au hasard (`chooseBankSlots`).
+2. **Quiz complet** : il est prêt tout de suite (`201`), sans appel à Claude. Coût : 0.
+3. **Quiz incomplet** : il passe `generating` (`202`), ses questions de la banque déjà en place, et Claude
+   génère **seulement les niveaux manquants**. Leurs domaines sont les **moins récemment vus** par
+   l'utilisateur (jamais vus d'abord), en excluant ceux déjà dans le quiz (`pickSlots`).
+
+La rotation des domaines ne s'applique donc qu'à ce qui est généré. Ce qui vient de la banque est tiré au hasard.
+
+### Ce qui compte comme « vu »
+
+Les questions d'un quiz sont marquées vues **quand il devient prêt**. Un quiz qui échoue n'a jamais été
+vu : ses questions de la banque restent disponibles pour le quiz suivant.
+
+### Concurrence
+
+- **Une composition à la fois par utilisateur** : un verrou de ligne (`SELECT … FOR UPDATE` sur
+  `user_profile`) fait attendre le second de deux clics simultanés, qui voit alors les choix du premier.
+  Sans lui, deux quiz pourraient piocher la même question.
+- **Une génération à la fois** : l'index unique partiel `quiz_one_generating_per_user_idx` reste le dernier
+  garde-fou.
+
+## Quand une génération échoue
+
+Les niveaux à générer tournent en parallèle, et **un échec n'arrête pas les autres**. Un problème de crédit
+ou de réseau les fera échouer de toute façon ; une question qui ne passe pas la vérification à l'aveugle ne
+dit rien des autres niveaux.
+
+- Le quiz passe `failed`, avec la raison du **premier** échec.
+- Les questions **terminées** rejoignent la banque : vérifiées et payées, elles serviront au prochain quiz
+  de l'utilisateur ou à celui de quelqu'un d'autre. Elles ne sont ni placées dans le quiz échoué, ni vues.
+
+## Coût affiché
+
+Une question de la banque est déjà payée : elle ne coûte rien au quiz qui la reprend. Le registre et la page
+d'un quiz indiquent combien de ses questions viennent de la banque (`fromBank`) :
+
+- **3 questions de la banque** : « 0,00 $US », « Quiz issu de la banque de questions ».
+- **Quiz mixte** : le coût de ce qui a été généré, et « N question(s) issue(s) de la banque, sans coût ».
+
+`fromBank` n'est pas stocké : une question tirée de la banque existait **avant** son quiz, une question
+générée pour lui est créée **après** (`takenFromBank`, `apps/api/src/quiz/repository.ts`).
+
+## Ne jamais perdre une question générée en dev
+
+Règle du projet : avant la fin de chaque session de développement, la banque de la branche `dev` est
+copiée sur `main`. Voir la section « Base de données » du [README](../README.md).
+
+```sh
+pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main
+pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références, dev → main
+```
+
+## Tests
+
+- `apps/api/src/quiz/compose.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
+- `apps/api/src/generation/generation.int.test.ts`, « composing a quiz from the bank » : quiz entièrement issu
+  de la banque, quiz mixte, questions déjà vues, deux quiz sans question commune, échecs.
+- Les tests d'intégration tournent sur la branche `dev`, dont la banque contient de vraies questions :
+  `hideBank` (`apps/api/test/db.ts`) les marque comme vues en 1970 par le compte de test, pour qu'elle paraisse
+  vide sans fausser la rotation des domaines.
