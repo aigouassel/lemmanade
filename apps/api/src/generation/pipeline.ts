@@ -4,11 +4,19 @@ import { GenerationError, type GeneratedQuestion, type GenerationSteps, type Rej
 export const MAX_ATTEMPTS = 3;
 
 /**
- * Generates the three questions of a quiz, in parallel (one slot each): write → independent
- * check → (regenerate if the check disagrees) → references.
+ * What a generation produced: the questions completed (written, verified, referenced), in
+ * slot order, and the first failure if a slot failed. A failed generation can still have
+ * completed questions: they are worth keeping in the bank, the user has paid for them.
+ */
+export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unknown };
+
+/**
+ * Generates the questions of the given slots, in parallel (one slot each): write →
+ * independent check → (regenerate if the check disagrees) → references.
  *
  * As soon as one slot fails, the others are aborted: every call is billed to the user's own
- * key, so we stop spending on a quiz that can no longer be completed.
+ * key, so we stop spending on a quiz that can no longer be completed. Questions already
+ * completed by then are kept in the outcome.
  *
  * @param avoid per domain, statements already asked to this user
  */
@@ -16,16 +24,23 @@ export async function generateQuestions(
   steps: GenerationSteps,
   slots: readonly Slot[],
   avoid: ReadonlyMap<string, readonly string[]>,
-): Promise<GeneratedQuestion[]> {
+): Promise<GenerationOutcome> {
   const controller = new AbortController();
-  try {
-    return await Promise.all(
-      slots.map((slot) => generateQuestion(steps, slot, avoid.get(slot.domain) ?? [], controller.signal)),
-    );
-  } finally {
-    // A no-op after a success; after a failure, cancels the requests still in flight.
-    controller.abort();
-  }
+  let failure: { reason: unknown } | undefined;
+  const results = await Promise.all(
+    slots.map((slot) =>
+      generateQuestion(steps, slot, avoid.get(slot.domain) ?? [], controller.signal).catch((e: unknown) => {
+        // Only the first failure is the real cause: the next ones are the aborts it triggered.
+        if (!failure) {
+          failure = { reason: e };
+          controller.abort();
+        }
+        return null;
+      }),
+    ),
+  );
+  const generated = results.filter((q): q is GeneratedQuestion => q !== null);
+  return failure ? { generated, failure: failure.reason } : { generated };
 }
 
 async function generateQuestion(

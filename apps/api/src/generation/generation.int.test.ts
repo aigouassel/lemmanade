@@ -1,14 +1,15 @@
-import { DOMAINS, QUIZ_ERRORS } from "@lemmanade/shared";
+import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@lemmanade/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeSteps, testKeyring } from "../../test/app.ts";
-import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, quizQuestions, quizReferences } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, hideBank, quizQuestions, quizReferences } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { saveAnthropicKey } from "../byok/repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { claudeUsage, questionSeen, quiz, userProfile } from "../db/schema.ts";
-import { addToBank, fillSlots } from "../quiz/bank.ts";
+import { claudeUsage, question, questionSeen, quiz, userProfile } from "../db/schema.ts";
+import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
+import type { Slot } from "./steps.ts";
 import { UsageMeter } from "../usage/meter.ts";
 import { markInterruptedGenerations } from "./runner.ts";
 
@@ -31,11 +32,30 @@ afterAll(async () => {
   await sqlClient.end();
 });
 
-/** The test account with an empty registry and, unless told otherwise, a saved key. */
+/**
+ * The test account with an empty registry, an empty-looking bank and, unless told otherwise,
+ * a saved key.
+ */
 async function resetTestAccount(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
   await clearHistory(tx, testUserId);
+  await hideBank(tx, testUserId);
   if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
+}
+
+/** Adds one question to the bank, unseen by the test account. */
+async function bankQuestion(tx: Db, level: Level, domain: Domain, statement = `Bank ${level} ${domain}`) {
+  const [id] = await addToBank(tx, [{ level, domain, statement, solution: "S", explanation: "E" }]);
+  return id!;
+}
+
+/** Which of these questions the test account has seen. */
+async function seenAmong(tx: Db, ids: string[]) {
+  const rows = await tx
+    .select({ id: questionSeen.questionId })
+    .from(questionSeen)
+    .where(and(eq(questionSeen.userId, testUserId), inArray(questionSeen.questionId, ids)));
+  return rows.map((r) => r.id).sort();
 }
 
 async function call(tx: Db, method: string, path: string, overrides: Partial<AppDeps> = {}, sub = testUserId) {
@@ -87,6 +107,10 @@ describe("POST /api/quizzes", () => {
       await resetTestAccount(tx);
       const background = backgroundTasks();
       await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
+      // Even a quiz the bank could serve at once must wait.
+      await bankQuestion(tx, "L1-L2", "series");
+      await bankQuestion(tx, "L3", "groups");
+      await bankQuestion(tx, "M1", "topology");
 
       const res = await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
 
@@ -168,7 +192,169 @@ describe("POST /api/quizzes", () => {
 
       const oldest = DOMAINS.slice(0, 3);
       expect([...avoided.keys()].sort()).toEqual([...oldest].sort());
-      for (const domain of oldest) expect(avoided.get(domain)).toEqual([`Old ${domain}`]);
+      // The most recently seen statement comes first (the hidden bank may add older ones after it).
+      for (const domain of oldest) expect(avoided.get(domain)?.[0]).toBe(`Old ${domain}`);
+    });
+  });
+});
+
+describe("composing a quiz from the bank", () => {
+  it("serves a quiz entirely from the bank: 201, ready at once, without Claude and without cost", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const ids = [
+        await bankQuestion(tx, "L1-L2", "series"),
+        await bankQuestion(tx, "L3", "groups"),
+        await bankQuestion(tx, "M1", "topology"),
+      ];
+      const background = backgroundTasks();
+      const createSteps = vi.fn(() => fakeSteps());
+
+      const res = await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+
+      expect(res.status).toBe(201);
+      const created = await res.json();
+      expect(created).toMatchObject({ status: "ready", domains: ["series", "groups", "topology"], usage: null });
+      expect(createSteps).not.toHaveBeenCalled();
+      expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual(ids);
+      expect(await seenAmong(tx, ids)).toEqual([...ids].sort());
+      expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.quizId, created.id))).toHaveLength(0);
+    });
+  });
+
+  it("takes what the bank holds and generates only the missing levels, in other domains", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const fromBank = await bankQuestion(tx, "L3", "series");
+      const written: Slot[] = [];
+      const background = backgroundTasks();
+      const createSteps = () =>
+        fakeSteps({
+          write: async (slot) => {
+            written.push(slot);
+            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
+          },
+        });
+
+      const res = await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+      expect(res.status).toBe(202);
+      await background.settle();
+
+      expect(written.map((s) => s.level).sort()).toEqual(["L1-L2", "M1"]);
+      expect(written.map((s) => s.domain)).not.toContain("series");
+      const id = (await res.json()).id;
+      const [stored] = await tx.select().from(quiz).where(eq(quiz.id, id));
+      expect(stored).toMatchObject({ status: "ready" });
+      const questions = await quizQuestions(tx, id);
+      expect(questions.map((q) => q.level)).toEqual(["L1-L2", "L3", "M1"]);
+      expect(questions[1]!.id).toBe(fromBank);
+      expect(new Set(questions.map((q) => q.domain)).size).toBe(3);
+      expect(await seenAmong(tx, questions.map((q) => q.id))).toHaveLength(3);
+    });
+  });
+
+  it("never serves a question the user has already seen", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const seen = await bankQuestion(tx, "L1-L2", "series");
+      await bankQuestion(tx, "L3", "groups");
+      await bankQuestion(tx, "M1", "topology");
+      await markSeen(tx, testUserId, [seen]);
+      const written: Slot[] = [];
+      const background = backgroundTasks();
+      const createSteps = () =>
+        fakeSteps({
+          write: async (slot) => {
+            written.push(slot);
+            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
+          },
+        });
+
+      const res = await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+      await background.settle();
+
+      expect(res.status).toBe(202);
+      expect(written.map((s) => s.level)).toEqual(["L1-L2"]);
+      expect((await quizQuestions(tx, (await res.json()).id)).map((q) => q.id)).not.toContain(seen);
+    });
+  });
+
+  it("never gives the same question twice: the next quiz is generated once the bank is used up", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await bankQuestion(tx, "L1-L2", "series");
+      await bankQuestion(tx, "L3", "groups");
+      await bankQuestion(tx, "M1", "topology");
+      const background = backgroundTasks();
+
+      const first = await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
+      const second = await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
+      await background.settle();
+
+      expect([first.status, second.status]).toEqual([201, 202]);
+      const firstIds = (await quizQuestions(tx, (await first.json()).id)).map((q) => q.id);
+      const secondIds = (await quizQuestions(tx, (await second.json()).id)).map((q) => q.id);
+      expect(secondIds).toHaveLength(3);
+      expect(secondIds.filter((id) => firstIds.includes(id))).toEqual([]);
+    });
+  });
+
+  it("keeps in the bank the questions completed before a failure, and serves them to the next quiz", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const background = backgroundTasks();
+      // M1 is rejected every time, once the two other levels are done.
+      const failingM1 = () =>
+        fakeSteps({
+          check: async (slot) => {
+            if (slot.level !== "M1") return { agrees: true };
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            return { agrees: false, issue: "Wrong." };
+          },
+        });
+
+      const failed = await call(tx, "POST", "/quizzes", { createSteps: failingM1, runInBackground: background.runInBackground });
+      await background.settle();
+
+      const failedId = (await failed.json()).id;
+      const [stored] = await tx.select().from(quiz).where(eq(quiz.id, failedId));
+      expect(stored).toMatchObject({ status: "failed", failure: "unverified" });
+      expect(await quizQuestions(tx, failedId)).toHaveLength(0);
+      const kept = await tx
+        .select({ id: question.id, level: question.level })
+        .from(question)
+        .where(inArray(question.statement, DOMAINS.map((d) => `Statement (${d})`)));
+      expect(kept.map((q) => q.level).sort()).toEqual(["L1-L2", "L3"]);
+      expect(await seenAmong(tx, kept.map((q) => q.id))).toEqual([]);
+
+      const written: Slot[] = [];
+      const createSteps = () =>
+        fakeSteps({
+          write: async (slot) => {
+            written.push(slot);
+            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
+          },
+        });
+      const next = await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+      await background.settle();
+
+      expect(written.map((s) => s.level)).toEqual(["M1"]);
+      const nextIds = (await quizQuestions(tx, (await next.json()).id)).map((q) => q.id);
+      expect(nextIds).toEqual(expect.arrayContaining(kept.map((q) => q.id)));
+    });
+  });
+
+  it("leaves the bank questions of a failed quiz unseen, free to be served again", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const fromBank = await bankQuestion(tx, "L3", "series");
+      const background = backgroundTasks();
+      const createSteps = () => fakeSteps({ check: async () => ({ agrees: false, issue: "Wrong." }) });
+
+      await call(tx, "POST", "/quizzes", { createSteps, runInBackground: background.runInBackground });
+      await background.settle();
+
+      expect(await seenAmong(tx, [fromBank])).toEqual([]);
     });
   });
 });

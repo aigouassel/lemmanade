@@ -52,7 +52,7 @@ export function toQuizUsage(row: {
  * the SQL order is already the display order. A quiz still generating, or failed, has no
  * question yet: the outer join keeps it, with a single row of NULL question columns.
  */
-export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[]> {
+export async function listRegistry(db: Db, userId: string, onlyQuizId?: string): Promise<QuizSummary[]> {
   const usage = usageByQuiz(db);
 
   const rows = await db
@@ -74,7 +74,7 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
     .leftJoin(question, eq(question.id, quizQuestion.questionId))
     .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
     .leftJoin(usage, eq(usage.quizId, quiz.id))
-    .where(eq(quiz.userId, userId))
+    .where(and(eq(quiz.userId, userId), onlyQuizId === undefined ? undefined : eq(quiz.id, onlyQuizId)))
     .orderBy(desc(quiz.date), desc(quiz.createdAt), asc(quiz.id), asc(quizQuestion.position));
 
   const byQuiz = new Map<string, (typeof rows)[number][]>();
@@ -100,4 +100,11 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
       badges: group.map(badge),
     };
   });
+}
+
+/** One quiz of the user as the registry shows it (it must exist). */
+export async function getQuizSummary(db: Db, userId: string, quizId: string): Promise<QuizSummary> {
+  const [summary] = await listRegistry(db, userId, quizId);
+  if (!summary) throw new Error(`No quiz ${quizId} for this user`);
+  return summary;
 }

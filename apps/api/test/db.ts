@@ -104,3 +104,16 @@ export async function quizReferences(tx: Db, quizId: string) {
     .where(eq(quizQuestion.quizId, quizId))
     .then((rows) => rows.map((r) => r.reference));
 }
+
+/**
+ * Makes the shared bank look empty to a user: every question already in it counts as seen
+ * long ago (1970, so it never looks like a recent domain). Tests run against the dev branch,
+ * whose bank holds real questions.
+ */
+export async function hideBank(tx: Db, userId: string): Promise<void> {
+  await tx.execute(
+    sql`insert into question_seen (user_id, question_id, seen_at)
+        select ${userId}, id, 'epoch'::timestamptz from question
+        on conflict do nothing`,
+  );
+}

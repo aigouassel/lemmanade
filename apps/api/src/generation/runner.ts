@@ -1,8 +1,8 @@
-import type { Domain, QuizSummary } from "@lemmanade/shared";
+import type { Domain, Level } from "@lemmanade/shared";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { question, questionSeen, quiz } from "../db/schema.ts";
-import { addToBank, fillSlots } from "../quiz/bank.ts";
+import { question, questionSeen, quiz, quizQuestion } from "../db/schema.ts";
+import { addToBank, markSeen, placeInQuiz, positionOf } from "../quiz/bank.ts";
 import type { UsageMeter } from "../usage/meter.ts";
 import { recordUsage } from "../usage/record.ts";
 import { pickSlots } from "./domains.ts";
@@ -11,36 +11,24 @@ import { generateQuestions } from "./pipeline.ts";
 import type { GeneratedQuestion, GenerationSteps } from "./steps.ts";
 
 /*
- * The storage side of a generation: create the quiz, run the pipeline in the background,
- * store its questions or its failure. Claude is reached only through `GenerationSteps`.
+ * The storage side of a generation: run the pipeline in the background for the levels a
+ * composed quiz misses, store its questions or its failure. Claude is reached only through
+ * `GenerationSteps`.
  */
 
 /** Statements shown to the writer per domain, so it doesn't ask the same question twice. */
 const AVOID_PER_DOMAIN = 20;
 
-/** Today in Paris, `YYYY-MM-DD` (the `en-CA` locale formats dates that way). */
-export function todayInParis(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now);
-}
-
 /**
- * Inserts a quiz in the `generating` state. `null` when the user already has one generating:
- * the partial unique index `quiz_one_generating_per_user_idx` refuses it, even under a race.
- */
-export async function createGeneratingQuiz(db: Db, userId: string): Promise<QuizSummary | null> {
-  const [created] = await db
-    .insert(quiz)
-    .values({ userId, date: todayInParis(), status: "generating" })
-    .onConflictDoNothing()
-    .returning({ id: quiz.id, date: quiz.date });
-  return created ? { ...created, status: "generating" } : null;
-}
-
-/**
- * Runs the whole generation of a quiz. Never throws: a failure is stored on the quiz.
+ * Generates the levels a composed quiz still misses, in the least recently seen domains not
+ * already in the quiz. Never throws: a failure is stored on the quiz.
+ *
  * `meter` is the one the steps report to: its totals are recorded whatever the outcome, and
  * before the quiz leaves `generating`, so the registry never shows a finished quiz without
  * its cost.
+ *
+ * When a level fails, the questions already completed still join the bank (verified and paid
+ * for, they will serve this user's next quiz or anyone else's); the quiz itself fails.
  */
 export async function runGeneration(
   db: Db,
@@ -48,31 +36,48 @@ export async function runGeneration(
   meter: UsageMeter,
   quizId: string,
   userId: string,
+  missing: readonly Level[],
 ): Promise<void> {
-  let questions: GeneratedQuestion[] | undefined;
-  let failure: unknown;
+  let generated: GeneratedQuestion[] = [];
+  let failure: { reason: unknown } | undefined;
   try {
+    const fromBank = await db
+      .select({ domain: question.domain })
+      .from(quizQuestion)
+      .innerJoin(question, eq(question.id, quizQuestion.questionId))
+      .where(eq(quizQuestion.quizId, quizId));
     const lastUsed = await domainsLastUsed(db, userId);
-    const slots = pickSlots(lastUsed);
+    const slots = pickSlots(lastUsed, Math.random, { levels: missing, exclude: fromBank.map((q) => q.domain) });
     const avoid = await statementsAlreadyAsked(
       db,
       userId,
       slots.map((s) => s.domain),
     );
-    questions = await generateQuestions(steps, slots, avoid);
+    const outcome = await generateQuestions(steps, slots, avoid);
+    generated = outcome.generated;
+    if ("failure" in outcome) failure = { reason: outcome.failure };
   } catch (e) {
-    failure = e;
+    failure = { reason: e };
   }
 
   await recordUsage(db, meter, { userId, quizId, purpose: "generation" });
 
-  try {
-    if (questions) return await saveQuestions(db, userId, quizId, questions);
-  } catch (e) {
-    failure = e;
+  if (!failure) {
+    try {
+      return await completeQuiz(db, userId, quizId, generated);
+    } catch (e) {
+      failure = { reason: e };
+    }
+  } else if (generated.length > 0) {
+    try {
+      await addToBank(db, generated);
+    } catch (e) {
+      console.error(`[generation] quiz ${quizId}: completed questions not kept in the bank:`, e);
+    }
   }
-  const reason = classifyFailure(failure);
-  if (reason === "internal") console.error(`[generation] quiz ${quizId} failed:`, failure);
+
+  const reason = classifyFailure(failure.reason);
+  if (reason === "internal") console.error(`[generation] quiz ${quizId} failed:`, failure.reason);
   await db
     .update(quiz)
     .set({ status: "failed", failure: reason })
@@ -120,10 +125,25 @@ async function statementsAlreadyAsked(db: Db, userId: string, domains: Domain[])
   return byDomain;
 }
 
-/** Adds the questions to the bank, puts them in the quiz's slots and marks the quiz ready, all or nothing. */
-async function saveQuestions(db: Db, userId: string, quizId: string, questions: GeneratedQuestion[]): Promise<void> {
+/**
+ * Adds the generated questions to the bank and to their slots, then marks every question of
+ * the quiz seen (those from the bank included) and the quiz ready, all or nothing.
+ */
+async function completeQuiz(db: Db, userId: string, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
   await db.transaction(async (tx) => {
-    await fillSlots(tx, userId, quizId, await addToBank(tx, questions));
+    const ids = await addToBank(tx, generated);
+    await placeInQuiz(
+      tx,
+      quizId,
+      ids,
+      generated.map((q) => positionOf(q.level)),
+    );
+    const slots = await tx.select({ id: quizQuestion.questionId }).from(quizQuestion).where(eq(quizQuestion.quizId, quizId));
+    await markSeen(
+      tx,
+      userId,
+      slots.map((s) => s.id),
+    );
     await tx.update(quiz).set({ status: "ready" }).where(eq(quiz.id, quizId));
   });
 }

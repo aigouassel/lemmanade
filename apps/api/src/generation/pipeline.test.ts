@@ -24,8 +24,10 @@ function fakeSteps(overrides: Partial<GenerationSteps> = {}): GenerationSteps {
 
 describe("generateQuestions", () => {
   it("writes, checks and references one question per slot, in slot order", async () => {
-    const questions = await generateQuestions(fakeSteps(), SLOTS, new Map());
+    const outcome = await generateQuestions(fakeSteps(), SLOTS, new Map());
 
+    expect(outcome).not.toHaveProperty("failure");
+    const questions = outcome.generated;
     expect(questions.map((q) => [q.domain, q.level, q.statement])).toEqual([
       ["series", "L1-L2", "About series"],
       ["groups", "L3", "About groups"],
@@ -51,7 +53,7 @@ describe("generateQuestions", () => {
       ),
     });
 
-    const [first] = await generateQuestions(steps, SLOTS.slice(0, 1), new Map());
+    const [first] = (await generateQuestions(steps, SLOTS.slice(0, 1), new Map())).generated;
 
     expect(first!.statement).toBe("series #2");
     expect(steps.write).toHaveBeenLastCalledWith(
@@ -65,9 +67,10 @@ describe("generateQuestions", () => {
   it(`fails as "unverified" after ${MAX_ATTEMPTS} rejected drafts`, async () => {
     const steps = fakeSteps({ check: vi.fn(async () => ({ agrees: false as const, issue: "no" })) });
 
-    await expect(generateQuestions(steps, SLOTS.slice(0, 1), new Map())).rejects.toEqual(
-      new GenerationError("unverified"),
-    );
+    expect(await generateQuestions(steps, SLOTS.slice(0, 1), new Map())).toEqual({
+      generated: [],
+      failure: new GenerationError("unverified"),
+    });
     expect(steps.write).toHaveBeenCalledTimes(MAX_ATTEMPTS);
   });
 
@@ -81,16 +84,32 @@ describe("generateQuestions", () => {
       }),
     });
 
-    await expect(generateQuestions(steps, SLOTS, new Map())).rejects.toEqual(new GenerationError("refused"));
+    expect((await generateQuestions(steps, SLOTS, new Map())).failure).toEqual(new GenerationError("refused"));
     expect(signals.every((s) => s.aborted)).toBe(true);
+  });
+
+  it("keeps the questions completed before a failure, and reports the first failure, not the aborts", async () => {
+    const steps = fakeSteps({
+      // topology fails only once the two others are done (a few microtasks later).
+      check: vi.fn(async (slot: Slot) => {
+        if (slot.domain !== "topology") return { agrees: true as const };
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return { agrees: false as const, issue: "no" };
+      }),
+    });
+
+    const outcome = await generateQuestions(steps, SLOTS, new Map());
+
+    expect(outcome.generated.map((q) => q.domain)).toEqual(["series", "groups"]);
+    expect(outcome.failure).toEqual(new GenerationError("unverified"));
   });
 
   it("keeps the question without references when the search fails", async () => {
     const steps = fakeSteps({ findReferences: vi.fn(async () => Promise.reject(new Error("search down"))) });
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    const questions = await generateQuestions(steps, SLOTS, new Map());
+    const { generated } = await generateQuestions(steps, SLOTS, new Map());
 
-    expect(questions.map((q) => q.references)).toEqual([[], [], []]);
+    expect(generated.map((q) => q.references)).toEqual([[], [], []]);
   });
 });

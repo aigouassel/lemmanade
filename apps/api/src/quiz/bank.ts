@@ -1,6 +1,11 @@
-import type { Domain, Level, Reference } from "@lemmanade/shared";
+import { LEVELS, type Domain, type Level, type Reference } from "@lemmanade/shared";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quizQuestion, reference } from "../db/schema.ts";
+
+/** The slot of a level in a quiz: L1-L2 → 1, L3 → 2, M1 → 3. */
+export function positionOf(level: Level): number {
+  return LEVELS.indexOf(level) + 1;
+}
 
 /** A question to add to the bank, with its references. */
 export type NewQuestion = {
@@ -26,21 +31,28 @@ export async function addToBank(db: Db, questions: NewQuestion[]): Promise<strin
   return ids;
 }
 
-/**
- * Puts bank questions in a quiz's slots (`slots[i]` goes to `positions[i]`, by default 1, 2, 3)
- * and records that the user has seen them: from now on they are never served to them again.
- */
-export async function fillSlots(
-  db: Db,
-  userId: string,
-  quizId: string,
-  questionIds: string[],
-  positions: number[] = questionIds.map((_, i) => i + 1),
-): Promise<void> {
+/** Puts bank questions in a quiz's slots: `questionIds[i]` goes to `positions[i]`. */
+export async function placeInQuiz(db: Db, quizId: string, questionIds: string[], positions: number[]): Promise<void> {
   if (questionIds.length === 0) return;
   await db.insert(quizQuestion).values(questionIds.map((questionId, i) => ({ quizId, position: positions[i]!, questionId })));
+}
+
+/** Records that the user has seen these questions: from now on they are never served to them again. */
+export async function markSeen(db: Db, userId: string, questionIds: string[]): Promise<void> {
+  if (questionIds.length === 0) return;
   await db
     .insert(questionSeen)
     .values(questionIds.map((questionId) => ({ userId, questionId })))
     .onConflictDoNothing();
+}
+
+/** Puts bank questions in slots 1, 2, 3 of a ready quiz, seen by the user (seed and tests). */
+export async function fillSlots(db: Db, userId: string, quizId: string, questionIds: string[]): Promise<void> {
+  await placeInQuiz(
+    db,
+    quizId,
+    questionIds,
+    questionIds.map((_, i) => i + 1),
+  );
+  await markSeen(db, userId, questionIds);
 }

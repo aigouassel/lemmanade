@@ -1,18 +1,25 @@
-import { DOMAINS, LEVELS, type Domain } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain, type Level } from "@lemmanade/shared";
 import type { Slot } from "./steps.ts";
 
 /**
- * Picks the three domains of a new quiz: the least recently used ones (never used first),
- * ties broken at random, then spread at random over the three levels.
+ * Picks the domains of the questions to generate: the least recently seen ones (never seen
+ * first), ties broken at random, then spread at random over the levels to fill.
  * Rotation is a hard rule of the product, so code decides it, not Claude.
  *
- * @param lastUsed when each domain last appeared in one of the user's quizzes
+ * @param lastUsed when the user last saw a question of each domain
  * @param random injectable for tests (returns a number in [0, 1))
+ * @param levels the levels to generate (all three by default)
+ * @param exclude domains already in the quiz (taken from the bank): a quiz never repeats a domain
  */
-export function pickSlots(lastUsed: ReadonlyMap<Domain, Date>, random: () => number = Math.random): Slot[] {
-  const chosen = DOMAINS.map((domain) => ({ domain, last: lastUsed.get(domain)?.getTime() ?? -Infinity, tie: random() }))
+export function pickSlots(
+  lastUsed: ReadonlyMap<Domain, Date>,
+  random: () => number = Math.random,
+  { levels = LEVELS, exclude = [] }: { levels?: readonly Level[]; exclude?: readonly Domain[] } = {},
+): Slot[] {
+  const chosen = DOMAINS.filter((domain) => !exclude.includes(domain))
+    .map((domain) => ({ domain, last: lastUsed.get(domain)?.getTime() ?? -Infinity, tie: random() }))
     .sort((a, b) => a.last - b.last || a.tie - b.tie)
-    .slice(0, LEVELS.length)
+    .slice(0, levels.length)
     .map((c) => c.domain);
 
   // Fisher–Yates shuffle: which of the three domains lands on L1-L2, L3 or M1.
@@ -20,5 +27,5 @@ export function pickSlots(lastUsed: ReadonlyMap<Domain, Date>, random: () => num
     const j = Math.floor(random() * (i + 1));
     [chosen[i], chosen[j]] = [chosen[j]!, chosen[i]!];
   }
-  return LEVELS.map((level, i) => ({ domain: chosen[i]!, level }));
+  return levels.map((level, i) => ({ domain: chosen[i]!, level }));
 }

@@ -34,4 +34,15 @@ describe("pickSlots", () => {
 
     expect(first.sort()).not.toEqual(second.sort());
   });
+
+  it("fills only the given levels, never with a domain already in the quiz", () => {
+    // "series" and "linear-algebra" would come first, but the bank already put them in the quiz.
+    const lastUsed = new Map<Domain, Date>(
+      DOMAINS.filter((d) => !["series", "linear-algebra", "real-analysis"].includes(d)).map((d) => [d, new Date()]),
+    );
+
+    const slots = pickSlots(lastUsed, Math.random, { levels: ["L3"], exclude: ["series", "linear-algebra"] });
+
+    expect(slots).toEqual([{ domain: "real-analysis", level: "L3" }]);
+  });
 });
