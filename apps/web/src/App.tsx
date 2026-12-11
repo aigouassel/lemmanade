@@ -112,9 +112,7 @@ export function App() {
               path="/parametres"
               element={
                 <RequireSession>
-                  <LegacyPage>
-                    <SettingsPage />
-                  </LegacyPage>
+                  <SettingsPage />
                 </RequireSession>
               }
             />

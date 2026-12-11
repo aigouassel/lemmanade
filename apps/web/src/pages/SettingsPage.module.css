@@ -1,86 +1,68 @@
-.title {
-  margin: 0 0 var(--base-size-24);
-  font-size: var(--text-title-size-medium);
-}
-
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-16);
-  max-width: 44rem;
+  gap: var(--space-4);
 }
 
-/* GitHub settings "Subhead": a heading with a hairline underneath. */
 .subhead {
   margin: 0;
-  padding-bottom: var(--base-size-8);
-  font-size: var(--text-title-size-small);
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
 }
 
-.muted {
+.text {
   margin: 0;
-  color: var(--fgColor-muted);
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-.keyRow {
+.key {
   display: flex;
   align-items: center;
-  gap: var(--base-size-16);
-  padding: var(--base-size-16);
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
+  gap: var(--space-3);
 }
 
 .keyIcon {
-  flex-shrink: 0;
-  color: var(--fgColor-muted);
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 .keyText {
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-4);
+  gap: var(--space-1);
   min-width: 0;
-  flex: 1;
 }
 
 .hint {
-  font-family: var(--fontStack-monospace);
-  font-weight: var(--base-text-weight-semibold);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .verified {
   display: inline-flex;
   align-items: center;
-  gap: var(--base-size-4);
-  color: var(--fgColor-success);
-  font-size: var(--text-body-size-small);
-}
-
-.keyActions {
-  display: flex;
-  gap: var(--base-size-8);
-  flex-shrink: 0;
+  gap: 6px;
+  color: var(--grade-ok-fg);
+  font-size: 13px;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-12);
+  gap: var(--space-3);
 }
 
-.keyInput input {
-  font-family: var(--fontStack-monospace);
+.console {
+  align-self: flex-start;
+  font-size: 14px;
 }
 
-.formActions {
+.actions {
   display: flex;
-  gap: var(--base-size-8);
-}
-
-@media (max-width: 543px) {
-  .keyRow {
-    flex-wrap: wrap;
-  }
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

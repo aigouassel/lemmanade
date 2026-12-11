@@ -1,22 +1,19 @@
-import { CheckCircleFillIcon, KeyIcon, LinkExternalIcon } from "@primer/octicons-react";
-import { Banner, Button, Flash, FormControl, Heading, Link, Spinner, Text, TextInput } from "@primer/react";
+import { Banner, Button, Card, Link, Page, PageTitle, Spinner, TextField } from "@lemmanade/ui";
+import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { errorMessage, useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import styles from "./SettingsPage.module.css";
 
-
-const formatDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const verifiedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
 /** Account settings. For now: the user's own Anthropic API key (BYOK). */
 export function SettingsPage() {
   return (
-    <>
-      <Heading as="h1" className={styles.title}>
-        Paramètres
-      </Heading>
+    <Page>
+      <PageTitle>Paramètres</PageTitle>
       <AnthropicKeySection />
-    </>
+    </Page>
   );
 }
 
@@ -26,23 +23,31 @@ function AnthropicKeySection() {
 
   return (
     <section aria-labelledby="anthropic-key-title" className={styles.section}>
-      <Heading as="h2" id="anthropic-key-title" className={styles.subhead}>
+      <h2 id="anthropic-key-title" className={styles.subhead}>
         Clé API Anthropic
-      </Heading>
-      <Text as="p" className={styles.muted}>
-        lemmanade utilise ta propre clé pour générer et corriger tes quiz : les appels sont facturés sur ton compte
-        Anthropic. Elle est vérifiée auprès d'Anthropic, stockée chiffrée, et ne t'est jamais réaffichée.
-      </Text>
-      <Text as="p" className={styles.muted}>
-        L'API se paie à part de l'abonnement Claude (Pro, Max) : ton compte API doit avoir du crédit, sinon la clé
-        est acceptée mais la génération échoue.{" "}
-        <Link href={CONSOLE_BILLING_URL} target="_blank" rel="noreferrer">
-          Voir mon crédit dans la Console <LinkExternalIcon size={12} />
+      </h2>
+      <p className={styles.text}>
+        Claude prépare et corrige tes quiz avec ta propre clé : les appels sont facturés sur ton compte Anthropic. Elle
+        est vérifiée auprès d’Anthropic, puis stockée chiffrée ; elle n’est jamais réaffichée en entier.
+      </p>
+      <p className={styles.text}>
+        L’API se paie à part de l’abonnement Claude (Pro, Max) : ton compte API doit avoir du crédit, sinon la clé est
+        acceptée mais la génération échoue.{" "}
+        <Link href={CONSOLE_BILLING_URL} external>
+          Voir mon crédit dans la Console
         </Link>
-      </Text>
+      </p>
 
-      {state.kind === "loading" && <Spinner size="small" />}
-      {state.kind === "error" && <Banner variant="critical" title="Impossible de charger ta clé" description={state.message} />}
+      {state.kind === "loading" && (
+        <p className={styles.text} role="status">
+          <Spinner size={14} /> Chargement…
+        </p>
+      )}
+      {state.kind === "error" && (
+        <Banner variant="critical" title="Impossible de charger ta clé.">
+          {state.message}
+        </Banner>
+      )}
       {state.kind === "ready" &&
         (state.status.present && !replacing ? (
           <SavedKey
@@ -53,6 +58,7 @@ function AnthropicKeySection() {
           />
         ) : (
           <KeyForm
+            replacing={replacing}
             onSave={async (key) => {
               await save(key);
               setReplacing(false);
@@ -84,42 +90,46 @@ function SavedKey(props: { hint: string; verifiedAt: string; onReplace: () => vo
 
   return (
     <>
-      {error && <Flash variant="danger">{error}</Flash>}
-      <div className={styles.keyRow}>
-        <KeyIcon size={24} className={styles.keyIcon} />
+      {error && <Banner variant="critical">{error}</Banner>}
+      <Card className={styles.key}>
+        <KeyRound size={20} strokeWidth={1.75} className={styles.keyIcon} aria-hidden="true" />
         <div className={styles.keyText}>
           <code className={styles.hint}>{props.hint}</code>
-          <Text className={styles.verified}>
-            <CheckCircleFillIcon size={12} /> Vérifiée le {formatDate.format(new Date(props.verifiedAt))}
-          </Text>
+          <span className={styles.verified}>
+            <CircleCheck size={14} strokeWidth={2} aria-hidden="true" />
+            Vérifiée le {verifiedAt.format(new Date(props.verifiedAt))}
+          </span>
         </div>
-        <div className={styles.keyActions}>
-          {confirming ? (
-            <>
-              <Button size="small" onClick={() => setConfirming(false)} disabled={pending}>
-                Annuler
-              </Button>
-              <Button size="small" variant="danger" onClick={remove} loading={pending}>
-                Confirmer la suppression
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button size="small" onClick={props.onReplace}>
-                Remplacer
-              </Button>
-              <Button size="small" variant="danger" onClick={() => setConfirming(true)}>
-                Supprimer
-              </Button>
-            </>
-          )}
-        </div>
+      </Card>
+      {confirming && (
+        <Banner variant="warning" title="Supprimer cette clé ?">
+          Tu ne pourras plus lancer de quiz ni faire corriger tes réponses avant d’en ajouter une autre.
+        </Banner>
+      )}
+      <div className={styles.actions}>
+        {confirming ? (
+          <>
+            <Button variant="primary" onClick={() => void remove()} loading={pending}>
+              Confirmer la suppression
+            </Button>
+            <Button onClick={() => setConfirming(false)} disabled={pending}>
+              Annuler
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button onClick={props.onReplace}>Remplacer</Button>
+            <Button variant="invisible" onClick={() => setConfirming(true)}>
+              Supprimer
+            </Button>
+          </>
+        )}
       </div>
     </>
   );
 }
 
-function KeyForm(props: { onSave: (key: string) => Promise<void>; onCancel?: () => void }) {
+function KeyForm(props: { replacing: boolean; onSave: (key: string) => Promise<void>; onCancel?: () => void }) {
   const [key, setKey] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -139,37 +149,29 @@ function KeyForm(props: { onSave: (key: string) => Promise<void>; onCancel?: () 
   }
 
   return (
-    <form onSubmit={submit} className={styles.form}>
-      <FormControl required>
-        <FormControl.Label>Clé API</FormControl.Label>
-        <TextInput
-          type="password"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="sk-ant-…"
-          block
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          leadingVisual={KeyIcon}
-          className={styles.keyInput}
-        />
-        {error ? (
-          <FormControl.Validation variant="error">{error}</FormControl.Validation>
-        ) : (
-          <FormControl.Caption>
-            Pas encore de clé ?{" "}
-            <Link href={CONSOLE_KEYS_URL} target="_blank" rel="noreferrer">
-              Crée-la dans la Console Anthropic <LinkExternalIcon size={12} />
-            </Link>
-          </FormControl.Caption>
-        )}
-      </FormControl>
-      <div className={styles.formActions}>
+    <form onSubmit={(e) => void submit(e)} className={styles.form}>
+      <TextField
+        label={props.replacing ? "Nouvelle clé" : "Clé API"}
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="sk-ant-…"
+        mono
+        required
+        value={key}
+        onChange={(e) => setKey(e.target.value)}
+        error={error ?? undefined}
+        hint="Tu la trouves dans la console Anthropic, rubrique API Keys."
+      />
+      <Link href={CONSOLE_KEYS_URL} external className={styles.console}>
+        Créer une clé dans la Console Anthropic
+      </Link>
+      <div className={styles.actions}>
         <Button type="submit" variant="primary" loading={pending}>
-          Vérifier et enregistrer
+          {pending ? "Vérification en cours…" : "Vérifier et enregistrer"}
         </Button>
         {props.onCancel && (
-          <Button type="button" onClick={props.onCancel} disabled={pending}>
+          <Button onClick={props.onCancel} disabled={pending}>
             Annuler
           </Button>
         )}
