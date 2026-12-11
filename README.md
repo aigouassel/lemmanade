@@ -167,12 +167,21 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm typecheck`                              | vérification des types de tous les packages |
 | `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
 | `pnpm build`                                  | build de production du front                |
+| `pnpm --filter @lemmanade/api start`          | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
 | `pnpm --filter @lemmanade/api db:generate`    | génère une migration SQL depuis le schéma   |
 | `pnpm --filter @lemmanade/api db:migrate`     | applique les migrations en attente (`dev`)  |
 | `pnpm --filter @lemmanade/api db:migrate:main` | applique les migrations en attente sur `main` |
 | `pnpm --filter @lemmanade/api db:copy-bank`   | copie la banque de questions de `dev` vers `main` |
 | `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
+
+## Déploiement
+
+En prod, un seul service Render sert l'API et le front compilé (branche Neon `main`, région
+Frankfurt). On déploie **uniquement par un tag git** : `git tag v1.0.0 && git push origin v1.0.0`
+lance le workflow `.github/workflows/deploy.yml` (typecheck, tests unitaires, puis deploy hook
+Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et limites :
+[Déploiement](docs/deployment.md).
 
 ## Feuille de route
 
