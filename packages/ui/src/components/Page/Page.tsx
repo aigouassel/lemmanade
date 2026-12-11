@@ -4,7 +4,7 @@ import styles from "./Page.module.css";
 
 export type PageProps = {
   children: ReactNode;
-  /** `reading`: `--measure` (760 px), every screen. `narrow`: `--measure-narrow` (448 px), a short form (sign-in). */
+  /** `reading`: `--measure` (840 px), every screen. `narrow`: `--measure-narrow` (496 px), a short form (sign-in). */
   width?: "reading" | "narrow";
   className?: string;
 };
