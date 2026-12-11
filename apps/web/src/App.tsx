@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
 import { BaseStyles, Spinner, Text } from "@primer/react";
 import { ThemeProvider } from "@primer/react/next";
-import { Link as RouterLink, Route, Routes } from "react-router";
+import { Navigate, Link as RouterLink, Route, Routes } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
+import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
 import { useColorMode } from "./theme/useColorMode.ts";
@@ -15,6 +17,13 @@ function Home() {
   const session = authClient.useSession();
   if (session.isPending) return <Spinner size="medium" className={styles.loading} />;
   return session.data ? <HomePage /> : <LandingPage />;
+}
+
+/** Pages for signed-in users only: signed-out visitors are sent to the sign-in page. */
+function RequireSession({ children }: { children: ReactNode }) {
+  const session = authClient.useSession();
+  if (session.isPending) return <Spinner size="medium" className={styles.loading} />;
+  return session.data ? children : <Navigate to="/connexion" replace />;
 }
 
 export function App() {
@@ -37,6 +46,14 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/connexion" element={<SignInPage />} />
+            <Route
+              path="/parametres"
+              element={
+                <RequireSession>
+                  <SettingsPage />
+                </RequireSession>
+              }
+            />
           </Routes>
         </main>
       </BaseStyles>

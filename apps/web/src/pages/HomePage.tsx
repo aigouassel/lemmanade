@@ -1,8 +1,10 @@
 import { CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
+import { Link as RouterLink } from "react-router";
 import { type Badge, QuizSummary, score } from "@lemmanade/shared";
 import { useEffect, useState } from "react";
 import { ApiError, apiGet } from "../api.ts";
+import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS } from "../i18n/labels.ts";
 import styles from "./HomePage.module.css";
 
@@ -28,6 +30,9 @@ const formatDate = new Intl.DateTimeFormat("fr-FR", {
 export function HomePage() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [creationRequested, setCreationRequested] = useState(false);
+  const { state: keyState } = useAnthropicKey();
+  // Generating a quiz needs the user's key: without one, invite them to add it instead.
+  const missingKey = keyState.kind === "ready" && !keyState.status.present;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,9 +57,28 @@ export function HomePage() {
         <Text as="p" className={styles.heroSubtitle}>
           Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
         </Text>
-        <Button variant="primary" size="large" leadingVisual={PlusIcon} onClick={() => setCreationRequested(true)}>
-          Nouveau quiz
-        </Button>
+        {missingKey ? (
+          <Banner
+            className={styles.heroFlash}
+            title="Ajoute ta clé API Anthropic"
+            description="Claude génère et corrige tes quiz avec ta propre clé. Elle est vérifiée et stockée chiffrée."
+            primaryAction={
+              <Banner.PrimaryAction as={RouterLink} to="/parametres">
+                Ajouter ma clé
+              </Banner.PrimaryAction>
+            }
+          />
+        ) : (
+          <Button
+            variant="primary"
+            size="large"
+            leadingVisual={PlusIcon}
+            disabled={keyState.kind !== "ready"}
+            onClick={() => setCreationRequested(true)}
+          >
+            Nouveau quiz
+          </Button>
+        )}
         {creationRequested && (
           <Flash className={styles.heroFlash}>La génération par Claude arrive à la prochaine étape.</Flash>
         )}

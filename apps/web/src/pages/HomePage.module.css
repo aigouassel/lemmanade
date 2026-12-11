@@ -24,6 +24,8 @@
 .heroFlash {
   width: 100%;
   max-width: 36rem;
+  /* The hero centers its text; banners read better left-aligned, like on GitHub. */
+  text-align: start;
 }
 
 .sectionTitle {

@@ -1,0 +1,86 @@
+.title {
+  margin: 0 0 var(--base-size-24);
+  font-size: var(--text-title-size-medium);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+  max-width: 44rem;
+}
+
+/* GitHub settings "Subhead": a heading with a hairline underneath. */
+.subhead {
+  margin: 0;
+  padding-bottom: var(--base-size-8);
+  font-size: var(--text-title-size-small);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.muted {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-16);
+  padding: var(--base-size-16);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+
+.keyIcon {
+  flex-shrink: 0;
+  color: var(--fgColor-muted);
+}
+
+.keyText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  min-width: 0;
+  flex: 1;
+}
+
+.hint {
+  font-family: var(--fontStack-monospace);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  color: var(--fgColor-success);
+  font-size: var(--text-body-size-small);
+}
+
+.keyActions {
+  display: flex;
+  gap: var(--base-size-8);
+  flex-shrink: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+}
+
+.keyInput input {
+  font-family: var(--fontStack-monospace);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--base-size-8);
+}
+
+@media (max-width: 543px) {
+  .keyRow {
+    flex-wrap: wrap;
+  }
+}

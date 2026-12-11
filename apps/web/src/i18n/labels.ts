@@ -1,4 +1,4 @@
-import type { Badge, Domain } from "@lemmanade/shared";
+import { ANTHROPIC_KEY_ERRORS, type Badge, type Domain } from "@lemmanade/shared";
 
 /*
  * French display labels for the stable English keys of the data contract.
@@ -31,9 +31,15 @@ export const BADGE_LABELS: Record<Badge, string> = {
   empty: "pas de réponse",
 };
 
-/** French message for an API error code (see AUTH_ERRORS in apps/api/src/auth.ts). */
+/** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, ANTHROPIC_KEY_ERRORS in shared). */
 export function apiErrorMessage(code: string | undefined, status: number): string {
   switch (code) {
+    case ANTHROPIC_KEY_ERRORS.invalidFormat:
+      return "Ce n'est pas une clé API Anthropic : elle commence par « sk-ant- ».";
+    case ANTHROPIC_KEY_ERRORS.rejected:
+      return "Anthropic a refusé cette clé : vérifie qu'elle est active et complète.";
+    case ANTHROPIC_KEY_ERRORS.unavailable:
+      return "Impossible de vérifier la clé auprès d'Anthropic pour l'instant. Rien n'a été enregistré : réessaie dans un moment.";
     case "authentication_required":
     case "invalid_token":
       return "Ta session a expiré : reconnecte-toi.";

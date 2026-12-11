@@ -1,4 +1,4 @@
-import { SignOutIcon } from "@primer/octicons-react";
+import { GearIcon, SignOutIcon } from "@primer/octicons-react";
 import { ActionList, ActionMenu, Avatar, Button } from "@primer/react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import { authClient } from "./client.ts";
@@ -37,6 +37,12 @@ export function UserMenu() {
           <ActionList.Group>
             <ActionList.GroupHeading>{user.email}</ActionList.GroupHeading>
           </ActionList.Group>
+          <ActionList.Item onSelect={() => navigate("/parametres")}>
+            <ActionList.LeadingVisual>
+              <GearIcon />
+            </ActionList.LeadingVisual>
+            Paramètres
+          </ActionList.Item>
           <ActionList.Divider />
           <ActionList.Item variant="danger" onSelect={signOut}>
             <ActionList.LeadingVisual>
