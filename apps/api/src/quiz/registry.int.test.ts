@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createTestApp } from "../../test/app.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
-import { createApp } from "../app.ts";
 import { AUTH_ERRORS } from "../auth.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { quiz, userProfile } from "../db/schema.ts";
@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 async function getRegistry(tx: Db, sub: string) {
-  const app = createApp({ db: tx, verifyToken: issuer.verify, ping: async () => {} });
+  const app = createTestApp(tx, issuer);
   const token = await issuer.sign(sub, { email: TEST_EMAIL });
   return app.request("/api/quizzes", { headers: { Authorization: `Bearer ${token}` } });
 }
