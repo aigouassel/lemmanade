@@ -20,7 +20,7 @@ export function UserMenu({ signUp = false }: { signUp?: boolean }) {
           Se connecter
         </Button>
         {signUp && (
-          <Button as={RouterLink} to="/connexion" size="small" variant="primary">
+          <Button as={RouterLink} to="/connexion" state={{ signUp: true }} size="small" variant="primary">
             Créer un compte
           </Button>
         )}

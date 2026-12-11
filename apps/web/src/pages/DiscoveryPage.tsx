@@ -33,7 +33,7 @@ export function DiscoveryPage() {
           {!session.isPending && !session.data && (
             <>
               Sans compte, Claude ne corrige pas tes réponses et rien n'est enregistré.{" "}
-              <Link as={RouterLink} to="/connexion">
+              <Link as={RouterLink} to="/connexion" state={{ signUp: true }}>
                 Créer un compte
               </Link>
               .{" "}
