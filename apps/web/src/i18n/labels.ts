@@ -34,7 +34,8 @@ export const BADGE_LABELS: Record<Badge, string> = {
 /** Why Claude could not prepare a quiz, shown on the failed row of the registry. */
 export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
   key_rejected: "Anthropic a refusé ta clé API : remplace-la dans les paramètres.",
-  insufficient_credit: "Ton compte Anthropic n'a plus de crédit.",
+  insufficient_credit:
+    "Ta clé est valide, mais ton compte API Anthropic n'a pas de crédit. L'API se paie à part de l'abonnement Claude (Pro, Max).",
   unavailable: "Anthropic était indisponible ou saturé. Réessaie dans un moment.",
   refused: "Claude a refusé de générer ce quiz.",
   unverified: "Aucune question n'a passé la vérification indépendante, même après plusieurs essais.",

@@ -1,10 +1,10 @@
 import { CheckCircleFillIcon, KeyIcon, LinkExternalIcon } from "@primer/octicons-react";
 import { Banner, Button, Flash, FormControl, Heading, Link, Spinner, Text, TextInput } from "@primer/react";
 import { useState, type FormEvent } from "react";
+import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { errorMessage, useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import styles from "./SettingsPage.module.css";
 
-const CONSOLE_KEYS_URL = "https://platform.claude.com/settings/keys";
 
 const formatDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -32,6 +32,13 @@ function AnthropicKeySection() {
       <Text as="p" className={styles.muted}>
         lemmanade utilise ta propre clé pour générer et corriger tes quiz : les appels sont facturés sur ton compte
         Anthropic. Elle est vérifiée auprès d'Anthropic, stockée chiffrée, et ne t'est jamais réaffichée.
+      </Text>
+      <Text as="p" className={styles.muted}>
+        L'API se paie à part de l'abonnement Claude (Pro, Max) : ton compte API doit avoir du crédit, sinon la clé
+        est acceptée mais la génération échoue.{" "}
+        <Link href={CONSOLE_BILLING_URL} target="_blank" rel="noreferrer">
+          Voir mon crédit dans la Console <LinkExternalIcon size={12} />
+        </Link>
       </Text>
 
       {state.kind === "loading" && <Spinner size="small" />}

@@ -40,9 +40,9 @@ const message = (content: unknown[], stop_reason = "end_turn"): Scripted => ({
 
 const json = (value: unknown) => message([{ type: "text", text: JSON.stringify(value) }]);
 
-const apiError = (status: number, type: string): Scripted => ({
+const apiError = (status: number, type: string, message: string = type): Scripted => ({
   status,
-  body: { type: "error", error: { type, message: type } },
+  body: { type: "error", error: { type, message } },
 });
 
 const SLOT: Slot = { domain: "series", level: "L1-L2" };
@@ -135,6 +135,15 @@ describe("findReferences", () => {
 describe("classifyFailure, on errors raised by the SDK", () => {
   it.each([
     [apiError(401, "authentication_error"), "key_rejected"],
+    // What Anthropic actually answers for an account without credit (seen in dev, 2026-12-11).
+    [
+      apiError(
+        400,
+        "invalid_request_error",
+        "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+      ),
+      "insufficient_credit",
+    ],
     [apiError(400, "billing_error"), "insufficient_credit"],
     [apiError(429, "rate_limit_error"), "unavailable"],
     [apiError(529, "overloaded_error"), "unavailable"],

@@ -1,13 +1,38 @@
-import { AlertIcon, CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@primer/octicons-react";
+import {
+  AlertIcon,
+  CheckIcon,
+  DashIcon,
+  LinkExternalIcon,
+  PlusIcon,
+  QuestionIcon,
+  XIcon,
+  type Icon,
+} from "@primer/octicons-react";
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
 import { Link as RouterLink } from "react-router";
-import { type Badge, type QuizSummary, score } from "@lemmanade/shared";
+import { type Badge, type GenerationFailure, type QuizSummary, score } from "@lemmanade/shared";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { ApiError, apiRequest } from "../api.ts";
+import { CONSOLE_BILLING_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
+
+/** What the user can do about a failure, when there is something to do besides retrying. */
+const FAILURE_ACTIONS: Partial<Record<GenerationFailure, ReactNode>> = {
+  insufficient_credit: (
+    <Button as="a" size="small" href={CONSOLE_BILLING_URL} target="_blank" rel="noreferrer" trailingVisual={LinkExternalIcon}>
+      Ajouter du crédit
+    </Button>
+  ),
+  key_rejected: (
+    <Button as={RouterLink} size="small" to="/parametres">
+      Remplacer ma clé
+    </Button>
+  ),
+};
 
 const errorMessage = (err: unknown) =>
   err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
@@ -165,9 +190,12 @@ function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: str
               {GENERATION_FAILURE_LABELS[quiz.failure]}
             </span>
           </div>
-          <Button size="small" onClick={() => onRemove(quiz.id)}>
-            Retirer
-          </Button>
+          <div className={styles.rowActions}>
+            {FAILURE_ACTIONS[quiz.failure]}
+            <Button size="small" onClick={() => onRemove(quiz.id)}>
+              Retirer
+            </Button>
+          </div>
         </>
       );
     case "ready":
