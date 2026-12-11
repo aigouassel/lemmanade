@@ -1,0 +1,56 @@
+/* Carte de connexion « à la GitHub » : étroite, centrée, bordée. */
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+  max-width: 340px;
+  margin: var(--base-size-40) auto 0;
+  padding: var(--base-size-24);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+  background-color: var(--bgColor-muted);
+}
+
+.titre {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-title-size-medium);
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+}
+
+.aide {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.code input {
+  font-family: var(--fontStack-monospace);
+  letter-spacing: 0.3em;
+}
+
+.retour {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  align-self: center;
+}
+
+.separateur {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+
+.separateur::before,
+.separateur::after {
+  content: "";
+  flex: 1;
+  border-top: var(--borderWidth-thin) solid var(--borderColor-default);
+}

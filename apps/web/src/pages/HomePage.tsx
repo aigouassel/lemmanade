@@ -2,6 +2,7 @@ import { CheckIcon, DashIcon, PlusIcon, QuestionIcon, XIcon, type Icon } from "@
 import { Banner, Button, Flash, Heading, Label, Spinner, Text } from "@primer/react";
 import { type Pastille, QuizResume, score } from "@lemmanade/shared";
 import { useEffect, useState } from "react";
+import { apiGet } from "../api.ts";
 import styles from "./HomePage.module.css";
 
 type Etat =
@@ -26,11 +27,7 @@ export function HomePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/quizzes", { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    apiGet("/quizzes", controller.signal)
       // On valide la réponse avec le schéma partagé : si l'API dérive, on le voit ici.
       .then((data) => setEtat({ kind: "ok", quiz: QuizResume.array().parse(data) }))
       .catch((err: unknown) => {
@@ -44,10 +41,10 @@ export function HomePage() {
     <>
       <section className={styles.hero}>
         <Heading as="h1" className={styles.heroTitle}>
-          Trois questions, un soir, un lemme.
+          Prêt·e pour un lemme ?
         </Heading>
         <Text as="p" className={styles.heroSubtitle}>
-          Des quiz de maths courts et élégants, du niveau L1 au M1. Tu réponds, Claude corrige.
+          Trois questions, du L1 au M1, dans trois domaines différents. Tu réponds, Claude corrige.
         </Text>
         <Button variant="primary" size="large" leadingVisual={PlusIcon} onClick={() => setCreationDemandee(true)}>
           Nouveau quiz

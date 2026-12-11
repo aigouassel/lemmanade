@@ -1,0 +1,51 @@
+import { SignOutIcon } from "@primer/octicons-react";
+import { ActionList, ActionMenu, Avatar, Button } from "@primer/react";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { authClient } from "./client.ts";
+
+/** Bouton « Se connecter » ou avatar + menu (email, déconnexion), selon la session. */
+export function UserMenu() {
+  const session = authClient.useSession();
+  const navigate = useNavigate();
+
+  if (session.isPending) return null;
+  if (!session.data) {
+    return (
+      <Button as={RouterLink} to="/connexion" size="small">
+        Se connecter
+      </Button>
+    );
+  }
+
+  const { user } = session.data;
+  const initiale = (user.name || user.email).charAt(0).toUpperCase();
+
+  async function seDeconnecter() {
+    await authClient.signOut();
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <ActionMenu>
+      <ActionMenu.Anchor>
+        <Button variant="invisible" aria-label={`Compte ${user.email}`}>
+          {user.image ? <Avatar src={user.image} size={24} alt="" /> : <span aria-hidden="true">{initiale}</span>}
+        </Button>
+      </ActionMenu.Anchor>
+      <ActionMenu.Overlay width="medium" align="end">
+        <ActionList>
+          <ActionList.Group>
+            <ActionList.GroupHeading>{user.email}</ActionList.GroupHeading>
+          </ActionList.Group>
+          <ActionList.Divider />
+          <ActionList.Item variant="danger" onSelect={seDeconnecter}>
+            <ActionList.LeadingVisual>
+              <SignOutIcon />
+            </ActionList.LeadingVisual>
+            Se déconnecter
+          </ActionList.Item>
+        </ActionList>
+      </ActionMenu.Overlay>
+    </ActionMenu>
+  );
+}

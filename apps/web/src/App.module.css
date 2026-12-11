@@ -21,3 +21,14 @@
   margin: 0 auto;
   padding: var(--base-size-24) var(--base-size-16);
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+
+.chargement {
+  display: block;
+  margin: var(--base-size-40) auto;
+}
