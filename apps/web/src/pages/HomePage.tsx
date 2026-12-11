@@ -14,6 +14,7 @@ import { useState } from "react";
 import { ApiError, apiRequest } from "../api.ts";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
+import { domainLabelVariant } from "../quiz/domainColors.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
 import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
@@ -209,7 +210,7 @@ function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: str
             {date}
             <div className={styles.domains}>
               {quiz.domains.map((d) => (
-                <Label key={d} variant="secondary">
+                <Label key={d} variant={domainLabelVariant(d)}>
                   {DOMAIN_LABELS[d]}
                 </Label>
               ))}

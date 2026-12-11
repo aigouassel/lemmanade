@@ -4,6 +4,7 @@ import type { Grade, QuestionDetail, Reveal } from "@lemmanade/shared";
 import { useState } from "react";
 import { Link as RouterLink, useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
+import { domainLabelVariant } from "../quiz/domainColors.ts";
 import { BADGE_LABELS, DOMAIN_LABELS, GRADING_FAILURE_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
 import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
@@ -69,8 +70,8 @@ function QuestionCard({ question, onSave, onGrade }: { question: QuestionDetail 
         <Heading as="h2" id={headingId} className={styles.cardTitle}>
           Question {question.position}
         </Heading>
-        <Label variant="secondary">{DOMAIN_LABELS[question.domain]}</Label>
-        <Label variant="accent">{LEVEL_LABELS[question.level]}</Label>
+        <Label variant={domainLabelVariant(question.domain)}>{DOMAIN_LABELS[question.domain]}</Label>
+        <Label variant="secondary">{LEVEL_LABELS[question.level]}</Label>
       </header>
       <div className={styles.cardBody}>
         <MathText className={styles.statement}>{question.statement}</MathText>
