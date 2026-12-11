@@ -24,6 +24,7 @@ const RADII = [
 const OTHERS = [
   ["--measure", "Colonne de lecture"],
   ["--measure-narrow", "Colonne étroite (formulaire court)"],
+  ["--measure-wide", "Colonne large (page de présentation)"],
   ["--target-min", "Hauteur des boutons, champs, items de menu"],
   ["--header-height", "En-tête"],
   ["--duration-fast", "Survol, focus, changement de thème"],

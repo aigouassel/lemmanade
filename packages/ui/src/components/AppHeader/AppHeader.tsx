@@ -7,14 +7,16 @@ export type AppHeaderProps = {
   start: ReactNode;
   /** Right: icon buttons (theme, account) or the visitor's "Se connecter / Créer un compte". */
   end?: ReactNode;
+  /** Match the page under it: `wide` on a `<Page width="wide">` (landing). */
+  width?: "reading" | "wide";
   className?: string;
 };
 
 /** The 56 px bar on top of every screen, with a hairline under it. */
-export function AppHeader({ start, end, className }: AppHeaderProps) {
+export function AppHeader({ start, end, width = "reading", className }: AppHeaderProps) {
   return (
     <header className={cx(styles.header, className)}>
-      <div className={styles.inner}>
+      <div className={cx(styles.inner, width === "wide" && styles.wide)}>
         <div className={styles.start}>{start}</div>
         {end && <div className={styles.end}>{end}</div>}
       </div>

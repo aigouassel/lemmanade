@@ -4,8 +4,11 @@ import styles from "./Page.module.css";
 
 export type PageProps = {
   children: ReactNode;
-  /** `reading`: `--measure` (840 px), every screen. `narrow`: `--measure-narrow` (496 px), a short form (sign-in). */
-  width?: "reading" | "narrow";
+  /**
+   * `reading`: `--measure` (840 px), every screen. `narrow`: `--measure-narrow` (496 px), a
+   * short form (sign-in). `wide`: `--measure-wide` (960 px), a presentation page (landing).
+   */
+  width?: "reading" | "narrow" | "wide";
   className?: string;
 };
 
@@ -14,7 +17,7 @@ export type PageProps = {
  * Every screen's <main> is one.
  */
 export function Page({ children, width = "reading", className }: PageProps) {
-  return <main className={cx(styles.page, width === "narrow" && styles.narrow, className)}>{children}</main>;
+  return <main className={cx(styles.page, width !== "reading" && styles[width], className)}>{children}</main>;
 }
 
 export type PageTitleProps = {

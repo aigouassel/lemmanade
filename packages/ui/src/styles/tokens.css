@@ -91,6 +91,7 @@
   /* Layout */
   --measure: 840px;
   --measure-narrow: 496px;
+  --measure-wide: 960px;
   --target-min: 44px;
   --header-height: 56px;
 
