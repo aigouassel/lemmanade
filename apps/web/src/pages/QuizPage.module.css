@@ -2,8 +2,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--base-size-24);
-  max-width: 52rem;
-  margin: 0 auto;
+  font-size: var(--text-body-size-medium);
+}
+
+/* KaTeX draws formulas at 1.21em of the text; a bit smaller sits better in 14px prose. */
+.page :global(.katex) {
+  font-size: 1.1em;
 }
 
 .back {
@@ -67,7 +71,7 @@
 }
 
 .statement {
-  font-size: var(--text-body-size-large);
+  font-size: var(--text-body-size-medium);
 }
 
 .answer {

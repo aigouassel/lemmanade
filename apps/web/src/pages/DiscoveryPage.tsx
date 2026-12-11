@@ -22,7 +22,7 @@ export function DiscoveryPage() {
   const session = authClient.useSession();
 
   return (
-    <article className={quizStyles.page}>
+    <article className={quizStyles.page} data-layout="wide">
       <header className={styles.header}>
         <div>
           <Heading as="h1" className={quizStyles.title}>

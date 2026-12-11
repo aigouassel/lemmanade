@@ -27,7 +27,7 @@ export function QuizPage() {
   const cost = state.kind === "ok" ? quizCost(state.quiz.usage, state.quiz.fromBank) : null;
 
   return (
-    <article className={styles.page}>
+    <article className={styles.page} data-layout="wide">
       <Link as={RouterLink} to="/" className={styles.back}>
         <ArrowLeftIcon size={16} /> Registre
       </Link>
