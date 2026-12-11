@@ -80,6 +80,20 @@
   gap: var(--base-size-4);
 }
 
+.rowHeading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--base-size-8);
+}
+
+/* What the generation cost: discreet, the detail is in the tooltip. */
+.cost {
+  font-size: var(--text-body-size-small);
+  font-family: var(--fontStack-monospace);
+  color: var(--fgColor-muted);
+  cursor: help;
+}
+
 /* A quiz without questions yet: a status line instead of the domains. */
 .status {
   display: inline-flex;

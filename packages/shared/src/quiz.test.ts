@@ -16,6 +16,7 @@ describe("QuizSummary", () => {
     status: "ready",
     domains: ["series", "groups", "functional-analysis"],
     badges: ["correct", "partial", "empty"],
+    usage: { costUsd: 0.42, inputTokens: 12_000, outputTokens: 18_000, webSearches: 9 },
   };
 
   it("accepts a well-formed summary", () => {
@@ -40,8 +41,9 @@ describe("QuizSummary", () => {
   });
 
   it("requires a known failure reason on a failed quiz", () => {
-    const failed = { id: valid.id, date: valid.date, status: "failed" };
+    const failed = { id: valid.id, date: valid.date, status: "failed", usage: null };
     expect(QuizSummary.safeParse({ ...failed, failure: "unverified" }).success).toBe(true);
+    expect(QuizSummary.safeParse({ ...failed, usage: undefined, failure: "unverified" }).success).toBe(false);
     expect(QuizSummary.safeParse(failed).success).toBe(false);
     expect(QuizSummary.safeParse({ ...failed, failure: "bad luck" }).success).toBe(false);
   });

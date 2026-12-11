@@ -1,7 +1,7 @@
-import type { Badge, Domain, QuizSummary } from "@lemmanade/shared";
-import { and, asc, desc, eq } from "drizzle-orm";
+import type { Badge, Domain, QuizSummary, QuizUsage } from "@lemmanade/shared";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { answer, question, quiz } from "../db/schema.ts";
+import { answer, claudeUsage, question, quiz } from "../db/schema.ts";
 
 /** A blank or missing answer → "empty"; written but not graded yet → "ungraded". */
 function badge(a: { content: string | null; grade: Badge | null }): Badge {
@@ -16,6 +16,22 @@ function badge(a: { content: string | null; grade: Badge | null }): Badge {
  * question yet: the outer join keeps it, with a single row of NULL question columns.
  */
 export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[]> {
+  // Usage summed per quiz in a subquery: joining usage rows directly would multiply the
+  // question rows. Postgres returns `sum` as numeric (a string): mapped to numbers.
+  const usage = db
+    .select({
+      quizId: claudeUsage.quizId,
+      costMicroUsd: sql<number>`sum(${claudeUsage.costMicroUsd})`.mapWith(Number).as("cost_micro_usd"),
+      inputTokens: sql<number>`sum(${claudeUsage.inputTokens} + ${claudeUsage.cacheReadTokens} + ${claudeUsage.cacheWriteTokens})`
+        .mapWith(Number)
+        .as("input_tokens"),
+      outputTokens: sql<number>`sum(${claudeUsage.outputTokens})`.mapWith(Number).as("output_tokens"),
+      webSearches: sql<number>`sum(${claudeUsage.webSearches})`.mapWith(Number).as("web_searches"),
+    })
+    .from(claudeUsage)
+    .groupBy(claudeUsage.quizId)
+    .as("usage");
+
   const rows = await db
     .select({
       id: quiz.id,
@@ -25,10 +41,15 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
       domain: question.domain,
       content: answer.content,
       grade: answer.grade,
+      costMicroUsd: usage.costMicroUsd,
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      webSearches: usage.webSearches,
     })
     .from(quiz)
     .leftJoin(question, eq(question.quizId, quiz.id))
     .leftJoin(answer, and(eq(answer.quizId, question.quizId), eq(answer.position, question.position)))
+    .leftJoin(usage, eq(usage.quizId, quiz.id))
     .where(eq(quiz.userId, userId))
     .orderBy(desc(quiz.date), desc(quiz.createdAt), asc(quiz.id), asc(question.position));
 
@@ -40,14 +61,25 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
   }
 
   return [...byQuiz.values()].map((group): QuizSummary => {
-    const { id, date, status, failure } = group[0]!;
+    const first = group[0]!;
+    const { id, date, status, failure } = first;
     if (status === "generating") return { id, date, status };
+    const quizUsage: QuizUsage | null =
+      first.costMicroUsd === null
+        ? null
+        : {
+            costUsd: first.costMicroUsd / 1_000_000,
+            inputTokens: first.inputTokens ?? 0,
+            outputTokens: first.outputTokens ?? 0,
+            webSearches: first.webSearches ?? 0,
+          };
     // The check constraint `quiz_failure_check` guarantees a reason for a failed quiz.
-    if (status === "failed") return { id, date, status, failure: failure ?? "internal" };
+    if (status === "failed") return { id, date, status, failure: failure ?? "internal", usage: quizUsage };
     return {
       id,
       date,
       status,
+      usage: quizUsage,
       domains: group.map((r) => r.domain).filter((d): d is Domain => d !== null),
       badges: group.map(badge),
     };

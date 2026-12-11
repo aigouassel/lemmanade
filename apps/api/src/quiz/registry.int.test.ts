@@ -5,7 +5,7 @@ import { createTestApp } from "../../test/app.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { AUTH_ERRORS } from "../auth.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { quiz, userProfile } from "../db/schema.ts";
+import { claudeUsage, quiz, userProfile } from "../db/schema.ts";
 
 /*
  * GET /api/quizzes against the real database (Neon dev branch), with the test account
@@ -57,6 +57,7 @@ describe("GET /api/quizzes", () => {
           status: "ready",
           domains: ["series", "groups", "topology"],
           badges: ["correct", "partial", "ungraded"],
+          usage: null,
         },
         {
           id: older,
@@ -64,6 +65,7 @@ describe("GET /api/quizzes", () => {
           status: "ready",
           domains: ["series", "groups", "topology"],
           badges: ["empty", "empty", "empty"],
+          usage: null,
         },
       ]);
     });
@@ -85,8 +87,36 @@ describe("GET /api/quizzes", () => {
 
       expect(await res.json()).toEqual([
         { id: generating!.id, date: "2026-12-03", status: "generating" },
-        { id: failed!.id, date: "2026-12-02", status: "failed", failure: "unverified" },
+        { id: failed!.id, date: "2026-12-02", status: "failed", failure: "unverified", usage: null },
       ]);
+    });
+  });
+
+  it("sums the usage of all Claude tasks of a quiz, cache tokens counted as input", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const id = await createQuiz(tx, testUserId, "2026-12-05", [null, null, null]);
+      const row = {
+        userId: testUserId,
+        quizId: id,
+        purpose: "generation" as const,
+        calls: 4,
+        inputTokens: 1_000,
+        outputTokens: 2_000,
+        cacheReadTokens: 500,
+        cacheWriteTokens: 0,
+        webSearches: 3,
+        costMicroUsd: 250_000,
+      };
+      await tx.insert(claudeUsage).values([row, { ...row, costMicroUsd: 170_000 }]);
+
+      const res = await getRegistry(tx, testUserId);
+
+      expect((await res.json())[0]).toMatchObject({
+        id,
+        badges: ["empty", "empty", "empty"],
+        usage: { costUsd: 0.42, inputTokens: 3_000, outputTokens: 4_000, webSearches: 6 },
+      });
     });
   });
 

@@ -17,6 +17,7 @@ import { ApiError, apiRequest } from "../api.ts";
 import { CONSOLE_BILLING_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
+import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
 
@@ -167,7 +168,17 @@ function Registry({ quizzes, onRemove }: { quizzes: QuizSummary[]; onRemove: (id
 }
 
 function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
-  const date = <Text weight="semibold">{formatDate.format(new Date(quiz.date))}</Text>;
+  const usage = quiz.status === "generating" ? null : quiz.usage;
+  const date = (
+    <span className={styles.rowHeading}>
+      <Text weight="semibold">{formatDate.format(new Date(quiz.date))}</Text>
+      {usage && (
+        <span className={styles.cost} title={formatUsageDetail(usage)} aria-label={formatUsageDetail(usage)}>
+          {formatCost(usage)}
+        </span>
+      )}
+    </span>
+  );
 
   switch (quiz.status) {
     case "generating":
