@@ -53,12 +53,26 @@ Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, 
 Schéma et migrations avec [Drizzle](https://orm.drizzle.team) : `apps/api/src/db/schema.ts` → `apps/api/drizzle/*.sql`.
 Utiliser l'URL de connexion **directe** (sans `-pooler`).
 
+## Tests
+
+[Vitest](https://vitest.dev), un seul `pnpm test` à la racine, découpé en projets :
+
+| Projet     | Ce qui est testé                                   | Besoins                         |
+| ---------- | -------------------------------------------------- | ------------------------------- |
+| `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
+| `api:unit` | vérification des JWT et middleware d'auth          | aucun — clés Ed25519 générées en test |
+| `api:int`  | `GET /api/quizzes` contre la vraie base            | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+
+Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
+Filtrer un projet : `pnpm test --project api:unit`.
+
 ## Scripts
 
 | Commande                                      | Effet                                       |
 | --------------------------------------------- | ------------------------------------------- |
 | `pnpm dev`                                    | web + api en parallèle, avec rechargement   |
 | `pnpm typecheck`                              | vérification des types de tous les packages |
+| `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api db:generate`    | génère une migration SQL depuis le schéma   |
 | `pnpm --filter @lemmanade/api db:migrate`     | applique les migrations en attente          |
