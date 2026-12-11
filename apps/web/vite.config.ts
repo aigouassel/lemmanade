@@ -5,8 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // En dev, le front appelle /api/* et Vite relaie vers l'API Hono :
-    // même origine côté navigateur, donc pas de CORS à configurer.
+    // In dev, the web app calls /api/* and Vite proxies to the Hono API:
+    // same origin for the browser, so no CORS to configure.
     proxy: {
       "/api": "http://localhost:8787",
     },

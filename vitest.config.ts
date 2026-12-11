@@ -1,11 +1,11 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
 /*
- * Un seul `pnpm test` pour tout le monorepo, découpé en projets Vitest :
- *   shared    → tests purs du contrat de données
- *   api:unit  → API hors ligne (JWT signés localement, dépendances injectées)
- *   api:int   → API + vraie base (branche Neon `dev`), chaque test dans une transaction annulée
- * Filtrer : `pnpm test --project api:unit`.
+ * A single `pnpm test` for the whole monorepo, split into Vitest projects:
+ *   shared    → pure tests of the data contract
+ *   api:unit  → offline API (locally signed JWTs, injected dependencies)
+ *   api:int   → API + real database (Neon `dev` branch), each test in a rolled-back transaction
+ * Filter: `pnpm test --project api:unit`.
  */
 export default defineConfig({
   test: {
@@ -31,10 +31,10 @@ export default defineConfig({
           root: "./apps/api",
           include: ["src/**/*.int.test.ts"],
           setupFiles: ["./test/env.ts"],
-          // Réseau vers Neon (et réveil éventuel du compute) : marges plus larges.
+          // Network to Neon (and a possible compute wake-up): wider margins.
           testTimeout: 30_000,
           hookTimeout: 30_000,
-          // Une seule connexion de test à la fois : les fichiers ne tournent pas en parallèle.
+          // One test connection at a time: files do not run in parallel.
           fileParallelism: false,
         },
       },

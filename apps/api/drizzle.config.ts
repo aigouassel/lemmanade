@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit";
 process.loadEnvFile(".env");
 
 const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL manquant (voir apps/api/.env.example)");
+if (!url) throw new Error("Missing DATABASE_URL (see apps/api/.env.example)");
 
 export default defineConfig({
   dialect: "postgresql",
