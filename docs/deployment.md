@@ -97,8 +97,10 @@ avec la routine habituelle.
 
 La doc de Render ne précise pas ces deux points ; le journal du premier build les tranchera :
 
-- **pnpm 11** : la commande de build active pnpm via `corepack` (champ `packageManager` du
-  `package.json`). Si Render refuse, remplacer `corepack enable pnpm` par
-  `npm install -g pnpm@11.9.0` dans `render.yaml`.
+- **pnpm 11** : la commande de build appelle pnpm **à travers corepack** (`corepack pnpm …`), à la
+  version exacte du champ `packageManager`. Pas de `corepack enable` : le premier build a échoué
+  avec `EROFS: read-only file system, unlink '/usr/bin/pnpm'`, car Render fournit déjà son propre
+  pnpm dans un dossier système en lecture seule. `corepack pnpm` télécharge pnpm dans son cache,
+  sans rien installer globalement.
 - **devDependencies** : le build force `NODE_ENV=development` pendant `pnpm install`, pour que Vite
   et TypeScript soient installés quoi que Render définisse.

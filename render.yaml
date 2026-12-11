@@ -14,16 +14,21 @@ services:
     # .github/workflows/deploy.yml and the service's deploy hook.
     autoDeployTrigger: off
     # Node version: .nvmrc (24).
+    # pnpm runs through corepack, at the exact version of package.json's packageManager field.
+    # Not `corepack enable`: it tries to replace Render's own /usr/bin/pnpm, on a read-only file
+    # system (EROFS). `corepack pnpm` downloads pnpm into corepack's cache instead.
     # NODE_ENV=development during install: the web build needs devDependencies (Vite, TypeScript),
     # whatever NODE_ENV Render sets for the build.
     buildCommand: >-
-      corepack enable pnpm &&
-      NODE_ENV=development pnpm install --frozen-lockfile &&
-      pnpm --filter @lemmanade/web build
+      NODE_ENV=development corepack pnpm install --frozen-lockfile &&
+      corepack pnpm --filter @lemmanade/web build
     # npm runs the script from apps/api, with its node_modules/.bin on the PATH (tsx).
     startCommand: npm --prefix apps/api run start
     healthCheckPath: /api/health
     envVars:
+      # corepack must not wait for a confirmation before downloading pnpm (non-interactive build).
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
       # The API process also serves the built web app (one origin, no CORS).
       - key: WEB_DIST_DIR
         value: ../web/dist
