@@ -8,6 +8,20 @@
       "when": 1796993330220,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796994174800,
+      "tag": "0001_utilisateur_sans_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796994175364,
+      "tag": "0002_utilisateur_neon_auth_fk",
+      "breakpoints": true
     }
   ]
 }

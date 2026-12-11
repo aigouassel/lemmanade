@@ -26,9 +26,15 @@ export const porteeEnum = pgEnum("portee", PORTEES);
 
 const horodatage = (nom: string) => timestamp(nom, { withTimezone: true }).notNull().defaultNow();
 
+/*
+ * Profil applicatif d'un utilisateur. L'identité (email, nom, sessions) appartient à
+ * Neon Auth, dans `neon_auth.user`, schéma géré par Neon : on ne le déclare pas ici pour que
+ * drizzle-kit ne tente jamais de le créer ou de le modifier.
+ * `id` = `neon_auth.user.id` (= claim `sub` du JWT). La clé étrangère est posée par la
+ * migration SQL manuelle 0002_utilisateur_neon_auth_fk.sql.
+ */
 export const utilisateur = pgTable("utilisateur", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
+  id: uuid("id").primaryKey(),
   creeLe: horodatage("cree_le"),
 });
 

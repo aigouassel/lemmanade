@@ -1,13 +1,14 @@
 /**
- * Remplit la base avec un utilisateur de dev et trois quiz d'exemple.
- * Idempotent : les quiz de cet utilisateur sont supprimés puis recréés.
+ * Donne trois quiz d'exemple à un compte Neon Auth existant.
+ *   pnpm --filter @lemmanade/api db:seed toi@exemple.fr
+ * Le compte doit avoir été créé via l'app (connexion par code ou Google).
+ * Idempotent : les quiz de ce compte sont supprimés puis recréés.
  * À n'exécuter que sur la branche Neon `dev`.
  *
  * Pas de références dans le seed : le produit n'affiche jamais une URL non vérifiée.
  */
 import type { Domaine, Niveau, Statut } from "@lemmanade/shared";
-import { eq } from "drizzle-orm";
-import { env } from "../env.ts";
+import { eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
 import { question, quiz, reponse, utilisateur } from "./schema.ts";
 
@@ -163,14 +164,14 @@ const QUIZ: { date: string; questions: [QuestionSeed, QuestionSeed, QuestionSeed
   },
 ];
 
-async function seed() {
+async function seed(email: string) {
   await db.transaction(async (tx) => {
-    const [user] = await tx
-      .insert(utilisateur)
-      .values({ email: env.DEV_UTILISATEUR_EMAIL })
-      .onConflictDoUpdate({ target: utilisateur.email, set: { email: env.DEV_UTILISATEUR_EMAIL } })
-      .returning({ id: utilisateur.id });
-    if (!user) throw new Error("Insertion de l'utilisateur de dev impossible");
+    // neon_auth.user appartient à Neon : simple lecture en SQL, sans le déclarer dans Drizzle.
+    const [compte] = await tx.execute<{ id: string }>(sql`select id from neon_auth."user" where email = ${email}`);
+    if (!compte) throw new Error(`Aucun compte Neon Auth pour ${email} : connecte-toi d'abord via l'app.`);
+    const user = { id: compte.id };
+
+    await tx.insert(utilisateur).values(user).onConflictDoNothing();
 
     // Les FK en cascade suppriment questions, références et réponses.
     await tx.delete(quiz).where(eq(quiz.utilisateurId, user.id));
@@ -202,11 +203,17 @@ async function seed() {
     }
   });
 
-  console.log(`Seed OK : ${QUIZ.length} quiz pour ${env.DEV_UTILISATEUR_EMAIL}`);
+  console.log(`Seed OK : ${QUIZ.length} quiz pour ${email}`);
+}
+
+const email = process.argv[2];
+if (!email) {
+  console.error("Usage : pnpm --filter @lemmanade/api db:seed <email>");
+  process.exit(1);
 }
 
 try {
-  await seed();
+  await seed(email);
 } finally {
   await sqlClient.end();
 }
