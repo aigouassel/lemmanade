@@ -33,8 +33,12 @@ export function App() {
   const [colorMode, setColorMode] = useColorMode();
   useDocumentColorMode(colorMode);
   const session = authClient.useSession();
-  // Discovery without an account: the header says where the visitor is and invites to sign up.
-  const discoveryVisitor = useLocation().pathname === "/decouverte" && !session.isPending && !session.data;
+  const { pathname } = useLocation();
+  const visitor = !session.isPending && !session.data;
+  // Discovery without an account: the header says where the visitor is.
+  const discoveryVisitor = visitor && pathname === "/decouverte";
+  // Landing and discovery invite a visitor to sign up, next to "Se connecter".
+  const offerSignUp = visitor && (pathname === "/" || pathname === "/decouverte");
 
   return (
     <ThemeProvider colorMode={colorMode} dayScheme="light" nightScheme="dark">
@@ -47,7 +51,7 @@ export function App() {
           {discoveryVisitor && <Label variant="accent">Découverte</Label>}
           <div className={styles.actions}>
             <ThemeMenu mode={colorMode} onChange={setColorMode} />
-            <UserMenu signUp={discoveryVisitor} />
+            <UserMenu signUp={offerSignUp} />
           </div>
         </header>
         <main className={styles.main}>
