@@ -17,6 +17,7 @@ describe("QuizSummary", () => {
     domains: ["series", "groups", "functional-analysis"],
     badges: ["correct", "partial", "empty"],
     usage: { costUsd: 0.42, inputTokens: 12_000, outputTokens: 18_000, webSearches: 9 },
+    fromBank: 1,
   };
 
   it("accepts a well-formed summary", () => {

@@ -127,6 +127,8 @@ export const QuizSummary = z.discriminatedUnion("status", [
     domains: z.array(Domain).length(3),
     badges: z.array(Badge).length(3),
     usage: QuizUsage.nullable(),
+    /** How many of its questions came from the bank (free) rather than generated for it. */
+    fromBank: z.number().int().min(0).max(3),
   }),
   z.object({ id: QuizId, date: z.iso.date(), status: z.literal("generating") }),
   z.object({
@@ -196,6 +198,8 @@ export const QuizDetail = z.object({
   id: QuizId,
   date: z.iso.date(),
   usage: QuizUsage.nullable(),
+  /** How many of its questions came from the bank (free) rather than generated for it. */
+  fromBank: z.number().int().min(0).max(3),
   questions: z.array(QuestionDetail).length(3),
 });
 export type QuizDetail = z.infer<typeof QuizDetail>;

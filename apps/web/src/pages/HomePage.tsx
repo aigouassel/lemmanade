@@ -16,7 +16,7 @@ import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { domainLabelVariant } from "../quiz/domainColors.ts";
 import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
-import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
+import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
 
@@ -154,7 +154,7 @@ function Registry({ quizzes, onRemove }: { quizzes: QuizSummary[]; onRemove: (id
 }
 
 function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
-  const usage = quiz.status === "generating" ? null : quiz.usage;
+  const cost = quiz.status === "ready" ? quizCost(quiz.usage, quiz.fromBank) : quiz.status === "failed" ? quizCost(quiz.usage, 0) : null;
   const dateText = formatDate.format(new Date(quiz.date));
   const date = (
     <span className={styles.rowHeading}>
@@ -166,9 +166,9 @@ function RegistryRow({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: str
       ) : (
         <Text weight="semibold">{dateText}</Text>
       )}
-      {usage && (
-        <span className={styles.cost} title={formatUsageDetail(usage)} aria-label={formatUsageDetail(usage)}>
-          {formatCost(usage)}
+      {cost && (
+        <span className={styles.cost} title={cost.detail} aria-label={`${cost.amount}. ${cost.detail}`}>
+          {cost.amount}
         </span>
       )}
     </span>

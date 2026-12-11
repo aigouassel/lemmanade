@@ -7,7 +7,7 @@ import { FailureAction } from "../byok/FailureAction.tsx";
 import { domainLabelVariant } from "../quiz/domainColors.ts";
 import { BADGE_LABELS, DOMAIN_LABELS, GRADING_FAILURE_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
-import { formatCost, formatUsageDetail } from "../quiz/formatUsage.ts";
+import { quizCost } from "../quiz/formatUsage.ts";
 import { quizErrorMessage, useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
@@ -24,6 +24,7 @@ const GRADE_STYLES: Record<Grade, string | undefined> = {
 export function QuizPage() {
   const { id = "" } = useParams();
   const { state, saveAnswer, requestGrading } = useQuiz(id);
+  const cost = state.kind === "ok" ? quizCost(state.quiz.usage, state.quiz.fromBank) : null;
 
   return (
     <article className={styles.page}>
@@ -39,10 +40,10 @@ export function QuizPage() {
             <Heading as="h1" className={styles.title}>
               Quiz du {formatDate.format(new Date(state.quiz.date))}
             </Heading>
-            {state.quiz.usage && (
+            {cost && (
               <Text as="p" className={styles.muted}>
-                Coût de génération : <span className={styles.mono}>{formatCost(state.quiz.usage)}</span>
-                <span className={styles.usageDetail}> — {formatUsageDetail(state.quiz.usage)}</span>
+                Coût : <span className={styles.mono}>{cost.amount}</span>
+                <span className={styles.usageDetail}> — {cost.detail}</span>
               </Text>
             )}
           </header>

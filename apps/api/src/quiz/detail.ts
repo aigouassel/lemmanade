@@ -2,7 +2,7 @@ import type { QuestionDetail, QuizDetail, Reference } from "@lemmanade/shared";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { answer, question, quiz, quizQuestion, reference } from "../db/schema.ts";
-import { toQuizUsage, usageByQuiz } from "./repository.ts";
+import { takenFromBank, toQuizUsage, usageByQuiz } from "./repository.ts";
 
 /** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
 export type QuizUnavailable = "not_found" | "not_ready";
@@ -30,8 +30,9 @@ export async function getQuizDetail(db: Db, userId: string, quizId: string): Pro
   if (row.status !== "ready") return "not_ready";
 
   const questions = await db
-    .select({ position: quizQuestion.position, question, answer })
+    .select({ position: quizQuestion.position, fromBank: takenFromBank, question, answer })
     .from(quizQuestion)
+    .innerJoin(quiz, eq(quiz.id, quizQuestion.quizId))
     .innerJoin(question, eq(question.id, quizQuestion.questionId))
     .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
     .where(eq(quizQuestion.quizId, quizId))
@@ -51,6 +52,7 @@ export async function getQuizDetail(db: Db, userId: string, quizId: string): Pro
     id: row.id,
     date: row.date,
     usage: toQuizUsage(row),
+    fromBank: questions.filter((q) => q.fromBank).length,
     questions: questions.map(({ position, question: q, answer: a }): QuestionDetail => {
       const own: Reference[] = references
         .filter((r) => r.questionId === q.id)

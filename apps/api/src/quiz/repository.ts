@@ -3,6 +3,12 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { answer, claudeUsage, question, quiz, quizQuestion } from "../db/schema.ts";
 
+/**
+ * Whether a question of a quiz came from the bank: it existed before the quiz was created,
+ * whereas a question generated for the quiz is created after it. No column to keep in sync.
+ */
+export const takenFromBank = sql<boolean>`${question.createdAt} < ${quiz.createdAt}`;
+
 /** A blank or missing answer → "empty"; written but not graded yet → "ungraded". */
 function badge(a: { content: string | null; grade: Badge | null }): Badge {
   if (a.content === null || a.content.trim() === "") return "empty";
@@ -62,6 +68,7 @@ export async function listRegistry(db: Db, userId: string, onlyQuizId?: string):
       status: quiz.status,
       failure: quiz.failure,
       domain: question.domain,
+      fromBank: takenFromBank,
       content: answer.content,
       grade: answer.grade,
       costMicroUsd: usage.costMicroUsd,
@@ -96,6 +103,7 @@ export async function listRegistry(db: Db, userId: string, onlyQuizId?: string):
       date,
       status,
       usage: quizUsage,
+      fromBank: group.filter((r) => r.fromBank === true).length,
       domains: group.map((r) => r.domain).filter((d): d is Domain => d !== null),
       badges: group.map(badge),
     };

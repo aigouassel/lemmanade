@@ -58,6 +58,7 @@ describe("GET /api/quizzes", () => {
           domains: ["series", "groups", "topology"],
           badges: ["correct", "partial", "ungraded"],
           usage: null,
+          fromBank: 0,
         },
         {
           id: older,
@@ -66,6 +67,7 @@ describe("GET /api/quizzes", () => {
           domains: ["series", "groups", "topology"],
           badges: ["empty", "empty", "empty"],
           usage: null,
+          fromBank: 0,
         },
       ]);
     });

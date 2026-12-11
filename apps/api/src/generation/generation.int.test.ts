@@ -43,9 +43,13 @@ async function resetTestAccount(tx: Db, { withKey = true } = {}) {
   if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
 }
 
-/** Adds one question to the bank, unseen by the test account. */
+/**
+ * Adds one question to the bank, unseen by the test account. Dated in the past: inside one
+ * transaction now() never moves, and a bank question is one that existed before its quiz.
+ */
 async function bankQuestion(tx: Db, level: Level, domain: Domain, statement = `Bank ${level} ${domain}`) {
   const [id] = await addToBank(tx, [{ level, domain, statement, solution: "S", explanation: "E" }]);
+  await tx.update(question).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(question.id, id!));
   return id!;
 }
 
@@ -106,7 +110,17 @@ describe("POST /api/quizzes", () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const background = backgroundTasks();
-      await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
+      // The first generation stays running until the end of the test.
+      let release = () => {};
+      const released = new Promise<void>((resolve) => (release = resolve));
+      const held = () =>
+        fakeSteps({
+          write: async (slot) => {
+            await released;
+            return { statement: `Held ${slot.domain}`, solution: "S", explanation: "E" };
+          },
+        });
+      await call(tx, "POST", "/quizzes", { createSteps: held, runInBackground: background.runInBackground });
       // Even a quiz the bank could serve at once must wait.
       await bankQuestion(tx, "L1-L2", "series");
       await bankQuestion(tx, "L3", "groups");
@@ -116,6 +130,7 @@ describe("POST /api/quizzes", () => {
 
       expect(res.status).toBe(409);
       expect(await res.json()).toEqual({ error: QUIZ_ERRORS.generationInProgress });
+      release();
       await background.settle();
     });
   });
@@ -214,7 +229,12 @@ describe("composing a quiz from the bank", () => {
 
       expect(res.status).toBe(201);
       const created = await res.json();
-      expect(created).toMatchObject({ status: "ready", domains: ["series", "groups", "topology"], usage: null });
+      expect(created).toMatchObject({
+        status: "ready",
+        domains: ["series", "groups", "topology"],
+        usage: null,
+        fromBank: 3,
+      });
       expect(createSteps).not.toHaveBeenCalled();
       expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual(ids);
       expect(await seenAmong(tx, ids)).toEqual([...ids].sort());
@@ -250,6 +270,8 @@ describe("composing a quiz from the bank", () => {
       expect(questions[1]!.id).toBe(fromBank);
       expect(new Set(questions.map((q) => q.domain)).size).toBe(3);
       expect(await seenAmong(tx, questions.map((q) => q.id))).toHaveLength(3);
+      const [summary] = (await (await call(tx, "GET", "/quizzes")).json()) as { fromBank: number }[];
+      expect(summary).toMatchObject({ id, fromBank: 1 });
     });
   });
 
