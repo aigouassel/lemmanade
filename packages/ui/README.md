@@ -1,0 +1,70 @@
+# @lemmanade/ui
+
+Le design system de lemmanade, direction « Carnet » : une page calme et scolaire, la réponse de l'élève à l'encre bleue, la correction au stylo rouge.
+
+La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [lemmanade — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX).
+
+## Storybook
+
+```zsh
+pnpm storybook          # http://localhost:6006 (depuis la racine du monorepo)
+pnpm build-storybook    # build statique dans packages/ui/storybook-static
+```
+
+- **Thème** : le bouton de thème de la barre d'outils (Clair / Sombre) pose `data-theme` sur `<html>`, comme l'app.
+- **Accessibilité** : l'onglet *Accessibility* lance axe sur chaque story ; une violation compte comme une erreur.
+- **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs du quiz), *Mise en page*, *Exemples* (un écran entier assemblé avec le DS seul).
+
+## Utilisation
+
+Le package est consommé **en sources TypeScript**, comme `@lemmanade/shared` : Vite compile les `.tsx` et les CSS Modules du DS avec ceux de l'app, sans étape de build.
+
+```tsx
+// main.tsx, une seule fois
+import "@lemmanade/ui/styles.css";
+
+// n'importe où
+import { Button, Tag, GradeMark } from "@lemmanade/ui";
+```
+
+`styles.css` charge les polices auto-hébergées (Fontsource), les tokens et quelques règles de base (`body`, focus visible, `prefers-reduced-motion`).
+
+### Thème
+
+Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'est à l'app de poser l'attribut sur `<html>` (et de suivre `prefers-color-scheme` en mode « Auto »).
+
+### Liens et routeur
+
+Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkButton`, `RegistryRow`, `DropdownItem`) dessinent un `<a>` par défaut ; l'app fournit son composant de lien une fois, à la racine :
+
+```tsx
+import { Link as RouterLink } from "react-router";
+import { LinkProvider, type LinkComponentProps } from "@lemmanade/ui";
+
+function RouterAnchor({ href, ...rest }: LinkComponentProps) {
+  return <RouterLink to={href} {...rest} />;
+}
+
+<LinkProvider component={RouterAnchor}>{app}</LinkProvider>;
+```
+
+## Principes
+
+- **Agnostique du métier.** Le DS ne dépend ni de `@lemmanade/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
+- **Seulement des tokens.** Les CSS Modules n'utilisent que les variables de `src/styles/tokens.css` : aucune couleur ni taille en dur.
+- **Pas de rouge pour un domaine.** Le rouge veut dire « faux » (et le stylo du correcteur).
+- **Jamais la couleur seule.** Chaque note a son symbole (✓ ≈ ✗ ?, case pointillée sans réponse).
+- **Cibles de 44 px** pour tout ce qui se touche, focus visible partout.
+- **Textes en français par défaut** pour les libellés d'accessibilité internes (« Déplier la question »…), surchargeables par props. Les textes visibles viennent toujours de l'app.
+
+## Structure
+
+```
+src/
+  styles/        tokens.css, fonts.css, base.css, index.css (= styles.css)
+  provider/      LinkProvider
+  components/    un dossier par composant : .tsx, .module.css, .stories.tsx
+  foundations/   stories des tokens (couleurs, typographie, espacements)
+  examples/      écrans assemblés avec le DS seul
+  stories/       aides réservées aux stories (rendu KaTeX)
+```
