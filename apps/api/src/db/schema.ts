@@ -72,47 +72,82 @@ export const quiz = pgTable(
   ],
 );
 
+/*
+ * The question bank, shared by every user: a question lives on its own and can be served in
+ * several quizzes (one per user who has never seen it). See docs/question-bank.md.
+ */
 export const question = pgTable(
   "question",
   {
-    quizId: uuid("quiz_id")
-      .notNull()
-      .references(() => quiz.id, { onDelete: "cascade" }),
-    position: smallint("position").notNull(),
+    id: uuid("id").primaryKey().defaultRandom(),
     domain: domainEnum("domain").notNull(),
     level: levelEnum("level").notNull(),
     statement: text("statement").notNull(),
     solution: text("solution").notNull(),
     explanation: text("explanation").notNull(),
+    createdAt: timestampNow("created_at"),
+  },
+  // Composing a quiz looks for questions of a given level and domain.
+  (t) => [index("question_level_domain_idx").on(t.level, t.domain)],
+);
+
+/** Which question sits at which slot (1, 2, 3) of a quiz: the quiz's own copy of the bank. */
+export const quizQuestion = pgTable(
+  "quiz_question",
+  {
+    quizId: uuid("quiz_id")
+      .notNull()
+      .references(() => quiz.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    // A question used by a quiz cannot be deleted from the bank.
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "restrict" }),
   },
   (t) => [
     primaryKey({ columns: [t.quizId, t.position] }),
-    check("question_position_check", sql`${t.position} between 1 and 3`),
+    uniqueIndex("quiz_question_quiz_question_idx").on(t.quizId, t.questionId),
+    index("quiz_question_question_idx").on(t.questionId),
+    check("quiz_question_position_check", sql`${t.position} between 1 and 3`),
   ],
+);
+
+/*
+ * The questions a user has seen, kept when the quiz is removed: a question is never served
+ * twice to the same user. Written when a quiz becomes ready (its questions become visible).
+ */
+export const questionSeen = pgTable(
+  "question_seen",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfile.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    seenAt: timestampNow("seen_at"),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
 );
 
 export const reference = pgTable(
   "reference",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    quizId: uuid("quiz_id").notNull(),
-    position: smallint("position").notNull(),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     url: text("url").notNull(),
     source: text("source").notNull(),
     scope: scopeEnum("scope").notNull(),
     note: text("note"),
   },
-  (t) => [
-    foreignKey({ columns: [t.quizId, t.position], foreignColumns: [question.quizId, question.position] }).onDelete(
-      "cascade",
-    ),
-    index("reference_question_idx").on(t.quizId, t.position),
-  ],
+  (t) => [index("reference_question_idx").on(t.questionId)],
 );
 
 /*
- * The user's answer to a question. The user is implicit (the quiz owner).
+ * The user's answer to a quiz slot. The user is implicit (the quiz owner).
  * An answer is either ungraded (grade, verdict, feedback, graded_at all NULL) or graded
  * (all four set): the check constraint makes any in-between state impossible.
  */
@@ -134,7 +169,7 @@ export const answer = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.quizId, t.position] }),
-    foreignKey({ columns: [t.quizId, t.position], foreignColumns: [question.quizId, question.position] }).onDelete(
+    foreignKey({ columns: [t.quizId, t.position], foreignColumns: [quizQuestion.quizId, quizQuestion.position] }).onDelete(
       "cascade",
     ),
     check(

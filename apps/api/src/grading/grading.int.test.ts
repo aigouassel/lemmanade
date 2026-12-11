@@ -2,7 +2,7 @@ import { QUIZ_ERRORS } from "@lemmanade/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeGrader, testKeyring } from "../../test/app.ts";
-import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { saveAnthropicKey } from "../byok/repository.ts";
@@ -36,7 +36,7 @@ afterAll(async () => {
 /** The test account with one ready quiz, Q1 answered (ungraded), and unless told otherwise a key. */
 async function setUp(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
-  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+  await clearHistory(tx, testUserId);
   if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
   return createQuiz(tx, testUserId, "2026-12-11", [{ content: "My attempt" }, null, null]);
 }

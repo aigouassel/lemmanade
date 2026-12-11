@@ -2,7 +2,7 @@ import { QUIZ_ERRORS } from "@lemmanade/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
-import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, quizQuestions } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { answer, question, quiz, reference, userProfile } from "../db/schema.ts";
@@ -26,21 +26,21 @@ afterAll(async () => {
 
 async function resetTestAccount(tx: Db) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
-  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+  await clearHistory(tx, testUserId);
 }
 
 /** A ready quiz whose solutions are recognisable, with one reference on Q1. */
 async function quizWithSecrets(tx: Db, answers: Parameters<typeof createQuiz>[3] = [null, null, null]) {
   const id = await createQuiz(tx, testUserId, "2026-12-11", answers);
-  for (const position of [1, 2, 3]) {
+  const slots = await quizQuestions(tx, id);
+  for (const { position, id: questionId } of slots) {
     await tx
       .update(question)
       .set({ solution: `SECRET-SOLUTION-${position}`, explanation: `SECRET-PROOF-${position}` })
-      .where(and(eq(question.quizId, id), eq(question.position, position)));
+      .where(eq(question.id, questionId));
   }
   await tx.insert(reference).values({
-    quizId: id,
-    position: 1,
+    questionId: slots[0]!.id,
     title: "SECRET-REFERENCE",
     url: "https://fr.wikipedia.org/wiki/Lemme",
     source: "Wikipédia",

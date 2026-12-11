@@ -1,7 +1,8 @@
 import type { Grade } from "@lemmanade/shared";
-import { sql, TransactionRollbackError } from "drizzle-orm";
+import { asc, eq, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { answer, question, quiz } from "../src/db/schema.ts";
+import { answer, question, questionSeen, quiz, quizQuestion, reference } from "../src/db/schema.ts";
+import { addToBank, fillSlots } from "../src/quiz/bank.ts";
 
 /** Neon Auth test account of the dev branch (created once, see the README). */
 export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@lemmanade.local";
@@ -49,10 +50,9 @@ export async function createQuiz(
 
   const domains = ["series", "groups", "topology"] as const;
   const levels = ["L1-L2", "L3", "M1"] as const;
-  await tx.insert(question).values(
+  const ids = await addToBank(
+    tx,
     domains.map((domain, i) => ({
-      quizId: q.id,
-      position: i + 1,
       domain,
       level: levels[i]!,
       statement: `Statement ${i + 1}`,
@@ -60,6 +60,7 @@ export async function createQuiz(
       explanation: "Explanation",
     })),
   );
+  await fillSlots(tx, userId, q.id, ids);
 
   const rows = answers.flatMap((a, i) =>
     a
@@ -75,4 +76,31 @@ export async function createQuiz(
   );
   if (rows.length > 0) await tx.insert(answer).values(rows);
   return q.id;
+}
+
+/** Starts a user from scratch: no quizzes, and no question seen (the bank itself is untouched). */
+export async function clearHistory(tx: Db, userId: string): Promise<void> {
+  await tx.delete(quiz).where(eq(quiz.userId, userId));
+  await tx.delete(questionSeen).where(eq(questionSeen.userId, userId));
+}
+
+/** The questions of a quiz, slot by slot. */
+export async function quizQuestions(tx: Db, quizId: string) {
+  return tx
+    .select({ position: quizQuestion.position, question })
+    .from(quizQuestion)
+    .innerJoin(question, eq(question.id, quizQuestion.questionId))
+    .where(eq(quizQuestion.quizId, quizId))
+    .orderBy(asc(quizQuestion.position))
+    .then((rows) => rows.map((r) => ({ position: r.position, ...r.question })));
+}
+
+/** The references of a quiz's questions. */
+export async function quizReferences(tx: Db, quizId: string) {
+  return tx
+    .select({ reference })
+    .from(reference)
+    .innerJoin(quizQuestion, eq(quizQuestion.questionId, reference.questionId))
+    .where(eq(quizQuestion.quizId, quizId))
+    .then((rows) => rows.map((r) => r.reference));
 }

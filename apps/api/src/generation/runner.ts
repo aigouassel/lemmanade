@@ -1,7 +1,8 @@
 import type { Domain, QuizSummary } from "@lemmanade/shared";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { question, quiz, reference } from "../db/schema.ts";
+import { question, questionSeen, quiz } from "../db/schema.ts";
+import { addToBank, fillSlots } from "../quiz/bank.ts";
 import type { UsageMeter } from "../usage/meter.ts";
 import { recordUsage } from "../usage/record.ts";
 import { pickSlots } from "./domains.ts";
@@ -66,7 +67,7 @@ export async function runGeneration(
   await recordUsage(db, meter, { userId, quizId, purpose: "generation" });
 
   try {
-    if (questions) return await saveQuestions(db, quizId, questions);
+    if (questions) return await saveQuestions(db, userId, quizId, questions);
   } catch (e) {
     failure = e;
   }
@@ -91,12 +92,13 @@ export async function markInterruptedGenerations(db: Db): Promise<number> {
   return rows.length;
 }
 
+/** When the user last saw a question of each domain (removed quizzes included). */
 async function domainsLastUsed(db: Db, userId: string): Promise<Map<Domain, Date>> {
   const rows = await db
-    .select({ domain: question.domain, last: max(quiz.createdAt) })
-    .from(question)
-    .innerJoin(quiz, eq(quiz.id, question.quizId))
-    .where(eq(quiz.userId, userId))
+    .select({ domain: question.domain, last: max(questionSeen.seenAt) })
+    .from(questionSeen)
+    .innerJoin(question, eq(question.id, questionSeen.questionId))
+    .where(eq(questionSeen.userId, userId))
     .groupBy(question.domain);
   return new Map(rows.flatMap((r) => (r.last ? [[r.domain, r.last] as const] : [])));
 }
@@ -104,10 +106,10 @@ async function domainsLastUsed(db: Db, userId: string): Promise<Map<Domain, Date
 async function statementsAlreadyAsked(db: Db, userId: string, domains: Domain[]): Promise<Map<Domain, string[]>> {
   const rows = await db
     .select({ domain: question.domain, statement: question.statement })
-    .from(question)
-    .innerJoin(quiz, eq(quiz.id, question.quizId))
-    .where(and(eq(quiz.userId, userId), inArray(question.domain, domains)))
-    .orderBy(desc(quiz.createdAt));
+    .from(questionSeen)
+    .innerJoin(question, eq(question.id, questionSeen.questionId))
+    .where(and(eq(questionSeen.userId, userId), inArray(question.domain, domains)))
+    .orderBy(desc(questionSeen.seenAt));
 
   const byDomain = new Map<Domain, string[]>();
   for (const { domain, statement } of rows) {
@@ -118,22 +120,10 @@ async function statementsAlreadyAsked(db: Db, userId: string, domains: Domain[])
   return byDomain;
 }
 
-/** Stores the questions and their references, and marks the quiz ready, all or nothing. */
-async function saveQuestions(db: Db, quizId: string, questions: GeneratedQuestion[]): Promise<void> {
+/** Adds the questions to the bank, puts them in the quiz's slots and marks the quiz ready, all or nothing. */
+async function saveQuestions(db: Db, userId: string, quizId: string, questions: GeneratedQuestion[]): Promise<void> {
   await db.transaction(async (tx) => {
-    await tx.insert(question).values(
-      questions.map((q, i) => ({
-        quizId,
-        position: i + 1,
-        domain: q.domain,
-        level: q.level,
-        statement: q.statement,
-        solution: q.solution,
-        explanation: q.explanation,
-      })),
-    );
-    const references = questions.flatMap((q, i) => q.references.map((r) => ({ quizId, position: i + 1, ...r })));
-    if (references.length > 0) await tx.insert(reference).values(references);
+    await fillSlots(tx, userId, quizId, await addToBank(tx, questions));
     await tx.update(quiz).set({ status: "ready" }).where(eq(quiz.id, quizId));
   });
 }

@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { answer, question, quiz } from "../db/schema.ts";
+import { answer, question, quiz, quizQuestion } from "../db/schema.ts";
 import { classifyFailure } from "../generation/failure.ts";
 import type { QuizUnavailable } from "../quiz/detail.ts";
 import type { UsageMeter } from "../usage/meter.ts";
@@ -26,7 +26,8 @@ export async function startGrading(
   const [row] = await db
     .select({ status: quiz.status, question, answer })
     .from(quiz)
-    .leftJoin(question, and(eq(question.quizId, quiz.id), eq(question.position, position)))
+    .leftJoin(quizQuestion, and(eq(quizQuestion.quizId, quiz.id), eq(quizQuestion.position, position)))
+    .leftJoin(question, eq(question.id, quizQuestion.questionId))
     .leftJoin(answer, and(eq(answer.quizId, quiz.id), eq(answer.position, position)))
     .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
   if (!row) return "not_found";

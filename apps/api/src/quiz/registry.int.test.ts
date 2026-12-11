@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory } from "../../test/db.ts";
 import { createTestApp } from "../../test/app.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { AUTH_ERRORS } from "../auth.ts";
@@ -32,7 +32,7 @@ async function getRegistry(tx: Db, sub: string) {
 
 /** Starts the test account from an empty registry (inside the rolled-back transaction). */
 async function resetTestAccount(tx: Db) {
-  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+  await clearHistory(tx, testUserId);
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
 }
 

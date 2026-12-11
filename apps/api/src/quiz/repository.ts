@@ -1,7 +1,7 @@
 import type { Badge, Domain, QuizSummary, QuizUsage } from "@lemmanade/shared";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { answer, claudeUsage, question, quiz } from "../db/schema.ts";
+import { answer, claudeUsage, question, quiz, quizQuestion } from "../db/schema.ts";
 
 /** A blank or missing answer → "empty"; written but not graded yet → "ungraded". */
 function badge(a: { content: string | null; grade: Badge | null }): Badge {
@@ -70,11 +70,12 @@ export async function listRegistry(db: Db, userId: string): Promise<QuizSummary[
       webSearches: usage.webSearches,
     })
     .from(quiz)
-    .leftJoin(question, eq(question.quizId, quiz.id))
-    .leftJoin(answer, and(eq(answer.quizId, question.quizId), eq(answer.position, question.position)))
+    .leftJoin(quizQuestion, eq(quizQuestion.quizId, quiz.id))
+    .leftJoin(question, eq(question.id, quizQuestion.questionId))
+    .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
     .leftJoin(usage, eq(usage.quizId, quiz.id))
     .where(eq(quiz.userId, userId))
-    .orderBy(desc(quiz.date), desc(quiz.createdAt), asc(quiz.id), asc(question.position));
+    .orderBy(desc(quiz.date), desc(quiz.createdAt), asc(quiz.id), asc(quizQuestion.position));
 
   const byQuiz = new Map<string, (typeof rows)[number][]>();
   for (const row of rows) {

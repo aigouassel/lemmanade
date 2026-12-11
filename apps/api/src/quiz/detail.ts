@@ -1,7 +1,7 @@
 import type { QuestionDetail, QuizDetail, Reference } from "@lemmanade/shared";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
-import { answer, question, quiz, reference } from "../db/schema.ts";
+import { answer, question, quiz, quizQuestion, reference } from "../db/schema.ts";
 import { toQuizUsage, usageByQuiz } from "./repository.ts";
 
 /** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
@@ -30,28 +30,33 @@ export async function getQuizDetail(db: Db, userId: string, quizId: string): Pro
   if (row.status !== "ready") return "not_ready";
 
   const questions = await db
-    .select({ question, answer })
-    .from(question)
-    .leftJoin(answer, and(eq(answer.quizId, question.quizId), eq(answer.position, question.position)))
-    .where(eq(question.quizId, quizId))
-    .orderBy(asc(question.position));
+    .select({ position: quizQuestion.position, question, answer })
+    .from(quizQuestion)
+    .innerJoin(question, eq(question.id, quizQuestion.questionId))
+    .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
+    .where(eq(quizQuestion.quizId, quizId))
+    .orderBy(asc(quizQuestion.position));
 
-  const references = await db
-    .select()
-    .from(reference)
-    .where(eq(reference.quizId, quizId))
-    .orderBy(asc(reference.position), asc(reference.scope), asc(reference.title));
+  const questionIds = questions.map((q) => q.question.id);
+  const references =
+    questionIds.length === 0
+      ? []
+      : await db
+          .select()
+          .from(reference)
+          .where(inArray(reference.questionId, questionIds))
+          .orderBy(asc(reference.scope), asc(reference.title));
 
   return {
     id: row.id,
     date: row.date,
     usage: toQuizUsage(row),
-    questions: questions.map(({ question: q, answer: a }): QuestionDetail => {
+    questions: questions.map(({ position, question: q, answer: a }): QuestionDetail => {
       const own: Reference[] = references
-        .filter((r) => r.position === q.position)
+        .filter((r) => r.questionId === q.id)
         .map((r) => ({ title: r.title, url: r.url, source: r.source, scope: r.scope, ...(r.note && { note: r.note }) }));
       return {
-        position: q.position,
+        position,
         domain: q.domain,
         level: q.level,
         statement: q.statement,
@@ -85,9 +90,9 @@ export async function saveAnswer(
   content: string,
 ): Promise<QuizUnavailable | "saved"> {
   const [target] = await db
-    .select({ status: quiz.status, position: question.position })
+    .select({ status: quiz.status, position: quizQuestion.position })
     .from(quiz)
-    .leftJoin(question, and(eq(question.quizId, quiz.id), eq(question.position, position)))
+    .leftJoin(quizQuestion, and(eq(quizQuestion.quizId, quiz.id), eq(quizQuestion.position, position)))
     .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
   if (!target) return "not_found";
   if (target.status !== "ready") return "not_ready";

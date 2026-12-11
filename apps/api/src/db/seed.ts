@@ -9,9 +9,10 @@
  * Quiz content stays in French: it is user-facing text.
  */
 import type { Domain, Grade, Level } from "@lemmanade/shared";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
-import { answer, question, quiz, userProfile } from "./schema.ts";
+import { addToBank, fillSlots } from "../quiz/bank.ts";
+import { answer, question, questionSeen, quiz, userProfile } from "./schema.ts";
 
 type SeedQuestion = {
   domain: Domain;
@@ -174,16 +175,26 @@ async function seed(email: string) {
 
     await tx.insert(userProfile).values({ id: userId }).onConflictDoNothing();
 
-    // Cascading FKs delete questions, references and answers.
+    // Cascading FKs delete the quizzes' slots and answers; the questions stay in the bank.
+    // The account starts afresh: it has seen nothing.
     await tx.delete(quiz).where(eq(quiz.userId, userId));
+    await tx.delete(questionSeen).where(eq(questionSeen.userId, userId));
 
     for (const q of QUIZZES) {
       const [created] = await tx.insert(quiz).values({ userId, date: q.date }).returning({ id: quiz.id });
       if (!created) throw new Error(`Could not insert the quiz of ${q.date}`);
 
-      await tx.insert(question).values(
-        q.questions.map(({ userAnswer: _, ...sq }, i) => ({ ...sq, quizId: created.id, position: i + 1 })),
-      );
+      const ids: string[] = [];
+      for (const { userAnswer: _, ...sq } of q.questions) {
+        // Re-seeding reuses the seed's questions already in the bank instead of duplicating them.
+        const [existing] = await tx
+          .select({ id: question.id })
+          .from(question)
+          .where(and(eq(question.statement, sq.statement), eq(question.level, sq.level), eq(question.domain, sq.domain)))
+          .limit(1);
+        ids.push(existing?.id ?? (await addToBank(tx, [sq]))[0]!);
+      }
+      await fillSlots(tx, userId, created.id, ids);
 
       const answers = q.questions.flatMap((sq, i) =>
         sq.userAnswer

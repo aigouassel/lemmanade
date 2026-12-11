@@ -1,13 +1,14 @@
 import { DOMAINS, QUIZ_ERRORS } from "@lemmanade/shared";
-import { asc, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeSteps, testKeyring } from "../../test/app.ts";
-import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, quizQuestions, quizReferences } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { saveAnthropicKey } from "../byok/repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { claudeUsage, question, quiz, reference, userProfile } from "../db/schema.ts";
+import { claudeUsage, questionSeen, quiz, userProfile } from "../db/schema.ts";
+import { addToBank, fillSlots } from "../quiz/bank.ts";
 import { UsageMeter } from "../usage/meter.ts";
 import { markInterruptedGenerations } from "./runner.ts";
 
@@ -33,7 +34,7 @@ afterAll(async () => {
 /** The test account with an empty registry and, unless told otherwise, a saved key. */
 async function resetTestAccount(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
-  await tx.delete(quiz).where(eq(quiz.userId, testUserId));
+  await clearHistory(tx, testUserId);
   if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
 }
 
@@ -62,10 +63,10 @@ describe("POST /api/quizzes", () => {
 
       const [stored] = await tx.select().from(quiz).where(eq(quiz.id, created.id));
       expect(stored).toMatchObject({ status: "ready", failure: null });
-      const questions = await tx.select().from(question).where(eq(question.quizId, created.id)).orderBy(asc(question.position));
+      const questions = await quizQuestions(tx, created.id);
       expect(questions.map((q) => q.level)).toEqual(["L1-L2", "L3", "M1"]);
       expect(new Set(questions.map((q) => q.domain)).size).toBe(3);
-      expect(await tx.select().from(reference).where(eq(reference.quizId, created.id))).toHaveLength(3);
+      expect(await quizReferences(tx, created.id)).toHaveLength(3);
     });
   });
 
@@ -106,7 +107,7 @@ describe("POST /api/quizzes", () => {
 
       const [stored] = await tx.select().from(quiz).where(eq(quiz.id, (await res.json()).id));
       expect(stored).toMatchObject({ status: "failed", failure: "unverified" });
-      expect(await tx.select().from(question).where(eq(question.quizId, stored!.id))).toHaveLength(0);
+      expect(await quizQuestions(tx, stored!.id)).toHaveLength(0);
     });
   });
 
@@ -119,7 +120,7 @@ describe("POST /api/quizzes", () => {
       const res = await call(tx, "POST", "/quizzes", { runInBackground: background.runInBackground });
       await background.settle();
 
-      const domains = await tx.select({ domain: question.domain }).from(question).where(eq(question.quizId, (await res.json()).id));
+      const domains = await quizQuestions(tx, (await res.json()).id);
       expect(domains.map((d) => d.domain)).not.toContain("series");
       expect(domains.map((d) => d.domain)).not.toContain("groups");
       expect(domains.map((d) => d.domain)).not.toContain("topology");
@@ -135,10 +136,9 @@ describe("POST /api/quizzes", () => {
           .insert(quiz)
           .values({ userId: testUserId, date: "2026-12-01", createdAt: new Date(Date.UTC(2026, 11, 1, i)) })
           .returning({ id: quiz.id });
-        await tx.insert(question).values(
-          DOMAINS.slice(3 * i, 3 * i + 3).map((domain, j) => ({
-            quizId: old!.id,
-            position: j + 1,
+        const ids = await addToBank(
+          tx,
+          DOMAINS.slice(3 * i, 3 * i + 3).map((domain) => ({
             domain,
             level: "L3" as const,
             statement: `Old ${domain}`,
@@ -146,6 +146,12 @@ describe("POST /api/quizzes", () => {
             explanation: "E",
           })),
         );
+        await fillSlots(tx, testUserId, old!.id, ids);
+        // Inside one transaction now() never moves: date each sighting like its quiz.
+        await tx
+          .update(questionSeen)
+          .set({ seenAt: new Date(Date.UTC(2026, 11, 1, i)) })
+          .where(and(eq(questionSeen.userId, testUserId), inArray(questionSeen.questionId, ids)));
       }
       const avoided = new Map<string, readonly string[]>();
       const background = backgroundTasks();
