@@ -9,10 +9,17 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 ```
 apps/web         React 19 + Vite + Primer React (design GitHub, thèmes clair/sombre)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
-packages/shared  Schémas Zod + types partagés (Quiz, Question, Statut…)
+packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 ```
 
 Monorepo en workspaces pnpm. `@lemmanade/shared` est consommé directement en source TypeScript (pas d'étape de build).
+
+## Conventions
+
+- **Le code est en anglais** : noms de fichiers, identifiants, tables et colonnes SQL, routes, commentaires, tests, messages de commit.
+- **Seul ce que voit l'utilisateur est en français** : textes de l'interface. Les valeurs stockées sont des clés anglaises stables (`series`, `correct`…), traduites pour l'affichage dans `apps/web/src/i18n/labels.ts`.
+- L'API renvoie des codes d'erreur (`{ "error": "invalid_token" }`) ; le front les traduit.
+- La documentation (`README.md`, `docs/`) reste en français.
 
 ## Démarrer
 
@@ -35,12 +42,12 @@ En dev, Vite relaie `/api/*` vers l'API.
 - le front se connecte par **code à usage unique par email** ou **Google** (`@neon/neon-js`) ;
 - il envoie à l'API le JWT de session (`Authorization: Bearer`, valable 15 min) ;
 - l'API vérifie la signature avec le JWKS de la branche (`jose`, EdDSA) — sans appel réseau par requête ;
-- `utilisateur.id` = `neon_auth.user.id` : le profil applicatif est créé à la première requête.
+- `user_profile.id` = `neon_auth.user.id` : le profil applicatif est créé à la première requête.
 
 Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env` (`DEV_TEST_PASSWORD`).
 
 > Neon Auth doit être activé sur une branche avant d'y appliquer les migrations (la `0002` référence `neon_auth.user`).
-> `db:migrate` le vérifie d'abord (`src/db/verifier-neon-auth.ts`) et s'arrête avec un message explicite sinon.
+> `db:migrate` le vérifie d'abord (`src/db/check-neon-auth.ts`) et s'arrête avec un message explicite sinon.
 
 ## Base de données
 
