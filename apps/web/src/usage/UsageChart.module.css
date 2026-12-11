@@ -1,0 +1,197 @@
+/*
+ * Series colors: slots 1 and 2 of the dataviz reference palette (validated for color-vision
+ * deficiencies in both modes). Dark steps follow the theme set on <html> (see useDocumentColorMode).
+ */
+.figure {
+  --series-generation: #257de0;
+  --series-grading: #f47230;
+  margin: 0;
+}
+
+:global([data-color-mode="dark"]) .figure {
+  --series-generation: #338ced;
+  --series-grading: #e76624;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global([data-color-mode="auto"]) .figure {
+    --series-generation: #338ced;
+    --series-grading: #e76624;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-16);
+  margin: 0 0 var(--base-size-16);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-default);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-6);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.generation {
+  background-color: var(--series-generation);
+}
+
+.grading {
+  background-color: var(--series-grading);
+}
+
+/* Grid: y labels | plot, then the x labels under the plot. */
+.chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 200px auto;
+  column-gap: var(--base-size-8);
+}
+
+.yAxis {
+  position: relative;
+  min-width: 4.5rem;
+  font-size: var(--text-body-size-small);
+  font-family: var(--fontStack-monospace);
+  color: var(--fgColor-muted);
+}
+
+.yAxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+}
+
+/* Hairline, solid, one step off the surface: recessive. */
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* The whole column is the hit target, bigger than the bar it holds. */
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  /* 2px surface gap between stacked segments. */
+  gap: 2px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: -2px;
+  border-radius: var(--borderRadius-small);
+}
+
+.activeColumn {
+  background-color: var(--bgColor-neutral-muted);
+  border-radius: var(--borderRadius-small);
+}
+
+/* Thin bars (<= 24px), square at the baseline, 4px rounded at the top of the stack. */
+.segment {
+  display: block;
+  flex-shrink: 0;
+  width: min(24px, 70%);
+}
+
+.segment:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  min-width: 12rem;
+  padding: var(--base-size-8) var(--base-size-12);
+  transform: translateX(var(--base-size-8));
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-default);
+  background-color: var(--bgColor-default);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  box-shadow: var(--shadow-floating-small);
+  pointer-events: none;
+}
+
+.tooltip[data-side="left"] {
+  transform: translateX(calc(-100% - var(--base-size-8)));
+}
+
+.tooltip b {
+  font-family: var(--fontStack-monospace);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.tooltipTotal {
+  padding-top: var(--base-size-4);
+  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.xAxis {
+  grid-column: 2;
+  display: flex;
+  padding-top: var(--base-size-4);
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+}
+
+.xAxis span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The current period is the last column: its label ends at the plot's edge instead of past it. */
+.xAxis span:last-child {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 543px) {
+  .minorTick {
+    visibility: hidden;
+  }
+
+  .yAxis {
+    min-width: 3.5rem;
+  }
+}

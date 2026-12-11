@@ -10,6 +10,7 @@ import { LandingPage } from "./pages/LandingPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
+import { UsagePage } from "./pages/UsagePage.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
 import { useColorMode, useDocumentColorMode } from "./theme/useColorMode.ts";
 
@@ -53,6 +54,14 @@ export function App() {
               element={
                 <RequireSession>
                   <QuizPage />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="/consommation"
+              element={
+                <RequireSession>
+                  <UsagePage />
                 </RequireSession>
               }
             />
