@@ -39,7 +39,8 @@ En dev, Vite relaie `/api/*` vers l'API.
 
 Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env` (`DEV_TEST_PASSWORD`).
 
-> Avant de migrer une nouvelle branche (ex. `main`), y provisionner Neon Auth : la migration `0002` référence `neon_auth.user`.
+> Neon Auth doit être activé sur une branche avant d'y appliquer les migrations (la `0002` référence `neon_auth.user`).
+> `db:migrate` le vérifie d'abord (`src/db/verifier-neon-auth.ts`) et s'arrête avec un message explicite sinon.
 
 ## Base de données
 
@@ -47,7 +48,7 @@ Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, 
 
 | Branche Neon | Usage                                                   |
 | ------------ | ------------------------------------------------------- |
-| `main`       | future prod — aucune migration appliquée pour l'instant |
+| `main`       | future prod — Neon Auth activé, aucune migration appliquée pour l'instant |
 | `dev`        | développement local, peut être réinitialisée depuis `main` |
 
 Schéma et migrations avec [Drizzle](https://orm.drizzle.team) : `apps/api/src/db/schema.ts` → `apps/api/drizzle/*.sql`.
