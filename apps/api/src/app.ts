@@ -1,4 +1,12 @@
-import { ANTHROPIC_KEY_ERRORS, AnthropicKeyInput, AnswerInput, QUIZ_ERRORS, QuizId } from "@lemmanade/shared";
+import {
+  ANTHROPIC_KEY_ERRORS,
+  AnthropicKeyInput,
+  AnswerInput,
+  QUIZ_ERRORS,
+  QuizId,
+  USAGE_ERRORS,
+  UsagePeriod,
+} from "@lemmanade/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -13,6 +21,7 @@ import type { Grader } from "./grading/grader.ts";
 import { runGrading, startGrading } from "./grading/runner.ts";
 import type { GenerationSteps } from "./generation/steps.ts";
 import { UsageMeter } from "./usage/meter.ts";
+import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
 import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
 import { listRegistry } from "./quiz/repository.ts";
 
@@ -183,6 +192,19 @@ export function createApp(deps: AppDeps) {
   app.delete("/anthropic-key", authenticated, async (c) => {
     await deleteAnthropicKey(deps.db, c.get("identity").userId);
     return c.body(null, 204);
+  });
+
+  // Claude usage, per day / week / month in the caller's time zone, plus the all-time total.
+  app.get("/usage", authenticated, async (c) => {
+    const period = UsagePeriod.safeParse(c.req.query("period") ?? "day");
+    if (!period.success) return c.json({ error: USAGE_ERRORS.invalidPeriod }, 400);
+    const timeZone = c.req.query("tz") ?? "UTC";
+    if (!isValidTimeZone(timeZone)) return c.json({ error: USAGE_ERRORS.invalidTimeZone }, 400);
+
+    // The profile exists: `authenticated` creates it before any route runs.
+    const report = await getUsageReport(deps.db, c.get("identity").userId, period.data, timeZone);
+    if (!report) throw new Error("Profile missing after authentication");
+    return c.json(report);
   });
 
   return app;
