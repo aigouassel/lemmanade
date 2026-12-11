@@ -1,0 +1,43 @@
+# Render Blueprint: the whole service configuration, versioned with the code.
+# Spec: https://render.com/docs/blueprint-spec
+# Secrets are declared here WITHOUT values (sync: false): they are entered in the Render
+# dashboard when the Blueprint is created, and never appear in this public repository.
+services:
+  - type: web
+    name: lemmanade
+    runtime: node
+    plan: free
+    # Same region as the Neon project (aws eu-central-1). Cannot be changed after creation.
+    region: frankfurt
+    branch: main
+    # No deploy on push: deploys come only from a git tag v*, through
+    # .github/workflows/deploy.yml and the service's deploy hook.
+    autoDeployTrigger: off
+    # Node version: .nvmrc (24).
+    # NODE_ENV=development during install: the web build needs devDependencies (Vite, TypeScript),
+    # whatever NODE_ENV Render sets for the build.
+    buildCommand: >-
+      corepack enable pnpm &&
+      NODE_ENV=development pnpm install --frozen-lockfile &&
+      pnpm --filter @lemmanade/web build
+    # npm runs the script from apps/api, with its node_modules/.bin on the PATH (tsx).
+    startCommand: npm --prefix apps/api run start
+    healthCheckPath: /api/health
+    envVars:
+      # The API process also serves the built web app (one origin, no CORS).
+      - key: WEB_DIST_DIR
+        value: ../web/dist
+      # Neon branch main: direct URL (no "-pooler").
+      - key: DATABASE_URL
+        sync: false
+      # Neon Auth of branch main, for the API (JWT verification)…
+      - key: NEON_AUTH_URL
+        sync: false
+      # …and for the web build: Vite inlines it in the bundle (public, not a secret),
+      # so changing it requires a new deploy.
+      - key: VITE_NEON_AUTH_URL
+        sync: false
+      # Production master key(s), different from dev. Keep a copy in a password manager:
+      # losing it makes the stored Anthropic keys unreadable.
+      - key: BYOK_MASTER_KEYS
+        sync: false
