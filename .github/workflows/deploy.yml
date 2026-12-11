@@ -1,0 +1,51 @@
+# Deploys to Render when a version tag is pushed: git tag v1.0.0 && git push origin v1.0.0
+# Pushes to main never deploy (render.yaml: autoDeployTrigger: off).
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+
+# Least privilege: the workflow only reads the repository.
+permissions:
+  contents: read
+
+# One deploy at a time; a newer tag waits instead of cancelling a deploy in progress.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Typecheck and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      # Official GitHub actions, pinned to a commit SHA: a moved tag cannot change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      # Integration tests need the Neon dev branch: they stay local.
+      - run: pnpm exec vitest run --project shared --project web --project api:unit
+
+  deploy:
+    name: Deploy the tagged commit to Render
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      # The deploy hook URL is a secret (anyone holding it can trigger a deploy). GitHub masks it in
+      # logs and never passes it to workflows from forks. `ref` deploys exactly the tagged commit,
+      # even if main has moved since.
+      - name: Call the Render deploy hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::Missing repository secret RENDER_DEPLOY_HOOK_URL (see README, Déploiement)."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --request POST "${DEPLOY_HOOK}&ref=${GITHUB_SHA}" > /dev/null
+          echo "Render deploy started for ${GITHUB_REF_NAME} (${GITHUB_SHA})."
