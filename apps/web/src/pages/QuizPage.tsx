@@ -1,81 +1,163 @@
-import { ArrowLeftIcon, LinkExternalIcon, LockIcon } from "@primer/octicons-react";
-import { Banner, Button, Flash, Heading, Link, Spinner, Text, Textarea } from "@primer/react";
-import type { Grade, QuestionDetail, Reveal } from "@lemmanade/shared";
+import {
+  AnswerField,
+  AnswerStatus,
+  Banner,
+  Button,
+  GradeMark,
+  GradingBlock,
+  Page,
+  PageTitle,
+  Prose,
+  ProgressNote,
+  Spinner,
+  type Grade,
+} from "@lemmanade/ui";
+import { score, type QuestionDetail } from "@lemmanade/shared";
 import { useState } from "react";
-import { Link as RouterLink, useParams } from "react-router";
+import { useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
-import { BADGE_LABELS, GRADING_FAILURE_LABELS } from "../i18n/labels.ts";
+import { GRADING_FAILURE_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
 import { quizCost } from "../quiz/formatUsage.ts";
-import { QuestionCardShell } from "../quiz/QuestionCardShell.tsx";
+import { badgeLabel, QuestionFrame } from "../quiz/QuestionFrame.tsx";
+import { Solution } from "../quiz/Solution.tsx";
 import { quizErrorMessage, useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
-const formatDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "UTC" });
-const formatSavedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+const titleDate = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const titleDateWithYear = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const savedAt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-const GRADE_STYLES: Record<Grade, string | undefined> = {
-  correct: styles.correct,
-  partial: styles.partial,
-  incorrect: styles.incorrect,
-};
+/** "Jeudi 10 décembre", with the year only when it isn't this one. */
+function formatTitle(isoDate: string): string {
+  const date = new Date(isoDate);
+  const text = (date.getUTCFullYear() === new Date().getFullYear() ? titleDate : titleDateWithYear).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Same rule as the registry: no answer is "empty", an answer not graded yet "ungraded". */
+function badgeOf(question: QuestionDetail): Grade {
+  if (!question.answer) return "empty";
+  return question.answer.grading?.grade ?? "ungraded";
+}
 
 export function QuizPage() {
   const { id = "" } = useParams();
   const { state, saveAnswer, requestGrading } = useQuiz(id);
-  const cost = state.kind === "ok" ? quizCost(state.quiz.usage, state.quiz.fromBank) : null;
+
+  if (state.kind === "loading") {
+    return (
+      <Page>
+        <p className={styles.muted} role="status">
+          <Spinner size={14} />
+          Chargement du quiz…
+        </p>
+      </Page>
+    );
+  }
+  if (state.kind === "error") {
+    return (
+      <Page>
+        <Banner variant="critical" title="Impossible d’ouvrir ce quiz.">
+          {state.message}
+        </Banner>
+      </Page>
+    );
+  }
+
+  const { quiz } = state;
+  const badges = quiz.questions.map(badgeOf);
+  const corrected = badges.some((b) => b !== "ungraded");
+  const cost = quizCost(quiz.usage, quiz.fromBank);
 
   return (
-    <article className={styles.page} data-layout="wide">
-      <Link as={RouterLink} to="/" className={styles.back}>
-        <ArrowLeftIcon size={16} /> Registre
-      </Link>
-
-      {state.kind === "loading" && <Spinner size="medium" />}
-      {state.kind === "error" && <Banner variant="critical" title="Impossible d'ouvrir ce quiz" description={state.message} />}
-      {state.kind === "ok" && (
-        <>
-          <header className={styles.header}>
-            <Heading as="h1" className={styles.title}>
-              Quiz du {formatDate.format(new Date(state.quiz.date))}
-            </Heading>
+    <Page>
+      <PageTitle
+        meta={
+          <span className={styles.meta}>
+            <span className={styles.grades}>
+              {badges.map((b, i) => (
+                <GradeMark key={i} grade={b} label={`Question ${i + 1} : ${badgeLabel(b)}`} size="sm" />
+              ))}
+            </span>
+            <span>
+              {corrected ? String(score(badges)).replace(".", ",") : "—"}
+              {" / 3"}
+            </span>
             {cost && (
-              <Text as="p" className={styles.muted}>
-                Coût : <span className={styles.mono}>{cost.amount}</span>
-                <span className={styles.usageDetail}> — {cost.detail}</span>
-              </Text>
+              <>
+                <span aria-hidden="true">·</span>
+                <span className={styles.cost} title={cost.detail}>
+                  {cost.amount}
+                </span>
+              </>
             )}
-          </header>
-          {state.quiz.questions.map((q) => (
-            <QuestionCard
-              key={q.position}
-              question={q}
-              onSave={(content) => saveAnswer(q.position, content)}
-              onGrade={() => requestGrading(q.position)}
-            />
-          ))}
-        </>
-      )}
-    </article>
+          </span>
+        }
+      >
+        {formatTitle(quiz.date)}
+      </PageTitle>
+
+      {quiz.questions.map((q, i) => (
+        <QuizQuestion
+          key={q.position}
+          question={q}
+          badge={badges[i] ?? "empty"}
+          onSave={(content) => saveAnswer(q.position, content)}
+          onGrade={() => requestGrading(q.position)}
+        />
+      ))}
+    </Page>
   );
 }
 
 type AnswerActions = { onSave: (content: string) => Promise<void>; onGrade: () => Promise<void> };
 
-function QuestionCard({ question, onSave, onGrade }: { question: QuestionDetail } & AnswerActions) {
+function QuizQuestion({ question, badge, onSave, onGrade }: { question: QuestionDetail; badge: Grade } & AnswerActions) {
+  const { answer } = question;
+  const grading = answer?.grading;
+  const summary =
+    answer?.gradingStatus === "grading" ? (
+      <ProgressNote tone="pen" title="Claude corrige…">
+        Quelques dizaines de secondes.
+      </ProgressNote>
+    ) : grading ? (
+      <Prose tone="verdict">
+        <MathText>{grading.verdict}</MathText>
+      </Prose>
+    ) : (
+      <p className={styles.muted}>{answer ? "Réponse enregistrée, pas encore corrigée." : "Pas encore de réponse."}</p>
+    );
+
   return (
-    <QuestionCardShell
-      id={`question-${question.position}`}
+    <QuestionFrame
       position={question.position}
       domain={question.domain}
       level={question.level}
+      statement={question.statement}
+      badge={badge}
+      summary={summary}
     >
-      <MathText className={styles.statement}>{question.statement}</MathText>
       <AnswerEditor question={question} onSave={onSave} onGrade={onGrade} />
-      {question.answer?.grading && <GradingBlock grading={question.answer.grading} />}
-      <SolutionBlock reveal={question.reveal} />
-    </QuestionCardShell>
+      {grading && (
+        <GradingBlock
+          grade={grading.grade}
+          gradeLabel={badgeLabel(grading.grade)}
+          title={`Correction : ${badgeLabel(grading.grade)}`}
+          verdict={<MathText>{grading.verdict}</MathText>}
+        >
+          <MathText>{grading.feedback}</MathText>
+        </GradingBlock>
+      )}
+      <Solution reveal={question.reveal} />
+    </QuestionFrame>
   );
 }
 
@@ -85,7 +167,6 @@ function AnswerEditor({ question, onSave, onGrade }: { question: QuestionDetail 
   const [draft, setDraft] = useState(saved);
   const [busy, setBusy] = useState<"saving" | "grading" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const textareaId = `answer-${question.position}`;
   const dirty = draft.trim() !== saved;
   // One correction per version of the answer: offered once saved, unchanged and not graded.
   const gradable = answer !== null && !dirty && answer.grading === null && answer.gradingStatus !== "grading";
@@ -103,122 +184,58 @@ function AnswerEditor({ question, onSave, onGrade }: { question: QuestionDetail 
   }
 
   return (
-    <div className={styles.answer}>
-      <label htmlFor={textareaId} className={styles.answerLabel}>
-        Ta réponse
-      </label>
-      <Textarea
-        id={textareaId}
-        block
+    <>
+      <AnswerField
+        id={`answer-${question.position}`}
+        label="Ta réponse"
+        hint="Markdown + LaTeX"
         rows={5}
-        resize="vertical"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         placeholder="Écris ta réponse. Formules entre $…$ (en ligne) ou $$…$$ (centrées)."
-        className={styles.answerInput}
+        preview={draft.trim() !== "" ? <MathText>{draft}</MathText> : undefined}
+        previewPlaceholder="L’aperçu de ta réponse s’affiche ici."
+        status={
+          dirty ? (
+            <AnswerStatus state="dirty">Modifications non enregistrées.</AnswerStatus>
+          ) : answer ? (
+            <AnswerStatus state="saved">Enregistrée le {savedAt.format(new Date(answer.updatedAt))}.</AnswerStatus>
+          ) : undefined
+        }
+        actions={
+          <>
+            <Button
+              variant={gradable ? "secondary" : "primary"}
+              loading={busy === "saving"}
+              disabled={!dirty || draft.trim() === "" || busy !== null}
+              onClick={() => void run("saving", () => onSave(draft))}
+            >
+              Enregistrer
+            </Button>
+            {gradable && (
+              <Button
+                variant="primary"
+                loading={busy === "grading"}
+                disabled={busy !== null}
+                onClick={() => void run("grading", onGrade)}
+              >
+                {answer.gradingStatus === "failed" ? "Relancer la correction" : "Faire corriger"}
+              </Button>
+            )}
+          </>
+        }
       />
-      {draft.trim() !== "" && (
-        <div className={styles.preview} aria-label="Aperçu de ta réponse">
-          <span className={styles.previewLabel}>Aperçu</span>
-          <MathText>{draft}</MathText>
-        </div>
-      )}
-      <div className={styles.answerActions}>
-        <Button
-          variant={gradable ? "default" : "primary"}
-          loading={busy === "saving"}
-          disabled={!dirty || draft.trim() === "" || busy !== null}
-          onClick={() => void run("saving", () => onSave(draft))}
-        >
-          Enregistrer
-        </Button>
-        {gradable && (
-          <Button
-            variant="primary"
-            loading={busy === "grading"}
-            disabled={busy !== null}
-            onClick={() => void run("grading", onGrade)}
-          >
-            {answer.gradingStatus === "failed" ? "Relancer la correction" : "Faire corriger"}
-          </Button>
-        )}
-        <Text className={styles.muted}>
-          {dirty ? "Modifications non enregistrées." : answer && `Enregistrée le ${formatSavedAt.format(new Date(answer.updatedAt))}.`}
-        </Text>
-      </div>
       {!dirty && answer?.gradingStatus === "grading" && (
-        <p className={styles.gradingNow} role="status">
-          <Spinner size="small" /> Claude corrige ta réponse : compte de dix secondes à une minute.
-        </p>
+        <ProgressNote tone="pen" title="Claude corrige…">
+          Quelques dizaines de secondes.
+        </ProgressNote>
       )}
       {!dirty && answer?.gradingStatus === "failed" && answer.gradingFailure && (
-        <Flash variant="warning" className={styles.gradingFailed}>
-          <span>{GRADING_FAILURE_LABELS[answer.gradingFailure]}</span>
-          <FailureAction failure={answer.gradingFailure} />
-        </Flash>
+        <Banner variant="warning" title="La correction a échoué." action={<FailureAction failure={answer.gradingFailure} />}>
+          {GRADING_FAILURE_LABELS[answer.gradingFailure]}
+        </Banner>
       )}
-      {error && <Flash variant="danger">{error}</Flash>}
-    </div>
-  );
-}
-
-function GradingBlock({ grading }: { grading: NonNullable<NonNullable<QuestionDetail["answer"]>["grading"]> }) {
-  return (
-    <div className={`${styles.grading} ${GRADE_STYLES[grading.grade]}`}>
-      <Text weight="semibold" className={styles.gradingTitle}>
-        Correction : {BADGE_LABELS[grading.grade]}
-      </Text>
-      <MathText>{grading.verdict}</MathText>
-      <MathText className={styles.feedback}>{grading.feedback}</MathText>
-    </div>
-  );
-}
-
-/**
- * The reference solution: only sent by the API once the question has been answered.
- * Discovery mode shows it unfolded at once (`open`), with its own locked message.
- */
-export function SolutionBlock({
-  reveal,
-  open = false,
-  lockedText = "La solution s'affiche une fois ta réponse enregistrée.",
-}: {
-  reveal: Reveal | null;
-  open?: boolean;
-  lockedText?: string;
-}) {
-  if (!reveal) {
-    return (
-      <p className={styles.locked}>
-        <LockIcon size={16} /> {lockedText}
-      </p>
-    );
-  }
-  return (
-    <details className={styles.solution} open={open}>
-      <summary>Solution</summary>
-      <div className={styles.solutionBody}>
-        <MathText className={styles.solutionAnswer}>{reveal.solution}</MathText>
-        <MathText>{reveal.explanation}</MathText>
-        {reveal.references.length > 0 && (
-          <>
-            <Heading as="h3" className={styles.furtherTitle}>
-              Pour aller plus loin
-            </Heading>
-            <ul className={styles.references}>
-              {reveal.references.map((r) => (
-                <li key={r.url}>
-                  <Link href={r.url} target="_blank" rel="noreferrer">
-                    {r.title} <LinkExternalIcon size={12} />
-                  </Link>{" "}
-                  <span className={styles.muted}>· {r.source}</span>
-                  {r.note && <p className={styles.referenceNote}>{r.note}</p>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </details>
+      {error && <Banner variant="critical">{error}</Banner>}
+    </>
   );
 }

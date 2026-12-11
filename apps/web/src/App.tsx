@@ -91,21 +91,12 @@ export function App() {
             <Route path="/" element={<Home />} />
             <Route path="/connexion" element={<SignInPage />} />
             {/* Discovery mode: open to everyone, signed in or not. */}
-            <Route
-              path="/decouverte"
-              element={
-                <LegacyPage>
-                  <DiscoveryPage />
-                </LegacyPage>
-              }
-            />
+            <Route path="/decouverte" element={<DiscoveryPage />} />
             <Route
               path="/quiz/:id"
               element={
                 <RequireSession>
-                  <LegacyPage>
-                    <QuizPage />
-                  </LegacyPage>
+                  <QuizPage />
                 </RequireSession>
               }
             />
