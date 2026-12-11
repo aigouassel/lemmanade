@@ -11,7 +11,7 @@ import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
 import { ThemeMenu } from "./theme/ThemeMenu.tsx";
-import { useColorMode } from "./theme/useColorMode.ts";
+import { useColorMode, useDocumentColorMode } from "./theme/useColorMode.ts";
 
 /** "/": the registry when signed in, the landing page otherwise. */
 function Home() {
@@ -29,6 +29,7 @@ function RequireSession({ children }: { children: ReactNode }) {
 
 export function App() {
   const [colorMode, setColorMode] = useColorMode();
+  useDocumentColorMode(colorMode);
 
   return (
     <ThemeProvider colorMode={colorMode} dayScheme="light" nightScheme="dark">

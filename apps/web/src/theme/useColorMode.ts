@@ -38,3 +38,21 @@ export function useColorMode(): [ColorModePreference, (mode: ColorModePreference
 
   return [mode, setMode];
 }
+
+const DOCUMENT_MODE: Record<ColorModePreference, string> = { auto: "auto", day: "light", night: "dark" };
+
+/**
+ * Mirrors the preference onto <html>. Primer's theme variables only exist under an element
+ * carrying `data-color-mode`, and ThemeProvider sets it on its own <div>: without this, <body>
+ * (and the space below the content) falls back to the browser's canvas, which follows the OS.
+ */
+export function useDocumentColorMode(mode: ColorModePreference): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.colorMode = DOCUMENT_MODE[mode];
+    root.dataset.lightTheme = "light";
+    root.dataset.darkTheme = "dark";
+    // Native widgets (scrollbars, form controls) follow `color-scheme`, not Primer's variables.
+    root.style.colorScheme = mode === "auto" ? "light dark" : DOCUMENT_MODE[mode]!;
+  }, [mode]);
+}
