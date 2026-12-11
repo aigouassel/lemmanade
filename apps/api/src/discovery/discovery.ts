@@ -8,6 +8,7 @@ import { chooseBankSlots } from "../quiz/compose.ts";
 /*
  * Discovery mode, for visitors without an account: read-only. No quiz, answer or "seen"
  * question is ever stored (there is nobody to attach them to), and Claude is never called.
+ * Product rules and implementation choices: docs/discovery-mode.md.
  */
 
 /**
