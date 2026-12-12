@@ -1,11 +1,11 @@
-import { DOMAINS, LEVELS, SHEET_KINDS, type Domain, type SheetListItem } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain } from "@lemmanade/shared";
 import {
   Banner,
   Checkbox,
   CheckboxGroup,
+  CheckIndicator,
   DataTable,
   EmptyState,
-  Link,
   LinkButton,
   Page,
   SelectMenu,
@@ -20,45 +20,51 @@ import {
 import { BookOpen } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
+import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import {
   facetCounts,
   filtersFromParams,
   filtersToParams,
-  searchSheets,
+  groupByNotion,
+  NO_LIBRARY_FILTERS,
+  searchNotions,
   type LibraryFacet,
   type LibraryFilters,
+  type LibraryNotion,
 } from "../notions/library.ts";
 import { useLibrary } from "../notions/useLibrary.ts";
 import styles from "./LibraryPage.module.css";
 
 const plural = (n: number) => (n > 1 ? "s" : "");
 
-const COLUMNS: DataTableColumn<SheetListItem>[] = [
+const COLUMNS: DataTableColumn<LibraryNotion>[] = [
+  // The row header: the whole row leads to the notion page (DataTable's rowHref).
+  { key: "notion", header: "Notion", width: "40%", rowHeader: true, cell: (r) => r.notion.title },
   {
-    key: "notion",
-    header: "Notion",
-    width: "42%",
-    rowHeader: true,
-    cell: (s) => (
-      <Link href={`/fiches/${s.id}`} variant="reference">
-        {s.notion.title}
-      </Link>
-    ),
+    key: "course",
+    header: "Cours",
+    width: "10%",
+    cell: (r) => <CheckIndicator checked={r.sheets.course !== undefined} label={`Fiche de cours : ${r.sheets.course ? "disponible" : "absente"}`} />,
   },
-  { key: "kind", header: "Type", width: "20%", cell: (s) => SHEET_KIND_LABELS[s.kind] },
-  { key: "domain", header: "Domaine", width: "24%", cell: (s) => <Tag tone={domainTone(s.notion.domain)}>{DOMAIN_LABELS[s.notion.domain]}</Tag> },
-  { key: "level", header: "Niveau", cell: (s) => <Tag>{LEVEL_LABELS[s.notion.level]}</Tag> },
+  {
+    key: "method",
+    header: "Méthode",
+    width: "12%",
+    cell: (r) => <CheckIndicator checked={r.sheets.method !== undefined} label={`Fiche méthode : ${r.sheets.method ? "disponible" : "absente"}`} />,
+  },
+  { key: "domain", header: "Domaine", width: "24%", cell: (r) => <Tag tone={domainTone(r.notion.domain)}>{DOMAIN_LABELS[r.notion.domain]}</Tag> },
+  { key: "level", header: "Niveau", cell: (r) => <Tag>{LEVEL_LABELS[r.notion.level]}</Tag> },
 ];
 
 /** Domains in the order of their French name, as everywhere else in the app. */
 const DOMAIN_OPTIONS: Domain[] = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
 
 /**
- * The library (/bibliotheque), open to everyone: every sheet of the bank, one per row, with a
- * title search and filters by type, level and domain in a column that stays in view while the
- * table scrolls. The filters live in the address.
+ * The library (/bibliotheque), open to everyone: every notion that has a sheet in the bank, one
+ * per row, ticked for each kind of sheet it has; the row leads to the notion page. A title
+ * search and filters by level and domain sit in a column that stays in view while the table
+ * scrolls. The filters live in the address.
  */
 export function LibraryPage() {
   const state = useLibrary();
@@ -67,15 +73,12 @@ export function LibraryPage() {
   // `replace`: typing or ticking does not stack history entries; "back" leaves the library.
   const update = (next: LibraryFilters) => setParams(filtersToParams(next), { replace: true });
 
-  const sheets = state.kind === "ok" ? state.data.sheets : [];
-  const results = useMemo(() => searchSheets(sheets, filters), [sheets, filters]);
+  const sheets = state.kind === "ok" ? state.data.sheets : null;
+  const notions = useMemo(() => (sheets ? groupByNotion(sheets) : []), [sheets]);
+  const results = useMemo(() => searchNotions(notions, filters), [notions, filters]);
   const counts = useMemo(
-    () => ({
-      domains: facetCounts(sheets, filters, "domains"),
-      kinds: facetCounts(sheets, filters, "kinds"),
-      levels: facetCounts(sheets, filters, "levels"),
-    }),
-    [sheets, filters],
+    () => ({ domains: facetCounts(notions, filters, "domains"), levels: facetCounts(notions, filters, "levels") }),
+    [notions, filters],
   );
 
   if (state.kind === "loading") {
@@ -94,7 +97,7 @@ export function LibraryPage() {
       </Page>
     );
   }
-  if (sheets.length === 0) {
+  if (notions.length === 0) {
     return (
       <EmptyState
         as="h1"
@@ -107,7 +110,7 @@ export function LibraryPage() {
     );
   }
 
-  const filtered = filters.query.trim() !== "" || filters.domains.length + filters.kinds.length + filters.levels.length > 0;
+  const filtered = filters.query.trim() !== "" || filters.domains.length + filters.levels.length > 0;
 
   /** A checkbox for each option of a facet, with what ticking it would give. */
   function options<T extends string>(facet: LibraryFacet, values: readonly T[], label: (value: T) => ReactNode) {
@@ -144,7 +147,7 @@ export function LibraryPage() {
         <h1>La bibliothèque</h1>
       </VisuallyHidden>
       <div className={styles.layout}>
-        <search className={styles.filters} role="search" aria-label="Rechercher et filtrer les fiches">
+        <search className={styles.filters} role="search" aria-label="Rechercher et filtrer les notions">
           <TextField
             type="search"
             label="Rechercher un titre"
@@ -152,7 +155,6 @@ export function LibraryPage() {
             onChange={(event) => update({ ...filters, query: event.target.value })}
             autoComplete="off"
           />
-          <CheckboxGroup legend="Type" density="compact">{options("kinds", SHEET_KINDS, (k) => SHEET_KIND_LABELS[k])}</CheckboxGroup>
           <CheckboxGroup legend="Niveau" density="compact">{options("levels", LEVELS, (l) => LEVEL_LABELS[l])}</CheckboxGroup>
           <div className={styles.domains}>
             <SelectMenu
@@ -179,20 +181,21 @@ export function LibraryPage() {
               </ul>
             )}
           </div>
-          {filtered && <TextButton onClick={() => update({ query: "", domains: [], kinds: [], levels: [] })}>Effacer les filtres</TextButton>}
+          {filtered && <TextButton onClick={() => update(NO_LIBRARY_FILTERS)}>Effacer les filtres</TextButton>}
         </search>
         <DataTable
           className={styles.results}
-          caption="Fiches de la bibliothèque"
+          caption="Notions de la bibliothèque"
           columns={COLUMNS}
           rows={results}
-          rowKey={(s) => s.id}
+          rowKey={(r) => r.notion.slug}
+          rowHref={(r) => `/notions/${r.notion.slug}`}
           density="compact"
-          empty="Aucune fiche ne correspond à cette recherche."
+          empty="Aucune notion ne correspond à cette recherche."
           summary={
             filtered
-              ? `${results.length} fiche${plural(results.length)} sur ${sheets.length}`
-              : `${sheets.length} fiche${plural(sheets.length)}`
+              ? `${results.length} notion${plural(results.length)} sur ${notions.length}`
+              : `${notions.length} notion${plural(notions.length)}`
           }
         />
       </div>
