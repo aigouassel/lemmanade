@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx.ts";
 import { Link } from "../Link/Link.tsx";
+import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import styles from "./ReferenceList.module.css";
 
 export type Reference = {
@@ -18,11 +19,24 @@ export type ReferenceListProps = {
   headingLevel?: 2 | 3 | 4;
   /** An id for the title: the anchor a table of contents points to. */
   headingId?: string;
+  /**
+   * - `card` (default): under a solution, inside a card; the title is a card title.
+   * - `page`: a section of a page, peer of its other sections: the title is a `SectionTitle`
+   *   (`headingLevel` 2 or 3), the same size as theirs.
+   */
+  placement?: "card" | "page";
   className?: string;
 };
 
 /** Further reading under a solution: reference links (blue), each opening in a new tab. */
-export function ReferenceList({ title, references, headingLevel = 3, headingId, className }: ReferenceListProps) {
+export function ReferenceList({
+  title,
+  references,
+  headingLevel = 3,
+  headingId,
+  placement = "card",
+  className,
+}: ReferenceListProps) {
   if (references.length === 0) return null;
   const Heading = `h${headingLevel}` as const;
   return (
@@ -30,9 +44,15 @@ export function ReferenceList({ title, references, headingLevel = 3, headingId, 
       className={cx(styles.section, className)}
       {...(headingId ? { "aria-labelledby": headingId } : { "aria-label": title })}
     >
-      <Heading id={headingId} className={styles.title}>
-        {title}
-      </Heading>
+      {placement === "page" ? (
+        <SectionTitle as={headingLevel === 2 ? "h2" : "h3"} {...(headingId ? { id: headingId } : {})}>
+          {title}
+        </SectionTitle>
+      ) : (
+        <Heading id={headingId} className={styles.title}>
+          {title}
+        </Heading>
+      )}
       <ul className={styles.list}>
         {references.map((reference) => (
           <li key={reference.url} className={styles.item}>

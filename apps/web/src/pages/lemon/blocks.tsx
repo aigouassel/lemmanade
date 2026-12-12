@@ -128,5 +128,5 @@ export function LemonReferences({
   title: string;
   references: ReadonlyArray<Reference>;
 }) {
-  return <ReferenceList title={title} references={references} headingLevel={2} headingId={id} />;
+  return <ReferenceList title={title} references={references} placement="page" headingLevel={2} headingId={id} />;
 }

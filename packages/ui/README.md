@@ -89,7 +89,7 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 
 - Chaque `id` est celui du **titre** visé (pas de sa section) : au clic, la page défile jusqu'à lui (sans animation avec `prefers-reduced-motion`), l'ancre passe dans l'URL sans nouvelle entrée d'historique (`history.state` est conservé pour le routeur), et le focus va sur le titre.
 - Le titre en cours suit le défilement : le dernier passé au-dessus du premier quart de la fenêtre, ou le dernier de tous en bas de page. `activeId` l'impose (stories).
-- `SectionTitle` et le titre de `ReferenceList` prennent un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord. `ReferenceList` accepte un `headingId` pour figurer au sommaire.
+- `SectionTitle` et le titre de `ReferenceList` prennent un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord. `ReferenceList` accepte un `headingId` pour figurer au sommaire. Quand la liste est une section de la page (« Pour aller plus loin » sur `/citron`), `placement="page"` lui donne un `SectionTitle`, à la taille des autres intertitres.
 
 Fermé, le panneau est seulement transparent : ses liens restent focusables, et y entrer avec Tab l'ouvre.
 
@@ -103,7 +103,7 @@ La boîte est une région nommée par son titre. Si plusieurs boîtes partagent 
 
 - **Agnostique du métier.** Le DS ne dépend ni de `@lemmanade/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
 - **Seulement des tokens.** Les CSS Modules n'utilisent que les variables de `src/styles/tokens.css` : aucune couleur, taille de texte, graisse ni espacement en dur. Les espacements suivent une base de 4 px, avec des demi-crans (`--space-0-5`, `--space-1-5`…) pour l'intérieur serré des composants. Une dimension propre à un composant (taille d'une pastille, largeur du menu) devient une variable locale nommée en tête de sa règle.
-- **Des rôles typographiques, pas des tailles.** Chaque texte prend une paire `--text-<rôle>` / `--leading-<rôle>` : on choisit ce qu'est le texte (titre de page, intertitre, métadonnée…), jamais un nombre de pixels. La page *Fondations/Typographie* les liste, avec leurs valeurs lues en direct.
+- **Des rôles typographiques, pas des tailles.** Chaque texte prend une paire `--text-<rôle>` / `--leading-<rôle>` : on choisit ce qu'est le texte (titre de page, intertitre, métadonnée…), jamais un nombre de pixels. La page *Fondations/Typographie* les liste, avec leurs valeurs lues en direct. Les titres suivent une **tierce majeure** (×1,25) à partir du texte courant de 16 px : titre de carte 20, intertitre 24, titre de page 32, accroche et chiffre clé 40. L'accroche est fluide : `clamp()` la fait passer de 32 px sur téléphone à 40 px vers 720 px de large. C'est ce rapport qui fait voir la hiérarchie ; un nouveau rôle de titre se place sur cette échelle.
 - **Pas de rouge pour un domaine.** Le rouge veut dire « faux » (et le stylo du correcteur).
 - **Jamais la couleur seule.** Chaque note a son symbole (✓ ≈ ✗ ?, case pointillée sans réponse).
 - **Cibles de 44 px** pour tout ce qui se touche, focus visible partout.
