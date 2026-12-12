@@ -101,6 +101,10 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) propose un quiz tiré au hasard de la banque, sans Claude et sans rien enregistrer : la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
 
+## Le citron mathématique
+
+`/citron`, ouverte à tous (lien « Les maths derrière le logo » sous les boutons de la landing page), raconte les mathématiques du logo. La page n'a pas de contenu propre : elle importe [docs/citron-mathematique.md](docs/citron-mathematique.md) tel quel (`?raw` de Vite), qui reste la seule source. `splitMarkdownSections` (`apps/web/src/math/markdownSections.ts`) le découpe : le `# titre` devient le `PageTitle`, chaque `## ` une section avec son `SectionTitle`, le texte est rendu par `MathText` dans un `Prose`. Pour modifier la page, on modifie la doc : un titre `## ` y reste du texte brut (pas de LaTeX dedans).
+
 ## Correction d'une réponse
 
 - **Déclenchement** : bouton « Faire corriger » sur une réponse enregistrée et pas encore corrigée, `POST /api/quizzes/:id/answers/:position/grading` (202). Une correction par version de la réponse : pour en obtenir une nouvelle, il faut modifier la réponse.
@@ -211,4 +215,6 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
 - [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
 - [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse
+- [x] Le citron mathématique : `/citron`, la doc du logo affichée dans l'app
+- [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction

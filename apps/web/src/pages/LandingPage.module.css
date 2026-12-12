@@ -55,6 +55,14 @@
   margin-top: var(--space-2);
 }
 
+/* Under the buttons, a quiet way into the lemon's mathematics. */
+.why {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
 .steps {
   display: grid;
   margin: var(--space-8) 0 0;

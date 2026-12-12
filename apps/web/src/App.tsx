@@ -8,6 +8,7 @@ import { UserMenu } from "./auth/UserMenu.tsx";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
+import { LemonPage } from "./pages/LemonPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
@@ -82,6 +83,8 @@ export function App() {
         <Route path="/connexion" element={<SignInPage />} />
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryPage />} />
+        {/* The mathematics behind the logo: open to everyone. */}
+        <Route path="/citron" element={<LemonPage />} />
         <Route
           path="/quiz/:id"
           element={

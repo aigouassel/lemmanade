@@ -1,4 +1,4 @@
-import { AnimatedLogo, GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
+import { AnimatedLogo, GradeMark, Link, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
 import type { ReactNode } from "react";
 import { MathText } from "../math/MathText.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
@@ -73,6 +73,9 @@ export function LandingPage() {
           Mode découverte
         </LinkButton>
       </div>
+      <p className={styles.why}>
+        Pourquoi un citron ? <Link href="/citron">Les maths derrière le logo</Link>.
+      </p>
 
       <ol className={styles.steps}>
         {STEPS.map(({ title, text, example }, index) => (
