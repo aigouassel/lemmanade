@@ -39,7 +39,7 @@ Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'es
 
 ### Logo
 
-Le symbole est le « citron troué » (version Volume de la maquette), en trois formes :
+Le symbole est le « citron troué » (version Volume de la maquette). Les mathématiques derrière ce citron sont racontées dans [docs/citron-mathematique.md](../../docs/citron-mathematique.md). Il existe en trois formes :
 
 - `LemonMark` : le symbole seul, aux tailles d'interface ; `Logo` : le symbole et le mot « lemmanade » (en-tête).
 - `AnimatedLogo` : le citron qui se construit (compas, trou, puis somme de Riemann), cycle de 12 s en boucle, pour le hero de la landing. Décoratif par défaut, une `label` en fait une image. Avec `prefers-reduced-motion`, il s'affiche fini, sans mouvement.
