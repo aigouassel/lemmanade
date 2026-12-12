@@ -1,5 +1,5 @@
-import { NotionDetail, SheetDetail } from "@lemmanade/shared";
-import { eq } from "drizzle-orm";
+import { NotionDetail, SheetDetail, SheetLibrary } from "@lemmanade/shared";
+import { eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction, testAccountId } from "../../test/db.ts";
@@ -32,6 +32,29 @@ async function insertSheet(tx: Db, ownerId: string | null) {
     .returning({ id: sheet.id });
   return row!.id;
 }
+
+describe("GET /api/sheets", () => {
+  it("lists every bank sheet with its notion, never a private one, without an account", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const shared = await insertSheet(tx, null);
+      await tx.delete(sheet).where(eq(sheet.id, shared));
+      const privateId = await insertSheet(tx, await testAccountId());
+      const bank = await insertSheet(tx, null);
+
+      const res = await createTestApp(tx, issuer).request("/api/sheets");
+      expect(res.status).toBe(200);
+      expect(res.headers.get("cache-control")).toBe("public, max-age=300");
+      const { sheets } = SheetLibrary.parse(await res.json());
+
+      const ids = sheets.map((s) => s.id);
+      expect(ids).toContain(bank);
+      expect(ids).not.toContain(privateId);
+      expect(sheets).toHaveLength(await tx.$count(sheet, isNull(sheet.ownerId)));
+      const titles = sheets.map((s) => s.notion.title);
+      expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
+    });
+  });
+});
 
 describe("GET /api/sheets/:id", () => {
   it("serves a bank sheet with its notion, without an account", async () => {

@@ -52,6 +52,14 @@ export type SheetSummary = z.infer<typeof SheetSummary>;
 export const SheetDetail = z.intersection(z.object({ id: SheetId, notion: NotionNode }), SheetBody);
 export type SheetDetail = z.infer<typeof SheetDetail>;
 
+/** A sheet as the library lists it: its kind and its notion, not its content. */
+export const SheetListItem = z.object({ id: SheetId, kind: SheetKind, notion: NotionNode });
+export type SheetListItem = z.infer<typeof SheetListItem>;
+
+/** Response of `GET /api/sheets` (public): every sheet of the bank, by notion title then kind (course first). */
+export const SheetLibrary = z.object({ sheets: z.array(SheetListItem) });
+export type SheetLibrary = z.infer<typeof SheetLibrary>;
+
 /** Error codes of the sheet routes, in `{ error }` bodies. */
 export const SHEET_ERRORS = {
   /** 404: no such sheet, or one this reader may not see (a private sheet of someone else). */
