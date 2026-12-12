@@ -217,7 +217,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
-| `domain`   | règles métier pures : graphe de notions, lecture des fiches (repository en mémoire), politique de vérification d'une question, choix des domaines, cumul de la consommation | aucun |
+| `domain`   | règles métier pures : graphe de notions, lecture des fiches, politique de vérification d'une question, choix des domaines et des questions de la banque, tâches de génération et de correction (repositories en mémoire), cumul de la consommation | aucun |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, régions sans chevauchement), niveaux de zoom, coupure des libellés | aucun |
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, disposition des domaines gardée, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |

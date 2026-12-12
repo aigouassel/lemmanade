@@ -10,3 +10,4 @@ export * from "./grading.ts";
 export * from "./composition.ts";
 export * from "./quiz.ts";
 export * from "./repositories.ts";
+export * from "./generation-run.ts";

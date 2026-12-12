@@ -14,9 +14,16 @@ import {
   USAGE_ERRORS,
   UsagePeriod,
 } from "@lemmanade/shared";
-import type { VerifyAnthropicKey } from "@lemmanade/claude";
+import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
-import { composeQuiz, type AnswerGrader, type QuestionWriter, type QuizUnavailable } from "@lemmanade/domain/quiz";
+import {
+  composeQuiz,
+  runGeneration,
+  runGrading,
+  type AnswerGrader,
+  type QuestionWriter,
+  type QuizUnavailable,
+} from "@lemmanade/domain/quiz";
 import { listLibrary, readSheet } from "@lemmanade/domain/study";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -26,10 +33,11 @@ import type { Keyring } from "./byok/keyring.ts";
 import { deleteAnthropicKey, getAnthropicKeyStatus, loadAnthropicKey, saveAnthropicKey } from "./byok/repository.ts";
 import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
-import { runGeneration } from "./generation/runner.ts";
 import { drawDiscoveryQuiz, revealQuestion } from "./discovery/discovery.ts";
-import { runGrading, startGrading } from "./grading/runner.ts";
 import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
+import { drizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
+import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
+import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
 import { drizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
 import { drizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
 import { drizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
@@ -65,6 +73,10 @@ export function createApp(deps: AppDeps) {
   const sheets = drizzleSheetRepository(deps.db);
   // The quiz context's.
   const quizzes = drizzleQuizRepository(deps.db);
+  const generations = drizzleGenerationRepository(deps.db);
+  const gradings = drizzleGradingRepository(deps.db);
+  // The account context's.
+  const usage = drizzleUsageRepository(deps.db);
 
   app.get("/health", async (c) => {
     await deps.ping();
@@ -149,7 +161,8 @@ export function createApp(deps: AppDeps) {
 
     const meter = new UsageMeter();
     const writer = deps.createWriter(apiKey, meter);
-    deps.runInBackground(() => runGeneration(deps.db, writer, meter, composed.id, userId, composed.missing));
+    const job = { quizId: composed.id, userId, missing: composed.missing };
+    deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: classifyFailure }, job));
     return c.json({ id: composed.id, date: composed.date, status: "generating" } satisfies QuizSummary, 202);
   });
 
@@ -203,14 +216,15 @@ export function createApp(deps: AppDeps) {
     const apiKey = await loadAnthropicKey(deps.db, deps.keyring, userId);
     if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
 
-    const job = await startGrading(deps.db, userId, id.data, position);
+    const job = await gradings.start(userId, id.data, position);
     if (typeof job === "string") {
       if (job === "not_found" || job === "not_ready") return refuse(c, job);
       const [error, status] = gradingRefusals[job];
       return c.json({ error }, status);
     }
     const meter = new UsageMeter();
-    deps.runInBackground(() => runGrading(deps.db, deps.createGrader(apiKey, meter), meter, job));
+    const grader = deps.createGrader(apiKey, meter);
+    deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: classifyFailure }, job));
 
     const detail = await quizzes.page(userId, id.data);
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail, 202);

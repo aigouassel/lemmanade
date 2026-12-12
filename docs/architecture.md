@@ -1,8 +1,8 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, le contexte `quiz` (ports IA,
-> composition, registre, page et réponses) et `@lemmanade/claude` sont en place. Restent le stockage des
-> générations et des corrections, la découverte, puis le contexte `account`.
+> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, le contexte `quiz` et
+> `@lemmanade/claude` sont en place. Restent la découverte, puis le contexte `account` (clé BYOK, rapport
+> de consommation).
 
 ## Pourquoi
 
@@ -83,9 +83,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
-   Claude derrière des ports, le coût compté par réponse. Fait pour les ports IA, la composition, le
-   registre, la page et les réponses ; restent le stockage des générations et des corrections, et la
-   découverte.
+   Claude derrière des ports, le coût compté par réponse. Fait, sauf la découverte.
 4. Le contexte `account` : la clé BYOK et la consommation.
 
 Chaque étape garde le comportement identique, avec typage et tests au vert.
@@ -101,6 +99,12 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `composition.ts` | `positionOf`, `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `todayInParis`, le cas d'usage `composeQuiz` |
 | `quiz.ts` | les projections `RegistryEntry` et `QuizPage`, `badgeOf`, `revealsSolution` (« pas de solution avant une réponse ») |
 | `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer` |
+| `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
+| `grading.ts` (suite) | le port `GradingRepository` (`start` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
+
+Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`classifyFailure` de `@lemmanade/claude`)
+qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tasks.test.ts`) :
+l'ordre des écritures y est vérifié.
 
 | `@lemmanade/claude` (`packages/claude/src/`) | Contenu |
 | --- | --- |
@@ -113,4 +117,6 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 
 `apps/api` choisit l'implémentation (`createWriter`, `createGrader` dans `AppDeps`) : Claude en production,
 des faux dans les tests. Le `QuizRepository` est implémenté avec Drizzle dans
-`apps/api/src/infrastructure/quiz/` (le registre reste une seule jointure, groupée en mémoire).
+`apps/api/src/infrastructure/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
+`GenerationRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
+`infrastructure/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

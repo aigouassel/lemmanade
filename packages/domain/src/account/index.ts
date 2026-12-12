@@ -3,3 +3,4 @@
  * Anthropic key (and, next, the key itself). See docs/architecture.md.
  */
 export * from "./usage.ts";
+export * from "./repositories.ts";

@@ -7,14 +7,14 @@ import { neonAuthVerifier } from "./auth.ts";
 import { createKeyring } from "./byok/keyring.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
-import { markInterruptedGenerations } from "./generation/runner.ts";
-import { markInterruptedGradings } from "./grading/runner.ts";
+import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
+import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
 import { withWebApp } from "./web/serve-web.ts";
 
 // Generations and corrections run inside this process: those of a previous process will never finish.
-const interrupted = await markInterruptedGenerations(db);
+const interrupted = await drizzleGenerationRepository(db).markInterrupted();
 if (interrupted > 0) console.log(`Marked ${interrupted} interrupted generation(s) as failed.`);
-const interruptedGradings = await markInterruptedGradings(db);
+const interruptedGradings = await drizzleGradingRepository(db).markInterrupted();
 if (interruptedGradings > 0) console.log(`Marked ${interruptedGradings} interrupted correction(s) as failed.`);
 
 const app = createApp({
