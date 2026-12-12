@@ -6,7 +6,7 @@ intermédiaires »… Plus fine qu'un domaine, plus large qu'une question. Les n
 le socle des fiches à venir (voir [Fiches et notions](study-sheets.md)).
 
 Le graphe est **partagé par tous les utilisateurs**, comme la banque de questions, et **écrit à la main**
-dans le dépôt. Aucune interface ne l'affiche encore.
+dans le dépôt. La page publique `/carte` le montre (voir [La carte](#la-carte)).
 
 ## Modèle de données
 
@@ -102,6 +102,16 @@ Il est idempotent : relancé, il ne change rien.
 
 **Une modification des fichiers de notions se synchronise sur les deux branches.** Une question copiée de
 `dev` vers `main` par `db:copy-bank` n'emporte pas ses notions : relancer `db:seed-notions:main` ensuite.
+
+## La carte
+
+`/carte` est publique, comme `/citron`. Elle lit `GET /api/notions` (sans compte, `Cache-Control: public, max-age=300`) : les notions triées par slug et les liens par (`from`, `to`), pour que le même graphe arrive toujours dans le même ordre et se dispose toujours de la même façon.
+
+- **Le composant** est `GraphMap`, dans le DS (`packages/ui/src/components/GraphMap/`), générique : des groupes, des nœuds, des arêtes. `apps/web/src/pages/NotionMapPage.tsx` fait la correspondance : domaine → région et teinte (`domainTone`), notion → nœud, prérequis → arête orientée, « à explorer » → arête en pointillé.
+- **La disposition** (`layout.ts`) est calculée dans le navigateur avec d3-force, sans hasard : d'abord les régions (deux domaines très liés se retrouvent voisins), puis les notions dans leur région, enfin les régions écartées jusqu'à ne plus se chevaucher. Environ 230 ms pour les 347 notions, une fois par chargement ; un filtre ne relance pas le calcul.
+- **Le zoom sémantique** (`detail.ts`) : sous 0,8, les domaines et leurs noms ; à partir de 0,8, le titre de chaque notion et les liens ; à partir de 2, un niveau réservé aux fiches.
+- **Les filtres** (niveau, domaine) estompent les notions écartées sur la carte et les masquent dans la vue liste (`apps/web/src/notions/filters.ts`). Les masquer sur la carte aussi reste possible plus tard.
+- **Les titres sont du texte brut** : la carte les dessine en texte SVG, où KaTeX ne passe pas. La validation refuse un `$` dans un titre (ℤ, pas `$\mathbb{Z}$`).
 
 ## État actuel
 

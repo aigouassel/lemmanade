@@ -10,6 +10,7 @@ import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { LemonPage } from "./pages/lemon/LemonPage.tsx";
+import { NotionMapPage } from "./pages/NotionMapPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
@@ -51,9 +52,9 @@ export function App() {
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";
-  // A visitor finds the lemon page in the bar, on the landing page and on the page itself
-  // (underlined as the current page there); a signed-in user, in the account menu.
-  const showNav = visitor && (pathname === "/" || pathname === "/citron");
+  // A visitor finds the lemon page and the notion map in the bar, on the landing page and on
+  // those pages (underlined as the current page there); a signed-in user, in the account menu.
+  const showNav = visitor && (pathname === "/" || pathname === "/citron" || pathname === "/carte");
 
   // Home shows the logo; every other page leads back to it.
   const start =
@@ -75,9 +76,14 @@ export function App() {
         start={start}
         center={
           showNav ? (
-            <Link variant="nav" href="/citron" current={pathname === "/citron"}>
-              Le citron
-            </Link>
+            <>
+              <Link variant="nav" href="/carte" current={pathname === "/carte"}>
+                La carte
+              </Link>
+              <Link variant="nav" href="/citron" current={pathname === "/citron"}>
+                Le citron
+              </Link>
+            </>
           ) : undefined
         }
         end={
@@ -109,6 +115,8 @@ export function App() {
         <Route path="/decouverte" element={<DiscoveryPage />} />
         {/* The lemon as a mathematical object: open to everyone. */}
         <Route path="/citron" element={<LemonPage />} />
+        {/* The notions and their links, as a map: open to everyone. */}
+        <Route path="/carte" element={<NotionMapPage />} />
         <Route
           path="/quiz/:id"
           element={

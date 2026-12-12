@@ -6,7 +6,7 @@ import {
   IconButton,
   LinkButton,
 } from "@lemmanade/ui";
-import { ChartColumn, CircleUserRound, Citrus, Eye, LogOut, Settings } from "lucide-react";
+import { ChartColumn, CircleUserRound, Citrus, Eye, LogOut, Map as MapIcon, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
 import { authClient } from "./client.ts";
 import styles from "./UserMenu.module.css";
@@ -73,6 +73,9 @@ export function UserMenu({ signUp = false, onOpenDisplay }: Props) {
           </DropdownItem>
           <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
+          </DropdownItem>
+          <DropdownItem href="/carte" onClick={close} icon={<MapIcon {...icon} />}>
+            La carte
           </DropdownItem>
           <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
             Le citron
