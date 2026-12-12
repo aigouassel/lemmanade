@@ -61,8 +61,15 @@ ses prérequis et ses notions « à explorer », par slug, y compris dans d'autr
 { slug: "diagonalization", level: "L1-L2", title: "Diagonalisation", prerequisites: ["characteristic-polynomial", "direct-sums"] },
 ```
 
-`question-notions.ts` rattache chaque question de la banque, par son `id` (le même sur `dev` et `main`), à
-une ou plusieurs notions.
+Deux façons de rattacher une question de la banque à ses notions :
+
+- `question-notions.ts` rattache une question **déjà en base** par son `id` (le même sur `dev` et `main`) :
+  c'est le cas des premières questions et des questions générées ;
+- `apps/api/src/db/notion-questions/<domaine>.ts` contient des questions **écrites avec leurs notions**
+  (`notions: ["slug", …]`). `db:seed-bank` les insère avec les autres ; `db:seed-notions` retrouve
+  chacune sur la branche par son niveau, son domaine et son énoncé, puis la rattache. Aucun `id` n'est à
+  recopier. Il faut donc lancer `db:seed-bank` (et `db:copy-bank` pour `main`) **avant** `db:seed-notions`,
+  sans quoi le script refuse d'écrire.
 
 ## La validation
 

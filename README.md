@@ -240,7 +240,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm --filter @lemmanade/api db:migrate:main` | applique les migrations en attente sur `main` |
 | `pnpm --filter @lemmanade/api db:copy-bank`   | copie la banque de questions de `dev` vers `main` |
 | `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
-| `pnpm --filter @lemmanade/api db:seed-bank`   | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` (liens vérifiés, sans doublon) |
+| `pnpm --filter @lemmanade/api db:seed-bank`   | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` (liens vérifiés, sans doublon) |
 | `pnpm --filter @lemmanade/api db:seed-notions` | synchronise le graphe de notions de `src/db/notions/` sur `dev` (validé, idempotent) |
 | `pnpm --filter @lemmanade/api db:seed-notions:main` | idem sur `main` |
 | `pnpm --filter @lemmanade/api db:seed-sheets` | synchronise les fiches écrites à la main de `src/db/sheets/` sur `dev` (validées, une par notion et par type, remplacées si elles changent) |
