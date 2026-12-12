@@ -14,6 +14,7 @@ import {
   QuizId,
   type DiscoveryQuiz,
   type QuizSummary,
+  type SheetDetail,
   USAGE_ERRORS,
   UsagePeriod,
 } from "@lemmanade/shared";
@@ -28,7 +29,7 @@ import {
   type QuestionWriter,
   type QuizUnavailable,
 } from "@lemmanade/domain/quiz";
-import { listLibrary, readSheet } from "@lemmanade/domain/study";
+import { listLibrary, readSheet, type Sheet } from "@lemmanade/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, type AuthEnv, type VerifyToken } from "./auth.ts";
@@ -41,8 +42,8 @@ import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts"
 import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
 import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
 import { drizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
-import { drizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
-import { drizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
+import { DrizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
+import { DrizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
 
 export type AppDeps = {
   db: Db;
@@ -65,8 +66,8 @@ export type AppDeps = {
 export function createApp(deps: AppDeps) {
   const app = new Hono<AuthEnv>().basePath("/api");
   // The study context's repositories, on the app's database.
-  const notions = drizzleNotionRepository(deps.db);
-  const sheets = drizzleSheetRepository(deps.db);
+  const notions = new DrizzleNotionRepository(deps.db);
+  const sheets = new DrizzleSheetRepository(deps.db);
   // The quiz context's.
   const quizzes = drizzleQuizRepository(deps.db);
   const bank = drizzleBankRepository(deps.db);
@@ -127,9 +128,7 @@ export function createApp(deps: AppDeps) {
     const found = id.success ? await readSheet(sheets, id.data, null) : null;
     if (!found) return c.json({ error: SHEET_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
-    // The owner stays inside the API: the contract shows the sheet and its notion.
-    const { ownerId: _, ...detail } = found;
-    return c.json(detail);
+    return c.json(sheetOut(found));
   });
 
   const authenticated = authenticate(deps.verifyToken, (id) => profiles.ensure(id));
@@ -277,4 +276,9 @@ export function createApp(deps: AppDeps) {
 function keyStatusOut(status: KeyStatus): AnthropicKeyStatus {
   if (!status.present) return { present: false };
   return { present: true, hint: maskAnthropicKey(status.lastFour), verifiedAt: status.verifiedAt.toISOString() };
+}
+
+/** A sheet as the API shows it: its notion and its content. The owner stays inside the API. */
+function sheetOut(sheet: Sheet): SheetDetail {
+  return { id: sheet.id, notion: sheet.notion, ...sheet.body };
 }

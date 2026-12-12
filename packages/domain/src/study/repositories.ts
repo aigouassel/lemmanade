@@ -1,4 +1,5 @@
-import type { Notion, NotionGraph, NotionSlug } from "./notion.ts";
+import type { NotionGraph } from "./graph.ts";
+import type { Notion, NotionSlug } from "./notion.ts";
 import type { Sheet, SheetId, SheetSummary } from "./sheet.ts";
 import type { SheetKind } from "./vocabulary.ts";
 
@@ -25,7 +26,7 @@ export interface NotionRepository {
   neighbourhood(slug: NotionSlug): Promise<NotionNeighbourhood | null>;
 }
 
-/** Reads sheets. Who may see one is the domain's rule (`canRead`), not the repository's. */
+/** Reads sheets. Who may see one is the sheet's rule (`Sheet.isReadableBy`), not the repository's. */
 export interface SheetRepository {
   /** A sheet with its notion and its owner, whoever may read it; `null` when there is none. */
   findById(id: SheetId): Promise<Sheet | null>;

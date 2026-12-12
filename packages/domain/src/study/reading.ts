@@ -1,5 +1,5 @@
 import type { SheetRepository } from "./repositories.ts";
-import { canRead, libraryOrder, type Sheet, type SheetId, type SheetSummary } from "./sheet.ts";
+import { libraryOrder, type Sheet, type SheetId, type SheetSummary } from "./sheet.ts";
 
 /*
  * Use cases of the study context that read: they apply the domain's rules to what the
@@ -12,7 +12,7 @@ import { canRead, libraryOrder, type Sheet, type SheetId, type SheetSummary } fr
  */
 export async function readSheet(sheets: SheetRepository, id: SheetId, viewerId: string | null): Promise<Sheet | null> {
   const sheet = await sheets.findById(id);
-  return sheet && canRead(sheet, viewerId) ? sheet : null;
+  return sheet?.isReadableBy(viewerId) ? sheet : null;
 }
 
 /** The library: every sheet of the bank, by notion title then course before method. */

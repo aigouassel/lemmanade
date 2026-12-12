@@ -15,7 +15,7 @@
 import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { edgesOf, validateNotions } from "@lemmanade/domain/study";
+import { edgesOf, NotionGraph } from "@lemmanade/domain/study";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
 import { NOTIONS, QUESTION_NOTIONS as MAPPED_BY_ID } from "./notions/index.ts";
 import { notion, notionLink, question, questionNotion } from "./schema.ts";
@@ -29,7 +29,7 @@ if (!url) {
 }
 
 // Notion questions are checked by their statement here; their ids are found on the branch below.
-const errors = validateNotions(NOTIONS, {
+const errors = NotionGraph.validate(NOTIONS, {
   ...MAPPED_BY_ID,
   ...Object.fromEntries(NOTION_QUESTIONS.map((q) => [q.statement, q.notions])),
 });

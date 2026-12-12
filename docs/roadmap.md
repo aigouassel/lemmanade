@@ -21,6 +21,7 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste ([#17](https://github.com/aigouassel/lemmanade/issues/17))
 - [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/lemmanade/issues/18))
 - [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](study-sheets.md), [idées](ideas.md)) ([#19](https://github.com/aigouassel/lemmanade/issues/19))
+- [ ] Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives ([#28](https://github.com/aigouassel/lemmanade/issues/28))
 
 ## Épopées à investiguer
 
@@ -33,4 +34,4 @@ Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une �
 - Personas ([#25](https://github.com/aigouassel/lemmanade/issues/25))
 - Fiches publiques et auteurs ([#26](https://github.com/aigouassel/lemmanade/issues/26))
 
-La mise en place du domaine (DDD) et de `@lemmanade/claude` est suivie dans [#20](https://github.com/aigouassel/lemmanade/issues/20) ([architecture](architecture.md)).
+La mise en place du domaine (DDD) et de `@lemmanade/claude` est suivie dans [#20](https://github.com/aigouassel/lemmanade/issues/20) ([architecture](architecture.md)), les entités et repositories en classes dans [#27](https://github.com/aigouassel/lemmanade/issues/27).

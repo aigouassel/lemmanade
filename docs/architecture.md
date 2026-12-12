@@ -43,17 +43,26 @@ contexte il parle.
 
 | Fichier (`packages/domain/src/study/`) | Contenu |
 | --- | --- |
-| `notion.ts` | `Notion`, `NotionSlug` (et son motif), `NotionLink`, `NotionGraph` |
-| `graph.ts` | `NotionSource` (une notion telle qu'on la définit), `edgesOf`, `findCycle`, `validateNotions` |
-| `sheet.ts` | `Sheet` (cours ou méthode, en banque ou privée), son contenu, `canRead` (qui peut la lire), `libraryOrder`, `closesFormulas` |
+| `notion.ts` | la classe `Notion` (`create` vérifie le slug et le titre, `restore`, `byTitle`, `mayPrecede`), `NotionSlug` et son motif, `InvalidNotionError` |
+| `graph.ts` | la classe `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `NotionLink`, `NotionSource` (une notion telle qu'on la définit), `edgesOf`, `findCycle` |
+| `sheet.ts` | la classe `Sheet` (`isInBank`, `isReadableBy`, `unclosedFormulas`), son contenu, la projection `SheetSummary`, `libraryOrder`, `closesFormulas` |
 | `repositories.ts` | les ports `NotionRepository` (`graph`, `neighbourhood`) et `SheetRepository` (`findById`, `listBank`) |
-| `reading.ts` | les cas d'usage `readSheet` (applique `canRead`) et `listLibrary` (applique l'ordre de la bibliothèque) |
+| `reading.ts` | les cas d'usage `readSheet` (applique `isReadableBy`) et `listLibrary` (applique l'ordre de la bibliothèque) |
 
 Leurs implémentations Drizzle sont dans `apps/api/src/infrastructure/study/`. La règle « une fiche privée
 n'est lisible que par son auteur » n'est plus une clause `WHERE` : le repository rend la fiche avec son
 propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts`), sans base.
 
 ## Les décisions
+
+- **Les entités sont des classes qui portent leurs règles** (#27). Leur constructeur est privé : `create`
+  fabrique une entité nouvelle en vérifiant ses invariants, `restore` reconstruit une entité lue en base, où
+  elle a été vérifiée à l'écriture. Leurs propriétés sont publiques et en lecture seule. Les projections de
+  lecture (registre, page d'un quiz, voisinage d'une notion, rapport de consommation) restent des types : elles
+  servent l'affichage et n'ont pas de comportement.
+- **Les repositories sont des classes** qui implémentent les ports du domaine
+  (`class DrizzleSheetRepository implements SheetRepository`). C'est la route qui convertit une entité vers le
+  contrat de l'API (`sheetOut`) : le domaine n'est pas le contrat.
 
 - **Des repositories partout.** Toute lecture et toute écriture passent par un repository du domaine. Pour
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository

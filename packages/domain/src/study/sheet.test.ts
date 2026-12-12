@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { Notion } from "./notion.ts";
+import { Notion } from "./notion.ts";
 import { listLibrary, readSheet } from "./reading.ts";
 import type { SheetRepository } from "./repositories.ts";
-import { canRead, closesFormulas, libraryOrder, sheetTexts, type Sheet, type SheetSummary } from "./sheet.ts";
+import { closesFormulas, libraryOrder, Sheet, sheetTexts, type SheetSummary } from "./sheet.ts";
 
-const notion = (title: string): Notion => ({ slug: title.toLowerCase(), domain: "groups", level: "L3", title });
+const notion = (title: string) => Notion.restore({ slug: title.toLowerCase(), domain: "groups", level: "L3", title });
 
-const method = (id: string, ownerId: string | null): Sheet => ({
-  id,
-  notion: notion("Sylow"),
-  ownerId,
-  kind: "method",
+const method = (id: string, ownerId: string | null) =>
+  Sheet.restore({ id, notion: notion("Sylow"), ownerId, body: methodBody });
+
+const methodBody = {
+  kind: "method" as const,
   content: {
     goal: "But",
     whenToUse: "Quand",
@@ -21,29 +21,34 @@ const method = (id: string, ownerId: string | null): Sheet => ({
     pitfalls: [],
     workedExample: { statement: "Énoncé", solution: "Solution" },
   },
-});
+};
 
 /** A repository in memory: the domain's rules need no database. */
-function inMemory(sheets: Sheet[]): SheetRepository {
-  return {
-    findById: async (id) => sheets.find((s) => s.id === id) ?? null,
-    listBank: async () => sheets.filter((s) => s.ownerId === null).map(({ id, kind, notion }) => ({ id, kind, notion })),
-  };
+class InMemorySheetRepository implements SheetRepository {
+  constructor(private readonly sheets: Sheet[]) {}
+
+  async findById(id: string): Promise<Sheet | null> {
+    return this.sheets.find((s) => s.id === id) ?? null;
+  }
+
+  async listBank(): Promise<SheetSummary[]> {
+    return this.sheets.filter((s) => s.isInBank).map(({ id, kind, notion }) => ({ id, kind, notion }));
+  }
 }
 
-describe("canRead", () => {
+describe("Sheet.isReadableBy", () => {
   it("lets anyone read the bank, and only its owner read a private sheet", () => {
-    expect(canRead({ ownerId: null }, null)).toBe(true);
-    expect(canRead({ ownerId: null }, "ada")).toBe(true);
-    expect(canRead({ ownerId: "ada" }, "ada")).toBe(true);
-    expect(canRead({ ownerId: "ada" }, "alan")).toBe(false);
-    expect(canRead({ ownerId: "ada" }, null)).toBe(false);
+    expect(method("b", null).isReadableBy(null)).toBe(true);
+    expect(method("b", null).isReadableBy("ada")).toBe(true);
+    expect(method("m", "ada").isReadableBy("ada")).toBe(true);
+    expect(method("m", "ada").isReadableBy("alan")).toBe(false);
+    expect(method("m", "ada").isReadableBy(null)).toBe(false);
   });
 });
 
 describe("readSheet", () => {
   it("hides someone else's private sheet as if it did not exist", async () => {
-    const repo = inMemory([method("bank", null), method("mine", "ada")]);
+    const repo = new InMemorySheetRepository([method("bank", null), method("mine", "ada")]);
     expect(await readSheet(repo, "bank", null)).toMatchObject({ id: "bank" });
     expect(await readSheet(repo, "mine", "ada")).toMatchObject({ id: "mine" });
     expect(await readSheet(repo, "mine", "alan")).toBeNull();
@@ -65,7 +70,7 @@ describe("listLibrary", () => {
 
 describe("formulas in a sheet", () => {
   it("lists every text with its path, and tells an open formula", () => {
-    expect(sheetTexts(method("x", null).content)).toContainEqual(["steps.0.detail", "$p$"]);
+    expect(sheetTexts(method("x", null).body.content)).toContainEqual(["steps.0.detail", "$p$"]);
     expect(closesFormulas("$x$ et $y$")).toBe(true);
     expect(closesFormulas(String.raw`$x$ coûte 5 \$`)).toBe(true);
     expect(closesFormulas("$x")).toBe(false);

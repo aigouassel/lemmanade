@@ -1,6 +1,34 @@
 import { LEVELS, type Domain, type Level } from "../curriculum.ts";
-import { NOTION_SLUG_PATTERN, type NotionSlug } from "./notion.ts";
+import { Notion, type NotionSlug } from "./notion.ts";
 import type { NotionLinkKind } from "./vocabulary.ts";
+
+/** An edge of the graph, by slug: see NOTION_LINK_KINDS for its direction. */
+export type NotionLink = { from: NotionSlug; to: NotionSlug; kind: NotionLinkKind };
+
+/**
+ * The whole graph: every notion, and every link between them. Its rules (no cycle among
+ * prerequisites, no link to an unknown notion, no prerequisite introduced later…) are checked
+ * on the source files by NotionGraph.validate before anything is stored.
+ */
+export class NotionGraph {
+  private constructor(
+    readonly notions: Notion[],
+    readonly links: NotionLink[],
+  ) {}
+
+  /** A graph read from storage, where it was validated when written. */
+  static restore(notions: Notion[], links: NotionLink[]): NotionGraph {
+    return new NotionGraph(notions, links);
+  }
+
+  /**
+   * Everything wrong with the notions and the question mapping, as readable messages; empty
+   * when all is well. The sync script inserts nothing unless this list is empty.
+   */
+  static validate(notions: NotionSource[], questionNotions: QuestionNotions = {}): string[] {
+    return validateNotions(notions, questionNotions);
+  }
+}
 
 /**
  * A notion as it is defined, with its links named by slug (apps/api/src/db/notions/ writes
@@ -21,7 +49,8 @@ export type NotionSource = {
 /** Bank question id → slugs of the notions it works on. */
 export type QuestionNotions = Record<string, string[]>;
 
-export type NotionEdge = { from: NotionSlug; to: NotionSlug; kind: NotionLinkKind };
+/** An edge being built from the source files (same shape as a stored link). */
+export type NotionEdge = NotionLink;
 
 /**
  * The edges of the graph, by slug. A `prerequisite` goes from the prerequisite to the notion
@@ -78,11 +107,7 @@ export function findCycle(edges: { from: string; to: string }[]): string[] | nul
   return null;
 }
 
-/**
- * Everything wrong with the notions and the question mapping, as readable messages; empty
- * when all is well. The sync script inserts nothing unless this list is empty.
- */
-export function validateNotions(notions: NotionSource[], questionNotions: QuestionNotions = {}): string[] {
+function validateNotions(notions: NotionSource[], questionNotions: QuestionNotions = {}): string[] {
   const errors: string[] = [];
   const bySlug = new Map<string, NotionSource>();
   // Two notions shown under the same title would confuse the reader: titles are unique too,
@@ -90,14 +115,14 @@ export function validateNotions(notions: NotionSource[], questionNotions: Questi
   const byTitle = new Map<string, string>();
 
   for (const n of notions) {
-    if (!NOTION_SLUG_PATTERN.test(n.slug)) errors.push(`invalid slug "${n.slug}"`);
+    errors.push(...Notion.problemsOf(n));
     if (bySlug.has(n.slug)) errors.push(`duplicate slug "${n.slug}"`);
+    // A title with LaTeX is already reported: it is not compared with the others.
     const title = n.title.trim().toLocaleLowerCase("fr");
-    if (title === "") errors.push(`"${n.slug}" has no title`);
-    // Plain text: the map draws titles as SVG text, where LaTeX cannot be rendered (ℤ, not $\mathbb{Z}$).
-    if (n.title.includes("$")) errors.push(`"${n.slug}" has LaTeX in its title: use Unicode`);
-    else if (byTitle.has(title)) errors.push(`"${n.slug}" has the same title as "${byTitle.get(title)}": "${n.title}"`);
-    else byTitle.set(title, n.slug);
+    if (!n.title.includes("$")) {
+      if (byTitle.has(title)) errors.push(`"${n.slug}" has the same title as "${byTitle.get(title)}": "${n.title}"`);
+      else byTitle.set(title, n.slug);
+    }
     bySlug.set(n.slug, n);
   }
 
@@ -125,7 +150,7 @@ export function validateNotions(notions: NotionSource[], questionNotions: Questi
         errors.push(`two links between "${n.slug}" and "${other}": ${previous} and ${label}`);
       }
       pairs.set(pair, label);
-      if (kind === "prerequisite" && LEVELS.indexOf(target.level) > LEVELS.indexOf(n.level)) {
+      if (kind === "prerequisite" && !Notion.restore(target).mayPrecede(n, LEVELS)) {
         errors.push(`"${other}" (${target.level}) cannot be a prerequisite of "${n.slug}" (${n.level})`);
       }
     }

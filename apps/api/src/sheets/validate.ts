@@ -1,4 +1,4 @@
-import { closesFormulas, sheetTexts } from "@lemmanade/domain/study";
+import { unclosedFormulas } from "@lemmanade/domain/study";
 import { SheetBody } from "@lemmanade/shared";
 
 export type SheetSource = { notion: string; kind: string; content: unknown };
@@ -23,8 +23,8 @@ export function validateSheets(sheets: SheetSource[], knownNotions: ReadonlySet<
       for (const issue of parsed.error.issues) errors.push(`${name}: ${issue.path.join(".")}: ${issue.message}`);
       continue;
     }
-    for (const [path, text] of sheetTexts(parsed.data.content)) {
-      if (!closesFormulas(text)) errors.push(`${name}: ${path}: a formula is not closed (odd number of $)`);
+    for (const path of unclosedFormulas(parsed.data.content)) {
+      errors.push(`${name}: ${path}: a formula is not closed (odd number of $)`);
     }
   }
   return errors;

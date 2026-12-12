@@ -1,12 +1,12 @@
 import { DOMAINS } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { edgesOf, validateNotions } from "@lemmanade/domain/study";
+import { edgesOf, NotionGraph } from "@lemmanade/domain/study";
 import { NOTIONS, QUESTION_NOTIONS } from "./index.ts";
 
 /* The hand-written graph itself: a broken link or a cycle fails here, before any database. */
 describe("the notion graph", () => {
   it("is valid, with the question mapping", () => {
-    expect(validateNotions(NOTIONS, QUESTION_NOTIONS)).toEqual([]);
+    expect(NotionGraph.validate(NOTIONS, QUESTION_NOTIONS)).toEqual([]);
   });
 
   it("covers every domain", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { edgesOf, findCycle, validateNotions, type NotionSource } from "./graph.ts";
+import { edgesOf, findCycle, NotionGraph, type NotionSource } from "./graph.ts";
+import { InvalidNotionError, Notion } from "./notion.ts";
 
 const notion = (slug: string, extra: Partial<NotionSource> = {}): NotionSource => ({
   slug,
@@ -44,18 +45,18 @@ describe("findCycle", () => {
   });
 });
 
-describe("validateNotions", () => {
+describe("NotionGraph.validate", () => {
   it("accepts a sound graph", () => {
     const notions = [
       notion("eigenvalues"),
       notion("diagonalization", { prerequisites: ["eigenvalues"], related: ["trigonalization"] }),
       notion("trigonalization", { level: "L3", prerequisites: ["eigenvalues"] }),
     ];
-    expect(validateNotions(notions, { q1: ["diagonalization", "eigenvalues"] })).toEqual([]);
+    expect(NotionGraph.validate(notions, { q1: ["diagonalization", "eigenvalues"] })).toEqual([]);
   });
 
   it("reports bad slugs, duplicates, unknown and self links", () => {
-    const errors = validateNotions([
+    const errors = NotionGraph.validate([
       notion("Bad Slug"),
       notion("a", { prerequisites: ["a", "ghost"] }),
       notion("a", { title: "another title" }),
@@ -69,26 +70,26 @@ describe("validateNotions", () => {
   });
 
   it("refuses two notions with the same title, whatever the case", () => {
-    const errors = validateNotions([notion("a", { title: "Diagonalisation" }), notion("b", { title: " diagonalisation " })]);
+    const errors = NotionGraph.validate([notion("a", { title: "Diagonalisation" }), notion("b", { title: " diagonalisation " })]);
     expect(errors).toEqual(['"b" has the same title as "a": " diagonalisation "']);
   });
 
   it("refuses LaTeX in a title", () => {
-    expect(validateNotions([notion("zn", { title: "$\\mathbb{Z}$" })])).toEqual(['"zn" has LaTeX in its title: use Unicode']);
+    expect(NotionGraph.validate([notion("zn", { title: "$\\mathbb{Z}$" })])).toEqual(['"zn" has LaTeX in its title: use Unicode']);
   });
 
   it("refuses a prerequisite introduced at a later level", () => {
-    const errors = validateNotions([notion("jordan", { level: "M1" }), notion("rank", { prerequisites: ["jordan"] })]);
+    const errors = NotionGraph.validate([notion("jordan", { level: "M1" }), notion("rank", { prerequisites: ["jordan"] })]);
     expect(errors).toEqual(['"jordan" (M1) cannot be a prerequisite of "rank" (L1-L2)']);
   });
 
   it("refuses two different links between the same pair", () => {
-    const errors = validateNotions([notion("a", { related: ["b"] }), notion("b", { prerequisites: ["a"] })]);
+    const errors = NotionGraph.validate([notion("a", { related: ["b"] }), notion("b", { prerequisites: ["a"] })]);
     expect(errors).toEqual(['two links between "b" and "a": a ~ b and a → b']);
   });
 
   it("refuses a prerequisite cycle", () => {
-    const errors = validateNotions([
+    const errors = NotionGraph.validate([
       notion("a", { prerequisites: ["c"] }),
       notion("b", { prerequisites: ["a"] }),
       notion("c", { prerequisites: ["b"] }),
@@ -97,11 +98,23 @@ describe("validateNotions", () => {
   });
 
   it("checks the question mapping", () => {
-    const errors = validateNotions([notion("a")], { q1: [], q2: ["a", "a"], q3: ["ghost"] });
+    const errors = NotionGraph.validate([notion("a")], { q1: [], q2: ["a", "a"], q3: ["ghost"] });
     expect(errors).toEqual([
       "question q1 has no notion",
       "question q2 lists a notion twice",
       'question q3 uses unknown notion "ghost"',
     ]);
+  });
+});
+
+describe("Notion.create", () => {
+  it("refuses a notion that breaks its own rules", () => {
+    expect(() => Notion.create({ slug: "Bad Slug", domain: "groups", level: "L3", title: "$G$" })).toThrow(InvalidNotionError);
+  });
+
+  it("only lets a notion precede one introduced at the same level or later", () => {
+    const rank = Notion.create({ slug: "rank", domain: "linear-algebra", level: "L1-L2", title: "Rang" });
+    expect(rank.mayPrecede({ level: "M1" }, ["L1-L2", "L3", "M1"])).toBe(true);
+    expect(Notion.create({ slug: "jordan", domain: "linear-algebra", level: "M1", title: "Jordan" }).mayPrecede(rank, ["L1-L2", "L3", "M1"])).toBe(false);
   });
 });
