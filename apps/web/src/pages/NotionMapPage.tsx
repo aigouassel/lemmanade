@@ -8,6 +8,7 @@ import {
   DropdownItem,
   EmptyState,
   GraphMap,
+  Link,
   Page,
   PageTitle,
   Section,
@@ -231,7 +232,10 @@ function ListView({ graph, filters }: { graph: NotionGraph; filters: NotionFilte
               {notions.map((n) => (
                 <li key={n.slug} className={styles.notion}>
                   <span className={styles.notionTitle}>
-                    {n.title} <Tag>{LEVEL_LABELS[n.level]}</Tag>
+                    <Link href={`/notions/${n.slug}`} variant="reference">
+                      {n.title}
+                    </Link>{" "}
+                    <Tag>{LEVEL_LABELS[n.level]}</Tag>
                   </span>
                   {n.prerequisites.length > 0 && (
                     <span className={styles.links}>Prérequis : {n.prerequisites.join(" · ")}</span>

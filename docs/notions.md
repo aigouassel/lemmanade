@@ -115,6 +115,12 @@ Il est idempotent : relancé, il ne change rien.
 - **Les filtres** (niveau, domaine) estompent les notions écartées sur la carte et les masquent dans la vue liste (`apps/web/src/notions/filters.ts`). Les masquer sur la carte aussi reste possible plus tard.
 - **Les titres sont du texte brut** : la carte les dessine en texte SVG, où KaTeX ne passe pas. La validation refuse un `$` dans un titre (ℤ, pas `$\mathbb{Z}$`).
 
+## La page notion
+
+`/notions/:slug` est publique, comme la carte. Elle lit `GET /api/notions/:slug` (sans compte, même cache de 5 minutes ; `404 { "error": "notion_not_found" }` pour un slug inconnu ou mal formé) : la notion, ses **prérequis**, ce à quoi elle **mène**, ses notions **à explorer**, chaque liste triée par titre, et le **nombre** de questions de la banque qui la touchent. Les questions elles-mêmes restent cachées : elles servent aux quiz.
+
+La page affiche ces listes en liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), une section « Fiches », vide tant que les fiches n'existent pas, et le nombre de questions. On y arrive depuis la vue Liste de la carte, où chaque titre est un lien.
+
 ## État actuel
 
 347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 72

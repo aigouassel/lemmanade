@@ -1,7 +1,7 @@
 # Fiches et notions (conception)
 
-> **Statut : en conception.** Les notions et leur graphe sont implémentés (voir [Notions](notions.md)) ;
-> les fiches et la page notion ne le sont pas encore. Ce document consigne les décisions prises et les
+> **Statut : en conception.** Les notions, leur graphe et la page notion sont implémentés (voir
+> [Notions](notions.md)) ; les fiches ne le sont pas encore. Ce document consigne les décisions prises et les
 > questions encore ouvertes.
 
 ## Pourquoi
@@ -100,6 +100,39 @@ Une demande qui chevauche deux notions (« compare diagonalisation et trigonalis
 l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer à une table de liaison
 `sheet_notion` est une migration simple, qui ne fait qu'ajouter.
 
+### L'ordre de construction
+
+1. **La page notion** (`/notions/:slug`, publique) : sans elle, une fiche n'a nulle part où vivre. Fait.
+2. **La table `sheet`** et l'affichage d'une fiche en banque, sur la page de sa notion.
+3. **Quelques fiches écrites à la main** dans le dépôt (cours et méthode de la diagonalisation, et deux ou
+   trois autres notions), comme les 60 premières questions : elles calent le format et le rendu avant le pipeline.
+4. **La génération d'une fiche en banque**, sur la clé de l'utilisateur, depuis la page d'une notion sans
+   fiche (« pas encore de fiche méthode, en générer une ? »).
+5. **Les fiches privées sur mesure**.
+
+Une première remédiation vient presque gratuitement : après une réponse fausse, un lien vers la page des
+notions de la question (`question_notion`).
+
+### Un contenu structuré
+
+Une fiche n'est pas un Markdown libre : c'est un contenu **découpé en éléments**, chacun en Markdown avec
+LaTeX. Par exemple, pour `course` : des définitions, des théorèmes (énoncé et idée de preuve), des exemples ;
+pour `method` : quand l'utiliser, les étapes, les pièges, un contre-exemple. Le détail se fixera avec les
+premières fiches écrites à la main.
+
+Deux raisons : la vérification peut rejeter **un élément précis** plutôt que la fiche entière, et l'interface
+rend chaque élément avec les composants du DS qui existent déjà (`Statement`, `Proof`).
+
+### Vérifier une fiche : une relecture critique
+
+Une question a une réponse : on la résout à l'aveugle et on compare. Une fiche n'en a pas, c'est une suite
+d'affirmations. Elle est donc **relue de façon critique** dans une conversation neuve : chaque définition,
+chaque énoncé, chaque piège est-il exact et bien posé ? Un refus fait régénérer (3 essais au plus), comme
+pour les questions.
+
+Les **fiches privées sont vérifiées aussi** : une erreur de maths est aussi grave dans une fiche personnelle.
+Le coût retombe sur la clé de son auteur.
+
 ## Modèle de données envisagé
 
 Esquisse, pas encore de code :
@@ -129,5 +162,3 @@ sheet            id, notion_id, kind, owner_id?, content, …   owner_id vide = 
 4. **Comment une question générée reçoit-elle ses notions ?** Le graphe et le rattachement des questions
    existantes sont écrits à la main ([Notions](notions.md)). Une question générée par Claude n'a pas de
    notion : faut-il que le pipeline de génération choisisse ses notions dans le graphe, et vérifie ce choix ?
-5. **Comment vérifier une fiche** avant de la mettre en banque, sur le modèle de la vérification à
-   l'aveugle des questions ? Une fiche privée est-elle vérifiée aussi ?
