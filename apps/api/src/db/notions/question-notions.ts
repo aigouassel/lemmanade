@@ -1,4 +1,4 @@
-import type { QuestionNotions } from "../../notions/graph.ts";
+import type { QuestionNotions } from "@lemmanade/domain/study";
 
 /*
  * The notions each bank question works on, by question id. Ids are the same on dev and main

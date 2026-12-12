@@ -1,6 +1,6 @@
 import { DOMAINS } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { edgesOf, validateNotions } from "../../notions/graph.ts";
+import { edgesOf, validateNotions } from "@lemmanade/domain/study";
 import { NOTIONS, QUESTION_NOTIONS } from "./index.ts";
 
 /* The hand-written graph itself: a broken link or a cycle fails here, before any database. */

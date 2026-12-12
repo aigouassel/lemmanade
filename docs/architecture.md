@@ -1,7 +1,7 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en cours de migration.** Le package `@lemmanade/domain` existe et porte le vocabulaire. Les
-> contextes y déménagent un par un : `study`, puis `quiz` (avec `@lemmanade/claude`), puis `account`.
+> **Statut : en cours de migration.** Le vocabulaire et le contexte `study` sont dans `@lemmanade/domain`.
+> Restent `quiz` (avec `@lemmanade/claude`), puis `account`.
 
 ## Pourquoi
 
@@ -33,11 +33,25 @@ contexte il parle.
 | Import | Contenu |
 | --- | --- |
 | `@lemmanade/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
-| `@lemmanade/domain/study` | notions, graphe, fiches : `NOTION_LINK_KINDS`, `SHEET_KINDS` |
+| `@lemmanade/domain/study` | notions, graphe, fiches : voir ci-dessous |
 | `@lemmanade/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
 | `@lemmanade/domain/account` | la clé BYOK et la consommation *(à venir)* |
 
 `@lemmanade/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
+
+## Le contexte `study`
+
+| Fichier (`packages/domain/src/study/`) | Contenu |
+| --- | --- |
+| `notion.ts` | `Notion`, `NotionSlug` (et son motif), `NotionLink`, `NotionGraph` |
+| `graph.ts` | `NotionSource` (une notion telle qu'on la définit), `edgesOf`, `findCycle`, `validateNotions` |
+| `sheet.ts` | `Sheet` (cours ou méthode, en banque ou privée), son contenu, `canRead` (qui peut la lire), `libraryOrder`, `closesFormulas` |
+| `repositories.ts` | les ports `NotionRepository` (`graph`, `neighbourhood`) et `SheetRepository` (`findById`, `listBank`) |
+| `reading.ts` | les cas d'usage `readSheet` (applique `canRead`) et `listLibrary` (applique l'ordre de la bibliothèque) |
+
+Leurs implémentations Drizzle sont dans `apps/api/src/infrastructure/study/`. La règle « une fiche privée
+n'est lisible que par son auteur » n'est plus une clause `WHERE` : le repository rend la fiche avec son
+propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts`), sans base.
 
 ## Les décisions
 
@@ -58,7 +72,7 @@ contexte il parle.
 
 1. `packages/domain` et le vocabulaire, réexporté par `shared`. Fait.
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
-   leurs repositories et leurs implémentations Drizzle.
+   leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
    Claude derrière des ports, le coût renvoyé explicitement.
 4. Le contexte `account` : la clé BYOK et la consommation.

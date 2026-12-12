@@ -73,7 +73,7 @@ Deux façons de rattacher une question de la banque à ses notions :
 
 ## La validation
 
-`validateNotions` (`apps/api/src/notions/graph.ts`) refuse :
+`validateNotions` (`packages/domain/src/study/graph.ts`, une règle du domaine) refuse :
 
 - un slug mal formé ou en double, un titre vide ou en double ;
 - un lien vers une notion inconnue, ou vers soi-même ;

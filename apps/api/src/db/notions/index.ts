@@ -1,4 +1,4 @@
-import type { NotionSource } from "../../notions/graph.ts";
+import type { NotionSource } from "@lemmanade/domain/study";
 import { COMBINATORICS } from "./combinatorics.ts";
 import { COMPLEX_ANALYSIS } from "./complex-analysis.ts";
 import { DIFFERENTIAL_CALCULUS } from "./differential-calculus.ts";

@@ -1,3 +1,4 @@
+import { closesFormulas } from "@lemmanade/domain/study";
 import { Question } from "@lemmanade/shared";
 import type { NotionQuestion } from "./define.ts";
 
@@ -17,8 +18,7 @@ export function validateNotionQuestions(questions: NotionQuestion[], knownNotion
     for (const slug of q.notions) if (!knownNotions.has(slug)) errors.push(`${name}: unknown notion "${slug}"`);
     const texts = [q.statement, q.solution, q.explanation, ...(q.references ?? []).flatMap((r) => [r.title, r.note ?? ""])];
     for (const text of texts) {
-      const dollars = text.replace(/\\\$/g, "").match(/\$/g)?.length ?? 0;
-      if (dollars % 2 !== 0) errors.push(`${name}: a formula is not closed (odd number of $): "${text.slice(0, 60)}…"`);
+      if (!closesFormulas(text)) errors.push(`${name}: a formula is not closed (odd number of $): "${text.slice(0, 60)}…"`);
     }
     const key = `${q.level}\n${q.domain}\n${q.statement}`;
     if (seen.has(key)) errors.push(`${name}: the same statement twice`);

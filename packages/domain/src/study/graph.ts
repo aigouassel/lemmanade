@@ -1,8 +1,13 @@
-import { LEVELS, NOTION_SLUG_PATTERN, type Domain, type Level, type NotionLinkKind } from "@lemmanade/shared";
+import { LEVELS, type Domain, type Level } from "../curriculum.ts";
+import { NOTION_SLUG_PATTERN, type NotionSlug } from "./notion.ts";
+import type { NotionLinkKind } from "./vocabulary.ts";
 
-/** A notion as written in the source files (src/db/notions/). Links are named by slug. */
+/**
+ * A notion as it is defined, with its links named by slug (apps/api/src/db/notions/ writes
+ * them; db:seed-notions checks them with validateNotions, then stores them).
+ */
 export type NotionSource = {
-  slug: string;
+  slug: NotionSlug;
   domain: Domain;
   level: Level;
   /** User-facing, in French. */
@@ -16,7 +21,7 @@ export type NotionSource = {
 /** Bank question id → slugs of the notions it works on. */
 export type QuestionNotions = Record<string, string[]>;
 
-export type NotionEdge = { from: string; to: string; kind: NotionLinkKind };
+export type NotionEdge = { from: NotionSlug; to: NotionSlug; kind: NotionLinkKind };
 
 /**
  * The edges of the graph, by slug. A `prerequisite` goes from the prerequisite to the notion

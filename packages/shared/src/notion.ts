@@ -1,7 +1,7 @@
-import { NOTION_LINK_KINDS } from "@lemmanade/domain/study";
+import { NOTION_LINK_KINDS, NOTION_SLUG_PATTERN } from "@lemmanade/domain/study";
 import { z } from "zod";
 
-export { NOTION_LINK_KINDS } from "@lemmanade/domain/study";
+export { NOTION_LINK_KINDS, NOTION_SLUG_PATTERN } from "@lemmanade/domain/study";
 import { Domain, Level } from "./quiz.ts";
 
 /**
@@ -14,7 +14,6 @@ export const NotionLinkKind = z.enum(NOTION_LINK_KINDS);
 export type NotionLinkKind = z.infer<typeof NotionLinkKind>;
 
 /** Stable English identifier of a notion: lowercase words joined by hyphens. */
-export const NOTION_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const NotionSlug = z.string().regex(NOTION_SLUG_PATTERN);
 export type NotionSlug = z.infer<typeof NotionSlug>;
 
