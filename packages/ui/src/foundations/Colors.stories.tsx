@@ -84,7 +84,7 @@ export const Palette = meta.story({
           ]}
         />
       </Section>
-      <Section title="Les deux encres" note="La réponse de l’élève à l’encre bleue ; le verdict au stylo rouge.">
+      <Section title="Les deux encres" note="À l’encre bleue, la réponse de l’élève et le texte des énoncés (Statement) ; le verdict au stylo rouge.">
         <Swatches
           tokens={[
             { name: "--color-ink", role: "Encre bleue" },

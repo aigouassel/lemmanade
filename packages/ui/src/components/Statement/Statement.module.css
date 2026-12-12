@@ -1,0 +1,4 @@
+/* Blue ink for the whole statement: its text, emphasis and formulas inherit it. */
+.statement {
+  color: var(--color-ink);
+}

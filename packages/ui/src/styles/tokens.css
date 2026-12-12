@@ -29,7 +29,7 @@
   --color-text-muted: #655f56;
 
   /* The two school inks */
-  --color-ink: #1d4db3; /* the student's answer, blue ink */
+  --color-ink: #1d4db3; /* blue ink: the student's answer, a framed statement */
   --color-pen: #b8321f; /* the correction's verdict, red pen */
 
   /* Primary action: the colour of the text, never a hue */

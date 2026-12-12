@@ -97,6 +97,10 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 
 Fermé, le panneau est seulement transparent : ses liens restent focusables, et y entrer avec Tab l'ouvre.
 
+### Énoncés
+
+`Statement` encadre un énoncé (définition, proposition, théorème) : une carte en creux, dont **tout le texte est à l'encre bleue** (`--color-ink`), formules comprises. L'app lui passe le contenu déjà rendu (Markdown et LaTeX dans un `Prose`) ; la couleur ne se règle pas depuis l'app.
+
 ### `SolutionBox` repliable
 
 Repliable (`expanded` et `onExpandedChange` fournis), la boîte a pour bouton **toute sa bande de titre** : fermée, toute la boîte se clique ; ouverte, la bande la referme, et le contenu reste du texte normal (sélection, liens). Le bouton porte le titre visible et `aria-expanded`, comme un accordéon : il n'y a pas de libellé « Déplier / Replier » à fournir.

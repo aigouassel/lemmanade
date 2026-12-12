@@ -39,6 +39,7 @@ export {
   RegistryRow,
   type RegistryRowProps,
 } from "./components/RegistryRow/RegistryRow.tsx";
+export { Statement, type StatementProps } from "./components/Statement/Statement.tsx";
 export { SolutionBox, type SolutionBoxProps } from "./components/SolutionBox/SolutionBox.tsx";
 
 // Layout
