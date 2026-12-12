@@ -4,8 +4,7 @@ import { MathText } from "../../math/MathText.tsx";
 import styles from "./Lemon.module.css";
 
 /*
- * The building blocks of /citron (LemonPage): reading text with LaTeX, statements
- * and folded proofs, the family cards and the references.
+ * The building blocks of /citron (LemonPage): reading text with LaTeX, folded proofs, the family cards and the references.
  */
 
 /** Markdown + LaTeX in the reading typography. Write the source with String.raw. */
@@ -14,15 +13,6 @@ export function Md({ children }: { children: string }) {
     <Prose>
       <MathText>{children}</MathText>
     </Prose>
-  );
-}
-
-/** A statement (definition, proposition) in a textbook frame. */
-export function Statement({ children }: { children: string }) {
-  return (
-    <Card tone="sunk">
-      <Md>{children}</Md>
-    </Card>
   );
 }
 
