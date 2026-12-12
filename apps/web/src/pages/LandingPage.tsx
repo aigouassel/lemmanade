@@ -59,7 +59,7 @@ export function LandingPage() {
         <AnimatedLogo />
       </div>
       <div className={styles.hero}>
-        <PageTitle size="hero">Un zest de maths, le soir.</PageTitle>
+        <PageTitle size="hero">Un zeste de maths, le soir.</PageTitle>
         <p className={styles.lede}>
           Trois questions allant du L1 au M1. Claude les prépare, tu réponds, et il corrige comme un
           professeur.
