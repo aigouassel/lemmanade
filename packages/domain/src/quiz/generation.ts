@@ -1,9 +1,14 @@
-import type { Domain, GenerationFailure, Level, Reference } from "@lemmanade/shared";
+import type { Domain, Level } from "../curriculum.ts";
+import type { GenerationFailure, ReferenceScope } from "./vocabulary.ts";
 
 /*
- * The contract between the orchestration (pipeline.ts) and Claude (claude.ts).
- * The pipeline only knows these three steps: tests drive it with fakes, offline.
+ * Generating a question: the port between the verification policy (verification.ts) and
+ * whoever writes (@lemmanade/claude, or a fake in tests). The policy only knows these three
+ * steps.
  */
+
+/** A reading reference shown with a question's solution. Its URL was seen, never invented. */
+export type Reference = { title: string; url: string; source: string; scope: ReferenceScope; note?: string | undefined };
 
 /** One of the three questions to write: its domain and level are chosen by code, not by Claude. */
 export type Slot = { domain: Domain; level: Level };
@@ -16,7 +21,7 @@ export type Rejection = { statement: string; issue: string };
 
 export type CheckResult = { agrees: true } | { agrees: false; issue: string };
 
-export type GenerationSteps = {
+export type QuestionWriter = {
   /** Writes a new question for the slot, avoiding questions already asked and rejected drafts. */
   write(slot: Slot, avoid: readonly string[], rejected: readonly Rejection[], signal: AbortSignal): Promise<Draft>;
   /** Solves the statement without seeing the draft's answer, then compares. */

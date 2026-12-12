@@ -1,6 +1,6 @@
-import { DOMAINS, LEVELS, type Domain } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain } from "../curriculum.ts";
 import { describe, expect, it } from "vitest";
-import { pickSlots } from "./domains.ts";
+import { pickSlots } from "./slots.ts";
 
 /** Deterministic "random" numbers, cycling through the given values. */
 const sequence = (...values: number[]) => {

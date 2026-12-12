@@ -1,6 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { GenerationFailure } from "@lemmanade/shared";
-import { GenerationError } from "./steps.ts";
+import { GenerationError, type GenerationFailure } from "@lemmanade/domain/quiz";
 
 /**
  * An empty credit balance. Anthropic answers it with a plain 400 `invalid_request_error`

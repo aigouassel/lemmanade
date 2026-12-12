@@ -1,4 +1,14 @@
-import { Reference } from "@lemmanade/shared";
+import { REFERENCE_SCOPES, type Reference } from "@lemmanade/domain/quiz";
+import { z } from "zod";
+
+/** A reference as Claude hands it in, checked before it is kept. */
+const SubmittedReference = z.object({
+  title: z.string(),
+  url: z.url(),
+  source: z.string(),
+  scope: z.enum(REFERENCE_SCOPES),
+  note: z.string().optional(),
+});
 
 /*
  * "Never show an invented URL" (docs/petit-lemme.md), enforced by code: a reference is kept
@@ -50,7 +60,7 @@ export function collectSeenUrls(content: readonly unknown[], seen: Set<string>):
 export function keepSeenReferences(candidates: readonly unknown[], seen: ReadonlySet<string>): Reference[] {
   const kept = new Map<string, Reference>();
   for (const candidate of candidates) {
-    const parsed = Reference.safeParse(candidate);
+    const parsed = SubmittedReference.safeParse(candidate);
     if (!parsed.success) continue;
     const url = normalizeUrl(parsed.data.url);
     if (url && seen.has(url) && !kept.has(url)) kept.set(url, parsed.data);

@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
-import { GenerationError } from "../generation/steps.ts";
-import { UsageMeter } from "../usage/meter.ts";
-import { claudeGrader } from "./grader.ts";
-import type { GradingInput } from "./prompts.ts";
+import { json, message, scriptedFetch, type Scripted } from "../test/anthropic.ts";
+import { GenerationError, type GradingInput } from "@lemmanade/domain/quiz";
+import { UsageMeter } from "@lemmanade/domain/account";
+import { claudeAnswerGrader } from "./answer-grader.ts";
 
 /* The Claude grader against a fake Anthropic (test/anthropic.ts): no network, no real key. */
 
 function fakeGrader(...responses: Scripted[]) {
   const { fetch, requests } = scriptedFetch(...responses);
   const meter = new UsageMeter();
-  return { grader: claudeGrader("sk-ant-test", meter, { fetch, maxRetries: 0 }), requests, meter };
+  return { grader: claudeAnswerGrader("sk-ant-test", meter, { fetch, maxRetries: 0 }), requests, meter };
 }
 
 const INPUT: GradingInput = {

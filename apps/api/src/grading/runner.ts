@@ -1,12 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { answer, question, quiz, quizQuestion } from "../db/schema.ts";
-import { classifyFailure } from "../generation/failure.ts";
+import { classifyFailure } from "@lemmanade/claude";
 import type { QuizUnavailable } from "../quiz/detail.ts";
-import type { UsageMeter } from "../usage/meter.ts";
+import type { UsageMeter } from "@lemmanade/domain/account";
 import { recordUsage } from "../usage/record.ts";
-import type { Grader } from "./grader.ts";
-import type { GradingInput } from "./prompts.ts";
+import type { AnswerGrader, GradingInput } from "@lemmanade/domain/quiz";
 
 export type GradingRefusal = QuizUnavailable | "answer_required" | "already_graded" | "grading_in_progress";
 
@@ -68,7 +67,7 @@ export async function startGrading(
  * text that was graded: if the user changed the answer meanwhile, it is dropped (the new
  * text is not graded, and its status was already cleared by the save).
  */
-export async function runGrading(db: Db, grader: Grader, meter: UsageMeter, job: GradingJob): Promise<void> {
+export async function runGrading(db: Db, grader: AnswerGrader, meter: UsageMeter, job: GradingJob): Promise<void> {
   const { userId, quizId, position, input } = job;
   const sameText = and(
     eq(answer.quizId, quizId),
@@ -78,7 +77,7 @@ export async function runGrading(db: Db, grader: Grader, meter: UsageMeter, job:
   );
 
   let failure: unknown;
-  let result: Awaited<ReturnType<Grader["grade"]>> | undefined;
+  let result: Awaited<ReturnType<AnswerGrader["grade"]>> | undefined;
   try {
     result = await grader.grade(input);
   } catch (e) {

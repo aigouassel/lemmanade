@@ -1,15 +1,13 @@
+import { anthropicKeyVerifier, claudeAnswerGrader, claudeQuestionWriter } from "@lemmanade/claude";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { neonAuthVerifier } from "./auth.ts";
 import { createKeyring } from "./byok/keyring.ts";
-import { anthropicKeyVerifier } from "./byok/verify-anthropic-key.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
-import { claudeSteps } from "./generation/claude.ts";
 import { markInterruptedGenerations } from "./generation/runner.ts";
-import { claudeGrader } from "./grading/grader.ts";
 import { markInterruptedGradings } from "./grading/runner.ts";
 import { withWebApp } from "./web/serve-web.ts";
 
@@ -25,8 +23,8 @@ const app = createApp({
   ping: () => sqlClient`select 1`,
   keyring: createKeyring(env.BYOK_MASTER_KEYS),
   verifyAnthropicKey: anthropicKeyVerifier(),
-  createSteps: (apiKey, meter) => claudeSteps(apiKey, meter),
-  createGrader: (apiKey, meter) => claudeGrader(apiKey, meter),
+  createWriter: (apiKey, meter) => claudeQuestionWriter(apiKey, meter),
+  createGrader: (apiKey, meter) => claudeAnswerGrader(apiKey, meter),
   // runGeneration and runGrading store their own failures; this only catches a failure to store one.
   runInBackground: (task) => {
     task().catch((e: unknown) => console.error("[background] task failed:", e));

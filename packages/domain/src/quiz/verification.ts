@@ -1,4 +1,4 @@
-import { GenerationError, type GeneratedQuestion, type GenerationSteps, type Rejection, type Slot } from "./steps.ts";
+import { GenerationError, type GeneratedQuestion, type QuestionWriter, type Rejection, type Slot } from "./generation.ts";
 
 /** Drafts per slot: the first one plus two regenerations after a failed check. */
 export const MAX_ATTEMPTS = 3;
@@ -9,6 +9,12 @@ export const MAX_ATTEMPTS = 3;
  * completed questions: they are worth keeping in the bank, the user has paid for them.
  */
 export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unknown };
+
+/*
+ * The verification policy, a rule of the product: a question joins the bank only once an
+ * independent solver, who never saw its answer, agrees with it; at most MAX_ATTEMPTS drafts
+ * per slot, each rejection fed back to the writer.
+ */
 
 /**
  * Generates the questions of the given slots, in parallel (one slot each): write →
@@ -21,7 +27,7 @@ export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unkn
  * @param avoid per domain, statements already asked to this user
  */
 export async function generateQuestions(
-  steps: GenerationSteps,
+  writer: QuestionWriter,
   slots: readonly Slot[],
   avoid: ReadonlyMap<string, readonly string[]>,
 ): Promise<GenerationOutcome> {
@@ -30,7 +36,7 @@ export async function generateQuestions(
   let failure: { reason: unknown } | undefined;
   const results = await Promise.all(
     slots.map((slot) =>
-      generateQuestion(steps, slot, avoid.get(slot.domain) ?? [], signal).catch((e: unknown) => {
+      generateQuestion(writer, slot, avoid.get(slot.domain) ?? [], signal).catch((e: unknown) => {
         // The first failure is the one reported on the quiz.
         failure ??= { reason: e };
         return null;
@@ -42,18 +48,18 @@ export async function generateQuestions(
 }
 
 async function generateQuestion(
-  steps: GenerationSteps,
+  writer: QuestionWriter,
   slot: Slot,
   avoid: readonly string[],
   signal: AbortSignal,
 ): Promise<GeneratedQuestion> {
   const rejected: Rejection[] = [];
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const draft = await steps.write(slot, avoid, rejected, signal);
-    const check = await steps.check(slot, draft, signal);
+    const draft = await writer.write(slot, avoid, rejected, signal);
+    const check = await writer.check(slot, draft, signal);
     if (check.agrees) {
       // References are a bonus: a quiz without them is still a good quiz.
-      const references = await steps.findReferences(slot, draft, signal).catch((e: unknown) => {
+      const references = await writer.findReferences(slot, draft, signal).catch((e: unknown) => {
         if (signal.aborted) throw e;
         console.warn(`[generation] references skipped for ${slot.domain}:`, e);
         return [];

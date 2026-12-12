@@ -3,3 +3,7 @@
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
 export * from "./vocabulary.ts";
+export * from "./generation.ts";
+export * from "./verification.ts";
+export * from "./slots.ts";
+export * from "./grading.ts";

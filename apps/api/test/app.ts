@@ -2,15 +2,14 @@ import { randomBytes } from "node:crypto";
 import { createApp, type AppDeps } from "../src/app.ts";
 import { createKeyring } from "../src/byok/keyring.ts";
 import type { Db } from "../src/db/client.ts";
-import type { GenerationSteps } from "../src/generation/steps.ts";
-import type { Grader } from "../src/grading/grader.ts";
+import type { AnswerGrader, QuestionWriter } from "@lemmanade/domain/quiz";
 import type { createTestIssuer } from "./jwt.ts";
 
 /** A throwaway master key: tests never touch the real BYOK_MASTER_KEYS. */
 export const testKeyring = createKeyring(`1:${randomBytes(32).toString("base64")}`);
 
-/** Generation steps that succeed at once, without Claude. Override any step per test. */
-export function fakeSteps(overrides: Partial<GenerationSteps> = {}): GenerationSteps {
+/** A question writer that succeeds at once, without Claude. Override any step per test. */
+export function fakeWriter(overrides: Partial<QuestionWriter> = {}): QuestionWriter {
   return {
     write: async (slot) => ({ statement: `Statement (${slot.domain})`, solution: "Solution", explanation: "Explanation" }),
     check: async () => ({ agrees: true }),
@@ -22,7 +21,7 @@ export function fakeSteps(overrides: Partial<GenerationSteps> = {}): GenerationS
 }
 
 /** A grader that answers at once, without Claude. */
-export function fakeGrader(grade: Grader["grade"] = async () => ({ grade: "partial", verdict: "Verdict", feedback: "Feedback" })): Grader {
+export function fakeGrader(grade: AnswerGrader["grade"] = async () => ({ grade: "partial", verdict: "Verdict", feedback: "Feedback" })): AnswerGrader {
   return { grade };
 }
 
@@ -56,7 +55,7 @@ export function createTestApp(
     ping: async () => {},
     keyring: testKeyring,
     verifyAnthropicKey: async () => "valid",
-    createSteps: () => fakeSteps(),
+    createWriter: () => fakeWriter(),
     createGrader: () => fakeGrader(),
     runInBackground: (task) => void task(),
     ...overrides,

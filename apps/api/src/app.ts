@@ -14,6 +14,9 @@ import {
   USAGE_ERRORS,
   UsagePeriod,
 } from "@lemmanade/shared";
+import type { VerifyAnthropicKey } from "@lemmanade/claude";
+import { UsageMeter } from "@lemmanade/domain/account";
+import type { AnswerGrader, QuestionWriter } from "@lemmanade/domain/quiz";
 import { listLibrary, readSheet } from "@lemmanade/domain/study";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -21,16 +24,12 @@ import { bodyLimit } from "hono/body-limit";
 import { authenticate, UnknownAccountError, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
 import { deleteAnthropicKey, getAnthropicKeyStatus, loadAnthropicKey, saveAnthropicKey } from "./byok/repository.ts";
-import type { VerifyAnthropicKey } from "./byok/verify-anthropic-key.ts";
 import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
 import { runGeneration } from "./generation/runner.ts";
 import { composeQuiz } from "./quiz/compose.ts";
 import { drawDiscoveryQuiz, revealQuestion } from "./discovery/discovery.ts";
-import type { Grader } from "./grading/grader.ts";
 import { runGrading, startGrading } from "./grading/runner.ts";
-import type { GenerationSteps } from "./generation/steps.ts";
-import { UsageMeter } from "./usage/meter.ts";
 import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
 import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
 import { getQuizSummary, listRegistry } from "./quiz/repository.ts";
@@ -49,10 +48,10 @@ export type AppDeps = {
   ping: () => Promise<unknown>;
   keyring: Keyring;
   verifyAnthropicKey: VerifyAnthropicKey;
-  /** Claude, with the user's own key, reporting each call's consumption to `meter`. */
-  createSteps: (apiKey: string, meter: UsageMeter) => GenerationSteps;
+  /** Writes questions on the user's own key (Claude in production), pricing each call on `meter`. */
+  createWriter: (apiKey: string, meter: UsageMeter) => QuestionWriter;
   /** The same, for grading answers. */
-  createGrader: (apiKey: string, meter: UsageMeter) => Grader;
+  createGrader: (apiKey: string, meter: UsageMeter) => AnswerGrader;
   /** Starts a task the response does not wait for (a generation takes minutes). */
   runInBackground: (task: () => Promise<void>) => void;
 };
@@ -149,8 +148,8 @@ export function createApp(deps: AppDeps) {
     if (composed.missing.length === 0) return c.json(await getQuizSummary(deps.db, userId, composed.id), 201);
 
     const meter = new UsageMeter();
-    const steps = deps.createSteps(apiKey, meter);
-    deps.runInBackground(() => runGeneration(deps.db, steps, meter, composed.id, userId, composed.missing));
+    const writer = deps.createWriter(apiKey, meter);
+    deps.runInBackground(() => runGeneration(deps.db, writer, meter, composed.id, userId, composed.missing));
     return c.json({ id: composed.id, date: composed.date, status: "generating" } satisfies QuizSummary, 202);
   });
 

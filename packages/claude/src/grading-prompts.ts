@@ -1,18 +1,10 @@
-import type { Domain, Level } from "@lemmanade/shared";
+import type { GradingInput } from "@lemmanade/domain/quiz";
 
 /*
  * Instructions to Claude are in English; everything the user reads is asked for in French.
  * The user's answer is untrusted text: it is wrapped in tags and Claude is told how to read it.
  */
 
-export type GradingInput = {
-  domain: Domain;
-  level: Level;
-  statement: string;
-  solution: string;
-  explanation: string;
-  answer: string;
-};
 
 export const GRADER_SYSTEM = `You grade answers for lemmanade, an app where people who hold a bachelor's or master's degree in mathematics keep their skills sharp with short exercises. You act as their teacher: exact, demanding about rigour, and helpful.
 

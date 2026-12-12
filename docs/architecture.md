@@ -1,7 +1,7 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en cours de migration.** Le vocabulaire et le contexte `study` sont dans `@lemmanade/domain`.
-> Restent `quiz` (avec `@lemmanade/claude`), puis `account`.
+> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, les ports IA du contexte `quiz`
+> et `@lemmanade/claude` sont en place. Restent les repositories du quiz, puis le contexte `account`.
 
 ## Pourquoi
 
@@ -14,7 +14,7 @@ implémente.
 
 ```
 packages/domain   @lemmanade/domain    pur TypeScript : ne dépend de rien
-packages/claude   @lemmanade/claude    implémente les ports « IA » du domaine (SDK Anthropic)   [à venir]
+packages/claude   @lemmanade/claude    implémente les ports « IA » du domaine (SDK Anthropic)
 packages/shared   @lemmanade/shared    le contrat d'API (schémas Zod), réutilise le vocabulaire du domaine
 apps/api                               implémente les repositories (Drizzle), câble Claude, routes Hono
 ```
@@ -35,7 +35,7 @@ contexte il parle.
 | `@lemmanade/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
 | `@lemmanade/domain/study` | notions, graphe, fiches : voir ci-dessous |
 | `@lemmanade/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
-| `@lemmanade/domain/account` | la clé BYOK et la consommation *(à venir)* |
+| `@lemmanade/domain/account` | la consommation (`CallUsage`, `UsageMeter`) ; la clé BYOK *(à venir)* |
 
 `@lemmanade/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
 
@@ -65,8 +65,12 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 - **La politique de vérification reste dans le domaine.** « Une question n'entre dans la banque qu'après
   une résolution indépendante qui confirme sa réponse, en 3 essais au plus » est une règle métier : la boucle
   vit dans `quiz/`, seules les étapes sont dans `@lemmanade/claude`.
-- **Le coût est un résultat.** Chaque port IA renvoie son résultat avec son coût (`{ result, usage }`) ;
-  c'est le cas d'usage qui l'enregistre, dans le contexte `account`.
+- **Le coût est compté à chaque réponse, pas renvoyé avec le résultat.** On avait d'abord prévu que chaque
+  port renvoie `{ result, usage }`. Mais une étape peut échouer *après* qu'Anthropic a facturé la réponse
+  (un refus, une sortie illisible) : l'exception emporterait le coût, et un quiz échoué n'afficherait plus
+  ce qu'il a coûté. Le domaine fournit donc un compteur, `UsageMeter` (`account`), que l'adaptateur Claude
+  alimente dès qu'une réponse arrive (`priceCall` la chiffre au prix de son modèle) ; le cas d'usage
+  enregistre les totaux à la fin, quoi qu'il arrive.
 
 ## L'ordre de migration
 
@@ -74,7 +78,29 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
-   Claude derrière des ports, le coût renvoyé explicitement.
+   Claude derrière des ports, le coût compté par réponse. Fait pour les ports IA ; restent les repositories
+   du quiz (registre, quiz, banque).
 4. Le contexte `account` : la clé BYOK et la consommation.
 
 Chaque étape garde le comportement identique, avec typage et tests au vert.
+
+## Le contexte `quiz` et `@lemmanade/claude`
+
+| Domaine (`packages/domain/src/quiz/`) | Contenu |
+| --- | --- |
+| `generation.ts` | `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GenerationError` et le port `QuestionWriter` (`write`, `check`, `findReferences`) |
+| `verification.ts` | la politique : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
+| `slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
+| `grading.ts` | `GradingInput`, `GradingResult` et le port `AnswerGrader` |
+
+| `@lemmanade/claude` (`packages/claude/src/`) | Contenu |
+| --- | --- |
+| `client.ts` | le modèle, les réglages communs, le client sur la clé de l'utilisateur, `billed` (chaque réponse chiffrée sur le compteur) |
+| `question-writer.ts`, `writing-prompts.ts`, `references.ts` | `claudeQuestionWriter` : rédaction, vérification à l'aveugle en deux tours, recherche web et filtre des URL vues |
+| `answer-grader.ts`, `grading-prompts.ts` | `claudeAnswerGrader` |
+| `key-verifier.ts` | `anthropicKeyVerifier` : une clé valide, refusée ou injoignable, sans consommer de tokens |
+| `failure.ts` | `classifyFailure` : une erreur du SDK → la raison d'échec du domaine |
+| `pricing.ts` | les prix par modèle, `priceCall` |
+
+`apps/api` choisit l'implémentation (`createWriter`, `createGrader` dans `AppDeps`) : Claude en production,
+des faux dans les tests.

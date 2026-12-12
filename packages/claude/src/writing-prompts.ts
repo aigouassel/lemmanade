@@ -1,5 +1,5 @@
-import type { Domain, Level } from "@lemmanade/shared";
-import type { Draft, Rejection, Slot } from "./steps.ts";
+import type { Domain, Level } from "@lemmanade/domain/curriculum";
+import type { Draft, Rejection, Slot } from "@lemmanade/domain/quiz";
 
 /*
  * Prompts sent to Claude. Instructions are in English (codebase convention); everything the

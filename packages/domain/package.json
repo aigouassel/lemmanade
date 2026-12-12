@@ -6,7 +6,8 @@
   "exports": {
     "./curriculum": "./src/curriculum.ts",
     "./study": "./src/study/index.ts",
-    "./quiz": "./src/quiz/index.ts"
+    "./quiz": "./src/quiz/index.ts",
+    "./account": "./src/account/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

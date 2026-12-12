@@ -10,6 +10,7 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre, préférences d'affichage)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (voir docs/architecture.md)
+packages/claude  Tout ce qui parle à Claude (SDK Anthropic) : implémente les ports du domaine
 packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 packages/ui      Design system « Carnet » (tokens, composants, Storybook)
 ```
@@ -108,7 +109,7 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 - **Une génération à la fois par utilisateur** : garantie par un index unique partiel (`quiz_one_generating_per_user_idx`).
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
-- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`apps/api/src/usage/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol ; une question reprise de la banque ne coûte rien (« 0,00 $US » pour un quiz entièrement issu de la banque).
+- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`packages/claude/src/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol ; une question reprise de la banque ne coûte rien (« 0,00 $US » pour un quiz entièrement issu de la banque).
 
 ## Page d'un quiz
 
@@ -216,11 +217,12 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
-| `domain`   | règles métier pures (graphe de notions, lecture des fiches, avec un repository en mémoire) | aucun |
+| `domain`   | règles métier pures : graphe de notions, lecture des fiches (repository en mémoire), politique de vérification d'une question, choix des domaines, cumul de la consommation | aucun |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, régions sans chevauchement), niveaux de zoom, coupure des libellés | aucun |
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, disposition des domaines gardée, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel), validation des fiches (et des fiches écrites à la main) | aucun — clés générées en test, réponses d'Anthropic simulées |
+| `claude`   | les adaptateurs Claude : rédaction, vérification à l'aveugle, références (filtre des URL vues), correction, vérification des clés, tarification | aucun — réponses d'Anthropic simulées |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches et des questions écrites à la main, du graphe réel | aucun — clés générées en test |
 | `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.

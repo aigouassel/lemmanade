@@ -1,5 +1,5 @@
-import { DOMAINS, LEVELS, type Domain, type Level } from "@lemmanade/shared";
-import type { Slot } from "./steps.ts";
+import { DOMAINS, LEVELS, type Domain, type Level } from "../curriculum.ts";
+import type { Slot } from "./generation.ts";
 
 /**
  * Picks the domains of the questions to generate: the least recently seen ones (never seen

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { anthropicKeyVerifier } from "./verify-anthropic-key.ts";
+import { anthropicKeyVerifier } from "./key-verifier.ts";
 
 /*
  * The real verifier and the real SDK, with `fetch` replaced: we simulate Anthropic's answers,

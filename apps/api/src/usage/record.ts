@@ -1,6 +1,6 @@
 import type { Db } from "../db/client.ts";
 import { claudeUsage } from "../db/schema.ts";
-import type { UsageMeter } from "./meter.ts";
+import type { UsageMeter } from "@lemmanade/domain/account";
 
 /**
  * Stores what a Claude task cost (nothing if it made no call). Losing this row must not lose

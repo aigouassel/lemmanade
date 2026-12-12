@@ -1,13 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type {
-  BetaMessage,
-  BetaMessageParam,
-  BetaToolUnion,
-  MessageCreateParamsBase,
-} from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type { BetaMessageParam, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type { UsageMeter } from "@lemmanade/domain/account";
+import type { QuestionWriter } from "@lemmanade/domain/quiz";
 import { z } from "zod";
-import type { UsageMeter } from "../usage/meter.ts";
+import { assertNotRefused, billed as bill, COMMON, createClient, type ClientOptions } from "./client.ts";
 import {
   CHECKER_SYSTEM,
   comparePrompt,
@@ -17,23 +13,8 @@ import {
   solvePrompt,
   WRITER_SYSTEM,
   writerPrompt,
-} from "./prompts.ts";
+} from "./writing-prompts.ts";
 import { collectSeenUrls, keepSeenReferences } from "./references.ts";
-import { GenerationError, type GenerationSteps } from "./steps.ts";
-
-export const MODEL = "claude-opus-5-5";
-
-/*
- * Settings shared by every call. Thinking is always on with Opus 5.5 (adaptive): `effort`
- * sets its depth. The server-side fallback re-runs a request on another model if Opus
- * declines it for safety reasons, instead of failing the quiz.
- */
-export const COMMON = {
-  model: MODEL,
-  max_tokens: 16_000,
-  betas: ["server-side-fallback-2026-07-01"],
-  fallbacks: "default",
-} satisfies Partial<MessageCreateParamsBase>;
 
 const DraftOutput = z.object({ statement: z.string(), solution: z.string(), explanation: z.string() });
 const CheckOutput = z.object({ verdict: z.enum(["agree", "disagree"]), issue: z.string() });
@@ -77,28 +58,13 @@ const REFERENCE_TOOLS: BetaToolUnion[] = [
 /** Turns of the references loop: searches can pause (`pause_turn`) and need resuming. */
 const MAX_REFERENCE_TURNS = 6;
 
-/** Claude declined (safety): the quiz fails with a clear reason rather than a parse error. */
-export function assertNotRefused(message: BetaMessage): void {
-  if (message.stop_reason === "refusal") throw new GenerationError("refused");
-}
-
 /**
- * The three generation steps, backed by Claude with the user's own key.
- * `fetch` (and `maxRetries`) are injectable so tests can play Anthropic's answers offline.
+ * The domain's QuestionWriter, backed by Claude with the user's own key: write a draft, check
+ * it blind, find references. Each response is priced on `meter`.
  */
-export function claudeSteps(
-  apiKey: string,
-  meter: UsageMeter,
-  options: { fetch?: typeof fetch; maxRetries?: number } = {},
-): GenerationSteps {
-  // `apiKey` given explicitly: the SDK then ignores ANTHROPIC_* environment credentials.
-  const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 10 * 60_000, ...options });
-
-  /** Every response is billed, refusals included: record it before looking at it. */
-  function billed<M extends BetaMessage>(message: M): M {
-    meter.record(message);
-    return message;
-  }
+export function claudeQuestionWriter(apiKey: string, meter: UsageMeter, options: ClientOptions = {}): QuestionWriter {
+  const client = createClient(apiKey, options);
+  const billed = <M extends Parameters<typeof bill>[1]>(message: M): M => bill(meter, message);
 
   return {
     async write(slot, avoid, rejected, signal) {

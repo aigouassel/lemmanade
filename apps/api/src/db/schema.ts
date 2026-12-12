@@ -229,7 +229,7 @@ export const anthropicKey = pgTable(
 /*
  * Consumption of Claude calls made with a user's key: one row per task (a generation, later a
  * grading), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
- * the day (src/usage/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
+ * the day (packages/claude/src/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
  * then set to NULL, and the spending stays on record.
  */
 export const claudeUsage = pgTable(

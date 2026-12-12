@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { generateQuestions, MAX_ATTEMPTS } from "./pipeline.ts";
-import { GenerationError, type Draft, type GenerationSteps, type Slot } from "./steps.ts";
+import { generateQuestions, MAX_ATTEMPTS } from "./verification.ts";
+import { GenerationError, type Draft, type QuestionWriter, type Slot } from "./generation.ts";
 
 const SLOTS: Slot[] = [
   { domain: "series", level: "L1-L2" },
@@ -11,7 +11,7 @@ const SLOTS: Slot[] = [
 const draft = (statement: string): Draft => ({ statement, solution: "S", explanation: "E" });
 
 /** Steps that always succeed; override any of them per test. */
-function fakeSteps(overrides: Partial<GenerationSteps> = {}): GenerationSteps {
+function fakeSteps(overrides: Partial<QuestionWriter> = {}): QuestionWriter {
   return {
     write: vi.fn(async (slot: Slot) => draft(`About ${slot.domain}`)),
     check: vi.fn(async () => ({ agrees: true as const })),

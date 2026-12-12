@@ -8,9 +8,9 @@ import type { AppDeps } from "../app.ts";
 import { saveAnthropicKey } from "../byok/repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
-import { GenerationError } from "../generation/steps.ts";
-import { UsageMeter } from "../usage/meter.ts";
-import type { Grader } from "./grader.ts";
+import { priceCall } from "@lemmanade/claude";
+import { UsageMeter } from "@lemmanade/domain/account";
+import { GenerationError, type AnswerGrader } from "@lemmanade/domain/quiz";
 import { markInterruptedGradings } from "./runner.ts";
 
 /*
@@ -56,9 +56,9 @@ const stored = async (tx: Db, quizId: string, position = 1) =>
 
 /** A grader that bills one call, then answers (or fails) as told. */
 const billedGrader =
-  (grade: Grader["grade"] = async () => GRADED) =>
+  (grade: AnswerGrader["grade"] = async () => GRADED) =>
   (_key: string, meter: UsageMeter) => {
-    meter.record({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } });
+    meter.record(priceCall({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } }));
     return fakeGrader(grade);
   };
 

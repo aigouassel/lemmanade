@@ -1,19 +1,17 @@
-import type { Domain, Level } from "@lemmanade/shared";
+import { classifyFailure } from "@lemmanade/claude";
+import type { Domain, Level } from "@lemmanade/domain/curriculum";
+import { generateQuestions, pickSlots, type GeneratedQuestion, type QuestionWriter } from "@lemmanade/domain/quiz";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quiz, quizQuestion } from "../db/schema.ts";
 import { addToBank, markSeen, placeInQuiz, positionOf } from "../quiz/bank.ts";
-import type { UsageMeter } from "../usage/meter.ts";
+import type { UsageMeter } from "@lemmanade/domain/account";
 import { recordUsage } from "../usage/record.ts";
-import { pickSlots } from "./domains.ts";
-import { classifyFailure } from "./failure.ts";
-import { generateQuestions } from "./pipeline.ts";
-import type { GeneratedQuestion, GenerationSteps } from "./steps.ts";
 
 /*
  * The storage side of a generation: run the pipeline in the background for the levels a
  * composed quiz misses, store its questions or its failure. Claude is reached only through
- * `GenerationSteps`.
+ * the domain's `QuestionWriter`, under its verification policy.
  */
 
 /** Statements shown to the writer per domain, so it doesn't ask the same question twice. */
@@ -32,7 +30,7 @@ const AVOID_PER_DOMAIN = 20;
  */
 export async function runGeneration(
   db: Db,
-  steps: GenerationSteps,
+  writer: QuestionWriter,
   meter: UsageMeter,
   quizId: string,
   userId: string,
@@ -53,7 +51,7 @@ export async function runGeneration(
       userId,
       slots.map((s) => s.domain),
     );
-    const outcome = await generateQuestions(steps, slots, avoid);
+    const outcome = await generateQuestions(writer, slots, avoid);
     generated = outcome.generated;
     if ("failure" in outcome) failure = { reason: outcome.failure };
   } catch (e) {
