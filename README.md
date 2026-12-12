@@ -237,3 +237,4 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction
+- [ ] Fiches et notions : fiches de cours et de méthode reliées par un graphe de notions, en banque ou privées ([conception](docs/study-sheets.md), [idées](docs/ideas.md))

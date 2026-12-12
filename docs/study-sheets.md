@@ -1,0 +1,125 @@
+# Fiches et notions (conception)
+
+> **Statut : en conception.** Rien de ce document n'est encore implémenté. Il consigne les décisions
+> prises et les questions encore ouvertes, et servira de base à l'implémentation.
+
+## Pourquoi
+
+Aujourd'hui, lemmanade **évalue** : trois questions, une réponse, une correction. L'objectif est qu'elle
+aide aussi à **étudier**, c'est-à-dire à comprendre une erreur, revoir le cours et savoir quoi retravailler.
+
+Premier jalon : deux pistes, retenues parmi cinq (les autres sont dans [Idées](ideas.md)).
+
+1. **Diagnostic, puis remédiation** : après une erreur, comprendre pourquoi et retravailler le point.
+2. **Fiches** : des fiches de cours et de méthode, reliées aux questions.
+
+**Pour qui.** Pas de personas formels pour l'instant. La première utilisatrice est une personne qui
+**reprend les maths** après ses études. On construit pour cet usage, et on verra ensuite ce qui doit
+s'adapter au niveau.
+
+## Contraintes
+
+- **BYOK conservé** : chaque appel à Claude est payé sur la clé de l'utilisateur.
+- **Aucune expérience existante n'est bouleversée** : quiz, banque de questions, correction, découverte.
+  Les entités existantes (`question`, `quiz`, `answer`…) ne changent pas. Le nouveau modèle **s'ajoute** à côté.
+
+## Décisions
+
+### La notion est l'unité d'étude
+
+Le domaine (`linear-algebra`, 15 au total) est trop large pour une fiche : c'est un cours entier. Une
+question seule est trop étroite. L'échelle retenue est la **notion** : « diagonalisation », « théorème
+des valeurs intermédiaires »…
+
+Les notions forment un **vocabulaire partagé**, comme les domaines : un utilisateur n'en crée pas.
+
+### Le graphe relie des notions, pas des fiches
+
+« La diagonalisation mène à la trigonalisation » est une relation entre **notions**. Relier des fiches
+multiplierait les liens (un par paire de types de fiche) et obligerait à refaire les liens de chaque
+nouvelle fiche. Avec un lien entre notions, toutes les fiches de la notion en profitent.
+
+Deux types de liens :
+
+| Type           | Sens                                  | Remarque                                                                |
+| -------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `prerequisite` | orienté : A est un prérequis de B     | « B mène à… » est le sens inverse, il n'est pas stocké une seconde fois |
+| `related`      | latéral : « à explorer »              | pas de dépendance entre les deux notions                                |
+
+Les liens `prerequisite` forment un **graphe orienté sans cycle**. La base refuse un lien d'une notion
+vers elle-même (`check`). Un cycle plus long est refusé par l'application.
+
+Un lien vers une notion **sans fiche** est normal. C'est même une invitation : « pas encore de fiche,
+en générer une ? ».
+
+### Deux types de fiches rédigées, et une page notion calculée
+
+| Type     | Contenu                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| `course` | définitions, énoncés des théorèmes, idées des preuves                                           |
+| `method` | comment traiter un type d'exercice : étapes, pièges classiques, contre-exemple                  |
+
+La **page notion** joue le rôle de « carte ». Elle n'est pas une fiche stockée, parce que l'essentiel de
+son contenu se **calcule** :
+
+- prérequis, « mène à », « à explorer » : depuis le graphe ;
+- questions de la banque sur la notion, et celles réussies par l'utilisateur : depuis ses réponses ;
+- liens vers les fiches de la notion.
+
+Seule une petite partie demande d'être rédigée : « erreurs fréquentes » et « ce qu'on te demandera ».
+Où la stocker reste une question ouverte. Avantages : moins de contenu à générer et à payer, et une page
+toujours à jour.
+
+Exemple de référence pour les trois formats : la diagonalisation (L2), avec la matrice
+$\begin{pmatrix}1&1\\0&1\end{pmatrix}$ comme piège classique.
+
+### Fiches en banque et fiches privées
+
+- **En banque** : même modèle que la [banque de questions](question-bank.md). Une fiche générée et
+  vérifiée une fois (et payée sur la clé de quelqu'un) sert à tout le monde. Elle n'a pas d'auteur.
+- **Privée** : faite à la demande d'un utilisateur, sur mesure, **visible par lui seul**.
+  L'API vérifie ce droit de lecture : une fiche privée n'est jamais renvoyée à quelqu'un d'autre,
+  même si on devine son identifiant.
+
+Rendre une fiche privée publique est **reporté** (voir [Idées](ideas.md)). Pour l'instant, une fiche est
+soit en banque, soit privée.
+
+### Une fiche a une seule notion, pour commencer
+
+Une fiche, en banque comme privée, est rattachée à **au moins une notion** : c'est ce qui la rend
+trouvable depuis une page notion. On commence par **exactement une** (colonne `sheet.notion_id`).
+
+Une demande qui chevauche deux notions (« compare diagonalisation et trigonalisation ») s'attache à
+l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer à une table de liaison
+`sheet_notion` est une migration simple, qui ne fait qu'ajouter.
+
+## Modèle de données envisagé
+
+Esquisse, pas encore de code :
+
+```
+notion           id, slug, domain, level, title        vocabulaire partagé
+notion_link      from_notion_id → to_notion_id, kind   le graphe (prerequisite | related)
+question_notion  question_id ↔ notion_id               une question touche plusieurs notions
+sheet            id, notion_id, kind, owner_id?, content, …   owner_id vide = fiche en banque
+```
+
+- `owner_id` vide : fiche en banque. Renseigné : fiche privée de cet utilisateur.
+- Règle d'accès : « la fiche est en banque, ou elle m'appartient ».
+- Aucune table existante n'est modifiée.
+
+## Questions ouvertes
+
+1. **Que demande-t-on pour une fiche sur mesure ?** Une notion précise, un angle (« la compacité avec des
+   exemples en dimension finie »), ou une fiche construite à partir de ses erreurs ? Les trois mènent à
+   des interfaces différentes.
+2. **Quelle remédiation construire en premier ?** Après une erreur, qu'est-ce qui manque le plus :
+   comprendre l'erreur, voir la méthode, revoir le cours, ou s'entraîner sur une question proche ?
+   Ce qui existe déjà : `verdict` et `feedback` de la correction, `explanation` et références de la
+   question, possibilité de modifier sa réponse (la correction est alors effacée).
+3. **Où vivent « erreurs fréquentes » et « ce qu'on te demandera »** de la page notion : dans `notion`,
+   ou dans une petite fiche dédiée ?
+4. **Comment naissent les notions et le graphe ?** Générés par Claude puis vérifiés, écrits à la main,
+   ou un mélange ? Et comment rattacher les questions existantes de la banque à leurs notions ?
+5. **Comment vérifier une fiche** avant de la mettre en banque, sur le modèle de la vérification à
+   l'aveugle des questions ? Une fiche privée est-elle vérifiée aussi ?
