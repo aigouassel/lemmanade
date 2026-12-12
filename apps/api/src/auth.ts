@@ -1,3 +1,4 @@
+import { UnknownAccountError } from "@lemmanade/domain/account";
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 
@@ -37,7 +38,7 @@ export function neonAuthVerifier(neonAuthUrl: string, jwks?: JWTVerifyGetKey): V
 }
 
 /** The token is valid but the Neon Auth account no longer exists (deleted in the meantime). */
-export class UnknownAccountError extends Error {}
+export { UnknownAccountError };
 
 /**
  * Makes sure the app-side profile of a user exists. Injectable for tests.

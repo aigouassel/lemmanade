@@ -2,6 +2,20 @@ import type { UsageReport } from "./report.ts";
 import type { UsageTotals } from "./usage.ts";
 import type { UsagePeriod } from "./vocabulary.ts";
 
+/** The users' profiles: one per Neon Auth account, created on its first authenticated request. */
+export interface ProfileRepository {
+  /** Creates the profile if missing (idempotent). Throws UnknownAccountError if the account doesn't exist. */
+  ensure(userId: string): Promise<void>;
+}
+
+/** The authenticated account no longer exists (deleted between issuing its token and now). */
+export class UnknownAccountError extends Error {
+  constructor() {
+    super("Unknown account");
+    this.name = "UnknownAccountError";
+  }
+}
+
 /** The task a consumption belongs to: a quiz's generation, or the grading of one of its answers. */
 export type UsageTask = { userId: string; quizId: string; purpose: "generation" | "grading" };
 

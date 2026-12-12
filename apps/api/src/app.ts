@@ -29,14 +29,13 @@ import {
   type QuizUnavailable,
 } from "@lemmanade/domain/quiz";
 import { listLibrary, readSheet } from "@lemmanade/domain/study";
-import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { authenticate, UnknownAccountError, type AuthEnv, type VerifyToken } from "./auth.ts";
+import { authenticate, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
-import { quiz, userProfile } from "./db/schema.ts";
 import { drizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
+import { drizzleProfileRepository } from "./infrastructure/account/profile-repository.ts";
 import { drizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
 import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
 import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
@@ -44,12 +43,6 @@ import { drizzleGradingRepository } from "./infrastructure/quiz/grading-reposito
 import { drizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
 import { drizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
 import { drizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
-
-/** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
-function isForeignKeyViolation(e: unknown): boolean {
-  const cause = e instanceof Error && "cause" in e ? e.cause : e;
-  return typeof cause === "object" && cause !== null && "code" in cause && cause.code === "23503";
-}
 
 export type AppDeps = {
   db: Db;
@@ -82,6 +75,7 @@ export function createApp(deps: AppDeps) {
   // The account context's.
   const usage = drizzleUsageRepository(deps.db);
   const keys = drizzleAnthropicKeyRepository(deps.db, deps.keyring);
+  const profiles = drizzleProfileRepository(deps.db);
 
   app.get("/health", async (c) => {
     await deps.ping();
@@ -138,15 +132,7 @@ export function createApp(deps: AppDeps) {
     return c.json(detail);
   });
 
-  const authenticated = authenticate(deps.verifyToken, async (id) => {
-    try {
-      // Idempotent: a no-op when the profile already exists (one round trip, no lock).
-      await deps.db.insert(userProfile).values({ id }).onConflictDoNothing();
-    } catch (e) {
-      if (isForeignKeyViolation(e)) throw new UnknownAccountError();
-      throw e;
-    }
-  });
+  const authenticated = authenticate(deps.verifyToken, (id) => profiles.ensure(id));
 
   app.get("/quizzes", authenticated, async (c) => c.json(await quizzes.listRegistry(c.get("identity").userId)));
 
@@ -241,15 +227,9 @@ export function createApp(deps: AppDeps) {
     const id = QuizId.safeParse(c.req.param("id"));
     if (!id.success) return c.json({ error: QUIZ_ERRORS.notFound }, 404);
 
-    const mine = and(eq(quiz.id, id.data), eq(quiz.userId, userId));
-    const deleted = await deps.db
-      .delete(quiz)
-      .where(and(mine, eq(quiz.status, "failed")))
-      .returning({ id: quiz.id });
-    if (deleted.length > 0) return c.body(null, 204);
-
-    const [exists] = await deps.db.select({ id: quiz.id }).from(quiz).where(mine);
-    return exists ? c.json({ error: QUIZ_ERRORS.notRemovable }, 409) : c.json({ error: QUIZ_ERRORS.notFound }, 404);
+    const removed = await quizzes.removeFailed(userId, id.data);
+    if (removed === "removed") return c.body(null, 204);
+    return removed === "not_removable" ? c.json({ error: QUIZ_ERRORS.notRemovable }, 409) : c.json({ error: QUIZ_ERRORS.notFound }, 404);
   });
 
   // BYOK: the key is never sent back, only its status and a masked hint.

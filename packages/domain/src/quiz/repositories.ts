@@ -29,4 +29,6 @@ export interface QuizRepository {
    * correction running or failed on the old text; the same text again keeps all of it.
    */
   saveAnswer(userId: string, quizId: string, position: number, content: string): Promise<QuizUnavailable | "saved">;
+  /** Removes a failed quiz of the user. A quiz with questions keeps its history: "not_removable". */
+  removeFailed(userId: string, quizId: string): Promise<"removed" | "not_removable" | "not_found">;
 }

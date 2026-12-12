@@ -94,7 +94,7 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `key.ts` | `KeyStatus` (jamais la clé, seulement ses quatre derniers caractères), le port `KeyVerifier`, le port `AnthropicKeyRepository` et le cas d'usage `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
 | `usage.ts` | `CallUsage`, `UsageTotals`, le compteur `UsageMeter` |
 | `report.ts` | les types du rapport de consommation, `isValidTimeZone` |
-| `repositories.ts` | le port `UsageRepository` : `record` (ne lève jamais d'erreur), `report` |
+| `repositories.ts` | le port `UsageRepository` : `record` (ne lève jamais d'erreur), `report` ; le port `ProfileRepository` (`ensure`, à la première requête authentifiée) et `UnknownAccountError` |
 | `vocabulary.ts` | `USAGE_PERIODS`, `USAGE_BUCKET_COUNTS`, réexportés par `shared` |
 
 Le chiffrement reste un choix d'infrastructure : `drizzleAnthropicKeyRepository(db, keyring)` scelle et
@@ -112,7 +112,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `grading.ts` | `GradingInput`, `GradingResult` et le port `AnswerGrader` |
 | `composition.ts` | `positionOf`, `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `todayInParis`, le cas d'usage `composeQuiz` |
 | `quiz.ts` | les projections `RegistryEntry` et `QuizPage`, `badgeOf`, `revealsSolution` (« pas de solution avant une réponse ») |
-| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer` |
+| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer`, `removeFailed` |
 | `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `discovery.ts` | le port `BankRepository` (lecture seule) et le tirage `drawDiscoveryQuiz` des visiteurs |
 | `grading.ts` (suite) | le port `GradingRepository` (`start` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |

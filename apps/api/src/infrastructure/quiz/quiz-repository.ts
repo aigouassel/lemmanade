@@ -249,6 +249,17 @@ export function drizzleQuizRepository(db: Db): QuizRepository {
     };
     },
 
+    async removeFailed(userId, quizId) {
+      const mine = and(eq(quiz.id, quizId), eq(quiz.userId, userId));
+      const deleted = await db
+        .delete(quiz)
+        .where(and(mine, eq(quiz.status, "failed")))
+        .returning({ id: quiz.id });
+      if (deleted.length > 0) return "removed";
+      const [exists] = await db.select({ id: quiz.id }).from(quiz).where(mine);
+      return exists ? "not_removable" : "not_found";
+    },
+
     async saveAnswer(userId, quizId, position, content) {
     const [target] = await db
       .select({ status: quiz.status, position: quizQuestion.position })
