@@ -1,50 +1,92 @@
 # Publishes the design system's Storybook to GitHub Pages (https://aigouassel.github.io/lemmanade/)
-# when a push to main touches what the build depends on. The repository's Pages source must be
-# "GitHub Actions" (Settings → Pages): the site is uploaded as an artifact, no gh-pages branch.
+# once CI has passed on a push to main, if what the build depends on changed since the last
+# successful publication. The repository's Pages source must be "GitHub Actions" (Settings → Pages):
+# the site is uploaded as an artifact, no gh-pages branch.
+#
+# Why workflow_run rather than push: CI already runs on every push. Waiting for its result instead
+# of calling ci.yml again means the checks run once. workflow_run cannot filter on paths, hence the
+# `changes` job. It diffs against the commit the live site was built from, which the site itself
+# publishes in build-sha.txt: not just the previous commit (a push can hold several commits, and a
+# skipped or failed run must not lose a change), and not the Pages deployment record either (for a
+# workflow_run, that records whatever main points to when the run starts, not the commit built).
 name: Storybook
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - "packages/ui/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".nvmrc"
-      - ".github/workflows/storybook.yml"
-      - ".github/workflows/ci.yml"
-  # Manual run from the Actions tab, e.g. to republish without a commit.
+  # Manual run from the Actions tab: republishes main without any diff.
   workflow_dispatch:
 
-# Least privilege by default; the deploy job alone gets the Pages permissions.
+# Least privilege by default; each job asks only for what it needs.
 permissions:
   contents: read
 
-# One Pages deploy at a time; a newer push waits instead of cutting a deploy in progress.
+# One Pages deploy at a time; a newer run waits instead of cutting a deploy in progress.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  # The same checks as every push: a Storybook is never published from a broken main. See ci.yml.
-  check:
-    name: Checks
-    uses: ./.github/workflows/ci.yml
+  changes:
+    name: Did the design system change?
+    # A workflow_run fires on every CI completion, failures included: only a green push goes on.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.diff.outputs.publish }}
+      sha: ${{ steps.diff.outputs.sha }}
+    steps:
+      # Official GitHub actions, pinned to a commit SHA: a moved tag cannot change what runs here.
+      # Full history, so that any earlier published commit can be diffed against.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          # Commit the live site was built from. A CDN copy up to a few minutes old can only be an
+          # older commit: the diff is then wider and republishes, it never misses a change.
+          live=$(curl --fail --silent --show-error "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/build-sha.txt?t=$(date +%s)" || true)
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            reason="manual run"; publish=true
+          elif [ -z "$live" ] || ! git cat-file -e "$live^{commit}" 2>/dev/null; then
+            reason="live commit unknown"; publish=true
+          elif git diff --quiet "$live" "$sha" -- packages/ui package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc .github/workflows/storybook.yml; then
+            reason="nothing changed since ${live:0:7}"; publish=false
+          else
+            reason="changes since ${live:0:7}"; publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Publish: $publish ($reason)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build Storybook
-    needs: check
+    needs: changes
+    if: needs.changes.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
-      # Official GitHub actions, pinned to a commit SHA: a moved tag cannot change what runs here.
+      # The exact commit CI checked, not whatever main points to now.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build-storybook
+      # Read back by the `changes` job of the next run.
+      - run: git rev-parse HEAD > packages/ui/storybook-static/build-sha.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

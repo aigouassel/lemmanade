@@ -192,8 +192,9 @@ Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et 
 unitaires). Le déploiement réutilise ce même workflow : un tag ne part en prod que s’il le passe.
 
 **Storybook** : publié sur GitHub Pages (https://aigouassel.github.io/lemmanade/) par
-`.github/workflows/storybook.yml`, à chaque push sur `main` qui touche `packages/ui`, les
-dépendances ou les workflows concernés, et seulement si les vérifications de `ci.yml` passent.
+`.github/workflows/storybook.yml`. Il démarre quand la CI d’un push sur `main` est verte
+(`workflow_run`, les vérifications ne tournent qu’une fois) et ne republie que si `packages/ui`,
+les dépendances ou ce workflow ont changé depuis le commit en ligne (`build-sha.txt` du site).
 Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 
 ## Feuille de route
