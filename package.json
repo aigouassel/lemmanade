@@ -11,12 +11,14 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "check:css-vars": "node scripts/check-css-vars.ts",
+    "sample-titles": "node scripts/sample-titles.ts",
     "storybook": "pnpm --filter @lemmanade/ui storybook",
     "build-storybook": "pnpm --filter @lemmanade/ui build-storybook",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

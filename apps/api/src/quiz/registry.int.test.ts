@@ -54,6 +54,7 @@ describe("GET /api/quizzes", () => {
         {
           id: newer,
           date: "2026-12-05",
+          title: expect.any(String),
           status: "ready",
           domains: ["series", "groups", "topology"],
           badges: ["correct", "partial", "ungraded"],
@@ -63,6 +64,7 @@ describe("GET /api/quizzes", () => {
         {
           id: older,
           date: "2026-12-01",
+          title: expect.any(String),
           status: "ready",
           domains: ["series", "groups", "topology"],
           badges: ["empty", "empty", "empty"],
@@ -88,8 +90,8 @@ describe("GET /api/quizzes", () => {
       const res = await getRegistry(tx, testUserId);
 
       expect(await res.json()).toEqual([
-        { id: generating!.id, date: "2026-12-03", status: "generating" },
-        { id: failed!.id, date: "2026-12-02", status: "failed", failure: "unverified", usage: null },
+        { id: generating!.id, date: "2026-12-03", title: expect.any(String), status: "generating" },
+        { id: failed!.id, date: "2026-12-02", title: expect.any(String), status: "failed", failure: "unverified", usage: null },
       ]);
     });
   });

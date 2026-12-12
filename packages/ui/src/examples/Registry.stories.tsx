@@ -51,12 +51,12 @@ export const Ready = meta.story({
         </Button>
         <RegistryList label="Quiz">
           <RegistryItem>
-            <RegistryRow status="generating" date="ven. 11 déc." statusLabel="En préparation" />
+            <RegistryRow status="generating" title="Silent Orbit" statusLabel="En préparation" />
           </RegistryItem>
           <RegistryItem>
             <RegistryRow
               status="ready"
-              date="jeu. 10 déc."
+              title="Wry Reasoning"
               href="#quiz-10"
               score="0,5 / 3"
               cost="0,42 $US"
@@ -80,7 +80,7 @@ export const Ready = meta.story({
           <RegistryItem>
             <RegistryRow
               status="failed"
-              date="mar. 8 déc."
+              title="Rigid Director"
               statusLabel="Échec"
               reason={
                 <>
@@ -92,7 +92,7 @@ export const Ready = meta.story({
           <RegistryItem>
             <RegistryRow
               status="ready"
-              date="dim. 6 déc."
+              title="Odd Representation"
               href="#quiz-6"
               score="1,5 / 3"
               cost="0,51 $US"

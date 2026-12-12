@@ -102,7 +102,7 @@ export class DrizzleQuizRepository implements QuizRepository {
       .insert(quiz)
       .values({ userId, date, status: missing.length === 0 ? "ready" : "generating" })
       .onConflictDoNothing()
-      .returning({ id: quiz.id, date: quiz.date });
+      .returning({ id: quiz.id, date: quiz.date, title: quiz.title });
     // The partial unique index `quiz_one_generating_per_user_idx` stays the last safeguard.
     if (!created) return null;
 
@@ -250,6 +250,7 @@ export class DrizzleQuizRepository implements QuizRepository {
       .select({
         id: quiz.id,
         date: quiz.date,
+        title: quiz.title,
         status: quiz.status,
         failure: quiz.failure,
         domain: question.domain,
@@ -278,14 +279,15 @@ export class DrizzleQuizRepository implements QuizRepository {
 
     return [...byQuiz.values()].map((group): RegistryEntry => {
       const first = group[0]!;
-      const { id, date, status, failure } = first;
-      if (status === "generating") return { id, date, status };
+      const { id, date, title, status, failure } = first;
+      if (status === "generating") return { id, date, title, status };
       const quizUsage = toQuizUsage(first);
       // The check constraint `quiz_failure_check` guarantees a reason for a failed quiz.
-      if (status === "failed") return { id, date, status, failure: failure ?? "internal", usage: quizUsage };
+      if (status === "failed") return { id, date, title, status, failure: failure ?? "internal", usage: quizUsage };
       return {
         id,
         date,
+        title,
         status,
         usage: quizUsage,
         fromBank: group.filter((r) => r.fromBank === true).length,

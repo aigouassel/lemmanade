@@ -157,7 +157,7 @@ export function createApp(deps: AppDeps) {
     const writer = deps.createWriter(apiKey.reveal(), meter);
     const job = { quizId: composed.id, userId, missing: composed.missing };
     deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: classifyFailure }, job));
-    return c.json({ id: composed.id, date: composed.date, status: "generating" } satisfies QuizSummary, 202);
+    return c.json({ id: composed.id, date: composed.date, title: composed.title, status: "generating" } satisfies QuizSummary, 202);
   });
 
   const unavailable = { not_found: [QUIZ_ERRORS.notFound, 404], not_ready: [QUIZ_ERRORS.notReady, 409] } as const;

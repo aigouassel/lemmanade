@@ -7,8 +7,8 @@ import { Spinner } from "../Spinner/Spinner.tsx";
 import styles from "./RegistryRow.module.css";
 
 type Common = {
-  /** "ven. 11 déc." */
-  date: string;
+  /** The quiz's name on the row: "Silent Orbit". The day goes in the list's heading. */
+  title: string;
   className?: string;
 };
 
@@ -51,13 +51,13 @@ export type RegistryRowProps = Common &
  */
 export function RegistryRow(props: RegistryRowProps) {
   const Link = useLinkComponent();
-  const { date, className } = props;
+  const { title, className } = props;
 
   if (props.status === "ready") {
     return (
       <Link href={props.href} className={cx(styles.row, styles.link, className)}>
         <div className={styles.line}>
-          <span className={styles.date}>{date}</span>
+          <span className={styles.title}>{title}</span>
           <span className={styles.figures}>
             <span className={styles.score}>{props.score}</span>
             <span className={styles.cost} {...(props.costDetail ? { title: props.costDetail } : {})}>
@@ -77,7 +77,7 @@ export function RegistryRow(props: RegistryRowProps) {
     return (
       <div className={cx(styles.row, className)} aria-busy="true">
         <div className={styles.line}>
-          <span className={styles.date}>{date}</span>
+          <span className={styles.title}>{title}</span>
           <span className={styles.pending}>
             <Spinner size={14} />
             {props.statusLabel}
@@ -95,7 +95,7 @@ export function RegistryRow(props: RegistryRowProps) {
   return (
     <div className={cx(styles.row, styles.failedRow, className)}>
       <div className={styles.line}>
-        <span className={styles.date}>{date}</span>
+        <span className={styles.title}>{title}</span>
         <span className={styles.failed}>
           <TriangleAlert size={15} strokeWidth={2} aria-hidden="true" />
           {props.statusLabel}

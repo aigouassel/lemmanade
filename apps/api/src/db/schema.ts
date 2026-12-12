@@ -10,6 +10,7 @@ import {
   SHEET_KINDS,
   type SheetBody,
 } from "@lemmanade/shared";
+import { drawQuizTitle } from "../quiz/title.ts";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -69,6 +70,8 @@ export const quiz = pgTable(
       .notNull()
       .references(() => userProfile.id, { onDelete: "cascade" }),
     date: date("date", { mode: "string" }).notNull(),
+    // Drawn with faker on every insert (Drizzle calls $defaultFn): tells apart a day's quizzes.
+    title: text("title").notNull().$defaultFn(drawQuizTitle),
     // The default only backfills quizzes created before generation existed: the API always
     // inserts `generating` explicitly.
     status: quizStatusEnum("status").notNull().default("ready"),

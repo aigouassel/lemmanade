@@ -26,6 +26,7 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [ ] Lexique : sur une fiche, « Activer le lexique » permet de survoler un terme pour revoir sa définition ([#31](https://github.com/aigouassel/lemmanade/issues/31))
 - [x] Bibliothèque : une ligne par notion, cochée pour chaque type de fiche, sans filtre par type ([#33](https://github.com/aigouassel/lemmanade/issues/33))
 - [x] Accueil visiteur : pitch « étudier les maths » (explorer, étudier, s'entraîner) ; le registre devient « Les quiz » sur `/quiz` ([#38](https://github.com/aigouassel/lemmanade/issues/38))
+- [x] Page des quiz : regroupés par jour, chaque quiz avec un titre faker ([#39](https://github.com/aigouassel/lemmanade/issues/39))
 - [ ] Fiches en favori : un bouton sur la fiche, un filtre « Mes favoris » dans la bibliothèque ([#32](https://github.com/aigouassel/lemmanade/issues/32))
 
 ## Épopées à investiguer

@@ -54,7 +54,7 @@ export function todayInParis(now = new Date()): string {
 }
 
 /** A new quiz, and the levels Claude still has to generate (none: the quiz is ready). */
-export type Composition = { id: string; date: string; missing: Level[] };
+export type Composition = { id: string; date: string; title: string; missing: Level[] };
 
 /**
  * Creates a new quiz for the user from the bank, choosing its questions with chooseBankSlots.

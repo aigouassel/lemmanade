@@ -13,7 +13,7 @@ const meta = preview.meta({
 const ready = (
   <RegistryRow
     status="ready"
-    date="dim. 6 déc."
+    title="Silent Orbit"
     href="#quiz"
     score="1,5 / 3"
     cost="0,51 $US"
@@ -39,7 +39,7 @@ export const Ready = meta.story({ name: "Prête", render: () => ready });
 
 export const Generating = meta.story({
   name: "En préparation",
-  render: () => <RegistryRow status="generating" date="ven. 11 déc." statusLabel="En préparation" />,
+  render: () => <RegistryRow status="generating" title="Wry Reasoning" statusLabel="En préparation" />,
 });
 
 export const Failed = meta.story({
@@ -47,7 +47,7 @@ export const Failed = meta.story({
   render: () => (
     <RegistryRow
       status="failed"
-      date="mar. 8 déc."
+      title="Rigid Director"
       statusLabel="Échec"
       reason={
         <>
@@ -63,12 +63,12 @@ export const List = meta.story({
   render: () => (
     <RegistryList label="Quiz">
       <RegistryItem>
-        <RegistryRow status="generating" date="ven. 11 déc." statusLabel="En préparation" />
+        <RegistryRow status="generating" title="Odd Representation" statusLabel="En préparation" />
       </RegistryItem>
       <RegistryItem>
         <RegistryRow
           status="ready"
-          date="jeu. 10 déc."
+          title="Thrifty Brook"
           href="#quiz-10"
           score="0,5 / 3"
           cost="0,42 $US"

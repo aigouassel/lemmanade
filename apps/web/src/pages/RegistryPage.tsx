@@ -8,6 +8,7 @@ import {
   RegistryItem,
   RegistryList,
   RegistryRow,
+  SectionTitle,
   Spinner,
   Tag,
   TextButton,
@@ -17,14 +18,24 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
-import { BADGE_LABELS, DOMAIN_LABELS, errorMessage, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
+import {
+  BADGE_LABELS,
+  DOMAIN_LABELS,
+  errorMessage,
+  GENERATION_FAILURE_LABELS,
+} from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./RegistryPage.module.css";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
-const shortDate = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const shortDate = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
 const dateWithYear = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
   day: "numeric",
@@ -48,7 +59,12 @@ function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
 }
 
 export function RegistryPage() {
-  const { state, generating, startQuiz: requestQuiz, removeQuiz: deleteQuiz } = useRegistry();
+  const {
+    state,
+    generating,
+    startQuiz: requestQuiz,
+    removeQuiz: deleteQuiz,
+  } = useRegistry();
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const { state: keyState } = useAnthropicKey();
@@ -78,7 +94,13 @@ export function RegistryPage() {
 
   return (
     <Page>
-      <PageTitle meta={state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined}>Quiz</PageTitle>
+      <PageTitle
+        meta={
+          state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined
+        }
+      >
+        Quiz
+      </PageTitle>
 
       {missingKey && (
         <Banner
@@ -90,7 +112,8 @@ export function RegistryPage() {
             </Link>
           }
         >
-          Claude génère et corrige tes quiz avec ta propre clé. Elle est vérifiée et stockée chiffrée.
+          Claude génère et corrige tes quiz avec ta propre clé. Elle est
+          vérifiée et stockée chiffrée.
         </Banner>
       )}
 
@@ -118,7 +141,11 @@ export function RegistryPage() {
         </Banner>
       )}
       {state.kind === "ok" && (
-        <Registry quizzes={state.quizzes} missingKey={missingKey} onRemove={(id) => void removeQuiz(id)} />
+        <Registry
+          quizzes={state.quizzes}
+          missingKey={missingKey}
+          onRemove={(id) => void removeQuiz(id)}
+        />
       )}
     </Page>
   );
@@ -128,15 +155,22 @@ export function RegistryPage() {
 function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
   const ready = quizzes.filter((q) => q.status === "ready");
   if (ready.length === 0) return null;
-  const graded = ready.flatMap((q) => q.badges).filter((b) => b === "correct" || b === "partial" || b === "incorrect");
-  const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+  const graded = ready
+    .flatMap((q) => q.badges)
+    .filter((b) => b === "correct" || b === "partial" || b === "incorrect");
+  const plural = (n: number, one: string, many: string) =>
+    `${n} ${n > 1 ? many : one}`;
   return (
     <>
       {[
         plural(ready.length, "soir", "soirs"),
         plural(graded.length, "question corrigée", "questions corrigées"),
         plural(graded.filter((b) => b === "correct").length, "juste", "justes"),
-        plural(graded.filter((b) => b === "partial").length, "partielle", "partielles"),
+        plural(
+          graded.filter((b) => b === "partial").length,
+          "partielle",
+          "partielles",
+        ),
       ].join(" · ")}
     </>
   );
@@ -162,32 +196,62 @@ function Registry({
     );
   }
 
+  // The API sends the quizzes newest first: the days come out in order, and so do a day's quizzes.
+  const days = new Map<string, QuizSummary[]>();
+  for (const q of quizzes) days.set(q.date, [...(days.get(q.date) ?? []), q]);
   return (
-    <RegistryList label="Quiz">
-      {quizzes.map((q) => (
-        <RegistryItem key={q.id}>
-          <Row quiz={q} onRemove={onRemove} />
-        </RegistryItem>
-      ))}
-    </RegistryList>
+    <div className={styles.days}>
+      {[...days].map(([day, dayQuizzes]) => {
+        const label = formatDate(day);
+        return (
+          <section
+            key={day}
+            className={styles.day}
+            aria-labelledby={`day-${day}`}
+          >
+            <SectionTitle id={`day-${day}`}>{label}</SectionTitle>
+            <RegistryList label={`Quiz du ${label}`}>
+              {dayQuizzes.map((q) => (
+                <RegistryItem key={q.id}>
+                  <Row quiz={q} onRemove={onRemove} />
+                </RegistryItem>
+              ))}
+            </RegistryList>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
-function Row({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => void }) {
-  const date = formatDate(quiz.date);
+function Row({
+  quiz,
+  onRemove,
+}: {
+  quiz: QuizSummary;
+  onRemove: (id: string) => void;
+}) {
+  const title = quiz.title;
 
   switch (quiz.status) {
     case "generating":
-      return <RegistryRow status="generating" date={date} statusLabel="En préparation" />;
+      return (
+        <RegistryRow
+          status="generating"
+          title={title}
+          statusLabel="En préparation"
+        />
+      );
     case "failed":
       return (
         <RegistryRow
           status="failed"
-          date={date}
+          title={title}
           statusLabel="Échec"
           reason={
             <>
-              {GENERATION_FAILURE_LABELS[quiz.failure]} <FailureAction failure={quiz.failure} />
+              {GENERATION_FAILURE_LABELS[quiz.failure]}{" "}
+              <FailureAction failure={quiz.failure} />
             </>
           }
           actions={
@@ -202,7 +266,7 @@ function Row({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => 
       return (
         <RegistryRow
           status="ready"
-          date={date}
+          title={title}
           href={`/quiz/${quiz.id}`}
           score={formatScore(quiz)}
           cost={cost?.amount ?? ""}
@@ -213,7 +277,11 @@ function Row({ quiz, onRemove }: { quiz: QuizSummary; onRemove: (id: string) => 
             </Tag>
           ))}
           grades={quiz.badges.map((b, i) => (
-            <GradeMark key={i} grade={b} label={`Question ${i + 1} : ${BADGE_LABELS[b]}`} />
+            <GradeMark
+              key={i}
+              grade={b}
+              label={`Question ${i + 1} : ${BADGE_LABELS[b]}`}
+            />
           ))}
         />
       );

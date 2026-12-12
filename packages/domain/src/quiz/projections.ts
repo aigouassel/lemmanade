@@ -11,12 +11,13 @@ import type { Badge, GenerationFailure, Grade, GradingStatus } from "./vocabular
 /** What Claude calls cost the quiz's owner, all tasks together. Cached tokens count as input. */
 export type QuizUsage = { costUsd: number; inputTokens: number; outputTokens: number; webSearches: number };
 
-/** One line of the registry. */
+/** One line of the registry. Every quiz has a title, drawn at creation, to tell apart a day's quizzes. */
 export type RegistryEntry =
-  | { id: string; date: string; status: "generating" }
+  | { id: string; date: string; title: string; status: "generating" }
   | {
       id: string;
       date: string;
+      title: string;
       status: "ready";
       usage: QuizUsage | null;
       /** How many of its questions came from the bank (free) rather than generated for it. */
@@ -24,7 +25,7 @@ export type RegistryEntry =
       domains: Domain[];
       badges: Badge[];
     }
-  | { id: string; date: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
+  | { id: string; date: string; title: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
 
 /** A correction as the page shows it. */
 export type GradingView = { grade: Grade; verdict: string; feedback: string; gradedAt: string };

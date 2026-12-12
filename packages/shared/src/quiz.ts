@@ -96,6 +96,7 @@ export const QuizSummary = z.discriminatedUnion("status", [
   z.object({
     id: QuizId,
     date: z.iso.date(),
+    title: z.string(),
     status: z.literal("ready"),
     domains: z.array(Domain).length(3),
     badges: z.array(Badge).length(3),
@@ -103,10 +104,12 @@ export const QuizSummary = z.discriminatedUnion("status", [
     /** How many of its questions came from the bank (free) rather than generated for it. */
     fromBank: z.number().int().min(0).max(3),
   }),
-  z.object({ id: QuizId, date: z.iso.date(), status: z.literal("generating") }),
+  z.object({ id: QuizId, date: z.iso.date(),
+    title: z.string(), status: z.literal("generating") }),
   z.object({
     id: QuizId,
     date: z.iso.date(),
+    title: z.string(),
     status: z.literal("failed"),
     failure: GenerationFailure,
     usage: QuizUsage.nullable(),

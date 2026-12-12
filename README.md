@@ -87,7 +87,7 @@ echo "BYOK_MASTER_KEYS=1:$(openssl rand -base64 32)" >> apps/api/.env
 ## Accueil, quiz et barre de navigation
 
 - **`/`** : la page d'accueil pour un visiteur, qui présente l'app en trois temps (explorer la carte, étudier les fiches, s'entraîner avec les quiz) et mène à l'inscription, à la bibliothèque et au mode découverte ; pour un utilisateur connecté, un **accueil provisoire** (un état vide qui mène aux quiz), en attendant mieux.
-- **`/quiz`** (connecté seulement, page « Quiz ») : la liste des quiz et le bouton « Nouveau quiz ». L'ancienne adresse `/registre` y redirige.
+- **`/quiz`** (connecté seulement, page « Quiz ») : la liste des quiz, regroupés par jour sous un intertitre de date, et le bouton « Nouveau quiz ». Chaque quiz porte un titre tiré au hasard à sa création ([faker](https://fakerjs.dev/), un adjectif et un nom anglais : « Silent Orbit ») pour distinguer les quiz d'un même jour. L'ancienne adresse `/registre` y redirige.
 - **La barre** porte « Les quiz » (connecté), puis « La bibliothèque » (tout le monde, sur toutes les pages), et pour un visiteur sur les pages publiques « La carte » et « Le citron ». Hors de l'accueil, le lien de gauche ramène à l'accueil.
 
 ## Génération d'un quiz
@@ -236,6 +236,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm dev`                                    | web + api en parallèle, avec rechargement   |
 | `pnpm typecheck`                              | vérification des types de tous les packages |
 | `pnpm check:css-vars`                        | vérifie que chaque `var(--…)` du front et du DS est définie (`scripts/check-css-vars.ts`) |
+| `pnpm sample-titles` | affiche 20 titres faker adjectif + nom (sans la liste noire) et 20 titres de chansons, pour juger les listes de mots (`scripts/sample-titles.ts`) |
 | `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api start`          | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
@@ -249,6 +250,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm --filter @lemmanade/api db:seed-notions:main` | idem sur `main` |
 | `pnpm --filter @lemmanade/api db:seed-sheets` | synchronise les fiches écrites à la main de `src/db/sheets/` sur `dev` (validées, une par notion et par type, remplacées si elles changent) |
 | `pnpm --filter @lemmanade/api db:seed-sheets:main` | idem sur `main` |
+| `pnpm --filter @lemmanade/api db:backfill-quiz-titles` | titre faker pour les quiz qui n'en ont pas (entre les migrations 0011 et 0012) ; `:main` pour main |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 
 ## Déploiement
