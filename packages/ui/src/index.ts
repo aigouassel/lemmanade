@@ -19,6 +19,14 @@ export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } fr
 export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
+export {
+  GraphMap,
+  type GraphMapEdge,
+  type GraphMapGroup,
+  type GraphMapLabels,
+  type GraphMapNode,
+  type GraphMapProps,
+} from "./components/GraphMap/GraphMap.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";

@@ -131,6 +131,21 @@ Repliable (`expanded` et `onExpandedChange` fournis), la boîte a pour bouton **
 
 La boîte est une région nommée par son titre. Si plusieurs boîtes partagent le même titre (« Preuve »), `label` leur donne un nom distinct pour les lecteurs d'écran (« Preuve du volume »), qui nomme aussi son bouton : deux régions de même nom ne se distinguent pas (règle axe `landmark-unique`). Le `label` commence par le titre visible, pour que le nom prononcé contienne le texte affiché (WCAG 2.5.3).
 
+### Carte d'un graphe (`GraphMap`)
+
+`GraphMap` dessine un graphe groupé comme une carte : une région ronde par groupe (teinte du groupe, `tone`), ses nœuds dedans, les arêtes entre eux. Elle remplit son conteneur, qui lui donne sa hauteur.
+
+- **Disposition stable.** Calculée une fois par jeu de données avec d3-force, de façon déterministe : les mêmes nœuds, dans le même ordre, donnent toujours la même carte. Aucune région n'en chevauche une autre. Passer les données dans un ordre stable et les mémoriser (`useMemo`) : la disposition n'est recalculée que si elles changent.
+- **Zoom sémantique.** La carte s'ouvre sur les régions et leurs noms ; à partir d'un zoom de 0,8, chaque nœud montre son libellé (sur trois lignes au plus) et les arêtes apparaissent ; à partir de 2, un troisième niveau est réservé à ce que les nœuds contiendront. Textes et traits gardent la même taille à l'écran quel que soit le zoom.
+- **Navigation.** Glisser, molette ou pincement, les boutons de zoom en bas à droite ; au clavier, une fois la carte focalisée, flèches, + / − et 0 (vue d'ensemble). Les mouvements animés respectent la réduction des animations.
+- **Arêtes.** `directed` : trait plein et flèche (une dépendance) ; sinon pointillé. Le sens passe par la forme, jamais par la couleur seule.
+- **Filtre.** `dimmed` estompe des nœuds (opacité `--opacity-dimmed`) sans les déplacer : la géographie reste. Une région entièrement estompée s'estompe aussi.
+- **Accessibilité.** Un dessin ne se lit pas au lecteur d'écran : la carte se nomme (`aria-label`), annonce comment s'y déplacer, et doit être accompagnée d'une vue texte des mêmes données. Libellés internes en français, modifiables par `labels`.
+
+### Choix dans un menu
+
+`DropdownItem` prend `selected` quand les lignes d'un `Dropdown` sont des choix (un filtre) : la ligne choisie porte une coche et est annoncée enfoncée (`aria-pressed`). Une ligne d'action ordinaire n'a pas de `selected`.
+
 ## Principes
 
 - **Agnostique du métier.** Le DS ne dépend ni de `@lemmanade/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).

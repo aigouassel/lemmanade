@@ -65,3 +65,9 @@
   flex: none;
   color: var(--color-text-muted);
 }
+
+/* A selected choice: the check mark at the end of the row, in the text colour. */
+.item .check {
+  margin-left: auto;
+  color: var(--color-text);
+}

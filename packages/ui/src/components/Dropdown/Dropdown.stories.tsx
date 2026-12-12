@@ -62,3 +62,39 @@ export const AccountMenu = meta.story({
     );
   },
 });
+
+export const Choice = meta.story({
+  name: "Choix (filtre)",
+  render: function Render() {
+    const [value, setValue] = useState("all");
+    const options = [
+      { value: "all", label: "Tous les domaines" },
+      { value: "linear-algebra", label: "Algèbre linéaire" },
+      { value: "topology", label: "Topologie" },
+    ];
+    return (
+      <Dropdown
+        label="Domaine"
+        defaultOpen
+        trigger={(props) => (
+          <IconButton aria-label="Domaine" icon={<Settings size={20} strokeWidth={1.75} />} {...props} />
+        )}
+      >
+        {(close) =>
+          options.map((o) => (
+            <DropdownItem
+              key={o.value}
+              selected={value === o.value}
+              onClick={() => {
+                setValue(o.value);
+                close();
+              }}
+            >
+              {o.label}
+            </DropdownItem>
+          ))
+        }
+      </Dropdown>
+    );
+  },
+});

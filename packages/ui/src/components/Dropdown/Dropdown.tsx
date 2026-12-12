@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 import { useLinkComponent } from "../../provider/LinkProvider.tsx";
 import { cx } from "../../utils/cx.ts";
@@ -99,10 +100,21 @@ export function DropdownSeparator() {
 export type DropdownItemProps = {
   icon?: ReactNode;
   children: ReactNode;
-} & ({ href: string; onClick?: () => void } | { href?: undefined; onClick: () => void });
+} & (
+  | { href: string; onClick?: () => void; selected?: undefined }
+  | {
+      href?: undefined;
+      onClick: () => void;
+      /**
+       * A choice among the rows (a filter): the selected one shows a check mark and is
+       * announced as pressed. Leave it out on a plain action row.
+       */
+      selected?: boolean;
+    }
+);
 
 /** A row of the panel: a link with `href`, a button with only `onClick` ("Se déconnecter"). */
-export function DropdownItem({ icon, children, href, onClick }: DropdownItemProps) {
+export function DropdownItem({ icon, children, href, onClick, selected }: DropdownItemProps) {
   const Link = useLinkComponent();
   if (href !== undefined) {
     return (
@@ -113,9 +125,15 @@ export function DropdownItem({ icon, children, href, onClick }: DropdownItemProp
     );
   }
   return (
-    <button type="button" className={styles.item} onClick={onClick}>
+    <button
+      type="button"
+      className={styles.item}
+      onClick={onClick}
+      {...(selected !== undefined ? { "aria-pressed": selected } : {})}
+    >
       {icon}
       {children}
+      {selected && <Check size={18} strokeWidth={1.75} aria-hidden="true" className={styles.check} />}
     </button>
   );
 }

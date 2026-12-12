@@ -1,0 +1,183 @@
+import {
+  forceCollide,
+  forceLink,
+  forceManyBody,
+  forceSimulation,
+  forceX,
+  forceY,
+  type SimulationLinkDatum,
+  type SimulationNodeDatum,
+} from "d3-force";
+
+/*
+ * Lays a grouped graph out as a map: each group is a round region, its nodes inside.
+ * Deterministic: the same input (in the same order) always gives the same map, so a reader
+ * finds each region where they left it. d3-force draws its jitter from a seeded generator,
+ * and every initial position below is computed, never random.
+ *
+ * Units are "world" units: at zoom 1, one unit is one CSS pixel.
+ */
+
+/** Distance between two neighbouring nodes: at zoom 1, room for one wrapped label. */
+export const NODE_SPACING = 140;
+/** Empty margin between a group's outermost node and its border. */
+const GROUP_PADDING = 80;
+/** Minimum gap between two group regions. */
+const GROUP_GAP = 120;
+const TICKS = 300;
+/** Golden angle: successive points on a sunflower spiral never line up. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+export type LayoutInput = {
+  groups: ReadonlyArray<{ id: string }>;
+  nodes: ReadonlyArray<{ id: string; group: string }>;
+  edges: ReadonlyArray<{ from: string; to: string }>;
+};
+
+export type Point = { x: number; y: number };
+export type Region = Point & { r: number };
+export type Bounds = { x0: number; y0: number; x1: number; y1: number };
+
+export type MapLayout = {
+  nodes: Map<string, Point>;
+  groups: Map<string, Region>;
+  /** Everything drawn, groups included. */
+  bounds: Bounds;
+};
+
+type GroupDatum = SimulationNodeDatum & { id: string; r: number };
+type NodeDatum = SimulationNodeDatum & { id: string; group: string };
+
+/** Radius of a disc holding `count` nodes `NODE_SPACING` apart (packing density ≈ 0.8). */
+function estimatedRadius(count: number): number {
+  return (NODE_SPACING / 2) * Math.sqrt(Math.max(count, 1) / 0.8) + GROUP_PADDING;
+}
+
+/** The i-th point of a sunflower spiral around (0, 0), `step` apart on average. */
+function spiral(i: number, step: number): Point {
+  const radius = step * Math.sqrt(i + 0.5) * 0.5;
+  return { x: radius * Math.cos(i * GOLDEN_ANGLE), y: radius * Math.sin(i * GOLDEN_ANGLE) };
+}
+
+export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
+  const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
+  const count = new Map(groups.map((g) => [g.id, 0]));
+  for (const n of nodes) count.set(n.group, (count.get(n.group) ?? 0) + 1);
+
+  // 1. The regions: groups linked by many edges are placed side by side.
+  const weights = new Map<string, number>();
+  for (const e of edges) {
+    const a = groupOf.get(e.from);
+    const b = groupOf.get(e.to);
+    if (!a || !b || a === b) continue;
+    const key = a < b ? `${a}\n${b}` : `${b}\n${a}`;
+    weights.set(key, (weights.get(key) ?? 0) + 1);
+  }
+  const maxWeight = Math.max(1, ...weights.values());
+  const groupData: GroupDatum[] = groups.map((g, i) => {
+    const r = estimatedRadius(count.get(g.id) ?? 0);
+    return { id: g.id, r, ...spiral(i, 4 * estimatedRadius(20)) };
+  });
+  const groupLinks: (SimulationLinkDatum<GroupDatum> & { weight: number })[] = [...weights].map(([key, weight]) => {
+    const [source, target] = key.split("\n") as [string, string];
+    return { source, target, weight };
+  });
+  forceSimulation(groupData)
+    .force(
+      "link",
+      forceLink<GroupDatum, (typeof groupLinks)[number]>(groupLinks)
+        .id((d) => d.id)
+        .distance((l) => (l.source as GroupDatum).r + (l.target as GroupDatum).r + GROUP_GAP)
+        .strength((l) => 0.05 + (0.5 * l.weight) / maxWeight),
+    )
+    .force("charge", forceManyBody<GroupDatum>().strength(-300))
+    .force("collide", forceCollide<GroupDatum>((d) => d.r + GROUP_GAP / 2).iterations(3))
+    .force("x", forceX<GroupDatum>(0).strength(0.03))
+    .force("y", forceY<GroupDatum>(0).strength(0.03))
+    .stop()
+    .tick(TICKS);
+  const centre = new Map(groupData.map((g) => [g.id, { x: g.x ?? 0, y: g.y ?? 0 }]));
+
+  // 2. The nodes: pulled towards their region's centre, kept apart, linked ones close.
+  const rank = new Map<string, number>();
+  const nodeData: NodeDatum[] = nodes.map((n) => {
+    const i = rank.get(n.group) ?? 0;
+    rank.set(n.group, i + 1);
+    const c = centre.get(n.group) ?? { x: 0, y: 0 };
+    const offset = spiral(i, NODE_SPACING);
+    return { id: n.id, group: n.group, x: c.x + offset.x, y: c.y + offset.y };
+  });
+  const innerLinks: SimulationLinkDatum<NodeDatum>[] = edges
+    .filter((e) => groupOf.get(e.from) !== undefined && groupOf.get(e.from) === groupOf.get(e.to))
+    .map((e) => ({ source: e.from, target: e.to }));
+  forceSimulation(nodeData)
+    .force("link", forceLink<NodeDatum, SimulationLinkDatum<NodeDatum>>(innerLinks).id((d) => d.id).distance(NODE_SPACING).strength(0.15))
+    .force("collide", forceCollide<NodeDatum>(NODE_SPACING / 2).iterations(2))
+    .force("x", forceX<NodeDatum>((d) => centre.get(d.group)?.x ?? 0).strength(0.12))
+    .force("y", forceY<NodeDatum>((d) => centre.get(d.group)?.y ?? 0).strength(0.12))
+    .stop()
+    .tick(TICKS);
+
+  // 3. Each region around its nodes, then regions pushed apart until none overlap.
+  const regions = new Map<string, Region>();
+  for (const g of groups) {
+    const members = nodeData.filter((n) => n.group === g.id);
+    const c = centre.get(g.id)!;
+    if (members.length > 0) {
+      c.x = members.reduce((s, n) => s + n.x!, 0) / members.length;
+      c.y = members.reduce((s, n) => s + n.y!, 0) / members.length;
+    }
+    const reach = Math.max(0, ...members.map((n) => Math.hypot(n.x! - c.x, n.y! - c.y)));
+    regions.set(g.id, { x: c.x, y: c.y, r: reach + GROUP_PADDING });
+  }
+  const list = [...regions.values()];
+  const shift = new Map(groups.map((g) => [g.id, { x: 0, y: 0 }]));
+  const ids = [...regions.keys()];
+  for (let pass = 0; pass < 200; pass++) {
+    let moved = false;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i]!;
+        const b = list[j]!;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        const min = a.r + b.r + GROUP_GAP;
+        if (d >= min) continue;
+        if (d === 0) [dx, dy, d] = [1, 0, 1];
+        const push = (min - d) / 2;
+        const ux = (dx / d) * push;
+        const uy = (dy / d) * push;
+        a.x -= ux;
+        a.y -= uy;
+        b.x += ux;
+        b.y += uy;
+        const sa = shift.get(ids[i]!)!;
+        const sb = shift.get(ids[j]!)!;
+        sa.x -= ux;
+        sa.y -= uy;
+        sb.x += ux;
+        sb.y += uy;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
+  const placed = new Map<string, Point>();
+  for (const n of nodeData) {
+    const s = shift.get(n.group) ?? { x: 0, y: 0 };
+    placed.set(n.id, { x: n.x! + s.x, y: n.y! + s.y });
+  }
+
+  const bounds: Bounds = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const r of regions.values()) {
+    bounds.x0 = Math.min(bounds.x0, r.x - r.r);
+    bounds.y0 = Math.min(bounds.y0, r.y - r.r);
+    bounds.x1 = Math.max(bounds.x1, r.x + r.r);
+    bounds.y1 = Math.max(bounds.y1, r.y + r.r);
+  }
+  if (regions.size === 0) Object.assign(bounds, { x0: 0, y0: 0, x1: 0, y1: 0 });
+
+  return { nodes: placed, groups: regions, bounds };
+}

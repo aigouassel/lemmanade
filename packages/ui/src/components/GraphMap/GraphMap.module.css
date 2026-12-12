@@ -1,0 +1,167 @@
+/*
+ * The map fills its container: give the container a height.
+ * Sizes inside the scene are in world units, scaled by the zoom. Text and strokes keep the
+ * same size on screen: text divides by --zoom (set by the component), strokes do not scale.
+ */
+.root {
+  --zoom: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.svg:active {
+  cursor: grabbing;
+}
+
+.svg:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Tones: one per branch, as the domain tags. */
+.analysis {
+  --tone-fg: var(--dom-analysis-fg);
+  --tone-bg: var(--dom-analysis-bg);
+}
+
+.algebra {
+  --tone-fg: var(--dom-algebra-fg);
+  --tone-bg: var(--dom-algebra-bg);
+}
+
+.arithmetic {
+  --tone-fg: var(--dom-arithmetic-fg);
+  --tone-bg: var(--dom-arithmetic-bg);
+}
+
+.geometry {
+  --tone-fg: var(--dom-geometry-fg);
+  --tone-bg: var(--dom-geometry-bg);
+}
+
+.probability {
+  --tone-fg: var(--dom-probability-fg);
+  --tone-bg: var(--dom-probability-bg);
+}
+
+.neutral {
+  --tone-fg: var(--color-text-muted);
+  --tone-bg: var(--color-sunk);
+}
+
+.group,
+.node,
+.edge {
+  transition: opacity var(--duration) var(--ease);
+}
+
+.region {
+  fill: var(--tone-bg);
+  stroke: var(--tone-fg);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.groupLabel,
+.groupCaption {
+  fill: var(--tone-fg);
+  font-family: var(--font-serif);
+  font-weight: var(--weight-semibold);
+  text-anchor: middle;
+}
+
+.groupLabel {
+  font-size: calc(var(--text-card-title) / var(--zoom));
+  dominant-baseline: middle;
+}
+
+/* Close up, the name moves above the region, out of the way of the labels. */
+.groupCaption {
+  font-size: calc(var(--text-ui) / var(--zoom));
+  letter-spacing: var(--tracking-caps);
+}
+
+.groupCaption,
+.edges,
+.nodeLabel {
+  display: none;
+}
+
+.root:not([data-detail="groups"]) .groupLabel {
+  display: none;
+}
+
+.root:not([data-detail="groups"]) .groupCaption,
+.root:not([data-detail="groups"]) .edges,
+.root:not([data-detail="groups"]) .nodeLabel {
+  display: inline;
+}
+
+.dot {
+  fill: var(--tone-fg);
+}
+
+.nodeLabel {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: calc(var(--text-label) / var(--zoom));
+  text-anchor: middle;
+}
+
+/* Edges: meaning carried by the line, never by colour alone (solid + arrow, or dashed). */
+.edge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.undirected {
+  stroke-dasharray: 4 4;
+}
+
+.crossing {
+  stroke: var(--color-text-muted);
+}
+
+.arrow {
+  fill: var(--color-border-strong);
+}
+
+.dimmed {
+  opacity: var(--opacity-dimmed);
+}
+
+.controls {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}

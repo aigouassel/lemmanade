@@ -48,6 +48,7 @@
   --color-lemon-shade: #c8971a; /* the inner wall of the hole */
   --color-lemon-shine: #fff6cf; /* the highlight of the animated logo */
   --opacity-decor: 0.6; /* a decoration behind text (the hero's animated logo) */
+  --opacity-dimmed: 0.18; /* what a filter set aside, kept in place (the notion map) */
 
   /* Banners */
   --color-warn-bg: #f7ead3;
