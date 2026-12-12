@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The same checks as every push to main: see ci.yml.
+  # The same checks as every push: see ci.yml.
   check:
     name: Checks
     uses: ./.github/workflows/ci.yml

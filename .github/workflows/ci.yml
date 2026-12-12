@@ -1,10 +1,11 @@
-# Checks every push to main. Also called by deploy.yml (workflow_call), so a tagged commit runs
-# exactly the same checks before it is deployed: the steps live here only.
+# Checks every push, on every branch. Tags are left out: deploy.yml calls this workflow
+# (workflow_call), so a tagged commit runs exactly the same checks before it is deployed,
+# once. The steps live here only.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   workflow_call:
 
 # Least privilege: the workflow only reads the repository.
@@ -15,10 +16,10 @@ jobs:
   check:
     name: Typecheck, CSS variables and unit tests
     runs-on: ubuntu-latest
-    # A newer push to main cancels the run of the previous one; each deploy keeps its own run.
+    # A newer push to a branch cancels the previous run on that branch; each deploy keeps its own run.
     concurrency:
       group: ci-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') }}
     steps:
       # Official GitHub actions, pinned to a commit SHA: a moved tag cannot change what runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

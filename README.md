@@ -188,7 +188,7 @@ lance le workflow `.github/workflows/deploy.yml` (les vérifications de la CI, p
 Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et limites :
 [Déploiement](docs/deployment.md).
 
-**CI** : chaque push sur `main` lance `.github/workflows/ci.yml` (typecheck, `check:css-vars`, tests
+**CI** : chaque push, sur toutes les branches, lance `.github/workflows/ci.yml` (typecheck, `check:css-vars`, tests
 unitaires). Le déploiement réutilise ce même workflow : un tag ne part en prod que s’il le passe.
 
 ## Feuille de route
