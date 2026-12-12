@@ -22,13 +22,14 @@ export type SectionProps = {
  * A section of a page: a SectionTitle, then its blocks one under the other. It names itself
  * after its title (`aria-labelledby`), takes a little room above and below, shows its extent
  * with a rule down the left edge, and leaves a little more under the title than between the blocks.
+ * Its title carries an anchor ("#") that links to it and copies its address.
  */
 export function Section({ title, id, as = "h2", className, children }: SectionProps) {
   const generatedId = useId();
   const headingId = id ?? generatedId;
   return (
     <section aria-labelledby={headingId} className={cx(styles.section, className)}>
-      <SectionTitle as={as} id={headingId} className={styles.title}>
+      <SectionTitle as={as} id={headingId} anchor className={styles.title}>
         {title}
       </SectionTitle>
       {children}

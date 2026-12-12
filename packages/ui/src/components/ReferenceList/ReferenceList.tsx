@@ -45,7 +45,7 @@ export function ReferenceList({
       {...(headingId ? { "aria-labelledby": headingId } : { "aria-label": title })}
     >
       {placement === "page" ? (
-        <SectionTitle as={headingLevel === 2 ? "h2" : "h3"} className={styles.pageTitle} {...(headingId ? { id: headingId } : {})}>
+        <SectionTitle as={headingLevel === 2 ? "h2" : "h3"} anchor className={styles.pageTitle} {...(headingId ? { id: headingId } : {})}>
           {title}
         </SectionTitle>
       ) : (

@@ -1,5 +1,6 @@
 import { type MouseEvent, useEffect, useState } from "react";
 import { cx } from "../../utils/cx.ts";
+import { goToHeading } from "../../utils/goToHeading.ts";
 import styles from "./TableOfContents.module.css";
 
 export type TableOfContentsItem = {
@@ -59,21 +60,9 @@ export function TableOfContents({ items, title = "Sommaire", activeId, className
   );
 }
 
-/**
- * Scrolls to the heading (smoothly, unless the user asked for reduced motion), puts its id
- * in the address bar without a new history entry, and moves focus to it, so the next Tab
- * continues in that section, as a native anchor would.
- */
+/** A link of the list: reach the heading in place, without a full navigation. */
 function goTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  event.preventDefault();
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  // Keep history.state: a router may store its own key there.
-  window.history.replaceState(window.history.state, "", `#${id}`);
-  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-  target.focus({ preventScroll: true });
+  if (goToHeading(id)) event.preventDefault();
 }
 
 /**

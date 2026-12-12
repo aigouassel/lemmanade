@@ -20,3 +20,16 @@ export const InSection = meta.story({
     </section>
   ),
 });
+
+export const WithAnchor = meta.story({
+  name: "Avec ancre",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`anchor` (avec un `id`) ajoute un « # » après le titre, visible au survol, au focus clavier, et toujours sur écran tactile. Un clic fait défiler jusqu’au titre, met l’ancre dans l’adresse et copie le lien ; « Lien copié » s’affiche et est annoncé aux lecteurs d’écran. Le « # » est posé à côté du titre, pas dedans : le nom du titre reste le titre seul.",
+      },
+    },
+  },
+  args: { id: "cle-api", anchor: true },
+});

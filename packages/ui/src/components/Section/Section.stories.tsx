@@ -9,7 +9,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Une section de page : un `SectionTitle`, puis ses blocs les uns sous les autres. Elle se nomme d’après son titre (`aria-labelledby`), prend un peu d’air au-dessus et en dessous, porte un trait à gauche qui en montre le début et la fin, et laisse un peu plus d’espace sous le titre qu’entre les blocs. `id` donne l’ancre du titre, celle que vise un `TableOfContents`.",
+          "Une section de page : un `SectionTitle`, puis ses blocs les uns sous les autres. Elle se nomme d’après son titre (`aria-labelledby`), prend un peu d’air au-dessus et en dessous, porte un trait à gauche qui en montre le début et la fin, une ancre « # » sur son titre (au survol), et laisse un peu plus d’espace sous le titre qu’entre les blocs. `id` donne l’ancre du titre, celle que vise un `TableOfContents`.",
       },
     },
   },

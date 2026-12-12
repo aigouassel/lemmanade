@@ -8,3 +8,56 @@
   /* Reached from a table of contents or an anchor: a little room above it. */
   scroll-margin-top: var(--space-6);
 }
+
+/* With an anchor: the heading, then its "#" and the "Lien copié" status on the same line. */
+.heading {
+  display: flex;
+  align-items: center;
+}
+
+/* A touch target around a "#" no taller than the title's line: the negative margins keep the
+   44 px box from pushing the line apart. */
+.anchor {
+  --title-line: calc(var(--text-section-title) * var(--leading-section-title));
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-block: calc((var(--target-min) - var(--title-line)) / -2);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-section-title);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-none);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.heading:hover .anchor,
+.anchor:focus-visible {
+  opacity: 1;
+}
+
+.anchor:hover {
+  color: var(--color-text);
+}
+
+/* No hover on a touch screen: the anchor stays shown. */
+@media (hover: none) {
+  .anchor {
+    opacity: 1;
+  }
+}
+
+.copied {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  white-space: nowrap;
+}
