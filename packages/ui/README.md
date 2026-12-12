@@ -101,6 +101,12 @@ Fermé, le panneau est seulement transparent : ses liens restent focusables, et 
 
 `Statement` encadre un énoncé (définition, proposition, théorème) : une carte en creux, dont **tout le texte est à l'encre bleue** (`--color-ink`), formules comprises. L'app lui passe le contenu déjà rendu (Markdown et LaTeX dans un `Prose`) ; la couleur ne se règle pas depuis l'app.
 
+`Proof` replie une preuve sous son énoncé : une `SolutionBox` qui garde elle-même son état (`defaultExpanded` pour l'ouvrir d'emblée). Le titre visible (« Preuve ») vient de l'app, et `label` distingue les preuves d'une page pour les lecteurs d'écran (« Preuve de l'angle des pointes »).
+
+### Grille de cartes
+
+`CardGrid` aligne des `CardGridItem` (tags facultatifs, titre de carte en `h3`, texte) : trois par ligne à partir de 720 px, empilés sur téléphone, de même hauteur sur une ligne. C'est une liste (`<ul>`).
+
 ### `SolutionBox` repliable
 
 Repliable (`expanded` et `onExpandedChange` fournis), la boîte a pour bouton **toute sa bande de titre** : fermée, toute la boîte se clique ; ouverte, la bande la referme, et le contenu reste du texte normal (sélection, liens). Le bouton porte le titre visible et `aria-expanded`, comme un accordéon : il n'y a pas de libellé « Déplier / Replier » à fournir.

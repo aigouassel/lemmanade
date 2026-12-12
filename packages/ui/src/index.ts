@@ -15,6 +15,7 @@ export { AnimatedLogo, type AnimatedLogoProps } from "./components/AnimatedLogo/
 export { Banner, type BannerProps, type BannerVariant } from "./components/Banner/Banner.tsx";
 export { Button, LinkButton, type ButtonProps, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
 export { Card, type CardProps } from "./components/Card/Card.tsx";
+export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } from "./components/CardGrid/CardGrid.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
@@ -39,6 +40,7 @@ export {
   RegistryRow,
   type RegistryRowProps,
 } from "./components/RegistryRow/RegistryRow.tsx";
+export { Proof, type ProofProps } from "./components/Proof/Proof.tsx";
 export { Statement, type StatementProps } from "./components/Statement/Statement.tsx";
 export { SolutionBox, type SolutionBoxProps } from "./components/SolutionBox/SolutionBox.tsx";
 
