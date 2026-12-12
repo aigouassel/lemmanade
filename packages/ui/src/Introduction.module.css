@@ -1,8 +1,31 @@
 /* Layout only: the components bring their own look. */
+/* The pitch and the lemon building itself. Narrow: the lemon above the title. Wide: beside it. */
 .header {
+  --animated-logo-size: 148px; /* AnimatedLogo's size={148} in Introduction.stories.tsx */
+  display: grid;
+  grid-template-areas: "logo" "pitch";
+  gap: var(--space-3);
+}
+
+.animated {
+  grid-area: logo;
+  display: flex; /* the svg as a flex item: no inline gap under it */
+}
+
+.pitch {
+  grid-area: pitch;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+@media (width >= 720px) {
+  .header {
+    grid-template-areas: "pitch logo";
+    grid-template-columns: 1fr var(--animated-logo-size);
+    align-items: center;
+    gap: var(--space-8);
+  }
 }
 
 .section {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import preview from "../.storybook/preview.tsx";
+import { AnimatedLogo } from "./components/AnimatedLogo/AnimatedLogo.tsx";
 import { Button } from "./components/Button/Button.tsx";
 import { Card } from "./components/Card/Card.tsx";
 import { GradeMark } from "./components/GradeMark/GradeMark.tsx";
@@ -114,15 +115,21 @@ export const Introduction = meta.story({
   render: () => (
     <Page width="wide">
       <header className={styles.header}>
-        <Logo size="lg" />
-        <PageTitle size="hero">Design system « Carnet »</PageTitle>
-        <Prose>
-          <p>
-            Une page calme et scolaire : la réponse de l’élève à l’encre bleue, la correction au stylo rouge. Chaque
-            token existe en clair et en sombre (bouton de thème de la barre d’outils) ; les contrastes sont vérifiés AA
-            sur le fond et sur les cartes.
-          </p>
-        </Prose>
+        <div className={styles.pitch}>
+          <Logo size="lg" />
+          <PageTitle size="hero">Design system « Carnet »</PageTitle>
+          <Prose>
+            <p>
+              Une page calme et scolaire : la réponse de l’élève à l’encre bleue, la correction au stylo rouge. Chaque
+              token existe en clair et en sombre (bouton de thème de la barre d’outils) ; les contrastes sont vérifiés
+              AA sur le fond et sur les cartes.
+            </p>
+          </Prose>
+        </div>
+        {/* Same size as --animated-logo-size in Introduction.module.css. Decorative: hidden from screen readers. */}
+        <div className={styles.animated}>
+          <AnimatedLogo size={148} />
+        </div>
       </header>
 
       <Section title="Aperçu" intro="Quelques pièces, telles que l’app les assemble.">
