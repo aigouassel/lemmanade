@@ -41,3 +41,20 @@ export const Removable = meta.story({
   name: "Retirable",
   args: { tone: "algebra", children: "algèbre linéaire", onRemove: () => {}, removeLabel: "Retirer algèbre linéaire" },
 });
+
+/** A link to the domain's page: underlined on hover and focus, a 44 px high target. */
+export const AsLink = meta.story({
+  name: "Lien",
+  args: { tone: "algebra", children: "algèbre linéaire", href: "/domaines/linear-algebra" },
+});
+
+export const LinksInARow = meta.story({
+  name: "Liens côte à côte",
+  render: () => (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <Tag tone="analysis" href="/domaines/real-analysis">analyse réelle</Tag>
+      <Tag tone="algebra" href="/domaines/linear-algebra">algèbre linéaire</Tag>
+      <Tag tone="geometry" href="/domaines/topology">topologie</Tag>
+    </div>
+  ),
+});

@@ -79,3 +79,30 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
+
+/* A link: the whole tag. A 44 px high target, invisible, centred on it: the tag keeps its size. */
+.link {
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--target-min);
+  content: "";
+  transform: translateY(-50%);
+}
+
+/* Underlined, not only recoloured: the colour alone would not say "link". */
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
