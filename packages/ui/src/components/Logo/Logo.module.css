@@ -22,3 +22,19 @@
 .mark {
   flex: none;
 }
+
+.peel {
+  fill: var(--color-lemon);
+}
+
+.wall {
+  fill: var(--color-lemon-shade);
+}
+
+/* Drawn last, over the wall: one constant line around the lemon, its tips and the hole. */
+.outline {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3; /* in viewBox units (box of 100): the stroke weight of the 16–32 px mockups */
+  stroke-linejoin: round;
+}

@@ -1,15 +1,36 @@
+import { useId } from "react";
 import { cx } from "../../utils/cx.ts";
 import styles from "./Logo.module.css";
 
+/*
+ * The "citron troué" (holed lemon), "Volume" version. Exact construction, in a 100-unit box
+ * centred on 0: a lemon drawn with two circle arcs, tilted 28°, two tips, and a smaller
+ * lemon-shaped hole on the same axis. The hole is really cut out (even-odd fill), so the mark
+ * sits on any background; its inner wall is a crescent, clipped to the hole.
+ * Colours come from the CSS Module (tokens), so the mark follows the theme.
+ */
+const TIPS = "M 38.2 -3.8 Q 46.8 0 38.2 3.8 Z M -38.2 -3.8 Q -46.8 0 -38.2 3.8 Z";
+const OUTER = "M -40 0 A 42.09 42.09 0 0 1 40 0 A 42.09 42.09 0 0 1 -40 0 Z";
+const HOLE = "M -16.5 0 A 22.51 22.51 0 0 1 16.5 0 A 22.51 22.51 0 0 1 -16.5 0 Z";
+/* The hole's box minus the same hole shifted down: what is left is the wall seen inside. */
+const WALL = "M -20 -10 H 20 V 10 H -20 Z M -16.83 4.2 A 23.27 23.27 0 0 1 16.83 4.2 A 23.27 23.27 0 0 1 -16.83 4.2 Z";
+
 /** The lemon, alone: favicon-sized mark. Decorative next to the wordmark. */
 export function LemonMark({ size = 22 }: { size?: number }) {
+  // One clip path per instance: two marks on a page must not share an id.
+  const clipId = `lemon-hole-${useId().replace(/[^\w-]/g, "")}`;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={styles.mark}>
-      <g transform="rotate(-32 12 12)">
-        <ellipse cx="12" cy="12" rx="8.2" ry="6.4" fill="#EFC531" />
-        <circle cx="3.6" cy="12" r="1.6" fill="#EFC531" />
-        <circle cx="20.4" cy="12" r="1.6" fill="#EFC531" />
-        <path d="M7 10.5c1.5-2 4-2.6 6-2" stroke="#FFF6CF" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+    <svg width={size} height={size} viewBox="-50 -50 100 100" aria-hidden="true" className={styles.mark}>
+      <defs>
+        <clipPath id={clipId}>
+          <path d={HOLE} />
+        </clipPath>
+      </defs>
+      <g transform="rotate(-28)">
+        <path d={TIPS} className={styles.peel} />
+        <path d={`${OUTER} ${HOLE}`} fillRule="evenodd" className={styles.peel} />
+        <path d={WALL} fillRule="evenodd" clipPath={`url(#${clipId})`} className={styles.wall} />
+        <path d={`${TIPS} ${OUTER} ${HOLE}`} className={styles.outline} />
       </g>
     </svg>
   );

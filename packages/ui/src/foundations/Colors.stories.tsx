@@ -94,6 +94,14 @@ export const Palette = meta.story({
           ]}
         />
       </Section>
+      <Section title="Le citron" note="Couleurs de marque, réservées au symbole du logo : jamais pour du texte ni pour porter un sens.">
+        <Swatches
+          tokens={[
+            { name: "--color-lemon", role: "Écorce" },
+            { name: "--color-lemon-shade", role: "Paroi du trou" },
+          ]}
+        />
+      </Section>
       <Section title="Notes" note="Toujours accompagnées d’un symbole : la couleur seule ne porte jamais le sens.">
         <Pairs
           pairs={[

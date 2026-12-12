@@ -39,6 +39,10 @@
 
   --color-focus: #3d6fe0;
 
+  /* The logo's lemon: brand colours, used by the mark only (never for text or meaning) */
+  --color-lemon: #efc531;
+  --color-lemon-shade: #c8971a; /* the inner wall of the hole */
+
   /* Banners */
   --color-warn-bg: #f7ead3;
   --color-warn-fg: #6e4100;
@@ -161,6 +165,9 @@
   --color-on-action: #1b1a18;
 
   --color-focus: #3d6fe0;
+
+  --color-lemon: #efc531;
+  --color-lemon-shade: #b9890f;
 
   --color-warn-bg: #3a2c17;
   --color-warn-fg: #f2c688;
