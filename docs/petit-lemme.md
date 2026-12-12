@@ -24,7 +24,7 @@ Des personnes qui ont une formation en mathématiques (licence ou master) et veu
 
 ## Interface : « le carnet »
 
-- **Registre (page d'accueil)** : la liste chronologique des quiz, triable. Chaque ligne montre la date, les domaines, une pastille par question (✓ juste, ≈ partiel, ✗ faux, ? non corrigée, vide si pas de réponse) et un score sur 3 (partiel = 0,5). En haut, un bilan global : nombre de soirs, questions corrigées, justes, partielles.
+- **Registre** (`/registre`, lien « Le registre » dans la barre) : la liste chronologique des quiz, triable. Chaque ligne montre la date, les domaines, une pastille par question (✓ juste, ≈ partiel, ✗ faux, ? non corrigée, vide si pas de réponse) et un score sur 3 (partiel = 0,5). En haut, un bilan global : nombre de soirs, questions corrigées, justes, partielles.
 - **Page d'un quiz** : pour chaque question, l'énoncé (KaTeX), une zone de réponse avec aperçu, les boutons « Faire corriger » et « Enregistrer », le bloc de correction et la solution de référence repliée, suivie de « Pour aller plus loin » (les références).
 - **Identité visuelle** : une copie double à carreaux Seyès, avec la marge rouge, la réponse de l'élève à l'encre bleue et la correction au stylo rouge. Un thème sombre est prévu.
 

@@ -82,9 +82,15 @@ echo "BYOK_MASTER_KEYS=1:$(openssl rand -base64 32)" >> apps/api/.env
 > Perdre la clé maîtresse rend les clés enregistrées illisibles (les utilisateurs devront les ressaisir).
 > Rotation : ajouter `,2:<nouvelle clé>` ; les nouvelles clés sont chiffrées en v2, les anciennes restent lisibles en v1.
 
+## Accueil, registre et barre de navigation
+
+- **`/`** : la page d'accueil pour un visiteur ; pour un utilisateur connecté, un **accueil provisoire** (un état vide qui mène au registre), en attendant mieux.
+- **`/registre`** (connecté seulement) : la liste des quiz et le bouton « Nouveau quiz ».
+- **La barre** porte « Le registre » (connecté), puis « La bibliothèque » (tout le monde, sur toutes les pages), et pour un visiteur sur les pages publiques « La carte » et « Le citron ». Hors de l'accueil, le lien de gauche ramène à l'accueil.
+
 ## Génération d'un quiz
 
-Le bouton « Nouveau quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la [banque de questions](docs/question-bank.md), partagée par tous les utilisateurs :
+Le bouton « Nouveau quiz » du registre appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la [banque de questions](docs/question-bank.md), partagée par tous les utilisateurs :
 
 - **Chaque niveau** reçoit, si la banque en a une, une question que l'utilisateur n'a jamais vue (tirée au hasard, trois domaines différents).
 - **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.

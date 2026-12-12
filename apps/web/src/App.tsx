@@ -9,6 +9,7 @@ import { UserMenu } from "./auth/UserMenu.tsx";
 import { useAccountCache } from "./data/useAccountCache.ts";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
+import { RegistryPage } from "./pages/RegistryPage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { LemonPage } from "./pages/lemon/LemonPage.tsx";
 import { NotionMapPage } from "./pages/NotionMapPage.tsx";
@@ -31,7 +32,7 @@ function Loading() {
   );
 }
 
-/** "/": the registry when signed in, the landing page otherwise. */
+/** "/": the signed-in home (a placeholder for now), the landing page otherwise. */
 function Home() {
   const session = authClient.useSession();
   if (session.isPending) return <Loading />;
@@ -57,23 +58,24 @@ export function App() {
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";
-  // The library is in the bar for everyone, on every page. A visitor also finds the notion map
-  // and the lemon page there, on the landing page and on the public pages (underlined as the
-  // current page); a signed-in user finds those two in the account menu.
+  // The library is in the bar for everyone, on every page, after the registry for a signed-in
+  // user. A visitor also finds the notion map and the lemon page there, on the landing page and
+  // on the public pages (underlined as the current page); a signed-in user finds those two in
+  // the account menu.
   const publicPage = ["/", "/citron", "/carte", "/bibliotheque"].includes(pathname) || pathname.startsWith("/notions/") || pathname.startsWith("/fiches/");
   const showVisitorNav = visitor && publicPage;
 
   // Home shows the logo; every other page leads back to it.
   const start =
     pathname === "/" ? (
-      <RouterLink to="/" aria-label={signedIn ? "lemmanade, registre" : "lemmanade, accueil"}>
+      <RouterLink to="/" aria-label="lemmanade, accueil">
         {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
         <Logo wordmark="wide" />
       </RouterLink>
     ) : (
       <RouterLink to="/">
         <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-        {signedIn ? "Registre" : "Accueil"}
+        Accueil
       </RouterLink>
     );
 
@@ -83,6 +85,11 @@ export function App() {
         start={start}
         center={
           <>
+            {signedIn && (
+              <Link variant="nav" href="/registre" current={pathname === "/registre"}>
+                Le registre
+              </Link>
+            )}
             <Link variant="nav" href="/bibliotheque" current={pathname === "/bibliotheque"}>
               La bibliothèque
             </Link>
@@ -123,6 +130,14 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/connexion" element={<SignInPage />} />
+        <Route
+          path="/registre"
+          element={
+            <RequireSession>
+              <RegistryPage />
+            </RequireSession>
+          }
+        />
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryPage />} />
         {/* The lemon as a mathematical object: open to everyone. */}
