@@ -22,8 +22,8 @@ import {
 export const NODE_SPACING = 140;
 /** Empty margin between a group's outermost node and its border. */
 const GROUP_PADDING = 80;
-/** Minimum gap between two group regions. */
-const GROUP_GAP = 120;
+/** Minimum gap between two group regions: wide, so each group reads as its own island. */
+export const GROUP_GAP = 360;
 const TICKS = 300;
 /** Golden angle: successive points on a sunflower spiral never line up. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -170,14 +170,36 @@ export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
     placed.set(n.id, { x: n.x! + s.x, y: n.y! + s.y });
   }
 
+  return { nodes: placed, groups: regions, bounds: boundsOf(regions.values()) };
+}
+
+/** How far the reader moved each group from where the layout put it, in world units. */
+export type GroupOffsets = Readonly<Record<string, Point>>;
+
+/** The smallest box around the regions. */
+export function boundsOf(regions: Iterable<Region>): Bounds {
   const bounds: Bounds = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  for (const r of regions.values()) {
+  for (const r of regions) {
     bounds.x0 = Math.min(bounds.x0, r.x - r.r);
     bounds.y0 = Math.min(bounds.y0, r.y - r.r);
     bounds.x1 = Math.max(bounds.x1, r.x + r.r);
     bounds.y1 = Math.max(bounds.y1, r.y + r.r);
   }
-  if (regions.size === 0) Object.assign(bounds, { x0: 0, y0: 0, x1: 0, y1: 0 });
+  return Number.isFinite(bounds.x0) ? bounds : { x0: 0, y0: 0, x1: 0, y1: 0 };
+}
 
-  return { nodes: placed, groups: regions, bounds };
+/**
+ * The layout with each group moved by its offset, its nodes along with it. An offset for a
+ * group the layout does not know is ignored (a group removed since it was moved).
+ */
+export function shiftLayout(layout: MapLayout, groupOf: ReadonlyMap<string, string>, offsets: GroupOffsets): MapLayout {
+  const shift = (group: string | undefined) => (group !== undefined ? offsets[group] : undefined) ?? { x: 0, y: 0 };
+  const groups = new Map([...layout.groups].map(([id, r]) => [id, { x: r.x + shift(id).x, y: r.y + shift(id).y, r: r.r }]));
+  const nodes = new Map(
+    [...layout.nodes].map(([id, p]) => {
+      const s = shift(groupOf.get(id));
+      return [id, { x: p.x + s.x, y: p.y + s.y }];
+    }),
+  );
+  return { nodes, groups, bounds: boundsOf(groups.values()) };
 }

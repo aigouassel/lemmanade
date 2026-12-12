@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detailAt, wrapLabel } from "./detail.ts";
-import { layoutMap, NODE_SPACING, type LayoutInput } from "./layout.ts";
+import { GROUP_GAP, layoutMap, NODE_SPACING, shiftLayout, type LayoutInput } from "./layout.ts";
 
 /** Three groups of different sizes, linked inside and across. */
 function sample(): LayoutInput {
@@ -38,13 +38,13 @@ describe("layoutMap", () => {
     }
   });
 
-  it("never lets two regions overlap", () => {
+  it("keeps regions at least a gap apart", () => {
     const regions = [...layoutMap(sample()).groups.values()];
     for (let i = 0; i < regions.length; i++) {
       for (let j = i + 1; j < regions.length; j++) {
         const a = regions[i]!;
         const b = regions[j]!;
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.r + b.r);
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r + GROUP_GAP - 1);
       }
     }
   });
@@ -67,6 +67,20 @@ describe("layoutMap", () => {
       expect(g.x - g.r).toBeGreaterThanOrEqual(layout.bounds.x0);
       expect(g.x + g.r).toBeLessThanOrEqual(layout.bounds.x1);
     }
+  });
+});
+
+describe("shiftLayout", () => {
+  it("moves a group and its nodes by its offset, and nothing else", () => {
+    const input = sample();
+    const layout = layoutMap(input);
+    const groupOf = new Map(input.nodes.map((n) => [n.id, n.group]));
+    const shifted = shiftLayout(layout, groupOf, { b: { x: 500, y: -200 }, ghost: { x: 1, y: 1 } });
+
+    expect(shifted.groups.get("b")).toEqual({ ...layout.groups.get("b")!, x: layout.groups.get("b")!.x + 500, y: layout.groups.get("b")!.y - 200 });
+    expect(shifted.nodes.get("b0")).toEqual({ x: layout.nodes.get("b0")!.x + 500, y: layout.nodes.get("b0")!.y - 200 });
+    expect(shifted.nodes.get("a0")).toEqual(layout.nodes.get("a0"));
+    expect(shifted.groups.size).toBe(3);
   });
 });
 

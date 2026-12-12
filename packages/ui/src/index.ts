@@ -26,6 +26,7 @@ export {
   type GraphMapLabels,
   type GraphMapNode,
   type GraphMapProps,
+  type GroupOffsets,
 } from "./components/GraphMap/GraphMap.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";

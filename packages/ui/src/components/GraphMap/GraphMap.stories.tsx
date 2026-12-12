@@ -1,7 +1,7 @@
 import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
-import { GraphMap, type GraphMapEdge, type GraphMapGroup, type GraphMapNode } from "./GraphMap.tsx";
+import { GraphMap, type GraphMapEdge, type GraphMapGroup, type GraphMapNode, type GroupOffsets } from "./GraphMap.tsx";
 
 const meta = preview.meta({
   title: "Composites/GraphMap",
@@ -44,7 +44,7 @@ const edges: GraphMapEdge[] = [
   { from: "spaces", to: "expectation", directed: true },
 ];
 
-/** Opens on the constellations; zoom in (wheel, pinch, + or the buttons) to read the stars and edges. */
+/** Opens on the zones and their names; zoom in (wheel, pinch, + or the buttons) to read the nodes and edges. */
 export const Default = meta.story({
   name: "Carte",
   args: { groups, nodes, edges, "aria-label": "Carte des notions" },
@@ -69,6 +69,24 @@ export const Dimmed = meta.story({
           />
         </div>
       </div>
+    );
+  },
+});
+
+/** Each group moves by its name tag; the story keeps the offsets, as the app does in localStorage. */
+export const Draggable = meta.story({
+  name: "Domaines déplaçables",
+  render: function Render() {
+    const [offsets, setOffsets] = useState<GroupOffsets>({});
+    return (
+      <GraphMap
+        groups={groups}
+        nodes={nodes}
+        edges={edges}
+        groupOffsets={offsets}
+        onGroupOffsetsChange={setOffsets}
+        aria-label="Carte des notions"
+      />
     );
   },
 });

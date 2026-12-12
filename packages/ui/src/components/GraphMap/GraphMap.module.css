@@ -1,7 +1,8 @@
 /*
- * Constellations: no filled region, stars and fine lines in ink, every text in the sans.
+ * Simple and functional: light round zones on the page, each named by a tag on its top edge,
+ * plain dots with their labels, thin grey edges. Every text in the sans, no colour.
  * Sizes inside the scene are world units, scaled by the zoom. What must keep its size on
- * screen (text, stars, arrow heads) divides by --zoom, set by the component; strokes do not scale.
+ * screen (text, dots, heads, tags) divides by --zoom, set by the component; strokes do not scale.
  */
 .root {
   --zoom: 1;
@@ -40,77 +41,70 @@
   outline-offset: -2px;
 }
 
-/* The tone colours the constellation's name only. */
-.analysis {
-  --tone-fg: var(--dom-analysis-fg);
-}
-
-.algebra {
-  --tone-fg: var(--dom-algebra-fg);
-}
-
-.arithmetic {
-  --tone-fg: var(--dom-arithmetic-fg);
-}
-
-.geometry {
-  --tone-fg: var(--dom-geometry-fg);
-}
-
-.probability {
-  --tone-fg: var(--dom-probability-fg);
-}
-
-.neutral {
-  --tone-fg: var(--color-text-muted);
-}
-
-.group,
+.zone,
 .node,
-.edge {
+.edge,
+.tag {
   transition: opacity var(--duration) var(--ease);
 }
 
-.groupLabel,
-.groupCaption {
-  fill: var(--tone-fg);
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
+.zone {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The zone being dragged: its edge firms up. */
+.moving {
+  stroke: var(--color-border-strong);
+}
+
+/* A group's name: a tag on the zone's top edge, the same size on screen at every zoom. */
+.tag {
+  transform: scale(calc(1 / var(--zoom)));
+}
+
+.handle {
+  cursor: move;
+}
+
+.tagBox {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1px;
+}
+
+.handle:hover .tagBox {
+  fill: var(--color-sunk);
+}
+
+.tagText {
+  fill: var(--color-text);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
   text-anchor: middle;
+  dominant-baseline: central;
 }
 
-/* From afar: the name over its constellation, large and light. */
-.groupLabel {
-  font-size: calc(var(--text-section-title) / var(--zoom));
-  letter-spacing: var(--tracking-caps-wide);
-  dominant-baseline: middle;
-  opacity: var(--opacity-decor);
-}
-
-/* Close up: the name moves above the constellation, out of the way of the stars' titles. */
-.groupCaption {
-  font-size: calc(var(--text-label) / var(--zoom));
-  letter-spacing: var(--tracking-caps-wide);
-}
-
-.star {
-  fill: var(--color-text);
-  transform: scale(calc(1 / var(--zoom)));
-}
-
-.halo {
-  fill: var(--color-text);
-  opacity: var(--opacity-halo);
-  transform: scale(calc(1 / var(--zoom)));
-}
-
-.nodeLabel {
+.dot {
   fill: var(--color-text-muted);
-  font-size: calc(var(--text-label) / var(--zoom));
-  text-anchor: middle;
+  transform: scale(calc(1 / var(--zoom)));
 }
 
-/* Lines: meaning carried by the stroke, never by colour (solid with a head, or dotted). */
+/* A label stays readable over a line: a halo of the zone's colour around its letters. */
+.nodeLabel {
+  fill: var(--color-text);
+  font-size: calc(var(--text-label) / var(--zoom));
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Edges: meaning carried by the stroke, never by colour (solid with a head, or dotted). */
 .line {
   stroke: var(--color-border-strong);
   stroke-width: 1px;
@@ -123,33 +117,18 @@
 }
 
 .head {
-  fill: var(--color-border-strong);
+  fill: var(--color-text-muted);
   transform: scale(calc(1 / var(--zoom)));
 }
 
-.crossing .line {
-  stroke: var(--color-border);
-}
-
-/*
- * Semantic zoom. From afar: the constellations (names, stars, inner lines). Closer: the
- * stars' titles, the lines between constellations and the direction of prerequisites.
- */
-.groupCaption,
-.nodeLabel,
-.crossing,
-.head {
+/* Semantic zoom: from afar, zones, names and dots; closer, the labels and the edges. */
+.edges,
+.nodeLabel {
   display: none;
 }
 
-.root:not([data-detail="groups"]) .groupLabel {
-  display: none;
-}
-
-.root:not([data-detail="groups"]) .groupCaption,
-.root:not([data-detail="groups"]) .nodeLabel,
-.root:not([data-detail="groups"]) .crossing,
-.root:not([data-detail="groups"]) .head {
+.root:not([data-detail="groups"]) .edges,
+.root:not([data-detail="groups"]) .nodeLabel {
   display: inline;
 }
 
