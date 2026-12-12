@@ -1,0 +1,31 @@
+import { inDomain } from "./define.ts";
+
+/* Also home to the foundations every domain uses: sets, maps, induction, countability. */
+export const COMBINATORICS = inDomain("combinatorics", [
+  { slug: "sets-and-maps", level: "L1-L2", title: "Ensembles et applications (injections, surjections, bijections)" },
+  { slug: "equivalence-relations", level: "L1-L2", title: "Relations d'équivalence et classes", prerequisites: ["sets-and-maps"] },
+  { slug: "proof-by-induction", level: "L1-L2", title: "Raisonnement par récurrence" },
+  { slug: "countability", level: "L1-L2", title: "Ensembles dénombrables", prerequisites: ["sets-and-maps"] },
+  { slug: "cantor-bernstein-diagonal", level: "L3", title: "Théorème de Cantor-Bernstein et argument diagonal", prerequisites: ["countability"] },
+  { slug: "counting-principles", level: "L1-L2", title: "Principes de dénombrement (somme, produit)", prerequisites: ["sets-and-maps"] },
+  { slug: "permutations-arrangements", level: "L1-L2", title: "Arrangements et permutations", prerequisites: ["counting-principles"] },
+  { slug: "binomial-coefficients", level: "L1-L2", title: "Coefficients binomiaux et triangle de Pascal", prerequisites: ["permutations-arrangements"] },
+  { slug: "binomial-theorem", level: "L1-L2", title: "Formule du binôme de Newton", prerequisites: ["binomial-coefficients", "proof-by-induction"] },
+  { slug: "vandermonde-identity", level: "L1-L2", title: "Identité de Vandermonde", prerequisites: ["binomial-coefficients"], related: ["double-counting"] },
+  { slug: "multinomial-coefficients", level: "L1-L2", title: "Anagrammes et coefficients multinomiaux", prerequisites: ["binomial-coefficients"] },
+  { slug: "inclusion-exclusion", level: "L1-L2", title: "Principe d'inclusion-exclusion", prerequisites: ["counting-principles"] },
+  { slug: "pigeonhole-principle", level: "L1-L2", title: "Principe des tiroirs", prerequisites: ["counting-principles"] },
+  { slug: "double-counting", level: "L1-L2", title: "Double comptage", prerequisites: ["counting-principles"] },
+  { slug: "derangements", level: "L1-L2", title: "Dérangements", prerequisites: ["inclusion-exclusion"] },
+  { slug: "linear-recurrences", level: "L1-L2", title: "Suites récurrentes linéaires", prerequisites: ["proof-by-induction"], related: ["second-order-constant-coefficients"] },
+  { slug: "stirling-numbers", level: "L3", title: "Surjections et nombres de Stirling", prerequisites: ["inclusion-exclusion"] },
+  { slug: "generating-series", level: "L3", title: "Séries génératrices", prerequisites: ["power-series", "linear-recurrences"] },
+  { slug: "catalan-numbers", level: "L3", title: "Nombres de Catalan", prerequisites: ["generating-series", "binomial-coefficients"] },
+  { slug: "integer-partitions", level: "L3", title: "Partitions d'entiers", prerequisites: ["generating-series"] },
+  { slug: "graphs-basics", level: "L1-L2", title: "Graphes : sommets, degrés, chemins", prerequisites: ["counting-principles"] },
+  { slug: "trees", level: "L1-L2", title: "Arbres", prerequisites: ["graphs-basics"] },
+  { slug: "eulerian-graphs", level: "L1-L2", title: "Graphes eulériens", prerequisites: ["graphs-basics"] },
+  { slug: "ramsey-theorem", level: "L3", title: "Théorème de Ramsey", prerequisites: ["pigeonhole-principle", "graphs-basics"] },
+  { slug: "burnside-lemma", level: "L3", title: "Lemme de Burnside (compter des orbites)", prerequisites: ["orbit-stabilizer"] },
+  { slug: "probabilistic-method", level: "M1", title: "Méthode probabiliste", prerequisites: ["expectation-variance", "graphs-basics"] },
+]);

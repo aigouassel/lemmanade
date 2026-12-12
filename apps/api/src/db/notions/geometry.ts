@@ -1,0 +1,26 @@
+import { inDomain } from "./define.ts";
+
+export const GEOMETRY = inDomain("geometry", [
+  { slug: "plane-vectors", level: "L1-L2", title: "Géométrie vectorielle du plan et produit scalaire" },
+  { slug: "determinant-area", level: "L1-L2", title: "Déterminant, aire et volume orientés", prerequisites: ["plane-vectors", "determinant"] },
+  { slug: "cross-product", level: "L1-L2", title: "Produit vectoriel et produit mixte", prerequisites: ["determinant-area"] },
+  { slug: "lines-and-planes", level: "L1-L2", title: "Droites et plans : équations", prerequisites: ["plane-vectors", "linear-systems"] },
+  { slug: "complex-plane-geometry", level: "L1-L2", title: "Nombres complexes et géométrie plane", prerequisites: ["complex-numbers"] },
+  { slug: "plane-isometries", level: "L1-L2", title: "Isométries et similitudes du plan", prerequisites: ["complex-plane-geometry", "plane-vectors"] },
+  { slug: "regular-polygons", level: "L1-L2", title: "Polygones réguliers et racines de l'unité", prerequisites: ["roots-of-unity", "complex-plane-geometry"] },
+  { slug: "conics", level: "L1-L2", title: "Coniques", prerequisites: ["lines-and-planes"] },
+  { slug: "parametrized-curves", level: "L1-L2", title: "Courbes paramétrées", prerequisites: ["differentiability", "plane-vectors"] },
+  { slug: "curvature", level: "L3", title: "Longueur, abscisse curviligne et courbure", prerequisites: ["parametrized-curves", "riemann-integral"] },
+  { slug: "affine-spaces", level: "L3", title: "Espaces affines et barycentres", prerequisites: ["vector-spaces"] },
+  { slug: "affine-maps", level: "L3", title: "Applications affines", prerequisites: ["affine-spaces", "linear-maps"] },
+  { slug: "convex-geometry", level: "L3", title: "Convexité et enveloppe convexe", prerequisites: ["affine-spaces"] },
+  { slug: "isometry-classification", level: "L3", title: "Classification des isométries en dimension 2 et 3", prerequisites: ["orthogonal-group", "affine-maps"] },
+  { slug: "quadrics", level: "L3", title: "Quadriques", prerequisites: ["conics", "spectral-theorem"] },
+  { slug: "euler-polyhedra", level: "L3", title: "Polyèdres et formule d'Euler", prerequisites: ["graphs-basics"] },
+  { slug: "projective-spaces", level: "M1", title: "Espaces projectifs", prerequisites: ["affine-spaces", "equivalence-relations"] },
+  { slug: "projective-geometry-finite-fields", level: "M1", title: "Géométrie projective sur un corps fini", prerequisites: ["projective-spaces", "finite-fields"] },
+  { slug: "homographies-cross-ratio", level: "M1", title: "Homographies et birapport", prerequisites: ["projective-spaces"], related: ["conformal-maps"] },
+  { slug: "polyhedral-symmetry-groups", level: "M1", title: "Groupes d'isométries des polyèdres réguliers", prerequisites: ["isometry-classification", "group-actions"], related: ["burnside-lemma"] },
+  { slug: "hyperbolic-geometry", level: "M1", title: "Géométrie hyperbolique (demi-plan de Poincaré)", prerequisites: ["homographies-cross-ratio", "curvature"] },
+  { slug: "surfaces", level: "M1", title: "Surfaces : première forme fondamentale et courbure de Gauss", prerequisites: ["curvature", "submanifolds"] },
+]);

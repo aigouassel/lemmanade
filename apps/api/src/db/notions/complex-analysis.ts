@@ -1,0 +1,27 @@
+import { inDomain } from "./define.ts";
+
+export const COMPLEX_ANALYSIS = inDomain("complex-analysis", [
+  { slug: "complex-differentiability", level: "L3", title: "Fonctions d'une variable complexe et dérivabilité complexe", prerequisites: ["complex-numbers", "partial-derivatives"] },
+  { slug: "cauchy-riemann", level: "L3", title: "Équations de Cauchy-Riemann", prerequisites: ["complex-differentiability"] },
+  { slug: "holomorphic-functions", level: "L3", title: "Fonctions holomorphes", prerequisites: ["cauchy-riemann"] },
+  { slug: "complex-exponential-logarithm", level: "L3", title: "Exponentielle et logarithme complexes", prerequisites: ["complex-differentiability", "power-series"] },
+  { slug: "path-integrals", level: "L3", title: "Intégrales curvilignes", prerequisites: ["complex-differentiability", "riemann-integral"] },
+  { slug: "winding-number", level: "L3", title: "Indice d'un lacet", prerequisites: ["path-integrals"] },
+  { slug: "cauchy-theorem", level: "L3", title: "Théorème de Cauchy", prerequisites: ["holomorphic-functions", "path-integrals"] },
+  { slug: "cauchy-integral-formula", level: "L3", title: "Formule intégrale de Cauchy", prerequisites: ["cauchy-theorem", "winding-number"] },
+  { slug: "analyticity", level: "L3", title: "Analyticité des fonctions holomorphes", prerequisites: ["cauchy-integral-formula", "power-series"] },
+  { slug: "liouville-theorem", level: "L3", title: "Inégalités de Cauchy et théorème de Liouville", prerequisites: ["cauchy-integral-formula"] },
+  { slug: "identity-theorem", level: "L3", title: "Zéros isolés et prolongement analytique", prerequisites: ["analyticity"] },
+  { slug: "maximum-modulus", level: "L3", title: "Principe du maximum", prerequisites: ["cauchy-integral-formula"] },
+  { slug: "laurent-series", level: "L3", title: "Séries de Laurent et singularités isolées", prerequisites: ["analyticity"] },
+  { slug: "residue-theorem", level: "L3", title: "Théorème des résidus", prerequisites: ["laurent-series", "cauchy-theorem", "winding-number"] },
+  { slug: "real-integrals-by-residues", level: "L3", title: "Calcul d'intégrales réelles par les résidus", prerequisites: ["residue-theorem", "improper-integrals"] },
+  { slug: "jordan-lemma", level: "L3", title: "Lemme de Jordan", prerequisites: ["real-integrals-by-residues"] },
+  { slug: "argument-principle", level: "M1", title: "Principe de l'argument", prerequisites: ["residue-theorem"] },
+  { slug: "rouche-theorem", level: "M1", title: "Théorème de Rouché", prerequisites: ["argument-principle"] },
+  { slug: "open-mapping-holomorphic", level: "M1", title: "Théorème de l'application ouverte (holomorphe)", prerequisites: ["identity-theorem", "argument-principle"] },
+  { slug: "essential-singularities", level: "M1", title: "Singularités essentielles : Casorati-Weierstrass et Picard", prerequisites: ["laurent-series", "liouville-theorem"] },
+  { slug: "schwarz-lemma", level: "M1", title: "Lemme de Schwarz", prerequisites: ["maximum-modulus"] },
+  { slug: "conformal-maps", level: "M1", title: "Applications conformes et automorphismes du disque", prerequisites: ["open-mapping-holomorphic", "schwarz-lemma"] },
+  { slug: "riemann-mapping-theorem", level: "M1", title: "Théorème de représentation conforme de Riemann", prerequisites: ["conformal-maps", "arzela-ascoli"] },
+]);

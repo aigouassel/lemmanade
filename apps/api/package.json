@@ -12,6 +12,8 @@
     "db:migrate:main": "DB_TARGET=main pnpm db:migrate",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "db:seed-bank": "tsx --env-file=.env src/db/seed-bank.ts",
+    "db:seed-notions": "tsx --env-file=.env src/db/seed-notions.ts",
+    "db:seed-notions:main": "DB_TARGET=main pnpm db:seed-notions",
     "db:studio": "drizzle-kit studio",
     "db:copy-bank": "tsx --env-file=.env src/db/copy-bank.ts"
   },

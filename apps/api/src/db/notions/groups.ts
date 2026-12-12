@@ -1,0 +1,27 @@
+import { inDomain } from "./define.ts";
+
+export const GROUPS = inDomain("groups", [
+  { slug: "group-definition", level: "L1-L2", title: "Groupes et sous-groupes", prerequisites: ["sets-and-maps"] },
+  { slug: "group-morphisms", level: "L1-L2", title: "Morphismes de groupes", prerequisites: ["group-definition"] },
+  { slug: "element-order", level: "L1-L2", title: "Ordre d'un élément", prerequisites: ["group-definition"] },
+  { slug: "cyclic-groups", level: "L1-L2", title: "Groupes cycliques", prerequisites: ["element-order", "modular-arithmetic"] },
+  { slug: "lagrange-theorem", level: "L1-L2", title: "Théorème de Lagrange", prerequisites: ["element-order", "equivalence-relations"] },
+  { slug: "symmetric-group", level: "L1-L2", title: "Groupe symétrique", prerequisites: ["group-definition"] },
+  { slug: "cycle-decomposition", level: "L1-L2", title: "Décomposition d'une permutation en cycles", prerequisites: ["symmetric-group"] },
+  { slug: "signature", level: "L1-L2", title: "Signature d'une permutation", prerequisites: ["cycle-decomposition"] },
+  { slug: "normal-subgroups-quotients", level: "L3", title: "Sous-groupes distingués et groupes quotients", prerequisites: ["group-morphisms", "lagrange-theorem"] },
+  { slug: "isomorphism-theorems", level: "L3", title: "Théorèmes d'isomorphisme", prerequisites: ["normal-subgroups-quotients"] },
+  { slug: "direct-products", level: "L3", title: "Produits directs de groupes", prerequisites: ["group-morphisms"] },
+  { slug: "finite-abelian-groups", level: "L3", title: "Structure des groupes abéliens finis", prerequisites: ["direct-products", "cyclic-groups"] },
+  { slug: "unit-group-mod-n", level: "L3", title: "Groupe des inversibles de ℤ/nℤ", prerequisites: ["cyclic-groups", "chinese-remainder-theorem"] },
+  { slug: "group-actions", level: "L3", title: "Actions de groupe", prerequisites: ["lagrange-theorem"] },
+  { slug: "orbit-stabilizer", level: "L3", title: "Formule orbite-stabilisateur et formule des classes", prerequisites: ["group-actions"] },
+  { slug: "conjugacy-in-symmetric-group", level: "L3", title: "Classes de conjugaison du groupe symétrique", prerequisites: ["cycle-decomposition", "orbit-stabilizer"] },
+  { slug: "p-groups", level: "L3", title: "p-groupes et centre", prerequisites: ["orbit-stabilizer"] },
+  { slug: "sylow-theorems", level: "L3", title: "Théorèmes de Sylow", prerequisites: ["p-groups"] },
+  { slug: "alternating-group", level: "L3", title: "Groupe alterné", prerequisites: ["signature", "normal-subgroups-quotients"] },
+  { slug: "simple-groups", level: "M1", title: "Groupes simples et simplicité de A₅", prerequisites: ["alternating-group", "sylow-theorems"] },
+  { slug: "semidirect-products", level: "M1", title: "Produits semi-directs", prerequisites: ["direct-products", "normal-subgroups-quotients", "group-actions"] },
+  { slug: "solvable-groups", level: "M1", title: "Groupes résolubles", prerequisites: ["isomorphism-theorems"] },
+  { slug: "group-representations", level: "M1", title: "Représentations et caractères des groupes finis", prerequisites: ["group-actions", "diagonalization", "inner-product-spaces"] },
+]);

@@ -1,0 +1,26 @@
+import { inDomain } from "./define.ts";
+
+export const TOPOLOGY = inDomain("topology", [
+  { slug: "normed-spaces", level: "L1-L2", title: "Espaces vectoriels normés", prerequisites: ["vector-spaces", "sequence-limits"] },
+  { slug: "metric-spaces", level: "L3", title: "Espaces métriques", prerequisites: ["sequence-limits"], related: ["normed-spaces"] },
+  { slug: "open-closed-sets", level: "L3", title: "Ouverts, fermés, intérieur et adhérence", prerequisites: ["metric-spaces"] },
+  { slug: "topological-spaces", level: "L3", title: "Espaces topologiques", prerequisites: ["open-closed-sets"] },
+  { slug: "separated-spaces", level: "L3", title: "Espaces séparés", prerequisites: ["topological-spaces"] },
+  { slug: "topological-continuity", level: "L3", title: "Continuité et homéomorphismes", prerequisites: ["topological-spaces", "continuity"] },
+  { slug: "induced-product-topology", level: "L3", title: "Topologie induite et topologie produit", prerequisites: ["topological-spaces"] },
+  { slug: "quotient-topology", level: "L3", title: "Topologie quotient", prerequisites: ["topological-spaces", "equivalence-relations"] },
+  { slug: "density-separability", level: "L3", title: "Parties denses et espaces séparables", prerequisites: ["open-closed-sets"] },
+  { slug: "compactness", level: "L3", title: "Compacité (Borel-Lebesgue, Bolzano-Weierstrass)", prerequisites: ["open-closed-sets", "bolzano-weierstrass"] },
+  { slug: "compact-subsets-rn", level: "L3", title: "Compacts de ℝⁿ : fermés bornés", prerequisites: ["compactness", "normed-spaces"] },
+  { slug: "equivalent-norms", level: "L3", title: "Normes équivalentes en dimension finie", prerequisites: ["compact-subsets-rn"] },
+  { slug: "connectedness", level: "L3", title: "Connexité", prerequisites: ["topological-continuity", "intermediate-value-theorem"] },
+  { slug: "path-connectedness", level: "L3", title: "Connexité par arcs", prerequisites: ["connectedness"] },
+  { slug: "completeness", level: "L3", title: "Espaces complets", prerequisites: ["metric-spaces", "cauchy-sequences"] },
+  { slug: "banach-fixed-point", level: "L3", title: "Théorème du point fixe de Picard (applications contractantes)", prerequisites: ["completeness"] },
+  { slug: "matrix-groups-topology", level: "L3", title: "Topologie des groupes de matrices (GLₙ, Oₙ)", prerequisites: ["compact-subsets-rn", "path-connectedness", "orthogonal-group"] },
+  { slug: "baire-theorem", level: "M1", title: "Théorème de Baire", prerequisites: ["completeness", "density-separability"] },
+  { slug: "arzela-ascoli", level: "M1", title: "Théorème d'Ascoli", prerequisites: ["compactness", "uniform-continuity", "completeness"] },
+  { slug: "tychonoff-theorem", level: "M1", title: "Théorème de Tychonoff", prerequisites: ["compactness", "induced-product-topology"] },
+  { slug: "fundamental-group", level: "M1", title: "Homotopie et groupe fondamental", prerequisites: ["path-connectedness", "group-definition"] },
+  { slug: "covering-spaces", level: "M1", title: "Revêtements", prerequisites: ["fundamental-group"] },
+]);

@@ -1,0 +1,26 @@
+import { inDomain } from "./define.ts";
+
+export const SERIES = inDomain("series", [
+  { slug: "numerical-series", level: "L1-L2", title: "Séries numériques : convergence et reste", prerequisites: ["sequence-limits"] },
+  { slug: "geometric-series", level: "L1-L2", title: "Séries géométriques", prerequisites: ["numerical-series"] },
+  { slug: "telescoping-series", level: "L1-L2", title: "Séries télescopiques", prerequisites: ["numerical-series"] },
+  { slug: "positive-series-comparison", level: "L1-L2", title: "Séries à termes positifs : comparaison et équivalents", prerequisites: ["numerical-series", "asymptotic-comparison"] },
+  { slug: "riemann-series", level: "L1-L2", title: "Séries de Riemann", prerequisites: ["positive-series-comparison"] },
+  { slug: "series-integral-comparison", level: "L1-L2", title: "Comparaison série-intégrale", prerequisites: ["positive-series-comparison", "improper-integrals"] },
+  { slug: "bertrand-series", level: "L1-L2", title: "Séries de Bertrand", prerequisites: ["series-integral-comparison", "riemann-series"] },
+  { slug: "ratio-test", level: "L1-L2", title: "Règle de d'Alembert", prerequisites: ["positive-series-comparison", "geometric-series"] },
+  { slug: "root-test", level: "L1-L2", title: "Règle de Cauchy (racine n-ième)", prerequisites: ["positive-series-comparison", "geometric-series"], related: ["ratio-test"] },
+  { slug: "stirling-formula", level: "L1-L2", title: "Formule de Stirling", prerequisites: ["numerical-series", "taylor-expansions"], related: ["ratio-test"] },
+  { slug: "absolute-convergence", level: "L1-L2", title: "Convergence absolue", prerequisites: ["numerical-series", "cauchy-sequences"] },
+  { slug: "alternating-series", level: "L1-L2", title: "Séries alternées et critère de Leibniz", prerequisites: ["numerical-series", "monotone-sequences"] },
+  { slug: "asymptotic-expansion-of-terms", level: "L1-L2", title: "Nature d'une série par développement asymptotique du terme général", prerequisites: ["alternating-series", "taylor-expansions", "absolute-convergence"] },
+  { slug: "abel-summation", level: "L3", title: "Transformation d'Abel", prerequisites: ["numerical-series"], related: ["alternating-series"] },
+  { slug: "summable-families", level: "L3", title: "Familles sommables et séries doubles", prerequisites: ["absolute-convergence", "countability"] },
+  { slug: "series-of-functions", level: "L1-L2", title: "Séries de fonctions", prerequisites: ["function-sequences", "numerical-series"] },
+  { slug: "normal-convergence", level: "L1-L2", title: "Convergence normale", prerequisites: ["series-of-functions", "absolute-convergence"] },
+  { slug: "power-series", level: "L1-L2", title: "Séries entières et rayon de convergence", prerequisites: ["normal-convergence", "ratio-test"] },
+  { slug: "power-series-expansion", level: "L1-L2", title: "Développement en série entière", prerequisites: ["power-series", "taylor-formulas"] },
+  { slug: "fourier-series", level: "L3", title: "Séries de Fourier", prerequisites: ["series-of-functions", "riemann-integral"] },
+  { slug: "dirichlet-theorem-fourier", level: "L3", title: "Théorème de Dirichlet (convergence des séries de Fourier)", prerequisites: ["fourier-series"] },
+  { slug: "parseval-identity", level: "L3", title: "Égalité de Parseval", prerequisites: ["fourier-series"], related: ["hilbert-bases"] },
+]);

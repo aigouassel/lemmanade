@@ -1,4 +1,13 @@
-import { DOMAINS, GENERATION_FAILURES, GRADES, GRADING_STATUSES, LEVELS, QUIZ_STATUSES, SCOPES } from "@lemmanade/shared";
+import {
+  DOMAINS,
+  GENERATION_FAILURES,
+  GRADES,
+  GRADING_STATUSES,
+  LEVELS,
+  NOTION_LINK_KINDS,
+  QUIZ_STATUSES,
+  SCOPES,
+} from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -32,6 +41,7 @@ export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAI
 /** What a batch of Claude calls was for. Grading will join "generation". */
 export const gradingStatusEnum = pgEnum("grading_status", GRADING_STATUSES);
 export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading"]);
+export const notionLinkKindEnum = pgEnum("notion_link_kind", NOTION_LINK_KINDS);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -238,4 +248,69 @@ export const claudeUsage = pgTable(
     createdAt: timestampNow("created_at"),
   },
   (t) => [index("claude_usage_quiz_idx").on(t.quizId), index("claude_usage_user_idx").on(t.userId, t.createdAt)],
+);
+
+/*
+ * Notions, the unit of study, and the graph that links them (docs/notions.md). Shared by every
+ * user, like the question bank. Written by hand in src/db/notions/ and synced by
+ * `pnpm db:seed-notions`: the files are the source of truth.
+ */
+export const notion = pgTable(
+  "notion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Stable English identifier, the key used by the source files. */
+    slug: text("slug").notNull(),
+    /** Home domain: a notion belongs to one domain, even when others use it. */
+    domain: domainEnum("domain").notNull(),
+    /** The level where the notion is introduced. */
+    level: levelEnum("level").notNull(),
+    /** User-facing title, in French (content, like a question statement). */
+    title: text("title").notNull(),
+    createdAt: timestampNow("created_at"),
+  },
+  (t) => [
+    uniqueIndex("notion_slug_idx").on(t.slug),
+    index("notion_domain_level_idx").on(t.domain, t.level),
+    check("notion_slug_check", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+  ],
+);
+
+/*
+ * An edge of the notion graph. `prerequisite`: `from` must be known before `to`. `related`:
+ * lateral, stored once per pair. At most one link per ordered pair. The absence of cycles among
+ * prerequisites cannot be a constraint (a check sees one row): the sync script refuses them.
+ */
+export const notionLink = pgTable(
+  "notion_link",
+  {
+    fromNotionId: uuid("from_notion_id")
+      .notNull()
+      .references(() => notion.id, { onDelete: "cascade" }),
+    toNotionId: uuid("to_notion_id")
+      .notNull()
+      .references(() => notion.id, { onDelete: "cascade" }),
+    kind: notionLinkKindEnum("kind").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.fromNotionId, t.toNotionId] }),
+    // "What does this notion lead to?" reads the edges backwards.
+    index("notion_link_to_idx").on(t.toNotionId),
+    check("notion_link_not_self_check", sql`${t.fromNotionId} <> ${t.toNotionId}`),
+  ],
+);
+
+/** Which notions a bank question works on: a question touches one or more notions. */
+export const questionNotion = pgTable(
+  "question_notion",
+  {
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    // A notion still used by a question cannot be removed.
+    notionId: uuid("notion_id")
+      .notNull()
+      .references(() => notion.id, { onDelete: "restrict" }),
+  },
+  (t) => [primaryKey({ columns: [t.questionId, t.notionId] }), index("question_notion_notion_idx").on(t.notionId)],
 );

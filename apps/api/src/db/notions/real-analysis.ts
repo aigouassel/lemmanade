@@ -1,0 +1,27 @@
+import { inDomain } from "./define.ts";
+
+export const REAL_ANALYSIS = inDomain("real-analysis", [
+  { slug: "supremum-property", level: "L1-L2", title: "Borne supérieure et propriété fondamentale de ℝ" },
+  { slug: "sequence-limits", level: "L1-L2", title: "Suites réelles et limites", prerequisites: ["supremum-property"] },
+  { slug: "monotone-sequences", level: "L1-L2", title: "Suites monotones et suites adjacentes", prerequisites: ["sequence-limits"] },
+  { slug: "bolzano-weierstrass", level: "L1-L2", title: "Sous-suites et théorème de Bolzano-Weierstrass", prerequisites: ["monotone-sequences"] },
+  { slug: "cauchy-sequences", level: "L1-L2", title: "Suites de Cauchy", prerequisites: ["bolzano-weierstrass"] },
+  { slug: "function-limits", level: "L1-L2", title: "Limites de fonctions", prerequisites: ["sequence-limits"] },
+  { slug: "asymptotic-comparison", level: "L1-L2", title: "Comparaison asymptotique : petit o, grand O, équivalents", prerequisites: ["function-limits"] },
+  { slug: "continuity", level: "L1-L2", title: "Continuité", prerequisites: ["function-limits"] },
+  { slug: "intermediate-value-theorem", level: "L1-L2", title: "Théorème des valeurs intermédiaires", prerequisites: ["continuity", "supremum-property"] },
+  { slug: "extreme-value-theorem", level: "L1-L2", title: "Fonction continue sur un segment : bornée et atteint ses bornes", prerequisites: ["continuity", "bolzano-weierstrass"] },
+  { slug: "uniform-continuity", level: "L1-L2", title: "Continuité uniforme et théorème de Heine", prerequisites: ["continuity", "bolzano-weierstrass"] },
+  { slug: "differentiability", level: "L1-L2", title: "Dérivabilité", prerequisites: ["function-limits"] },
+  { slug: "usual-functions", level: "L1-L2", title: "Fonctions usuelles : exponentielle, logarithme, trigonométriques, hyperboliques", prerequisites: ["differentiability"] },
+  { slug: "rolle-mean-value", level: "L1-L2", title: "Théorème de Rolle et accroissements finis", prerequisites: ["differentiability", "extreme-value-theorem"] },
+  { slug: "taylor-formulas", level: "L1-L2", title: "Formules de Taylor", prerequisites: ["rolle-mean-value"] },
+  { slug: "taylor-expansions", level: "L1-L2", title: "Développements limités", prerequisites: ["taylor-formulas", "asymptotic-comparison"] },
+  { slug: "convex-functions", level: "L1-L2", title: "Fonctions convexes", prerequisites: ["differentiability"] },
+  { slug: "riemann-integral", level: "L1-L2", title: "Intégrale de Riemann", prerequisites: ["continuity", "uniform-continuity"] },
+  { slug: "riemann-sums", level: "L1-L2", title: "Sommes de Riemann", prerequisites: ["riemann-integral"] },
+  { slug: "fundamental-theorem-of-calculus", level: "L1-L2", title: "Théorème fondamental de l'analyse et primitives", prerequisites: ["riemann-integral", "differentiability"] },
+  { slug: "integration-techniques", level: "L1-L2", title: "Intégration par parties et changement de variable", prerequisites: ["fundamental-theorem-of-calculus"] },
+  { slug: "improper-integrals", level: "L1-L2", title: "Intégrales impropres (généralisées)", prerequisites: ["riemann-integral", "asymptotic-comparison"] },
+  { slug: "function-sequences", level: "L1-L2", title: "Suites de fonctions : convergence simple et uniforme", prerequisites: ["continuity", "sequence-limits"] },
+]);

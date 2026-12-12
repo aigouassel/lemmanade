@@ -1,0 +1,28 @@
+import { inDomain, r } from "./define.ts";
+
+export const NUMBER_THEORY = inDomain("number-theory", [
+  { slug: "divisibility", level: "L1-L2", title: "Divisibilité et division euclidienne" },
+  { slug: "gcd-bezout", level: "L1-L2", title: "PGCD, algorithme d'Euclide et théorème de Bézout", prerequisites: ["divisibility"] },
+  { slug: "gauss-lemma-integers", level: "L1-L2", title: "Lemme de Gauss (entiers)", prerequisites: ["gcd-bezout"] },
+  { slug: "primes-factorization", level: "L1-L2", title: "Nombres premiers et décomposition en facteurs premiers", prerequisites: ["gauss-lemma-integers"] },
+  { slug: "p-adic-valuation", level: "L1-L2", title: "Valuation p-adique", prerequisites: ["primes-factorization"] },
+  { slug: "irrationality", level: "L1-L2", title: "Irrationalité", prerequisites: ["primes-factorization"] },
+  { slug: "linear-diophantine-equations", level: "L1-L2", title: "Équations diophantiennes linéaires", prerequisites: ["gcd-bezout"] },
+  { slug: "modular-arithmetic", level: "L1-L2", title: "Congruences", prerequisites: ["divisibility", "equivalence-relations"] },
+  { slug: "integers-mod-n", level: "L1-L2", title: r`L'anneau $\mathbb{Z}/n\mathbb{Z}$`, prerequisites: ["modular-arithmetic", "gcd-bezout"] },
+  { slug: "fermat-little-theorem", level: "L1-L2", title: "Petit théorème de Fermat", prerequisites: ["integers-mod-n", "primes-factorization"] },
+  { slug: "euler-totient", level: "L1-L2", title: "Indicatrice d'Euler et théorème d'Euler", prerequisites: ["integers-mod-n"], related: ["fermat-little-theorem"] },
+  { slug: "chinese-remainder-theorem", level: "L1-L2", title: "Lemme chinois", prerequisites: ["integers-mod-n"] },
+  { slug: "rsa", level: "L1-L2", title: "Chiffrement RSA", prerequisites: ["euler-totient"] },
+  { slug: "wilson-theorem", level: "L3", title: "Théorème de Wilson", prerequisites: ["fermat-little-theorem"] },
+  { slug: "primitive-roots", level: "L3", title: "Racines primitives modulo p", prerequisites: ["unit-group-mod-n"] },
+  { slug: "quadratic-residues", level: "L3", title: "Résidus quadratiques et symbole de Legendre", prerequisites: ["fermat-little-theorem", "cyclic-groups"] },
+  { slug: "quadratic-reciprocity", level: "L3", title: "Loi de réciprocité quadratique", prerequisites: ["quadratic-residues"] },
+  { slug: "sums-of-two-squares", level: "L3", title: "Sommes de deux carrés", prerequisites: ["gaussian-integers", "quadratic-residues"] },
+  { slug: "arithmetic-functions", level: "L3", title: "Fonctions arithmétiques multiplicatives", prerequisites: ["primes-factorization"] },
+  { slug: "mobius-inversion", level: "L3", title: "Fonction de Möbius et formule d'inversion", prerequisites: ["arithmetic-functions"] },
+  { slug: "continued-fractions", level: "L3", title: "Fractions continues", prerequisites: ["gcd-bezout"] },
+  { slug: "pell-equation", level: "M1", title: "Équation de Pell-Fermat", prerequisites: ["continued-fractions"] },
+  { slug: "riemann-zeta", level: "M1", title: "Fonction zêta de Riemann", prerequisites: ["riemann-series", "holomorphic-functions"] },
+  { slug: "prime-number-theorem", level: "M1", title: "Théorème des nombres premiers", prerequisites: ["arithmetic-functions", "riemann-zeta"] },
+]);

@@ -1,0 +1,25 @@
+import { inDomain } from "./define.ts";
+
+export const FUNCTIONAL_ANALYSIS = inDomain("functional-analysis", [
+  { slug: "banach-spaces", level: "L3", title: "Espaces de Banach (et espaces normés non complets)", prerequisites: ["completeness", "normed-spaces"] },
+  { slug: "bounded-operators", level: "L3", title: "Applications linéaires continues et norme d'opérateur", prerequisites: ["normed-spaces", "linear-maps"] },
+  { slug: "infinite-dimension", level: "M1", title: "Dimension infinie : normes non équivalentes, théorème de Riesz", prerequisites: ["equivalent-norms", "banach-spaces"] },
+  { slug: "sequence-spaces", level: "M1", title: "Espaces de suites ℓᵖ", prerequisites: ["banach-spaces"] },
+  { slug: "hilbert-spaces", level: "M1", title: "Espaces de Hilbert", prerequisites: ["banach-spaces", "inner-product-spaces"] },
+  { slug: "projection-theorem", level: "M1", title: "Projection sur un convexe fermé", prerequisites: ["hilbert-spaces", "orthogonal-projection"] },
+  { slug: "riesz-representation", level: "M1", title: "Théorème de représentation de Riesz", prerequisites: ["projection-theorem", "duality"] },
+  { slug: "hilbert-bases", level: "M1", title: "Bases hilbertiennes", prerequisites: ["hilbert-spaces", "gram-schmidt"] },
+  { slug: "lax-milgram", level: "M1", title: "Théorème de Lax-Milgram", prerequisites: ["riesz-representation", "bilinear-forms"] },
+  { slug: "topological-dual", level: "M1", title: "Dual topologique", prerequisites: ["bounded-operators", "duality"] },
+  { slug: "hahn-banach", level: "M1", title: "Théorème de Hahn-Banach", prerequisites: ["topological-dual"] },
+  { slug: "weak-convergence", level: "M1", title: "Convergence faible", prerequisites: ["topological-dual"], related: ["riesz-representation"] },
+  { slug: "banach-alaoglu", level: "M1", title: "Théorème de Banach-Alaoglu", prerequisites: ["weak-convergence", "tychonoff-theorem"] },
+  { slug: "banach-steinhaus", level: "M1", title: "Théorème de Banach-Steinhaus", prerequisites: ["baire-theorem", "bounded-operators"] },
+  { slug: "open-mapping-banach", level: "M1", title: "Théorèmes de l'application ouverte et du graphe fermé", prerequisites: ["baire-theorem", "bounded-operators", "banach-spaces"] },
+  { slug: "spectrum", level: "M1", title: "Spectre d'un opérateur borné", prerequisites: ["bounded-operators", "banach-spaces", "eigenvalues"] },
+  { slug: "shift-operators", level: "M1", title: "Opérateurs de décalage sur ℓ²", prerequisites: ["spectrum", "sequence-spaces"] },
+  { slug: "compact-operators", level: "M1", title: "Opérateurs compacts", prerequisites: ["bounded-operators", "compactness"] },
+  { slug: "spectral-theorem-compact", level: "M1", title: "Théorème spectral des opérateurs compacts autoadjoints", prerequisites: ["compact-operators", "spectrum", "hilbert-bases", "spectral-theorem"] },
+  { slug: "stone-weierstrass", level: "M1", title: "Théorème de Stone-Weierstrass", prerequisites: ["compactness", "function-sequences"] },
+  { slug: "sobolev-spaces", level: "M1", title: "Espaces de Sobolev", prerequisites: ["lp-spaces", "hilbert-spaces", "fourier-transform"] },
+]);

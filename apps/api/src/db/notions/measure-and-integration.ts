@@ -1,0 +1,26 @@
+import { inDomain } from "./define.ts";
+
+export const MEASURE_AND_INTEGRATION = inDomain("measure-and-integration", [
+  { slug: "sigma-algebras-measures", level: "L3", title: "Tribus et mesures", prerequisites: ["countability"] },
+  { slug: "lebesgue-measure", level: "L3", title: "Mesure de Lebesgue", prerequisites: ["sigma-algebras-measures"] },
+  { slug: "null-sets", level: "L3", title: "Ensembles négligeables et « presque partout »", prerequisites: ["lebesgue-measure"] },
+  { slug: "cantor-set", level: "L3", title: "Ensemble triadique de Cantor", prerequisites: ["lebesgue-measure", "countability"] },
+  { slug: "measurable-functions", level: "L3", title: "Fonctions mesurables", prerequisites: ["sigma-algebras-measures"] },
+  { slug: "lebesgue-integral", level: "L3", title: "Intégrale de Lebesgue", prerequisites: ["measurable-functions", "riemann-integral"] },
+  { slug: "monotone-convergence", level: "L3", title: "Théorème de convergence monotone (Beppo Levi)", prerequisites: ["lebesgue-integral"] },
+  { slug: "fatou-lemma", level: "L3", title: "Lemme de Fatou", prerequisites: ["monotone-convergence"] },
+  { slug: "dominated-convergence", level: "L3", title: "Théorème de convergence dominée", prerequisites: ["fatou-lemma", "null-sets"] },
+  { slug: "parametric-integrals", level: "L3", title: "Intégrales à paramètre (continuité, dérivation)", prerequisites: ["dominated-convergence"] },
+  { slug: "fubini-tonelli", level: "L3", title: "Théorèmes de Fubini et Tonelli", prerequisites: ["monotone-convergence", "lebesgue-measure"] },
+  { slug: "change-of-variables", level: "L3", title: "Changement de variables dans les intégrales multiples", prerequisites: ["fubini-tonelli", "differential"] },
+  { slug: "gaussian-integral", level: "L3", title: "Intégrale de Gauss", prerequisites: ["change-of-variables"], related: ["parametric-integrals"] },
+  { slug: "lp-spaces", level: "L3", title: "Espaces Lᵖ", prerequisites: ["lebesgue-integral", "normed-spaces"] },
+  { slug: "holder-minkowski", level: "L3", title: "Inégalités de Hölder et de Minkowski", prerequisites: ["lp-spaces", "convex-functions"] },
+  { slug: "riesz-fischer", level: "M1", title: "Théorème de Riesz-Fischer : complétude des Lᵖ", prerequisites: ["holder-minkowski", "completeness", "dominated-convergence"] },
+  { slug: "modes-of-convergence", level: "M1", title: "Modes de convergence : Lᵖ, presque partout, en mesure", prerequisites: ["riesz-fischer"] },
+  { slug: "lebesgue-regularity", level: "M1", title: "Régularité de la mesure de Lebesgue", prerequisites: ["lebesgue-measure", "open-closed-sets"] },
+  { slug: "density-in-lp", level: "M1", title: "Densité des fonctions continues à support compact dans Lᵖ", prerequisites: ["lp-spaces", "lebesgue-regularity", "density-separability"] },
+  { slug: "convolution", level: "M1", title: "Produit de convolution et approximations de l'unité", prerequisites: ["fubini-tonelli", "density-in-lp"] },
+  { slug: "fourier-transform", level: "M1", title: "Transformée de Fourier", prerequisites: ["convolution", "dominated-convergence"], related: ["fourier-series"] },
+  { slug: "radon-nikodym", level: "M1", title: "Théorème de Radon-Nikodym", prerequisites: ["lebesgue-integral", "riesz-representation"] },
+]);
