@@ -61,6 +61,15 @@ describe("layoutMap", () => {
     expect(closest).toBeGreaterThan(NODE_SPACING * 0.75);
   });
 
+  it("spreads many groups into a landscape map, wider than tall", () => {
+    const groups = Array.from({ length: 15 }, (_, g) => ({ id: `g${g}` }));
+    const nodes = groups.flatMap((g, i) => Array.from({ length: 10 + (i % 4) * 5 }, (_, n) => ({ id: `${g.id}-${n}`, group: g.id })));
+    const { bounds } = layoutMap({ groups, nodes, edges: [] });
+    const aspect = (bounds.x1 - bounds.x0) / (bounds.y1 - bounds.y0);
+    expect(aspect).toBeGreaterThan(1.4);
+    expect(aspect).toBeLessThan(2.2);
+  });
+
   it("frames every region in its bounds", () => {
     const layout = layoutMap(sample());
     for (const g of layout.groups.values()) {

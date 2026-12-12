@@ -25,6 +25,11 @@ const GROUP_PADDING = 80;
 /** Minimum gap between two group regions: wide, so each group reads as its own island. */
 export const GROUP_GAP = 360;
 const TICKS = 300;
+/**
+ * The shape the groups spread into: landscape, as a screen held sideways. Fixed rather than taken
+ * from the window, so the map is the same on every screen and does not move on resize.
+ */
+export const MAP_ASPECT = 16 / 9;
 /** Golden angle: successive points on a sunflower spiral never line up. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
@@ -57,6 +62,38 @@ function estimatedRadius(count: number): number {
 function spiral(i: number, step: number): Point {
   const radius = step * Math.sqrt(i + 0.5) * 0.5;
   return { x: radius * Math.cos(i * GOLDEN_ANGLE), y: radius * Math.sin(i * GOLDEN_ANGLE) };
+}
+
+/**
+ * The groups in rows, for a map about MAP_ASPECT wide: as many rows as that shape asks for,
+ * filled from top to bottom by the simulated height, each row left to right by the simulated
+ * abscissa (so neighbours stay neighbours), centred, `GROUP_GAP` apart.
+ */
+function arrangeInRows(placed: GroupDatum[]): Map<string, Point> {
+  const rowCount = Math.max(1, Math.round(Math.sqrt(placed.length / MAP_ASPECT)));
+  const byHeight = [...placed].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || a.id.localeCompare(b.id));
+  const rows: GroupDatum[][] = [];
+  for (let i = 0; i < rowCount; i++) {
+    const start = Math.round((i * byHeight.length) / rowCount);
+    const end = Math.round(((i + 1) * byHeight.length) / rowCount);
+    rows.push(byHeight.slice(start, end).sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || a.id.localeCompare(b.id)));
+  }
+
+  const centres = new Map<string, Point>();
+  const heights = rows.map((row) => Math.max(0, ...row.map((g) => g.r)));
+  const total = heights.reduce((sum, h) => sum + 2 * h, 0) + GROUP_GAP * (rows.length - 1);
+  let top = -total / 2;
+  rows.forEach((row, i) => {
+    const y = top + heights[i]!;
+    const width = row.reduce((sum, g) => sum + 2 * g.r, 0) + GROUP_GAP * (row.length - 1);
+    let left = -width / 2;
+    for (const g of row) {
+      centres.set(g.id, { x: left + g.r, y });
+      left += 2 * g.r + GROUP_GAP;
+    }
+    top += 2 * heights[i]! + GROUP_GAP;
+  });
+  return centres;
 }
 
 export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
@@ -96,7 +133,8 @@ export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
     .force("y", forceY<GroupDatum>(0).strength(0.03))
     .stop()
     .tick(TICKS);
-  const centre = new Map(groupData.map((g) => [g.id, { x: g.x ?? 0, y: g.y ?? 0 }]));
+  // The simulation says who neighbours whom; rows give the landscape shape.
+  const centre = arrangeInRows(groupData);
 
   // 2. The nodes: pulled towards their region's centre, kept apart, linked ones close.
   const rank = new Map<string, number>();
