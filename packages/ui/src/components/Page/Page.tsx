@@ -7,8 +7,9 @@ export type PageProps = {
   /**
    * `reading`: `--measure` (840 px), every screen. `narrow`: `--measure-narrow` (496 px), a
    * short form (sign-in). `wide`: `--measure-wide` (960 px), a presentation page (landing).
+   * `wider`: `--measure-wider` (1200 px), a working screen (a search with filters and a table).
    */
-  width?: "reading" | "narrow" | "wide";
+  width?: "reading" | "narrow" | "wide" | "wider";
   className?: string;
 };
 

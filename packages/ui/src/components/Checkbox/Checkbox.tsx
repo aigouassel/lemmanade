@@ -42,13 +42,18 @@ export type CheckboxGroupProps = {
   /** Names the group (a <legend>): "Domaine". */
   legend: ReactNode;
   children: ReactNode;
+  /**
+   * `compact`: 32 px rows with a mouse, to keep a long list of options short. A touch screen
+   * keeps 44 px targets whatever the density.
+   */
+  density?: "comfortable" | "compact";
   className?: string;
 };
 
 /** Checkboxes under a title, as one <fieldset>: a screen reader announces the title with each option. */
-export function CheckboxGroup({ legend, children, className }: CheckboxGroupProps) {
+export function CheckboxGroup({ legend, children, density = "comfortable", className }: CheckboxGroupProps) {
   return (
-    <fieldset className={cx(styles.group, className)}>
+    <fieldset className={cx(styles.group, density === "compact" && styles.compact, className)}>
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.options}>{children}</div>
     </fieldset>

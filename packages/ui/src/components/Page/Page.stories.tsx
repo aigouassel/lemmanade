@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "`Page` est la colonne de lecture, le `<main>` de chaque écran : centrée, 16 px de marge sur téléphone, 24 px au-dessus. `width` choisit sa largeur : `reading` (840 px, par défaut), `narrow` (496 px, un formulaire court) ou `wide` (960 px, une page de présentation). `PageTitle` est son `<h1>`, avec une ligne de métadonnées facultative.",
+          "`Page` est la colonne de lecture, le `<main>` de chaque écran : centrée, 16 px de marge sur téléphone, 24 px au-dessus. `width` choisit sa largeur : `reading` (840 px, par défaut), `narrow` (496 px, un formulaire court) `wide` (960 px, une page de présentation) ou `wider` (1200 px, un écran de travail : une recherche avec des filtres et un tableau). `PageTitle` est son `<h1>`, avec une ligne de métadonnées facultative.",
       },
     },
   },
@@ -50,6 +50,18 @@ export const Narrow = meta.story({
   render: () => (
     <Page width="narrow">
       <PageTitle>Connexion</PageTitle>
+      <Prose>
+        <p>{PARAGRAPH}</p>
+      </Prose>
+    </Page>
+  ),
+});
+
+export const Wider = meta.story({
+  name: "Plus large (écran de travail)",
+  render: () => (
+    <Page width="wider">
+      <PageTitle meta="4 fiches">La bibliothèque</PageTitle>
       <Prose>
         <p>{PARAGRAPH}</p>
       </Prose>

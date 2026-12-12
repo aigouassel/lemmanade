@@ -69,3 +69,14 @@
   line-height: var(--leading-ui);
   text-align: center;
 }
+
+/* Compact: about 36 px rows instead of 48, the text one role down. */
+.compact .header {
+  padding: var(--space-1-5) var(--space-3);
+}
+
+.compact .cell {
+  padding: var(--space-1-5) var(--space-3);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}

@@ -20,6 +20,8 @@ export type DataTableProps<T> = {
   caption: string;
   /** Shown in place of the rows when there are none. */
   empty?: ReactNode;
+  /** `compact`: tighter rows and smaller text, to see more rows at once (a long list to scan). */
+  density?: "comfortable" | "compact";
   className?: string;
 };
 
@@ -27,10 +29,10 @@ export type DataTableProps<T> = {
  * Rows of data with column headers: one item per row. On a narrow screen the table keeps its
  * columns and scrolls sideways, in a region that can take focus (keyboard scrolling).
  */
-export function DataTable<T>({ columns, rows, rowKey, caption, empty, className }: DataTableProps<T>) {
+export function DataTable<T>({ columns, rows, rowKey, caption, empty, density = "comfortable", className }: DataTableProps<T>) {
   return (
     <div className={cx(styles.scroll, className)} role="region" aria-label={caption} tabIndex={0}>
-      <table className={styles.table}>
+      <table className={cx(styles.table, density === "compact" && styles.compact)}>
         <caption className={styles.caption}>{caption}</caption>
         <colgroup>
           {columns.map((c) => (

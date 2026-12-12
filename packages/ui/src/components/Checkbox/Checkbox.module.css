@@ -70,3 +70,13 @@
   display: flex;
   flex-direction: column;
 }
+
+/* Compact, with a precise pointer only: a finger still gets 44 px. */
+@media (pointer: fine) {
+  .compact .row,
+  .compact .label {
+    --row-compact: 32px;
+
+    min-height: var(--row-compact);
+  }
+}

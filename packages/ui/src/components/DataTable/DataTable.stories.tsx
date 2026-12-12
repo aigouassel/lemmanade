@@ -30,3 +30,5 @@ export const Empty = meta.story({
   name: "Sans résultat",
   args: { rows: [], empty: "Aucune fiche ne correspond à ces filtres." },
 });
+
+export const Compact = meta.story({ name: "Compact", args: { density: "compact" } });

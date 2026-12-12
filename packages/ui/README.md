@@ -66,7 +66,7 @@ Le symbole est le « citron troué » (version Volume de la maquette). Les math�
 
 ### Barre du haut
 
-`AppHeader` a trois emplacements : `start` (logo ou lien retour), `center` (navigation, facultatif) et `end` (thème, compte). Sa largeur et ses espacements sont **les mêmes sur toutes les pages** (la colonne la plus large, `--measure-wide`), quelle que soit la colonne de la page en dessous : le logo et les boutons ne bougent pas d'une page à l'autre. Il n'y a donc pas de prop de largeur. Avec un `center`, la barre passe en grille `1fr auto 1fr` : les liens du milieu sont centrés sur la barre quelle que soit la largeur des côtés, et un côté trop large pour sa moitié (sur téléphone) grandit plutôt que de recouvrir le centre. Les liens du centre sont des `Link variant="nav"` (voir *Liens*). Pour faire de la place sur téléphone, les liens du centre se resserrent sous 544 px, et `<Logo wordmark="wide" />` ne garde que le citron (le mot reste lu par les lecteurs d'écran).
+`AppHeader` a trois emplacements : `start` (logo ou lien retour), `center` (navigation, facultatif) et `end` (thème, compte). Sa largeur et ses espacements sont **les mêmes sur toutes les pages** (`--measure-wide`), quelle que soit la colonne de la page en dessous, même une `Page width="wider"` (1200 px, un écran de travail) : le logo et les boutons ne bougent pas d'une page à l'autre. Il n'y a donc pas de prop de largeur. Avec un `center`, la barre passe en grille `1fr auto 1fr` : les liens du milieu sont centrés sur la barre quelle que soit la largeur des côtés, et un côté trop large pour sa moitié (sur téléphone) grandit plutôt que de recouvrir le centre. Les liens du centre sont des `Link variant="nav"` (voir *Liens*). Pour faire de la place sur téléphone, les liens du centre se resserrent sous 544 px, et `<Logo wordmark="wide" />` ne garde que le citron (le mot reste lu par les lecteurs d'écran).
 
 ### Liens
 
@@ -149,11 +149,11 @@ Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas s
 
 ### Cases à cocher (`Checkbox`, `CheckboxGroup`)
 
-Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>` en petites capitales) : un lecteur d'écran annonce le titre avec chaque option. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
+Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>` en petites capitales) : un lecteur d'écran annonce le titre avec chaque option. `density="compact"` ramène les lignes à 32 px avec une souris ; un écran tactile garde ses cibles de 44 px. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
 
 ### Tableau (`DataTable`)
 
-Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
+Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas ; `density="compact"` resserre les lignes (environ 36 px) et passe le texte au rôle `meta`, pour parcourir une longue liste. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
 
 ### Choix dans un menu
 

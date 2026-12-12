@@ -16,6 +16,10 @@
   max-width: calc(var(--measure-wide) + 2 * var(--space-6));
 }
 
+.wider {
+  max-width: calc(var(--measure-wider) + 2 * var(--space-6));
+}
+
 @media (width < 544px) {
   .page {
     padding-inline: var(--space-4);

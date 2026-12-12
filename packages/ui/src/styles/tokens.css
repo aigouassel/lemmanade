@@ -147,6 +147,7 @@
   --measure: 840px;
   --measure-narrow: 496px;
   --measure-wide: 960px;
+  --measure-wider: 1200px; /* a working screen: search with filters and a table */
   --target-min: 44px;
   --header-height: 56px;
 
