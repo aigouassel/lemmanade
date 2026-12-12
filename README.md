@@ -184,9 +184,12 @@ Filtrer un projet : `pnpm test --project api:unit`.
 
 En prod, un seul service Render sert l'API et le front compilé (branche Neon `main`, région
 Frankfurt). On déploie **uniquement par un tag git** : `git tag v1.0.0 && git push origin v1.0.0`
-lance le workflow `.github/workflows/deploy.yml` (typecheck, variables CSS, tests unitaires, puis deploy hook
+lance le workflow `.github/workflows/deploy.yml` (les vérifications de la CI, puis deploy hook
 Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et limites :
 [Déploiement](docs/deployment.md).
+
+**CI** : chaque push sur `main` lance `.github/workflows/ci.yml` (typecheck, `check:css-vars`, tests
+unitaires). Le déploiement réutilise ce même workflow : un tag ne part en prod que s’il le passe.
 
 ## Feuille de route
 

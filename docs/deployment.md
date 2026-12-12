@@ -10,7 +10,7 @@ déploiement se déclenche **uniquement par un tag git `v*`** : pousser sur `mai
 | Web Service `lemmanade` | Render, région Frankfurt | Le processus Node (Hono) sert l'API sous `/api` **et** le front compilé (`apps/web/dist`). |
 | Base de données | Neon, branche `main` (aws eu-central-1) | Données de prod et Neon Auth. |
 | Configuration | `render.yaml` (Blueprint) | Toute la config du service, versionnée. Les secrets y sont déclarés sans valeur. |
-| Déclencheur | `.github/workflows/deploy.yml` | Sur un tag `v*` : typecheck + tests unitaires, puis appel du deploy hook Render. |
+| Déclencheur | `.github/workflows/deploy.yml` | Sur un tag `v*` : les vérifications de `ci.yml` (typecheck, variables CSS, tests unitaires), puis appel du deploy hook Render. |
 
 **Pourquoi un seul service ?** La génération et la correction tournent en tâche de fond dans le
 processus Node : il faut un serveur permanent, pas des fonctions serverless. Et en servant le front
