@@ -42,6 +42,7 @@
   /* The logo's lemon: brand colours, used by the mark only (never for text or meaning) */
   --color-lemon: #efc531;
   --color-lemon-shade: #c8971a; /* the inner wall of the hole */
+  --color-lemon-shine: #fff6cf; /* the highlight of the animated logo */
 
   /* Banners */
   --color-warn-bg: #f7ead3;
@@ -168,6 +169,7 @@
 
   --color-lemon: #efc531;
   --color-lemon-shade: #b9890f;
+  --color-lemon-shine: #fff6cf;
 
   --color-warn-bg: #3a2c17;
   --color-warn-fg: #f2c688;

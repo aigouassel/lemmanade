@@ -1,0 +1,199 @@
+/*
+ * Without animation (and with prefers-reduced-motion), every element shows its final state:
+ * the finished logo, construction lines and Riemann rectangles hidden. The animation, below,
+ * only runs for users who accept motion.
+ *
+ * Strokes are in viewBox units (box of 120). Drawn lines use pathLength="100": a dash offset
+ * going from 100 to 0 draws them.
+ */
+.logo {
+  --cycle: 12s;
+  --bar-step: 60ms;
+  --letter-size: 4.6px; /* in viewBox units: the letters of the construction */
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* 1. Construction */
+.construction {
+  opacity: 0;
+}
+
+.axis {
+  stroke: var(--color-text);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+  stroke-opacity: 0.7;
+}
+
+.circle {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 0.5;
+  stroke-opacity: 0.6;
+  stroke-dasharray: 100;
+}
+
+.radius {
+  stroke: var(--color-ink);
+  stroke-width: 0.6;
+}
+
+.point {
+  fill: var(--color-text);
+}
+
+.letter {
+  fill: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: var(--letter-size);
+  font-style: italic;
+}
+
+/* 2. The outline: arcs and hole */
+.line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+}
+
+.wall {
+  fill: var(--color-lemon-shade);
+}
+
+/* 3. Riemann rectangles, then the flat fill */
+.bar {
+  --bar-index: 0;
+  fill: var(--color-lemon);
+  stroke: var(--color-text);
+  stroke-width: 0.35;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.fill {
+  fill: var(--color-lemon);
+}
+
+/* 4. Tips and highlight */
+.tips {
+  fill: var(--color-lemon);
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.shine {
+  fill: none;
+  stroke: var(--color-lemon-shine);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .construction {
+    animation: construction var(--cycle) ease-in-out infinite;
+  }
+
+  .circle {
+    animation: circle var(--cycle) ease-in-out infinite;
+  }
+
+  .second {
+    animation-delay: 0.3s;
+  }
+
+  .arcTop {
+    animation: arc-top var(--cycle) ease-in-out infinite;
+  }
+
+  .arcBottom {
+    animation: arc-bottom var(--cycle) ease-in-out infinite;
+  }
+
+  .hole {
+    animation: hole var(--cycle) ease-in-out infinite;
+  }
+
+  .wall {
+    animation: wall var(--cycle) ease-in-out infinite;
+  }
+
+  .bar {
+    animation: bar var(--cycle) cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+    animation-delay: calc(var(--bar-index) * var(--bar-step));
+  }
+
+  .fill {
+    animation: fill var(--cycle) ease-in-out infinite;
+  }
+
+  .tips {
+    animation: tips var(--cycle) ease-in-out infinite;
+  }
+
+  .shine {
+    animation: shine var(--cycle) ease-in-out infinite;
+  }
+}
+
+/* The score: each step acts on its own slice of the cycle. */
+@keyframes construction {
+  0% { opacity: 0; }
+  4%, 80% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+
+@keyframes circle {
+  0%, 3% { stroke-dashoffset: 100; }
+  20%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes arc-top {
+  0%, 16% { stroke-dashoffset: 100; }
+  27%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes arc-bottom {
+  0%, 24% { stroke-dashoffset: 100; }
+  35%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes hole {
+  0%, 36% { stroke-dashoffset: 100; opacity: 0; }
+  37% { opacity: 1; }
+  46%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes wall {
+  0%, 44% { opacity: 0; }
+  52%, 100% { opacity: 1; }
+}
+
+@keyframes bar {
+  0%, 52% { transform: scaleY(0); opacity: 1; }
+  63% { transform: scaleY(1); opacity: 1; }
+  74% { opacity: 1; }
+  82%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes fill {
+  0%, 70% { opacity: 0; }
+  80%, 100% { opacity: 1; }
+}
+
+@keyframes tips {
+  0%, 76% { opacity: 0; }
+  82%, 100% { opacity: 1; }
+}
+
+@keyframes shine {
+  0%, 86% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}

@@ -37,6 +37,14 @@ import { Button, Tag, GradeMark } from "@lemmanade/ui";
 
 Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'est à l'app de poser l'attribut sur `<html>` (et de suivre `prefers-color-scheme` en mode « Auto »).
 
+### Logo
+
+Le symbole est le « citron troué » (version Volume de la maquette), en trois formes :
+
+- `LemonMark` : le symbole seul, aux tailles d'interface ; `Logo` : le symbole et le mot « lemmanade » (en-tête).
+- `AnimatedLogo` : le citron qui se construit (compas, trou, puis somme de Riemann), cycle de 12 s en boucle, pour le hero de la landing. Décoratif par défaut, une `label` en fait une image. Avec `prefers-reduced-motion`, il s'affiche fini, sans mouvement.
+- `apps/web/public/favicon.svg` : le même dessin pour l'onglet. Un fichier statique ne lit pas les tokens : ses couleurs y sont recopiées, à mettre à jour si les tokens `--color-lemon*` changent.
+
 ### Liens et routeur
 
 Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkButton`, `RegistryRow`, `DropdownItem`) dessinent un `<a>` par défaut ; l'app fournit son composant de lien une fois, à la racine :

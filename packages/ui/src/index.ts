@@ -11,6 +11,7 @@ export { cx } from "./utils/cx.ts";
 export { VisuallyHidden } from "./utils/VisuallyHidden.tsx";
 
 // Components
+export { AnimatedLogo, type AnimatedLogoProps } from "./components/AnimatedLogo/AnimatedLogo.tsx";
 export { Banner, type BannerProps, type BannerVariant } from "./components/Banner/Banner.tsx";
 export { Button, LinkButton, type ButtonProps, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
 export { Card, type CardProps } from "./components/Card/Card.tsx";

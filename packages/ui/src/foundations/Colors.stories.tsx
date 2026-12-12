@@ -99,6 +99,7 @@ export const Palette = meta.story({
           tokens={[
             { name: "--color-lemon", role: "Écorce" },
             { name: "--color-lemon-shade", role: "Paroi du trou" },
+            { name: "--color-lemon-shine", role: "Reflet du logo animé" },
           ]}
         />
       </Section>
