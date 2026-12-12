@@ -45,6 +45,19 @@
 }
 
 /* Disabled and loading look the same for every variant: a sunk, quiet button. */
+/* Bare text: no padding, no surface. Underlined on hover, and always on the current page
+   (the underline, not a colour, says where one is). */
+.text {
+  padding: 0;
+  text-underline-offset: 6px;
+}
+
+.text:hover,
+.text[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
 .button:disabled {
   border-color: var(--color-border);
   background: var(--color-sunk);
@@ -64,4 +77,10 @@
   .blockNarrow {
     width: 100%;
   }
+}
+
+/* Disabled bare text stays bare: muted, without the disabled surface. */
+.text:disabled {
+  border-color: transparent;
+  background: transparent;
 }

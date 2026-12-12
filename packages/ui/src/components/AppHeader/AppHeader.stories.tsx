@@ -63,9 +63,9 @@ export const VisitorWithNavigation = meta.story({
   args: {
     start: <Logo wordmark="wide" />,
     center: (
-      <a href="#citron" aria-current="page">
+      <LinkButton variant="text" href="#citron">
         Le citron
-      </a>
+      </LinkButton>
     ),
     end: (
       <>

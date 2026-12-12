@@ -22,6 +22,28 @@ export const Secondary = meta.story({ name: "Secondaire", args: { variant: "seco
 
 export const Invisible = meta.story({ name: "Discret", args: { variant: "invisible", children: "Annuler" } });
 
+export const Text = meta.story({
+  name: "Texte",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Texte nu, sans fond ni cadre ni marge intérieure : souligné au survol. Pour une entrée de navigation dans une barre (« Le citron »). Avec `current`, le lien de la page affichée reste souligné (`aria-current=\"page\"`) : c'est le trait, pas une couleur, qui dit où l'on est.",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--space-6)", alignItems: "center" }}>
+      <LinkButton variant="text" href="#citron">
+        Le citron
+      </LinkButton>
+      <LinkButton variant="text" href="#citron" current>
+        Page courante
+      </LinkButton>
+    </div>
+  ),
+});
+
 export const Disabled = meta.story({
   name: "Désactivé",
   args: { variant: "primary", disabled: true, children: "Nouveau quiz", leadingIcon: <Plus size={18} strokeWidth={1.75} /> },
@@ -56,6 +78,9 @@ export const AllVariants = meta.story({
       </Button>
       <Button variant="secondary">Enregistrer</Button>
       <Button variant="invisible">Annuler</Button>
+      <LinkButton variant="text" href="#citron">
+        Le citron
+      </LinkButton>
       <Button variant="primary" loading>
         Quiz en préparation…
       </Button>

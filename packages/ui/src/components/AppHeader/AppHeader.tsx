@@ -6,9 +6,8 @@ export type AppHeaderProps = {
   /** Left: the logo (linked home) or a back link ("‹ Registre"). */
   start: ReactNode;
   /**
-   * Centre: navigation links, centred on the bar whatever the widths of the sides. Pass the
-   * router's link: the current page is marked by `aria-current="page"` (React Router's NavLink
-   * sets it).
+   * Centre: navigation links (`<LinkButton variant="text" current={…}>`), centred on the bar
+   * whatever the widths of the sides.
    */
   center?: ReactNode;
   /** Right: icon buttons (theme, account) or the visitor's "Se connecter / Créer un compte". */

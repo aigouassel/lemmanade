@@ -42,35 +42,11 @@
   text-decoration: none;
 }
 
-/* The centre's links: a quiet nav item, a surface on hover; the current page is underlined
-   (not marked by colour alone). */
+/* The centre: layout only; its links bring their own look (LinkButton variant="text"). */
 .center {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-}
-
-.center a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  font-size: var(--text-ui);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  text-underline-offset: 6px;
-  white-space: nowrap;
-}
-
-.center a:hover {
-  background: var(--color-sunk);
-}
-
-.center a[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+  gap: var(--space-6);
 }
 
 .end {

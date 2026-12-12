@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { AppHeader, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
+import { AppHeader, LinkButton, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
 import { ChevronLeft } from "lucide-react";
-import { NavLink, Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
+import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
@@ -49,7 +49,7 @@ export function App() {
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";
   // A visitor finds the lemon page in the bar, on the landing page and on the page itself
-  // (NavLink marks it current there); a signed-in user, in the account menu.
+  // (underlined as the current page there); a signed-in user, in the account menu.
   const showNav = visitor && (pathname === "/" || pathname === "/citron");
 
   // Home shows the logo; every other page leads back to it.
@@ -70,7 +70,13 @@ export function App() {
     <LinkProvider component={RouterAnchor}>
       <AppHeader
         start={start}
-        center={showNav ? <NavLink to="/citron">Le citron</NavLink> : undefined}
+        center={
+          showNav ? (
+            <LinkButton variant="text" href="/citron" current={pathname === "/citron"}>
+              Le citron
+            </LinkButton>
+          ) : undefined
+        }
         end={
           <>
             <ThemeToggle theme={theme} onChange={setMode} />
