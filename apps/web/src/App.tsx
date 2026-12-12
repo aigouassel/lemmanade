@@ -1,28 +1,41 @@
-import type { ReactNode } from "react";
-import { AppHeader, IconButton, Link, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
-import { ChevronLeft, Eye } from "lucide-react";
-import { useState } from "react";
-import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
-import styles from "./App.module.css";
-import { authClient } from "./auth/client.ts";
-import { UserMenu } from "./auth/UserMenu.tsx";
-import { useAccountCache } from "./data/useAccountCache.ts";
-import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
-import { HomePage } from "./pages/HomePage.tsx";
-import { RegistryPage } from "./pages/RegistryPage.tsx";
-import { LandingPage } from "./pages/LandingPage.tsx";
-import { LemonPage } from "./pages/lemon/LemonPage.tsx";
-import { NotionMapPage } from "./pages/NotionMapPage.tsx";
-import { LibraryPage } from "./pages/LibraryPage.tsx";
-import { NotionPage } from "./pages/NotionPage.tsx";
-import { SheetPage } from "./pages/SheetPage.tsx";
-import { QuizPage } from "./pages/QuizPage.tsx";
-import { SettingsPage } from "./pages/SettingsPage.tsx";
-import { SignInPage } from "./pages/SignInPage.tsx";
-import { UsagePage } from "./pages/UsagePage.tsx";
-import { RouterAnchor } from "./routing/RouterAnchor.tsx";
-import { DisplayDialog } from "./theme/DisplayDialog.tsx";
-import { useDisplayPreferences } from "./theme/useDisplayPreferences.ts";
+import {
+  AppHeader,
+  IconButton,
+  Link,
+  LinkProvider,
+  Logo,
+  Spinner,
+} from '@lemmanade/ui';
+import { ChevronLeft, Eye } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import {
+  Navigate,
+  Route,
+  Link as RouterLink,
+  Routes,
+  useLocation,
+} from 'react-router';
+import styles from './App.module.css';
+import { authClient } from './auth/client.ts';
+import { UserMenu } from './auth/UserMenu.tsx';
+import { useAccountCache } from './data/useAccountCache.ts';
+import { DiscoveryPage } from './pages/DiscoveryPage.tsx';
+import { HomePage } from './pages/HomePage.tsx';
+import { LandingPage } from './pages/LandingPage.tsx';
+import { LemonPage } from './pages/lemon/LemonPage.tsx';
+import { LibraryPage } from './pages/LibraryPage.tsx';
+import { NotionMapPage } from './pages/NotionMapPage.tsx';
+import { NotionPage } from './pages/NotionPage.tsx';
+import { QuizPage } from './pages/QuizPage.tsx';
+import { RegistryPage } from './pages/RegistryPage.tsx';
+import { SettingsPage } from './pages/SettingsPage.tsx';
+import { SheetPage } from './pages/SheetPage.tsx';
+import { SignInPage } from './pages/SignInPage.tsx';
+import { UsagePage } from './pages/UsagePage.tsx';
+import { RouterAnchor } from './routing/RouterAnchor.tsx';
+import { DisplayDialog } from './theme/DisplayDialog.tsx';
+import { useDisplayPreferences } from './theme/useDisplayPreferences.ts';
 
 function Loading() {
   return (
@@ -54,20 +67,25 @@ export function App() {
   const { pathname } = useLocation();
   const signedIn = !session.isPending && Boolean(session.data);
   const visitor = !session.isPending && !session.data;
-  useAccountCache(session.isPending ? undefined : (session.data?.user.id ?? null));
+  useAccountCache(
+    session.isPending ? undefined : (session.data?.user.id ?? null)
+  );
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
-  const offerSignUp = visitor && pathname === "/decouverte";
+  const offerSignUp = visitor && pathname === '/decouverte';
   // The library is in the bar for everyone, on every page, after the registry for a signed-in
   // user. A visitor also finds the notion map and the lemon page there, on the landing page and
   // on the public pages (underlined as the current page); a signed-in user finds those two in
   // the account menu.
-  const publicPage = ["/", "/citron", "/carte", "/bibliotheque"].includes(pathname) || pathname.startsWith("/notions/") || pathname.startsWith("/fiches/");
+  const publicPage =
+    ['/', '/citron', '/carte', '/bibliotheque'].includes(pathname) ||
+    pathname.startsWith('/notions/') ||
+    pathname.startsWith('/fiches/');
   const showVisitorNav = visitor && publicPage;
 
   // Home shows the logo; every other page leads back to it.
   const start =
-    pathname === "/" ? (
+    pathname === '/' ? (
       <RouterLink to="/" aria-label="lemmanade, accueil">
         {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
         <Logo wordmark="wide" />
@@ -85,20 +103,36 @@ export function App() {
         start={start}
         center={
           <>
+            <Link
+              variant="nav"
+              href="/bibliotheque"
+              current={pathname === '/bibliotheque'}
+            >
+              La bibliothèque
+            </Link>
             {signedIn && (
-              <Link variant="nav" href="/registre" current={pathname === "/registre"}>
+              <Link
+                variant="nav"
+                href="/registre"
+                current={pathname === '/registre'}
+              >
                 Le registre
               </Link>
             )}
-            <Link variant="nav" href="/bibliotheque" current={pathname === "/bibliotheque"}>
-              La bibliothèque
-            </Link>
             {showVisitorNav && (
               <>
-                <Link variant="nav" href="/carte" current={pathname === "/carte"}>
+                <Link
+                  variant="nav"
+                  href="/carte"
+                  current={pathname === '/carte'}
+                >
                   La carte
                 </Link>
-                <Link variant="nav" href="/citron" current={pathname === "/citron"}>
+                <Link
+                  variant="nav"
+                  href="/citron"
+                  current={pathname === '/citron'}
+                >
                   Le citron
                 </Link>
               </>
@@ -113,7 +147,7 @@ export function App() {
               onClick={openDisplay}
             />
             {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
-            {pathname !== "/connexion" && (
+            {pathname !== '/connexion' && (
               <UserMenu signUp={offerSignUp} onOpenDisplay={openDisplay} />
             )}
           </>
