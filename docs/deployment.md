@@ -11,7 +11,7 @@ déploiement se déclenche **uniquement par un tag git `v*`** : pousser sur `mai
 | Base de données | Neon, branche `main` (aws eu-central-1) | Données de prod et Neon Auth. |
 | Configuration | `render.yaml` (Blueprint) | Toute la config du service, versionnée. Les secrets y sont déclarés sans valeur. |
 | Déclencheur | `.github/workflows/deploy.yml` | Sur un tag `v*` : les vérifications de `ci.yml` (typecheck, variables CSS, tests unitaires), puis appel du deploy hook Render. |
-| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`), build et publication sur https://aigouassel.github.io/lemmanade/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
+| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`, comparé par `scripts/storybook-changes.sh`), build et publication sur https://aigouassel.github.io/lemmanade/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
 
 **Pourquoi un seul service ?** La génération et la correction tournent en tâche de fond dans le
 processus Node : il faut un serveur permanent, pas des fonctions serverless. Et en servant le front

@@ -194,7 +194,8 @@ unitaires). Le déploiement réutilise ce même workflow : un tag ne part en pro
 **Storybook** : publié sur GitHub Pages (https://aigouassel.github.io/lemmanade/) par
 `.github/workflows/storybook.yml`. Il démarre quand la CI d’un push sur `main` est verte
 (`workflow_run`, les vérifications ne tournent qu’une fois) et ne republie que si `packages/ui`,
-les dépendances ou ce workflow ont changé depuis le commit en ligne (`build-sha.txt` du site).
+les dépendances ou ce workflow ont changé depuis le commit en ligne (`build-sha.txt` du site). La décision est prise par
+`scripts/storybook-changes.sh`, qu’on peut aussi lancer en local pour voir ce qu’il ferait.
 Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 
 ## Feuille de route
