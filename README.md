@@ -103,9 +103,12 @@ Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) pr
 
 ## Le citron mathématique
 
-`/citron`, ouverte à tous (lien « Les maths derrière le logo » sous les boutons de la landing page), raconte les mathématiques du logo. Son texte est écrit dans la page, avec les composants du DS ; [docs/citron-mathematique.md](docs/citron-mathematique.md) reste la note de référence du dépôt, indépendante de la page.
+`/citron`, ouverte à tous (lien « Les maths derrière le logo » sous les boutons de la landing page), présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis (Euclide, les cathédrales), volume, courbure totale (Gauss-Bonnet), ombilics (Berry et Hannay, Poincaré-Hopf) et topologie. Chaque énoncé est encadré, sa preuve repliée ; les théorèmes cités renvoient à des références en fin de page.
 
-**Temporaire** : plusieurs versions sont à l'essai dans `apps/web/src/pages/lemon/`. `/citron/brouillon`, le brouillon de travail (troisième personne, énoncés et preuves repliables, théorèmes cités), que `/citron` ouvre ; et trois premières propositions, `/citron/etudiant` (étudiant curieux, tutoiement), `/citron/notes` (notes de maths) et `/citron/grand-public`. Un bandeau passe de l'une à l'autre. Le brouillon a un sommaire flottant (`TableOfContents` du DS) dont les ancres sont lisibles : `/citron/brouillon#volume`. Une fois la version choisie, les deux autres et le bandeau disparaissent.
+- **Écriture** : troisième personne, humour léger réservé aux titres de section.
+- **Code** : `apps/web/src/pages/lemon/` : `LemonPage.tsx` (le texte, en Markdown + LaTeX via `MathText`) et `blocks.tsx` (section, énoncé, preuve, cartes, références), avec les seuls composants du DS.
+- **Sommaire** : `TableOfContents` du DS flotte à droite à partir de 1200 px ; les ancres sont lisibles (`/citron#volume`, `/citron#pour-aller-plus-loin`).
+- [docs/citron-mathematique.md](docs/citron-mathematique.md) reste la note de référence du dépôt, indépendante de la page.
 
 ## Correction d'une réponse
 
@@ -217,6 +220,6 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
 - [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
 - [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse
-- [ ] Le citron mathématique : `/citron`, les maths du logo (brouillon en cours)
+- [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction

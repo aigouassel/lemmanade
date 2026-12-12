@@ -8,10 +8,7 @@ import { UserMenu } from "./auth/UserMenu.tsx";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
-import { LemonDraftPage } from "./pages/lemon/LemonDraftPage.tsx";
-import { LemonNotesPage } from "./pages/lemon/LemonNotesPage.tsx";
-import { LemonPublicPage } from "./pages/lemon/LemonPublicPage.tsx";
-import { LemonStudentPage } from "./pages/lemon/LemonStudentPage.tsx";
+import { LemonPage } from "./pages/lemon/LemonPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
@@ -86,13 +83,8 @@ export function App() {
         <Route path="/connexion" element={<SignInPage />} />
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryPage />} />
-        {/* The mathematics behind the logo: open to everyone. TEMPORARY: drafts while one is
-            chosen; /citron opens the working draft. */}
-        <Route path="/citron" element={<Navigate to="/citron/brouillon" replace />} />
-        <Route path="/citron/brouillon" element={<LemonDraftPage />} />
-        <Route path="/citron/etudiant" element={<LemonStudentPage />} />
-        <Route path="/citron/notes" element={<LemonNotesPage />} />
-        <Route path="/citron/grand-public" element={<LemonPublicPage />} />
+        {/* The lemon as a mathematical object: open to everyone. */}
+        <Route path="/citron" element={<LemonPage />} />
         <Route
           path="/quiz/:id"
           element={

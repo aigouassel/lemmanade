@@ -1,11 +1,11 @@
-import { Banner, Card, Link, Prose, ReferenceList, SectionTitle, SolutionBox, Tag, type Reference } from "@lemmanade/ui";
-import { type ReactNode, useId, useState } from "react";
+import { Card, Prose, ReferenceList, SectionTitle, SolutionBox, Tag, type Reference } from "@lemmanade/ui";
+import { type ReactNode, useState } from "react";
 import { MathText } from "../../math/MathText.tsx";
 import styles from "./Lemon.module.css";
 
 /*
- * Building blocks shared by the draft versions of /citron (working draft, student, notes,
- * general public). TEMPORARY: once a version is chosen, the drafts and DraftSwitcher go away.
+ * The building blocks of /citron (LemonPage): reading text with LaTeX, sections, statements
+ * and folded proofs, the family cards and the references.
  */
 
 /** Markdown + LaTeX in the reading typography. Write the source with String.raw. */
@@ -18,12 +18,10 @@ export function Md({ children }: { children: string }) {
 }
 
 /**
- * A section of the page, named by its SectionTitle. `id` goes on the heading: the anchor a
- * table of contents points to (a readable slug, "volume", rather than a generated id).
+ * A section of the page, named by its SectionTitle. `id` goes on the heading: the anchor the
+ * table of contents points to (a readable slug, "volume").
  */
-export function LemonSection({ id: slug, title, children }: { id?: string; title: string; children: ReactNode }) {
-  const generated = useId();
-  const id = slug ?? generated;
+export function LemonSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={styles.section}>
       <SectionTitle id={id}>{title}</SectionTitle>
@@ -75,33 +73,6 @@ export function FamilyCards({ items }: { items: ReadonlyArray<{ tag: string; tit
         </li>
       ))}
     </ul>
-  );
-}
-
-export const DRAFTS = [
-  { path: "/citron/brouillon", label: "Brouillon" },
-  { path: "/citron/etudiant", label: "Étudiant curieux" },
-  { path: "/citron/notes", label: "Notes de maths" },
-  { path: "/citron/grand-public", label: "Grand public" },
-] as const;
-
-/** TEMPORARY: switches between the drafts while one is being chosen. */
-export function DraftSwitcher({ current }: { current: (typeof DRAFTS)[number]["path"] }) {
-  return (
-    <Banner variant="info" title="Version de travail.">
-      {DRAFTS.map(({ path, label }, index) => (
-        <span key={path}>
-          {index > 0 && " · "}
-          {path === current ? (
-            <strong aria-current="page">{label}</strong>
-          ) : (
-            <Link href={path} tone="inherit">
-              {label}
-            </Link>
-          )}
-        </span>
-      ))}
-    </Banner>
   );
 }
 

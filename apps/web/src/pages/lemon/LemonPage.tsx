@@ -2,7 +2,6 @@ import { AnimatedLogo, Divider, LinkButton, Page, PageTitle, Prose, TableOfConte
 import styles from "./Lemon.module.css";
 import {
   BERRY_HANNAY,
-  DraftSwitcher,
   EUCLID_I_1,
   FamilyCards,
   GAUSS_BONNET_WIKIPEDIA,
@@ -15,11 +14,12 @@ import {
   Proof,
   Statement,
   VESICA_WIKIPEDIA,
-} from "./shared.tsx";
+} from "./blocks.tsx";
 
 /**
- * /citron, working draft (draft 4): the third person throughout, light humour in the titles
- * only, named theorems, statements in textbook frames and folded proofs, the builders and their windows.
+ * /citron, open to everyone: the lemon as a remarkable mathematical object. Statements in
+ * textbook frames with folded proofs, named theorems, light humour in the titles only, the
+ * third person throughout. A floating table of contents follows the reading.
  */
 /* The sections, in order, then the further reading: their anchors (#volume…) and titles,
    shared by the page and its table of contents. */
@@ -37,11 +37,9 @@ const REFERENCES = { id: "pour-aller-plus-loin", title: "Pour aller plus loin" }
 
 const TOC = [...Object.values(SECTIONS), REFERENCES].map(({ id, title }) => ({ id, label: title }));
 
-export function LemonDraftPage() {
+export function LemonPage() {
   return (
     <Page className={styles.page}>
-      <DraftSwitcher current="/citron/brouillon" />
-
       <div className={styles.hero}>
         <div className={styles.heroText}>
           <PageTitle
