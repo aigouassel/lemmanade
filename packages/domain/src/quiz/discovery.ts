@@ -1,6 +1,6 @@
 import { LEVELS, type Domain, type Level } from "../curriculum.ts";
 import { chooseBankSlots, positionOf, type BankCandidate } from "./composition.ts";
-import type { Reference } from "./generation.ts";
+import type { Solution } from "./question.ts";
 
 /*
  * Discovery mode, for visitors without an account: read-only. No quiz, answer or "seen"
@@ -11,8 +11,6 @@ import type { Reference } from "./generation.ts";
 /** A bank question as a visitor sees it, before revealing its solution. */
 export type DiscoveryQuestion = { id: string; position: number; domain: Domain; level: Level; statement: string };
 
-/** What a bank question's solution unlocks. */
-export type Solution = { solution: string; explanation: string; references: Reference[] };
 
 /** The shared bank, read-only. */
 export interface BankRepository {

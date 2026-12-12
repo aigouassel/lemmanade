@@ -21,10 +21,14 @@ import {
 import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
 import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus } from "@lemmanade/domain/account";
 import {
+  answerQuestion,
   composeQuiz,
   drawDiscoveryQuiz,
+  readQuiz,
+  removeQuiz,
   runGeneration,
   runGrading,
+  startGrading,
   type AnswerGrader,
   type QuestionWriter,
   type QuizUnavailable,
@@ -38,10 +42,10 @@ import type { Db } from "./db/client.ts";
 import { DrizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
 import { DrizzleProfileRepository } from "./infrastructure/account/profile-repository.ts";
 import { DrizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
-import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
-import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
-import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
-import { drizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
+import { DrizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
+import { DrizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
+import { DrizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
+import { DrizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
 import { DrizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
 import { DrizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
 
@@ -69,10 +73,10 @@ export function createApp(deps: AppDeps) {
   const notions = new DrizzleNotionRepository(deps.db);
   const sheets = new DrizzleSheetRepository(deps.db);
   // The quiz context's.
-  const quizzes = drizzleQuizRepository(deps.db);
-  const bank = drizzleBankRepository(deps.db);
-  const generations = drizzleGenerationRepository(deps.db);
-  const gradings = drizzleGradingRepository(deps.db);
+  const quizzes = new DrizzleQuizRepository(deps.db);
+  const bank = new DrizzleBankRepository(deps.db);
+  const generations = new DrizzleGenerationRepository(deps.db);
+  const gradings = new DrizzleGradingRepository(deps.db);
   // The account context's.
   const usage = new DrizzleUsageRepository(deps.db);
   const keys = new DrizzleAnthropicKeyRepository(deps.db, deps.keyring);
@@ -164,7 +168,7 @@ export function createApp(deps: AppDeps) {
   app.get("/quizzes/:id", authenticated, async (c) => {
     const id = QuizId.safeParse(c.req.param("id"));
     if (!id.success) return refuse(c, "not_found");
-    const detail = await quizzes.page(c.get("identity").userId, id.data);
+    const detail = await readQuiz(quizzes, c.get("identity").userId, id.data);
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
   });
 
@@ -182,9 +186,9 @@ export function createApp(deps: AppDeps) {
       const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
       if (!input.success) return c.json({ error: QUIZ_ERRORS.invalidAnswer }, 400);
 
-      const saved = await quizzes.saveAnswer(userId, id.data, position, input.data.content);
+      const saved = await answerQuestion(quizzes, userId, id.data, position, input.data.content);
       if (saved !== "saved") return refuse(c, saved);
-      const detail = await quizzes.page(userId, id.data);
+      const detail = await readQuiz(quizzes, userId, id.data);
       return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
     },
   );
@@ -206,7 +210,7 @@ export function createApp(deps: AppDeps) {
     const apiKey = await keys.load(userId);
     if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
 
-    const job = await gradings.start(userId, id.data, position);
+    const job = await startGrading(quizzes, gradings, userId, id.data, position);
     if (typeof job === "string") {
       if (job === "not_found" || job === "not_ready") return refuse(c, job);
       const [error, status] = gradingRefusals[job];
@@ -216,7 +220,7 @@ export function createApp(deps: AppDeps) {
     const grader = deps.createGrader(apiKey.reveal(), meter);
     deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: classifyFailure }, job));
 
-    const detail = await quizzes.page(userId, id.data);
+    const detail = await readQuiz(quizzes, userId, id.data);
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail, 202);
   });
 
@@ -226,7 +230,7 @@ export function createApp(deps: AppDeps) {
     const id = QuizId.safeParse(c.req.param("id"));
     if (!id.success) return c.json({ error: QUIZ_ERRORS.notFound }, 404);
 
-    const removed = await quizzes.removeFailed(userId, id.data);
+    const removed = await removeQuiz(quizzes, userId, id.data);
     if (removed === "removed") return c.body(null, 204);
     return removed === "not_removable" ? c.json({ error: QUIZ_ERRORS.notRemovable }, 409) : c.json({ error: QUIZ_ERRORS.notFound }, 404);
   });

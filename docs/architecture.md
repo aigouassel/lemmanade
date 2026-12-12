@@ -64,6 +64,13 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
   (`class DrizzleSheetRepository implements SheetRepository`). C'est la route qui convertit une entité vers le
   contrat de l'API (`sheetOut`) : le domaine n'est pas le contrat.
 
+- **La concurrence se règle à la sauvegarde, les règles sur les entités.** Un cas d'usage charge l'agrégat,
+  le laisse décider, puis sauvegarde **sous condition** que l'état stocké soit encore celui qu'il a lu
+  (`UPDATE … WHERE content = <lu> AND grading_status = <lu>`). Si rien n'est mis à jour, une autre requête
+  est passée avant : `answerQuestion` redécide sur le nouvel état (trois essais au plus), `startGrading`
+  répond « correction en cours ». Pas de colonne `version`, donc pas de migration.
+- **Les transitions d'une génération restent dans le `GenerationRepository`** (`complete`, `fail`, sous la
+  condition `status = 'generating'`) : la tâche de fond ne charge pas l'agrégat, elle n'a que l'id du quiz.
 - **Des repositories partout.** Toute lecture et toute écriture passent par un repository du domaine. Pour
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
@@ -120,11 +127,15 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
 | `grading.ts` | `GradingInput`, `GradingResult` et le port `AnswerGrader` |
 | `composition.ts` | `positionOf`, `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `todayInParis`, le cas d'usage `composeQuiz` |
-| `quiz.ts` | les projections `RegistryEntry` et `QuizPage`, `badgeOf`, `revealsSolution` (« pas de solution avant une réponse ») |
-| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer`, `removeFailed` |
+| `question.ts` | la classe `Question` : `solutionFor(answer)` (« pas de solution avant une réponse »), `gradingInput` |
+| `answer.ts` | la classe `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
+| `quiz.ts` | l'agrégat `Quiz` et ses emplacements (`QuizSlot`) : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
+| `projections.ts` | les projections de lecture `RegistryEntry` et `QuizPage`, de simples types |
+| `answering.ts` | les cas d'usage `readQuiz`, `answerQuestion`, `startGrading`, `removeQuiz` : charger l'agrégat, le laisser décider, sauvegarder sous condition |
+| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
 | `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `discovery.ts` | le port `BankRepository` (lecture seule) et le tirage `drawDiscoveryQuiz` des visiteurs |
-| `grading.ts` (suite) | le port `GradingRepository` (`start` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
+| `grading.ts` (suite) | le port `GradingRepository` (`markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
 
 Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`classifyFailure` de `@lemmanade/claude`)
 qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tasks.test.ts`) :

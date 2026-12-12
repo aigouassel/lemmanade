@@ -89,7 +89,7 @@ describe("runGrading", () => {
 
   function gradings(log: string[]): GradingRepository {
     return {
-      start: async () => job,
+      markStarted: async () => true,
       saveResult: async (_j, result) => {
         log.push(`graded:${result.grade}`);
       },

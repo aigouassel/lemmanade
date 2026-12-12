@@ -1,67 +1,76 @@
-import type { Domain, Level } from "../curriculum.ts";
-import type { Reference } from "./generation.ts";
-import type { Badge, GenerationFailure, Grade, GradingStatus } from "./vocabulary.ts";
+import { Answer } from "./answer.ts";
+import type { GradingJob, GradingRefusal } from "./grading.ts";
+import type { QuizUnavailable } from "./projections.ts";
+import type { Question } from "./question.ts";
+import type { GenerationFailure, QuizStatus } from "./vocabulary.ts";
 
-/*
- * A quiz as the user sees it: in the registry (one line per quiz) and on its own page. Dates
- * are ISO strings (`YYYY-MM-DD` for a quiz's day, full date-times otherwise).
- */
-
-/** What Claude calls cost the quiz's owner, all tasks together. Cached tokens count as input. */
-export type QuizUsage = { costUsd: number; inputTokens: number; outputTokens: number; webSearches: number };
-
-/** One line of the registry. */
-export type RegistryEntry =
-  | { id: string; date: string; status: "generating" }
-  | {
-      id: string;
-      date: string;
-      status: "ready";
-      usage: QuizUsage | null;
-      /** How many of its questions came from the bank (free) rather than generated for it. */
-      fromBank: number;
-      domains: Domain[];
-      badges: Badge[];
-    }
-  | { id: string; date: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
-
-export type Grading = { grade: Grade; verdict: string; feedback: string; gradedAt: string };
-
-export type AnswerState = {
-  content: string;
-  updatedAt: string;
-  /** `null` until graded, and again as soon as the answer changes. */
-  grading: Grading | null;
-  gradingStatus: GradingStatus | null;
-  gradingFailure: GenerationFailure | null;
-};
-
-export type QuestionPage = {
+/** One question of a quiz, in its slot (1 to 3, one per level), with the user's answer. */
+export type QuizSlot = {
   position: number;
-  domain: Domain;
-  level: Level;
-  statement: string;
-  answer: AnswerState | null;
-  /** The solution, withheld until the user has answered (see `revealsSolution`). */
-  reveal: { solution: string; explanation: string; references: Reference[] } | null;
+  question: Question;
+  answer: Answer | null;
+  /** Taken from the bank (free) rather than generated for this quiz. */
+  fromBank: boolean;
 };
 
-/** A ready quiz, for its page. */
-export type QuizPage = { id: string; date: string; usage: QuizUsage | null; fromBank: number; questions: QuestionPage[] };
+export type QuizProps = {
+  id: string;
+  userId: string;
+  /** Its day, `YYYY-MM-DD` in Paris. */
+  date: string;
+  status: QuizStatus;
+  failure: GenerationFailure | null;
+  slots: QuizSlot[];
+};
 
-/** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
-export type QuizUnavailable = "not_found" | "not_ready";
-
-/** A blank or missing answer → "empty"; written but not graded yet → "ungraded". */
-export function badgeOf(answer: { content: string | null; grade: Grade | null }): Badge {
-  if (answer.content === null || answer.content.trim() === "") return "empty";
-  return answer.grade ?? "ungraded";
-}
+/** An answer the quiz decided on: the slot's answer before and after (`next === previous`: nothing changes). */
+export type AnswerDecision = { previous: Answer | null; next: Answer };
 
 /**
- * The rule "no solution before an answer": a question's solution, explanation and references
- * reach the user only once an answer is saved for it. Enforced by the server, never by hiding.
+ * A user's quiz, the aggregate of the quiz context: its questions and the answers to them.
+ * Generating, it has only its bank questions; ready, one question per level; failed, it never
+ * will, and it is the only kind of quiz that can be removed.
  */
-export function revealsSolution(answer: unknown | null): boolean {
-  return answer !== null;
+export class Quiz {
+  private constructor(
+    readonly id: string,
+    readonly userId: string,
+    readonly date: string,
+    readonly status: QuizStatus,
+    readonly failure: GenerationFailure | null,
+    readonly slots: readonly QuizSlot[],
+  ) {}
+
+  /** A quiz read from storage. */
+  static restore({ id, userId, date, status, failure, slots }: QuizProps): Quiz {
+    return new Quiz(id, userId, date, status, failure, [...slots].sort((a, b) => a.position - b.position));
+  }
+
+  /** A quiz with questions keeps its history: only a failed one can be removed. */
+  get isRemovable(): boolean {
+    return this.status === "failed";
+  }
+
+  /** The answer this text gives the question at `position`, or why it can't be answered. */
+  answer(position: number, content: string, now: Date): QuizUnavailable | AnswerDecision {
+    const slot = this.readySlot(position);
+    if (typeof slot === "string") return slot;
+    const next = slot.answer ? slot.answer.edit(content, now) : Answer.first(content, now);
+    return { previous: slot.answer, next };
+  }
+
+  /** The correction to start on the answer at `position`, or why it can't start. */
+  startGrading(position: number): GradingRefusal | GradingJob {
+    const slot = this.readySlot(position);
+    if (typeof slot === "string") return slot;
+    if (!slot.answer) return "answer_required";
+    const refusal = slot.answer.gradingRefusal();
+    if (refusal) return refusal;
+    return { userId: this.userId, quizId: this.id, position, input: slot.question.gradingInput(slot.answer) };
+  }
+
+  private readySlot(position: number): QuizUnavailable | QuizSlot {
+    if (this.status !== "ready") return "not_ready";
+    return this.slots.find((s) => s.position === position) ?? "not_found";
+  }
 }

@@ -13,7 +13,7 @@ import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
 import type { Slot } from "@lemmanade/domain/quiz";
 import { priceCall } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
-import { drizzleGenerationRepository } from "../infrastructure/quiz/generation-repository.ts";
+import { DrizzleGenerationRepository } from "../infrastructure/quiz/generation-repository.ts";
 
 /*
  * Quiz generation through the API, against the real database (Neon dev branch), with fake
@@ -483,7 +483,7 @@ describe("GenerationRepository.markInterrupted", () => {
         .values({ userId: testUserId, date: "2026-12-11", status: "generating" })
         .returning({ id: quiz.id });
 
-      expect(await drizzleGenerationRepository(tx).markInterrupted()).toBeGreaterThanOrEqual(1);
+      expect(await new DrizzleGenerationRepository(tx).markInterrupted()).toBeGreaterThanOrEqual(1);
       const [stored] = await tx.select().from(quiz).where(eq(quiz.id, left!.id));
       expect(stored).toMatchObject({ status: "failed", failure: "interrupted" });
     });

@@ -1,5 +1,5 @@
 import type { Domain } from "@lemmanade/domain/curriculum";
-import { positionOf, type GenerationRepository } from "@lemmanade/domain/quiz";
+import { positionOf, type GenerationFailure, type GenerationRepository } from "@lemmanade/domain/quiz";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { question, questionSeen, quiz, quizQuestion } from "../../db/schema.ts";
@@ -7,36 +7,45 @@ import { addToBank, markSeen, placeInQuiz } from "../../quiz/bank.ts";
 import type { GeneratedQuestion } from "@lemmanade/domain/quiz";
 
 /** The storage side of generations, in Postgres with Drizzle. */
-export function drizzleGenerationRepository(db: Db): GenerationRepository {
-  return {
-    async context(userId, quizId) {
-      const fromBank = await db
-        .select({ domain: question.domain })
-        .from(quizQuestion)
-        .innerJoin(question, eq(question.id, quizQuestion.questionId))
-        .where(eq(quizQuestion.quizId, quizId));
-      return { inQuiz: fromBank.map((q) => q.domain), lastUsed: await domainsLastUsed(db, userId) };
-    },
-    alreadyAsked: (userId, domains, perDomain) => statementsAlreadyAsked(db, userId, domains, perDomain),
-    complete: (userId, quizId, generated) => completeQuiz(db, userId, quizId, generated),
-    async keepInBank(generated) {
-      await addToBank(db, generated);
-    },
-    async fail(quizId, reason) {
-      await db
-        .update(quiz)
-        .set({ status: "failed", failure: reason })
-        .where(and(eq(quiz.id, quizId), eq(quiz.status, "generating")));
-    },
-    async markInterrupted() {
-      const rows = await db
-        .update(quiz)
-        .set({ status: "failed", failure: "interrupted" })
-        .where(eq(quiz.status, "generating"))
-        .returning({ id: quiz.id });
-      return rows.length;
-    },
-  };
+export class DrizzleGenerationRepository implements GenerationRepository {
+  constructor(private readonly db: Db) {}
+
+  async context(userId: string, quizId: string): Promise<{ inQuiz: Domain[]; lastUsed: Map<Domain, Date> }> {
+    const fromBank = await this.db
+      .select({ domain: question.domain })
+      .from(quizQuestion)
+      .innerJoin(question, eq(question.id, quizQuestion.questionId))
+      .where(eq(quizQuestion.quizId, quizId));
+    return { inQuiz: fromBank.map((q) => q.domain), lastUsed: await domainsLastUsed(this.db, userId) };
+  }
+
+  alreadyAsked(userId: string, domains: Domain[], perDomain: number): Promise<Map<Domain, string[]>> {
+    return statementsAlreadyAsked(this.db, userId, domains, perDomain);
+  }
+
+  complete(userId: string, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
+    return completeQuiz(this.db, userId, quizId, generated);
+  }
+
+  async keepInBank(generated: GeneratedQuestion[]): Promise<void> {
+    await addToBank(this.db, generated);
+  }
+
+  async fail(quizId: string, reason: GenerationFailure): Promise<void> {
+    await this.db
+      .update(quiz)
+      .set({ status: "failed", failure: reason })
+      .where(and(eq(quiz.id, quizId), eq(quiz.status, "generating")));
+  }
+
+  async markInterrupted(): Promise<number> {
+    const rows = await this.db
+      .update(quiz)
+      .set({ status: "failed", failure: "interrupted" })
+      .where(eq(quiz.status, "generating"))
+      .returning({ id: quiz.id });
+    return rows.length;
+  }
 }
 
 /** When the user last saw a question of each domain (removed quizzes included). */

@@ -1,15 +1,18 @@
 import { LEVELS, type Domain } from "@lemmanade/domain/curriculum";
+import type { Level } from "@lemmanade/domain/curriculum";
 import {
-  badgeOf,
+  Answer,
   positionOf,
-  revealsSolution,
-  type QuestionPage,
+  Question,
+  Quiz,
+  type AnswerDecision,
+  type BankCandidate,
+  type Composition,
   type QuizRepository,
   type QuizUsage,
-  type Reference,
   type RegistryEntry,
 } from "@lemmanade/domain/quiz";
-import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, notExists, sql } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { answer, claudeUsage, question, questionSeen, quiz, quizQuestion, reference, userProfile } from "../../db/schema.ts";
 import { markSeen, placeInQuiz } from "../../quiz/bank.ts";
@@ -58,17 +61,192 @@ function toQuizUsage(row: {
 }
 
 /** A user's quizzes in Postgres, with Drizzle: each method is one atomic operation. */
-export function drizzleQuizRepository(db: Db): QuizRepository {
+export class DrizzleQuizRepository implements QuizRepository {
+  constructor(private readonly db: Db) {}
+
+  async compose(
+    userId: string,
+    date: string,
+    choose: (candidates: BankCandidate[]) => ReadonlyMap<Level, BankCandidate>,
+  ): Promise<Composition | null> {
+  return this.db.transaction(async (tx) => {
+    // One composition at a time per user, so two clicks can't both take the same bank question:
+    // the second one waits here until the first is committed, then sees its choices as seen.
+    await tx.select({ id: userProfile.id }).from(userProfile).where(eq(userProfile.id, userId)).for("update");
+
+    const [running] = await tx
+      .select({ id: quiz.id })
+      .from(quiz)
+      .where(and(eq(quiz.userId, userId), eq(quiz.status, "generating")))
+      .limit(1);
+    if (running) return null;
+
+    // One random unseen question per (level, domain): enough to choose the best assignment.
+    const candidates = await tx
+      .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
+      .from(question)
+      .where(
+        notExists(
+          tx
+            .select({ one: sql`1` })
+            .from(questionSeen)
+            .where(and(eq(questionSeen.userId, userId), eq(questionSeen.questionId, question.id))),
+        ),
+      )
+      .orderBy(question.level, question.domain, sql`random()`);
+
+    const picks = choose(candidates);
+    const missing = LEVELS.filter((level) => !picks.has(level));
+
+    const [created] = await tx
+      .insert(quiz)
+      .values({ userId, date, status: missing.length === 0 ? "ready" : "generating" })
+      .onConflictDoNothing()
+      .returning({ id: quiz.id, date: quiz.date });
+    // The partial unique index `quiz_one_generating_per_user_idx` stays the last safeguard.
+    if (!created) return null;
+
+    const taken = [...picks.values()];
+    await placeInQuiz(
+      tx,
+      created.id,
+      taken.map((c) => c.id),
+      taken.map((c) => positionOf(c.level)),
+    );
+    if (missing.length === 0) {
+      await markSeen(
+        tx,
+        userId,
+        taken.map((c) => c.id),
+      );
+    }
+    return { ...created, missing };
+  });
+  }
+
+  listRegistry(userId: string): Promise<RegistryEntry[]> {
+    return this.registry(userId);
+  }
+
+  async summary(userId: string, quizId: string): Promise<RegistryEntry> {
+    const [summary] = await this.registry(userId, quizId);
+    if (!summary) throw new Error(`No quiz ${quizId} for this user`);
+    return summary;
+  }
+
+  async findById(userId: string, quizId: string): Promise<Quiz | null> {
+    const [row] = await this.db
+      .select({ id: quiz.id, userId: quiz.userId, date: quiz.date, status: quiz.status, failure: quiz.failure })
+      .from(quiz)
+      .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
+    if (!row) return null;
+
+    const slots = await this.db
+      .select({ position: quizQuestion.position, fromBank: takenFromBank, question, answer })
+      .from(quizQuestion)
+      .innerJoin(quiz, eq(quiz.id, quizQuestion.quizId))
+      .innerJoin(question, eq(question.id, quizQuestion.questionId))
+      .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
+      .where(eq(quizQuestion.quizId, quizId));
+
+    const questionIds = slots.map((s) => s.question.id);
+    const references =
+      questionIds.length === 0
+        ? []
+        : await this.db
+            .select()
+            .from(reference)
+            .where(inArray(reference.questionId, questionIds))
+            .orderBy(asc(reference.scope), asc(reference.title));
+
+    return Quiz.restore({
+      ...row,
+      slots: slots.map(({ position, fromBank, question: q, answer: a }) => ({
+        position,
+        fromBank,
+        question: Question.restore({
+          ...q,
+          references: references
+            .filter((r) => r.questionId === q.id)
+            .map((r) => ({ title: r.title, url: r.url, source: r.source, scope: r.scope, ...(r.note && { note: r.note }) })),
+        }),
+        answer:
+          a &&
+          Answer.restore({
+            content: a.content,
+            updatedAt: a.updatedAt,
+            grading:
+              a.grade && a.verdict !== null && a.feedback !== null && a.gradedAt
+                ? { grade: a.grade, verdict: a.verdict, feedback: a.feedback, gradedAt: a.gradedAt }
+                : null,
+            gradingStatus: a.gradingStatus,
+            gradingFailure: a.gradingFailure,
+          }),
+      })),
+    });
+  }
+
+  async usage(quizId: string): Promise<QuizUsage | null> {
+    const usage = usageByQuiz(this.db);
+    const [row] = await this.db.select().from(usage).where(eq(usage.quizId, quizId));
+    return row ? toQuizUsage(row) : null;
+  }
+
+  async saveAnswer(quizId: string, position: number, { previous, next }: AnswerDecision): Promise<boolean> {
+    const values = {
+      content: next.content,
+      updatedAt: next.updatedAt,
+      grade: next.grading?.grade ?? null,
+      verdict: next.grading?.verdict ?? null,
+      feedback: next.grading?.feedback ?? null,
+      gradedAt: next.grading?.gradedAt ?? null,
+      gradingStatus: next.gradingStatus,
+      gradingFailure: next.gradingFailure,
+    };
+    if (!previous) {
+      // A first answer: stored unless another one got there first.
+      const inserted = await this.db
+        .insert(answer)
+        .values({ quizId, position, ...values })
+        .onConflictDoNothing()
+        .returning({ position: answer.position });
+      return inserted.length > 0;
+    }
+    // Only over the answer that was read: same text, same correction state.
+    const updated = await this.db
+      .update(answer)
+      .set(values)
+      .where(
+        and(
+          eq(answer.quizId, quizId),
+          eq(answer.position, position),
+          eq(answer.content, previous.content),
+          previous.grading ? eq(answer.grade, previous.grading.grade) : isNull(answer.grade),
+          previous.gradingStatus ? eq(answer.gradingStatus, previous.gradingStatus) : isNull(answer.gradingStatus),
+        ),
+      )
+      .returning({ position: answer.position });
+    return updated.length > 0;
+  }
+
+  async remove(target: Quiz): Promise<boolean> {
+    const deleted = await this.db
+      .delete(quiz)
+      .where(and(eq(quiz.id, target.id), eq(quiz.userId, target.userId), eq(quiz.status, "failed")))
+      .returning({ id: quiz.id });
+    return deleted.length > 0;
+  }
+
   /**
    * The registry, or one quiz of it. One query (quiz ⟕ question ⟕ answer), then grouped in
    * memory: up to 3 rows per quiz, and the SQL order is already the display order. A quiz
    * still generating, or failed, has no question yet: the outer join keeps it, with a single
    * row of NULL question columns.
    */
-  async function listRegistry(userId: string, onlyQuizId?: string): Promise<RegistryEntry[]> {
-    const usage = usageByQuiz(db);
+  private async registry(userId: string, onlyQuizId?: string): Promise<RegistryEntry[]> {
+    const usage = usageByQuiz(this.db);
 
-    const rows = await db
+    const rows = await this.db
       .select({
         id: quiz.id,
         date: quiz.date,
@@ -112,184 +290,8 @@ export function drizzleQuizRepository(db: Db): QuizRepository {
         usage: quizUsage,
         fromBank: group.filter((r) => r.fromBank === true).length,
         domains: group.map((r) => r.domain).filter((d): d is Domain => d !== null),
-        badges: group.map(badgeOf),
+        badges: group.map((r) => Answer.badgeOf(r)),
       };
     });
   }
-
-  return {
-    async compose(userId, date, choose) {
-    return db.transaction(async (tx) => {
-      // One composition at a time per user, so two clicks can't both take the same bank question:
-      // the second one waits here until the first is committed, then sees its choices as seen.
-      await tx.select({ id: userProfile.id }).from(userProfile).where(eq(userProfile.id, userId)).for("update");
-
-      const [running] = await tx
-        .select({ id: quiz.id })
-        .from(quiz)
-        .where(and(eq(quiz.userId, userId), eq(quiz.status, "generating")))
-        .limit(1);
-      if (running) return null;
-
-      // One random unseen question per (level, domain): enough to choose the best assignment.
-      const candidates = await tx
-        .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
-        .from(question)
-        .where(
-          notExists(
-            tx
-              .select({ one: sql`1` })
-              .from(questionSeen)
-              .where(and(eq(questionSeen.userId, userId), eq(questionSeen.questionId, question.id))),
-          ),
-        )
-        .orderBy(question.level, question.domain, sql`random()`);
-
-      const picks = choose(candidates);
-      const missing = LEVELS.filter((level) => !picks.has(level));
-
-      const [created] = await tx
-        .insert(quiz)
-        .values({ userId, date, status: missing.length === 0 ? "ready" : "generating" })
-        .onConflictDoNothing()
-        .returning({ id: quiz.id, date: quiz.date });
-      // The partial unique index `quiz_one_generating_per_user_idx` stays the last safeguard.
-      if (!created) return null;
-
-      const taken = [...picks.values()];
-      await placeInQuiz(
-        tx,
-        created.id,
-        taken.map((c) => c.id),
-        taken.map((c) => positionOf(c.level)),
-      );
-      if (missing.length === 0) {
-        await markSeen(
-          tx,
-          userId,
-          taken.map((c) => c.id),
-        );
-      }
-      return { ...created, missing };
-    });
-    },
-
-    listRegistry: (userId) => listRegistry(userId),
-
-    async summary(userId, quizId) {
-      const [summary] = await listRegistry(userId, quizId);
-      if (!summary) throw new Error(`No quiz ${quizId} for this user`);
-      return summary;
-    },
-
-    async page(userId, quizId) {
-    const usage = usageByQuiz(db);
-    const [row] = await db
-      .select({
-        id: quiz.id,
-        date: quiz.date,
-        status: quiz.status,
-        costMicroUsd: usage.costMicroUsd,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-        webSearches: usage.webSearches,
-      })
-      .from(quiz)
-      .leftJoin(usage, eq(usage.quizId, quiz.id))
-      .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
-    if (!row) return "not_found";
-    if (row.status !== "ready") return "not_ready";
-
-    const questions = await db
-      .select({ position: quizQuestion.position, fromBank: takenFromBank, question, answer })
-      .from(quizQuestion)
-      .innerJoin(quiz, eq(quiz.id, quizQuestion.quizId))
-      .innerJoin(question, eq(question.id, quizQuestion.questionId))
-      .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
-      .where(eq(quizQuestion.quizId, quizId))
-      .orderBy(asc(quizQuestion.position));
-
-    const questionIds = questions.map((q) => q.question.id);
-    const references =
-      questionIds.length === 0
-        ? []
-        : await db
-            .select()
-            .from(reference)
-            .where(inArray(reference.questionId, questionIds))
-            .orderBy(asc(reference.scope), asc(reference.title));
-
-    return {
-      id: row.id,
-      date: row.date,
-      usage: toQuizUsage(row),
-      fromBank: questions.filter((q) => q.fromBank).length,
-      questions: questions.map(({ position, question: q, answer: a }): QuestionPage => {
-        const own: Reference[] = references
-          .filter((r) => r.questionId === q.id)
-          .map((r) => ({ title: r.title, url: r.url, source: r.source, scope: r.scope, ...(r.note && { note: r.note }) }));
-        return {
-          position,
-          domain: q.domain,
-          level: q.level,
-          statement: q.statement,
-          answer: a && {
-            content: a.content,
-            updatedAt: a.updatedAt.toISOString(),
-            grading:
-              a.grade && a.verdict !== null && a.feedback !== null && a.gradedAt
-                ? { grade: a.grade, verdict: a.verdict, feedback: a.feedback, gradedAt: a.gradedAt.toISOString() }
-                : null,
-            gradingStatus: a.gradingStatus,
-            gradingFailure: a.gradingFailure,
-          },
-          reveal: revealsSolution(a) ? { solution: q.solution, explanation: q.explanation, references: own } : null,
-        };
-      }),
-    };
-    },
-
-    async removeFailed(userId, quizId) {
-      const mine = and(eq(quiz.id, quizId), eq(quiz.userId, userId));
-      const deleted = await db
-        .delete(quiz)
-        .where(and(mine, eq(quiz.status, "failed")))
-        .returning({ id: quiz.id });
-      if (deleted.length > 0) return "removed";
-      const [exists] = await db.select({ id: quiz.id }).from(quiz).where(mine);
-      return exists ? "not_removable" : "not_found";
-    },
-
-    async saveAnswer(userId, quizId, position, content) {
-    const [target] = await db
-      .select({ status: quiz.status, position: quizQuestion.position })
-      .from(quiz)
-      .leftJoin(quizQuestion, and(eq(quizQuestion.quizId, quiz.id), eq(quizQuestion.position, position)))
-      .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
-    if (!target) return "not_found";
-    if (target.status !== "ready") return "not_ready";
-    if (target.position === null) return "not_found";
-
-    // `excluded` is the row we tried to insert; compared with the stored one in SQL, so the
-    // decision and the write happen in one statement.
-    const unchanged = sql`${answer.content} = excluded.content`;
-    await db
-      .insert(answer)
-      .values({ quizId, position, content })
-      .onConflictDoUpdate({
-        target: [answer.quizId, answer.position],
-        set: {
-          content: sql`excluded.content`,
-          grade: sql`case when ${unchanged} then ${answer.grade} end`,
-          verdict: sql`case when ${unchanged} then ${answer.verdict} end`,
-          feedback: sql`case when ${unchanged} then ${answer.feedback} end`,
-          gradedAt: sql`case when ${unchanged} then ${answer.gradedAt} end`,
-          gradingStatus: sql`case when ${unchanged} then ${answer.gradingStatus} end`,
-          gradingFailure: sql`case when ${unchanged} then ${answer.gradingFailure} end`,
-          updatedAt: sql`case when ${unchanged} then ${answer.updatedAt} else now() end`,
-        },
-      });
-    return "saved";
-    },
-  };
 }

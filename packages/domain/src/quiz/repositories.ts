@@ -1,6 +1,7 @@
 import type { Level } from "../curriculum.ts";
 import type { BankCandidate, Composition } from "./composition.ts";
-import type { QuizPage, QuizUnavailable, RegistryEntry } from "./quiz.ts";
+import type { QuizUsage, RegistryEntry } from "./projections.ts";
+import type { AnswerDecision, Quiz } from "./quiz.ts";
 
 /**
  * A user's quizzes. Each method is one atomic operation: the aggregate's boundary is the
@@ -22,13 +23,15 @@ export interface QuizRepository {
   listRegistry(userId: string): Promise<RegistryEntry[]>;
   /** One quiz of the user as the registry shows it (it must exist). */
   summary(userId: string, quizId: string): Promise<RegistryEntry>;
-  /** A ready quiz with its questions and the user's answers, solutions per `revealsSolution`. */
-  page(userId: string, quizId: string): Promise<QuizPage | QuizUnavailable>;
+  /** The user's quiz with its questions and answers; `null`: no such quiz for this user. */
+  findById(userId: string, quizId: string): Promise<Quiz | null>;
+  /** What Claude calls cost the quiz, all tasks together; `null`: no call recorded. */
+  usage(quizId: string): Promise<QuizUsage | null>;
   /**
-   * Saves the user's answer to a question. A changed answer loses its grading and any
-   * correction running or failed on the old text; the same text again keeps all of it.
+   * Stores the answer the quiz decided on, only if the stored one is still `previous` (a
+   * concurrent request may have changed it since it was read). Whether it was stored.
    */
-  saveAnswer(userId: string, quizId: string, position: number, content: string): Promise<QuizUnavailable | "saved">;
-  /** Removes a failed quiz of the user. A quiz with questions keeps its history: "not_removable". */
-  removeFailed(userId: string, quizId: string): Promise<"removed" | "not_removable" | "not_found">;
+  saveAnswer(quizId: string, position: number, decision: AnswerDecision): Promise<boolean>;
+  /** Removes a quiz that is removable (failed). Whether it was removed. */
+  remove(quiz: Quiz): Promise<boolean>;
 }

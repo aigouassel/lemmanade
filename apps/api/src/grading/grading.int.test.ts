@@ -12,7 +12,7 @@ import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
 import { priceCall } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
 import { GenerationError, type AnswerGrader } from "@lemmanade/domain/quiz";
-import { drizzleGradingRepository } from "../infrastructure/quiz/grading-repository.ts";
+import { DrizzleGradingRepository } from "../infrastructure/quiz/grading-repository.ts";
 
 /*
  * Grading through the API, against the real database (Neon dev branch), with a fake grader:
@@ -190,7 +190,7 @@ describe("GradingRepository.markInterrupted", () => {
       const id = await setUp(tx);
       await tx.update(answer).set({ gradingStatus: "grading" }).where(eq(answer.quizId, id));
 
-      expect(await drizzleGradingRepository(tx).markInterrupted()).toBeGreaterThanOrEqual(1);
+      expect(await new DrizzleGradingRepository(tx).markInterrupted()).toBeGreaterThanOrEqual(1);
       expect(await stored(tx, id)).toMatchObject({ gradingStatus: "failed", gradingFailure: "interrupted" });
     });
   });

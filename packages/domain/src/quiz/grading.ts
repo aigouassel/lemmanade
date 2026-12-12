@@ -33,11 +33,11 @@ export type ClassifyFailure = (e: unknown) => GenerationFailure;
 /** The corrections of answers. Each method is one atomic operation. */
 export interface GradingRepository {
   /**
-   * Marks an answer as being graded, if it can be: a saved, ungraded answer of a ready quiz of
-   * this user, with no correction already running (a failed one can start again). Never
-   * starts the same correction twice, even under concurrent requests.
+   * Marks the job's answer as being graded, only if it is still ungraded, on the same text, and
+   * not already being graded: a correction never starts twice, even under concurrent requests.
+   * Whether it was marked.
    */
-  start(userId: string, quizId: string, position: number): Promise<GradingJob | GradingRefusal>;
+  markStarted(job: GradingJob): Promise<boolean>;
   /** Stores the result, only on the text that was graded: a changed answer drops it. */
   saveResult(job: GradingJob, result: GradingResult): Promise<void>;
   /** Marks the correction failed, with its reason, on the text that was graded. */
