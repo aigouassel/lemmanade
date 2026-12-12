@@ -32,3 +32,12 @@ export const Empty = meta.story({
 });
 
 export const Compact = meta.story({ name: "Compact", args: { density: "compact" } });
+
+export const LinkedRows = meta.story({
+  name: "Lignes cliquables",
+  args: {
+    columns: [{ ...COLUMNS[0]!, cell: (r: Row) => r.title }, ...COLUMNS.slice(1)],
+    rowHref: (r: Row) => `#notion-${r.id}`,
+    density: "compact",
+  },
+});

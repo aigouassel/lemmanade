@@ -16,6 +16,7 @@ export { Banner, type BannerProps, type BannerVariant } from "./components/Banne
 export { Button, LinkButton, type ButtonProps, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
 export { Card, type CardProps } from "./components/Card/Card.tsx";
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/Checkbox/Checkbox.tsx";
+export { CheckIndicator, type CheckIndicatorProps } from "./components/CheckIndicator/CheckIndicator.tsx";
 export { DataTable, type DataTableColumn, type DataTableProps } from "./components/DataTable/DataTable.tsx";
 export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } from "./components/CardGrid/CardGrid.tsx";
 export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";

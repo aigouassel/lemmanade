@@ -161,7 +161,11 @@ Un choix parmi une liste, présenté comme un champ de formulaire : un libellé 
 
 ### Tableau (`DataTable`)
 
-Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas ; `summary` affiche une ligne au-dessus du tableau (« 3 fiches sur 4 »), annoncée quand elle change ; `density="compact"` resserre les lignes (environ 36 px) et passe le texte au rôle `meta`, pour parcourir une longue liste. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
+Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas ; `summary` affiche une ligne au-dessus du tableau (« 3 fiches sur 4 »), annoncée quand elle change ; `density="compact"` resserre les lignes (environ 36 px) et passe le texte au rôle `meta`, pour parcourir une longue liste. `rowHref` fait de toute la ligne un lien : le contenu de l'en-tête de ligne devient le lien (un seul arrêt au clavier, nommé par ce contenu), étiré sur la ligne pour la souris ; les autres cellules ne doivent alors rien contenir de cliquable. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque, une notion par ligne.
+
+### Indicateur de présence (`CheckIndicator`)
+
+Une case cochée ou vide qui dit si quelque chose existe (une fiche de cours pour cette notion), dans un tableau ou une liste. Ce n'est pas un champ de formulaire : on ne clique pas dessus. La coche, pas seulement la couleur, porte le sens, et `label` est lu par les lecteurs d'écran à la place de la case (« Fiche de cours : disponible »). Pour une option qu'on coche, c'est un `Checkbox`.
 
 ### Choix dans un menu
 

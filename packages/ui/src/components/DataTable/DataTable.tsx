@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLinkComponent } from "../../provider/LinkProvider.tsx";
 import { cx } from "../../utils/cx.ts";
 import styles from "./DataTable.module.css";
 
@@ -24,6 +25,12 @@ export type DataTableProps<T> = {
   summary?: ReactNode;
   /** `compact`: tighter rows and smaller text, to see more rows at once (a long list to scan). */
   density?: "comfortable" | "compact";
+  /**
+   * Makes the whole row lead somewhere. The row header's content becomes the link (one target
+   * for the keyboard and screen readers, named by that content), stretched over the row for a
+   * pointer. The other cells must then hold nothing interactive.
+   */
+  rowHref?: (row: T) => string;
   className?: string;
 };
 
@@ -39,8 +46,10 @@ export function DataTable<T>({
   empty,
   summary,
   density = "comfortable",
+  rowHref,
   className,
 }: DataTableProps<T>) {
+  const RouterLink = useLinkComponent();
   return (
     <div className={cx(styles.root, className)}>
       {summary !== undefined && (
@@ -74,11 +83,17 @@ export function DataTable<T>({
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={rowKey(row)} className={styles.row}>
+                <tr key={rowKey(row)} className={cx(styles.row, rowHref && styles.linkedRow)}>
                   {columns.map((c) =>
                     c.rowHeader ? (
                       <th key={c.key} scope="row" className={cx(styles.cell, styles.rowHeader)}>
-                        {c.cell(row)}
+                        {rowHref ? (
+                          <RouterLink href={rowHref(row)} className={styles.rowLink}>
+                            {c.cell(row)}
+                          </RouterLink>
+                        ) : (
+                          c.cell(row)
+                        )}
                       </th>
                     ) : (
                       <td key={c.key} className={styles.cell}>
