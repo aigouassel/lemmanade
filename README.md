@@ -103,7 +103,9 @@ Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) pr
 
 ## Le citron mathématique
 
-`/citron`, ouverte à tous (lien « Les maths derrière le logo » sous les boutons de la landing page), raconte les mathématiques du logo. La page n'a pas de contenu propre : elle importe [docs/citron-mathematique.md](docs/citron-mathematique.md) tel quel (`?raw` de Vite), qui reste la seule source. `splitMarkdownSections` (`apps/web/src/math/markdownSections.ts`) le découpe : le `# titre` devient le `PageTitle`, chaque `## ` une section avec son `SectionTitle`, le texte est rendu par `MathText` dans un `Prose`. Pour modifier la page, on modifie la doc : un titre `## ` y reste du texte brut (pas de LaTeX dedans).
+`/citron`, ouverte à tous (lien « Les maths derrière le logo » sous les boutons de la landing page), raconte les mathématiques du logo. Son texte est écrit dans la page, avec les composants du DS ; [docs/citron-mathematique.md](docs/citron-mathematique.md) reste la note de référence du dépôt, indépendante de la page.
+
+**Temporaire** : plusieurs versions sont à l'essai dans `apps/web/src/pages/lemon/`. `/citron/brouillon`, le brouillon de travail (troisième personne, énoncés et preuves repliables, théorèmes cités), que `/citron` ouvre ; et trois premières propositions, `/citron/etudiant` (étudiant curieux, tutoiement), `/citron/notes` (notes de maths) et `/citron/grand-public`. Un bandeau passe de l'une à l'autre. Le brouillon a un sommaire flottant (`TableOfContents` du DS) dont les ancres sont lisibles : `/citron/brouillon#volume`. Une fois la version choisie, les deux autres et le bandeau disparaissent.
 
 ## Correction d'une réponse
 
@@ -215,6 +217,6 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
 - [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
 - [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse
-- [x] Le citron mathématique : `/citron`, la doc du logo affichée dans l'app
+- [ ] Le citron mathématique : `/citron`, les maths du logo (brouillon en cours)
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction

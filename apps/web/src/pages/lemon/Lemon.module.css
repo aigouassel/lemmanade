@@ -1,0 +1,79 @@
+/* Layout shared by the /citron drafts. Only placement and spacing: every look comes from the
+   design system. */
+
+/* A long read: sections stand further apart than Page's default gap. */
+.page {
+  gap: var(--space-8);
+  /* The end of a long read gets room, as the landing page's steps do. */
+  padding-bottom: calc(var(--space-12) * 2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Title and lead beside the logo when there is room, the logo above on a phone. */
+.hero {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-4);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heroLogo {
+  align-self: center;
+}
+
+@media (width >= 720px) {
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .heroText {
+    flex: 1;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+/* The family of lemons: three cards side by side, stacked on a phone. */
+.family {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 720px) {
+  .family {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.familyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
