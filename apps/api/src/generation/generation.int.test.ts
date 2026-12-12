@@ -5,7 +5,7 @@ import { backgroundTasks, createTestApp, fakeWriter, testKeyring } from "../../t
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, hideBank, quizQuestions, quizReferences } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
-import { saveAnthropicKey } from "../byok/repository.ts";
+import { drizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { claudeUsage, question, questionSeen, quiz, userProfile } from "../db/schema.ts";
 import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
@@ -41,7 +41,7 @@ async function resetTestAccount(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
   await clearHistory(tx, testUserId);
   await hideBank(tx, testUserId);
-  if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
+  if (withKey) await drizzleAnthropicKeyRepository(tx, testKeyring).save(testUserId, USER_KEY);
 }
 
 /**

@@ -98,7 +98,7 @@ Le bouton « Nouveau quiz » du registre appelle `POST /api/quizzes`, qui **comp
 - **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
 - **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les niveaux manquants**. Le quiz passe ensuite `ready` ou `failed` (avec une raison). Le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation.
 
-Le pipeline (`apps/api/src/generation/`) suit la spec de [Petit Lemme](docs/petit-lemme.md) :
+Le pipeline (la politique dans `packages/domain/src/quiz/`, les appels à Claude dans `packages/claude/`) suit la spec de [Petit Lemme](docs/petit-lemme.md) :
 
 1. **Domaines choisis par le code** : pour les niveaux à générer, les moins récemment vus par l'utilisateur (jamais vus d'abord), hors domaines déjà dans le quiz, répartis au hasard sur les niveaux.
 2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés déjà posés dans le domaine.

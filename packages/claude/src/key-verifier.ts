@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { KeyVerdict, KeyVerifier } from "@lemmanade/domain/account";
 
-export type KeyVerdict = "valid" | "rejected" | "unavailable";
-
-/** Checks a key against Anthropic. Injectable for tests. */
-export type VerifyAnthropicKey = (key: string) => Promise<KeyVerdict>;
+export type { KeyVerdict };
+/** Checks a key against Anthropic: the domain's KeyVerifier port. */
+export type VerifyAnthropicKey = KeyVerifier;
 
 /**
  * Verifies a key with `GET /v1/models` (`models.list`): an authenticated call that uses no

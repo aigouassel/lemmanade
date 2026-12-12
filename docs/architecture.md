@@ -1,7 +1,7 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, le contexte `quiz` et
-> `@lemmanade/claude` sont en place. Reste le contexte `account` (clé BYOK, rapport de consommation).
+> **Statut : en place.** Les trois contextes (`study`, `quiz`, `account`) et `@lemmanade/claude` sont
+> migrés ; plus aucune route ne lit la base sans passer par un repository.
 
 ## Pourquoi
 
@@ -35,7 +35,7 @@ contexte il parle.
 | `@lemmanade/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
 | `@lemmanade/domain/study` | notions, graphe, fiches : voir ci-dessous |
 | `@lemmanade/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
-| `@lemmanade/domain/account` | la consommation (`CallUsage`, `UsageMeter`) ; la clé BYOK *(à venir)* |
+| `@lemmanade/domain/account` | la clé BYOK (`AnthropicKeyRepository`, `replaceKey`), la consommation (`UsageMeter`, `UsageRepository`, le rapport) |
 
 `@lemmanade/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
 
@@ -83,9 +83,24 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
    Claude derrière des ports, le coût compté par réponse. Fait.
-4. Le contexte `account` : la clé BYOK et la consommation.
+4. Le contexte `account` : la clé BYOK et la consommation. Fait.
 
 Chaque étape garde le comportement identique, avec typage et tests au vert.
+
+## Le contexte `account`
+
+| Domaine (`packages/domain/src/account/`) | Contenu |
+| --- | --- |
+| `key.ts` | `KeyStatus` (jamais la clé, seulement ses quatre derniers caractères), le port `KeyVerifier`, le port `AnthropicKeyRepository` et le cas d'usage `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
+| `usage.ts` | `CallUsage`, `UsageTotals`, le compteur `UsageMeter` |
+| `report.ts` | les types du rapport de consommation, `isValidTimeZone` |
+| `repositories.ts` | le port `UsageRepository` : `record` (ne lève jamais d'erreur), `report` |
+| `vocabulary.ts` | `USAGE_PERIODS`, `USAGE_BUCKET_COUNTS`, réexportés par `shared` |
+
+Le chiffrement reste un choix d'infrastructure : `drizzleAnthropicKeyRepository(db, keyring)` scelle et
+ouvre la clé (AES-256-GCM, `apps/api/src/byok/keyring.ts`), le domaine ne manipule que la clé en clair
+et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour le contrat
+(`maskAnthropicKey`).
 
 ## Le contexte `quiz` et `@lemmanade/claude`
 

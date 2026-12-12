@@ -20,6 +20,7 @@ function memory() {
     record: vi.fn(async (task, totals) => {
       log.push(`usage:${task.purpose}:${totals.costMicroUsd}`);
     }),
+    report: async () => null,
   };
   const generations: GenerationRepository = {
     context: async () => ({ inQuiz: ["series"], lastUsed: new Map() }),

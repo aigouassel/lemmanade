@@ -3,6 +3,8 @@ import {
   DISCOVERY_ERRORS,
   DiscoveryQuestion,
   AnthropicKeyInput,
+  type AnthropicKeyStatus,
+  maskAnthropicKey,
   AnswerInput,
   NOTION_ERRORS,
   NotionSlug,
@@ -16,7 +18,7 @@ import {
   UsagePeriod,
 } from "@lemmanade/shared";
 import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
-import { UsageMeter } from "@lemmanade/domain/account";
+import { isValidTimeZone, replaceKey, UsageMeter, type KeyStatus } from "@lemmanade/domain/account";
 import {
   composeQuiz,
   drawDiscoveryQuiz,
@@ -32,10 +34,9 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, UnknownAccountError, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
-import { deleteAnthropicKey, getAnthropicKeyStatus, loadAnthropicKey, saveAnthropicKey } from "./byok/repository.ts";
 import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
-import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
+import { drizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
 import { drizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
 import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
 import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
@@ -80,6 +81,7 @@ export function createApp(deps: AppDeps) {
   const gradings = drizzleGradingRepository(deps.db);
   // The account context's.
   const usage = drizzleUsageRepository(deps.db);
+  const keys = drizzleAnthropicKeyRepository(deps.db, deps.keyring);
 
   app.get("/health", async (c) => {
     await deps.ping();
@@ -153,7 +155,7 @@ export function createApp(deps: AppDeps) {
   // or `failed` when the background generation is over).
   app.post("/quizzes", authenticated, async (c) => {
     const { userId } = c.get("identity");
-    const apiKey = await loadAnthropicKey(deps.db, deps.keyring, userId);
+    const apiKey = await keys.load(userId);
     if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
 
     const composed = await composeQuiz(quizzes, userId);
@@ -216,7 +218,7 @@ export function createApp(deps: AppDeps) {
     const position = Number(c.req.param("position"));
     if (!id.success || !Number.isInteger(position)) return refuse(c, "not_found");
 
-    const apiKey = await loadAnthropicKey(deps.db, deps.keyring, userId);
+    const apiKey = await keys.load(userId);
     if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
 
     const job = await gradings.start(userId, id.data, position);
@@ -251,9 +253,7 @@ export function createApp(deps: AppDeps) {
   });
 
   // BYOK: the key is never sent back, only its status and a masked hint.
-  app.get("/anthropic-key", authenticated, async (c) =>
-    c.json(await getAnthropicKeyStatus(deps.db, c.get("identity").userId)),
-  );
+  app.get("/anthropic-key", authenticated, async (c) => c.json(keyStatusOut(await keys.status(c.get("identity").userId))));
 
   app.put(
     "/anthropic-key",
@@ -264,19 +264,16 @@ export function createApp(deps: AppDeps) {
       const parsed = AnthropicKeyInput.safeParse(await c.req.json().catch(() => null));
       if (!parsed.success) return c.json({ error: ANTHROPIC_KEY_ERRORS.invalidFormat }, 400);
 
-      // Verify before saving: an unverified key is never stored.
-      const verdict = await deps.verifyAnthropicKey(parsed.data.key);
-      if (verdict === "rejected") return c.json({ error: ANTHROPIC_KEY_ERRORS.rejected }, 422);
-      if (verdict === "unavailable") return c.json({ error: ANTHROPIC_KEY_ERRORS.unavailable }, 503);
-
-      const { userId } = c.get("identity");
-      await saveAnthropicKey(deps.db, deps.keyring, userId, parsed.data.key);
-      return c.json(await getAnthropicKeyStatus(deps.db, userId));
+      // Verified before saving: an unverified key is never stored.
+      const result = await replaceKey(keys, deps.verifyAnthropicKey, c.get("identity").userId, parsed.data.key);
+      if (result === "rejected") return c.json({ error: ANTHROPIC_KEY_ERRORS.rejected }, 422);
+      if (result === "unavailable") return c.json({ error: ANTHROPIC_KEY_ERRORS.unavailable }, 503);
+      return c.json(keyStatusOut(result));
     },
   );
 
   app.delete("/anthropic-key", authenticated, async (c) => {
-    await deleteAnthropicKey(deps.db, c.get("identity").userId);
+    await keys.remove(c.get("identity").userId);
     return c.body(null, 204);
   });
 
@@ -288,10 +285,16 @@ export function createApp(deps: AppDeps) {
     if (!isValidTimeZone(timeZone)) return c.json({ error: USAGE_ERRORS.invalidTimeZone }, 400);
 
     // The profile exists: `authenticated` creates it before any route runs.
-    const report = await getUsageReport(deps.db, c.get("identity").userId, period.data, timeZone);
+    const report = await usage.report(c.get("identity").userId, period.data, timeZone);
     if (!report) throw new Error("Profile missing after authentication");
     return c.json(report);
   });
 
   return app;
+}
+
+/** The key's status as the API shows it: a masked hint, never the key. */
+function keyStatusOut(status: KeyStatus): AnthropicKeyStatus {
+  if (!status.present) return { present: false };
+  return { present: true, hint: maskAnthropicKey(status.lastFour), verifiedAt: status.verifiedAt.toISOString() };
 }

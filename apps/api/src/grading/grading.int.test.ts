@@ -5,7 +5,7 @@ import { backgroundTasks, createTestApp, fakeGrader, testKeyring } from "../../t
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
-import { saveAnthropicKey } from "../byok/repository.ts";
+import { drizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
 import { priceCall } from "@lemmanade/claude";
@@ -37,7 +37,7 @@ afterAll(async () => {
 async function setUp(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
   await clearHistory(tx, testUserId);
-  if (withKey) await saveAnthropicKey(tx, testKeyring, testUserId, USER_KEY);
+  if (withKey) await drizzleAnthropicKeyRepository(tx, testKeyring).save(testUserId, USER_KEY);
   return createQuiz(tx, testUserId, "2026-12-11", [{ content: "My attempt" }, null, null]);
 }
 
