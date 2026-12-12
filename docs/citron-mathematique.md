@@ -1,6 +1,6 @@
 # Le citron, objet mathématique
 
-*Notes pour lemmanade : ce qui se cache derrière le logo du citron troué.*
+*Ce qui se cache derrière le logo de lemmanade, le citron troué.*
 
 ## 1. Une définition précise
 
@@ -57,4 +57,14 @@ Source : M. V. Berry et J. H. Hannay, *Umbilic points on Gaussian random surface
 - Un citron est topologiquement une **sphère** : genre 0.
 - Percé de part en part, le citron **plein** devient un tore plein, dont le bord est un **tore** : genre 1. (Retirer un simple disque à la surface ne suffirait pas : on obtiendrait un disque.)
 
-Le logo raconte en une image le passage d'une topologie à l'autre. Ironie du §1 : le citron est la partie intérieure d'un tore à fuseau, le tore était donc là dès le départ. Mais ce tore à fuseau n'est pas un tore topologique, son tube se recoupe sur l'axe : il faut un vrai trou pour atteindre le genre 1. La version 3D du logo animé le montre littéralement : un tore dont le tube suit le contour du citron.
+Le logo raconte en une image le passage d'une topologie à l'autre. Ironie du §1 : le citron est la partie intérieure d'un tore à fuseau, le tore était donc là dès le départ. Mais ce tore à fuseau n'est pas un tore topologique, son tube se recoupe sur l'axe : il faut un vrai trou pour atteindre le genre 1.
+
+Le logo animé de la page d'accueil, en 2D, rejoue la construction du §2 :
+
+- au compas, deux cercles de même rayon $r$, dont les centres sont à distance $a$ de l'axe, de part et d'autre : leurs deux arcs dessinent le profil du citron (ici $a/r \approx 0{,}31$, des pointes à environ $144^\circ$) ;
+- puis le trou ;
+- puis vingt rectangles de Riemann remplissent l'anneau. Chacun a pour demi-hauteur $\sqrt{r^2 - x^2} - a$ : c'est exactement le rayon de la section du citron à l'abscisse $x$.
+
+Le logo dessine donc, rectangle après rectangle, l'intégrale qui donne le volume du §3 :
+
+$$V = \int_{-\ell}^{\ell} \pi\,\Big(\sqrt{r^2 - x^2} - a\Big)^2\,dx$$
