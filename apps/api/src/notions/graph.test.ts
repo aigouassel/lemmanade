@@ -58,7 +58,7 @@ describe("validateNotions", () => {
     const errors = validateNotions([
       notion("Bad Slug"),
       notion("a", { prerequisites: ["a", "ghost"] }),
-      notion("a"),
+      notion("a", { title: "another title" }),
     ]);
     expect(errors).toEqual([
       'invalid slug "Bad Slug"',
@@ -66,6 +66,11 @@ describe("validateNotions", () => {
       '"a" links to itself',
       '"a" links to unknown notion "ghost"',
     ]);
+  });
+
+  it("refuses two notions with the same title, whatever the case", () => {
+    const errors = validateNotions([notion("a", { title: "Diagonalisation" }), notion("b", { title: " diagonalisation " })]);
+    expect(errors).toEqual(['"b" has the same title as "a": " diagonalisation "']);
   });
 
   it("refuses a prerequisite introduced at a later level", () => {

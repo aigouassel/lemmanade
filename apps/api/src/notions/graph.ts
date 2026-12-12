@@ -80,11 +80,17 @@ export function findCycle(edges: { from: string; to: string }[]): string[] | nul
 export function validateNotions(notions: NotionSource[], questionNotions: QuestionNotions = {}): string[] {
   const errors: string[] = [];
   const bySlug = new Map<string, NotionSource>();
+  // Two notions shown under the same title would confuse the reader: titles are unique too,
+  // ignoring case and surrounding spaces. Only the slug is the identity (unique in the database).
+  const byTitle = new Map<string, string>();
 
   for (const n of notions) {
     if (!NOTION_SLUG_PATTERN.test(n.slug)) errors.push(`invalid slug "${n.slug}"`);
     if (bySlug.has(n.slug)) errors.push(`duplicate slug "${n.slug}"`);
-    if (n.title.trim() === "") errors.push(`"${n.slug}" has no title`);
+    const title = n.title.trim().toLocaleLowerCase("fr");
+    if (title === "") errors.push(`"${n.slug}" has no title`);
+    else if (byTitle.has(title)) errors.push(`"${n.slug}" has the same title as "${byTitle.get(title)}": "${n.title}"`);
+    else byTitle.set(title, n.slug);
     bySlug.set(n.slug, n);
   }
 
