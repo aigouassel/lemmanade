@@ -7,7 +7,7 @@ import {
   LinkButton,
   SegmentedControl,
 } from "@lemmanade/ui";
-import { ChartColumn, CircleUserRound, LogOut, Settings } from "lucide-react";
+import { ChartColumn, CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
 import type { ColorModePreference } from "../theme/useColorMode.ts";
 import { authClient } from "./client.ts";
@@ -30,7 +30,7 @@ type Props = {
 
 /**
  * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
- * usage, settings, theme, sign out).
+ * usage, settings, the lemon page, theme, sign out).
  */
 export function UserMenu({ signUp = false, colorMode, onColorModeChange }: Props) {
   const session = authClient.useSession();
@@ -81,6 +81,9 @@ export function UserMenu({ signUp = false, colorMode, onColorModeChange }: Props
           </DropdownItem>
           <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
+          </DropdownItem>
+          <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
+            Le citron
           </DropdownItem>
           <DropdownSection>
             Thème

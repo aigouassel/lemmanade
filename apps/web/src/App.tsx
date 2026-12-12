@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
 import { ChevronLeft } from "lucide-react";
-import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
+import { NavLink, Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
@@ -48,12 +48,16 @@ export function App() {
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";
+  // A visitor finds the lemon page in the bar, on the landing page and on the page itself
+  // (NavLink marks it current there); a signed-in user, in the account menu.
+  const showNav = visitor && (pathname === "/" || pathname === "/citron");
 
   // Home shows the logo; every other page leads back to it.
   const start =
     pathname === "/" ? (
       <RouterLink to="/" aria-label={signedIn ? "lemmanade, registre" : "lemmanade, accueil"}>
-        <Logo />
+        {/* With the centre link, only the lemon on a phone: the bar would be too crowded. */}
+        <Logo wordmark={showNav ? "wide" : "always"} />
       </RouterLink>
     ) : (
       <RouterLink to="/">
@@ -66,6 +70,7 @@ export function App() {
     <LinkProvider component={RouterAnchor}>
       <AppHeader
         start={start}
+        center={showNav ? <NavLink to="/citron">Le citron</NavLink> : undefined}
         // The landing page is wider: the header stays aligned with it.
         width={visitor && pathname === "/" ? "wide" : "reading"}
         end={
