@@ -70,6 +70,11 @@ export const Scale = meta.story({
         Serif pour ce qui se lit, sans-serif pour ce qui se manipule, mono pour ce qui se tape. On choisit un rôle,
         jamais une taille.
       </p>
+      <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--color-text-muted)" }}>
+        Les titres suivent une tierce majeure (×1,25) à partir du texte courant (16 px) : titre de carte 20, intertitre
+        24, titre de page 32, accroche 40 (32 sur téléphone, elle grandit avec la largeur). Chaque marche se voit ; plus un titre est grand, plus son interlignage se
+        resserre.
+      </p>
       {ROLES.map((role) => (
         <div
           key={role.name}
