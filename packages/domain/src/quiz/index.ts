@@ -7,3 +7,6 @@ export * from "./generation.ts";
 export * from "./verification.ts";
 export * from "./slots.ts";
 export * from "./grading.ts";
+export * from "./composition.ts";
+export * from "./quiz.ts";
+export * from "./repositories.ts";

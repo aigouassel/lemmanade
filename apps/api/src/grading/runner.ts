@@ -2,10 +2,9 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { answer, question, quiz, quizQuestion } from "../db/schema.ts";
 import { classifyFailure } from "@lemmanade/claude";
-import type { QuizUnavailable } from "../quiz/detail.ts";
 import type { UsageMeter } from "@lemmanade/domain/account";
 import { recordUsage } from "../usage/record.ts";
-import type { AnswerGrader, GradingInput } from "@lemmanade/domain/quiz";
+import type { AnswerGrader, GradingInput, QuizUnavailable } from "@lemmanade/domain/quiz";
 
 export type GradingRefusal = QuizUnavailable | "answer_required" | "already_graded" | "grading_in_progress";
 

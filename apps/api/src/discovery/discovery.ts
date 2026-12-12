@@ -2,8 +2,7 @@ import { LEVELS, type DiscoveryQuiz, type Reveal } from "@lemmanade/shared";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { question, reference } from "../db/schema.ts";
-import { positionOf } from "../quiz/bank.ts";
-import { chooseBankSlots } from "../quiz/compose.ts";
+import { chooseBankSlots, positionOf } from "@lemmanade/domain/quiz";
 
 /*
  * Discovery mode, for visitors without an account: read-only. No quiz, answer or "seen"

@@ -1,10 +1,10 @@
 import { classifyFailure } from "@lemmanade/claude";
 import type { Domain, Level } from "@lemmanade/domain/curriculum";
-import { generateQuestions, pickSlots, type GeneratedQuestion, type QuestionWriter } from "@lemmanade/domain/quiz";
+import { generateQuestions, pickSlots, positionOf, type GeneratedQuestion, type QuestionWriter } from "@lemmanade/domain/quiz";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quiz, quizQuestion } from "../db/schema.ts";
-import { addToBank, markSeen, placeInQuiz, positionOf } from "../quiz/bank.ts";
+import { addToBank, markSeen, placeInQuiz } from "../quiz/bank.ts";
 import type { UsageMeter } from "@lemmanade/domain/account";
 import { recordUsage } from "../usage/record.ts";
 

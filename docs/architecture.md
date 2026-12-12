@@ -1,7 +1,8 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, les ports IA du contexte `quiz`
-> et `@lemmanade/claude` sont en place. Restent les repositories du quiz, puis le contexte `account`.
+> **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, le contexte `quiz` (ports IA,
+> composition, registre, page et réponses) et `@lemmanade/claude` sont en place. Restent le stockage des
+> générations et des corrections, la découverte, puis le contexte `account`.
 
 ## Pourquoi
 
@@ -62,6 +63,10 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 - **Claude est un adaptateur.** La génération et la correction vivent dans `@lemmanade/claude`, qui
   implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, plus tard `SheetWriter` et
   `SheetReviewer`).
+- **Une opération atomique = une méthode de repository.** La frontière de l'agrégat est celle de la
+  transaction : `QuizRepository.compose` verrouille l'utilisateur, choisit, crée, place et marque vu dans sa
+  propre transaction, et le domaine lui passe la règle de choix (`chooseBankSlots`). Le domaine n'ouvre
+  jamais de transaction ; pas de port `UnitOfWork`.
 - **La politique de vérification reste dans le domaine.** « Une question n'entre dans la banque qu'après
   une résolution indépendante qui confirme sa réponse, en 3 essais au plus » est une règle métier : la boucle
   vit dans `quiz/`, seules les étapes sont dans `@lemmanade/claude`.
@@ -78,8 +83,9 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
-   Claude derrière des ports, le coût compté par réponse. Fait pour les ports IA ; restent les repositories
-   du quiz (registre, quiz, banque).
+   Claude derrière des ports, le coût compté par réponse. Fait pour les ports IA, la composition, le
+   registre, la page et les réponses ; restent le stockage des générations et des corrections, et la
+   découverte.
 4. Le contexte `account` : la clé BYOK et la consommation.
 
 Chaque étape garde le comportement identique, avec typage et tests au vert.
@@ -92,6 +98,9 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `verification.ts` | la politique : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
 | `slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
 | `grading.ts` | `GradingInput`, `GradingResult` et le port `AnswerGrader` |
+| `composition.ts` | `positionOf`, `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `todayInParis`, le cas d'usage `composeQuiz` |
+| `quiz.ts` | les projections `RegistryEntry` et `QuizPage`, `badgeOf`, `revealsSolution` (« pas de solution avant une réponse ») |
+| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer` |
 
 | `@lemmanade/claude` (`packages/claude/src/`) | Contenu |
 | --- | --- |
@@ -103,4 +112,5 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `pricing.ts` | les prix par modèle, `priceCall` |
 
 `apps/api` choisit l'implémentation (`createWriter`, `createGrader` dans `AppDeps`) : Claude en production,
-des faux dans les tests.
+des faux dans les tests. Le `QuizRepository` est implémenté avec Drizzle dans
+`apps/api/src/infrastructure/quiz/` (le registre reste une seule jointure, groupée en mémoire).

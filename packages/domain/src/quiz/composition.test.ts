@@ -1,6 +1,6 @@
-import type { Domain, Level } from "@lemmanade/shared";
+import type { Domain, Level } from "../curriculum.ts";
 import { describe, expect, it } from "vitest";
-import { chooseBankSlots, type BankCandidate } from "./compose.ts";
+import { chooseBankSlots, type BankCandidate } from "./composition.ts";
 
 const candidate = (level: Level, domain: Domain): BankCandidate => ({ id: `${level}/${domain}`, level, domain });
 

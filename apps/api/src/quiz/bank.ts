@@ -1,11 +1,6 @@
-import { LEVELS, type Domain, type Level, type Reference } from "@lemmanade/shared";
+import type { Domain, Level, Reference } from "@lemmanade/shared";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quizQuestion, reference } from "../db/schema.ts";
-
-/** The slot of a level in a quiz: L1-L2 → 1, L3 → 2, M1 → 3. */
-export function positionOf(level: Level): number {
-  return LEVELS.indexOf(level) + 1;
-}
 
 /** A question to add to the bank, with its references. */
 export type NewQuestion = {
