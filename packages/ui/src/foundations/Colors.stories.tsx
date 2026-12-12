@@ -57,6 +57,14 @@ function Pairs({ pairs }: { pairs: Array<{ prefix: string; label: string }> }) {
   );
 }
 
+const DOMAINS = [
+  { prefix: "--dom-analysis", label: "Analyse" },
+  { prefix: "--dom-algebra", label: "Algèbre" },
+  { prefix: "--dom-arithmetic", label: "Arithmétique, combinatoire" },
+  { prefix: "--dom-geometry", label: "Géométrie, topologie" },
+  { prefix: "--dom-probability", label: "Probabilités" },
+];
+
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
@@ -71,7 +79,10 @@ export const Palette = meta.story({
   name: "Palette",
   render: () => (
     <div>
-      <Section title="Surfaces et texte" note="Un papier chaud en clair, un sombre doux (pas de noir pur) en sombre.">
+      <Section
+        title="Surfaces et texte"
+        note="Un papier chaud en clair, un sombre doux (pas de noir pur) en sombre. Le menu Contraste de la barre d’outils montre les valeurs du contraste renforcé (data-contrast « more ») : textes secondaires plus foncés, bordures plus marquées."
+      >
         <Swatches
           tokens={[
             { name: "--color-bg", role: "Fond de page" },
@@ -120,15 +131,15 @@ export const Palette = meta.story({
         />
       </Section>
       <Section title="Domaines" note="Une teinte par branche des mathématiques. Jamais de rouge : le rouge veut dire « faux ».">
-        <Pairs
-          pairs={[
-            { prefix: "--dom-analysis", label: "Analyse" },
-            { prefix: "--dom-algebra", label: "Algèbre" },
-            { prefix: "--dom-arithmetic", label: "Arithmétique, combinatoire" },
-            { prefix: "--dom-geometry", label: "Géométrie, topologie" },
-            { prefix: "--dom-probability", label: "Probabilités" },
-          ]}
-        />
+        <Pairs pairs={DOMAINS} />
+      </Section>
+      <Section
+        title="Domaines, palette daltonisme"
+        note="Sous data-palette « cvd » (« Daltonien friendly » dans l’app) : les fonds diffèrent aussi en clarté, pour rester distincts en deutéranopie, protanopie et tritanopie. Pour le vérifier à l’œil, activer un filtre de vision dans l’onglet Accessibility : la simulation sert ici d’outil de contrôle."
+      >
+        <div data-palette="cvd">
+          <Pairs pairs={DOMAINS} />
+        </div>
       </Section>
       <Section title="Bandeaux et graphiques">
         <Pairs

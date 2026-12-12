@@ -254,8 +254,10 @@
  * colour blindness, so the tints also differ in lightness. Simulated (Machado 2009) for
  * deuteranopia, protanopia and tritanopia, the closest two stay ≥ 0.064 apart in OKLab
  * (light) and ≥ 0.078 (dark), against 0.001 for the default palette; text ≥ 4.5:1 on its tint.
+ * On <html> for the whole page, or on any element for a preview of it (Fondations/Couleurs).
  */
-:root:not([data-theme="dark"])[data-palette="cvd"] {
+:root:not([data-theme="dark"])[data-palette="cvd"],
+:root:not([data-theme="dark"]) [data-palette="cvd"] {
   --dom-analysis-fg: #1a1714;
   --dom-analysis-bg: #d6dbe3;
   --dom-algebra-fg: #1a1714;
@@ -268,7 +270,8 @@
   --dom-probability-bg: #eef1f3;
 }
 
-[data-theme="dark"][data-palette="cvd"] {
+[data-theme="dark"][data-palette="cvd"],
+[data-theme="dark"] [data-palette="cvd"] {
   --dom-analysis-fg: #f5f2ec;
   --dom-analysis-bg: #173a57;
   --dom-algebra-fg: #f5f2ec;

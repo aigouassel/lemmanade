@@ -47,6 +47,8 @@ Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'es
 
 Ce sont des **adaptations**, pas des simulations : aucune ne reproduit une déficience (contrairement aux filtres de vision de l'addon a11y, outils de conception). La palette `cvd` ne compte pas sur la teinte seule : les fonds des domaines diffèrent aussi en clarté. Simulés en deutéranopie, protanopie et tritanopie (Machado 2009), les deux plus proches restent à ≥ 0,064 en OKLab (clair) et ≥ 0,078 (sombre), contre 0,001 pour la palette par défaut ; le texte tient ≥ 4,5:1 sur son fond. `prefersReducedMotion()` (`utils/motion.ts`) lit le système et l'attribut, pour ce qui bouge en JS (défilement doux).
 
+**Dans Storybook**, quatre menus de la barre d'outils, à côté du thème, posent ces attributs sur `<html>` : *Contraste*, *Taille du texte*, *Palette*, *Animations*. Chaque story se vérifie ainsi sous chaque réglage, et les pages *Fondations* (valeurs lues en direct) suivent. *Fondations/Couleurs* montre aussi les deux palettes de domaines côte à côte : la palette `cvd` s'active sur `<html>` ou sur n'importe quel élément (`<div data-palette="cvd">`). Pour contrôler qu'elle reste lisible, combiner *Palette daltonisme* et un filtre de vision de l'onglet *Accessibility* : la simulation y sert d'outil de vérification.
+
 ### Fenêtre modale
 
 `Dialog` repose sur l'élément natif `<dialog>` ouvert avec `showModal()` : le navigateur garde le focus dedans, rend la page inerte, ferme sur Échap et rend le focus au bouton d'ouverture. Un clic sur le fond ferme aussi. Le titre (visible) la nomme ; `description` est lue avec lui ; `footer` reçoit les actions. `width="wide"` (800 px) pour une modale en colonnes.

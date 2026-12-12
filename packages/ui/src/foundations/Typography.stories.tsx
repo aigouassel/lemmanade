@@ -75,6 +75,11 @@ export const Scale = meta.story({
         24, titre de page 32, accroche 40 (32 sur téléphone, elle grandit avec la largeur). Chaque marche se voit ; plus un titre est grand, plus son interlignage se
         resserre.
       </p>
+      <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--color-text-muted)" }}>
+        Toutes les tailles sont multipliées par <code style={code}>--text-scale</code>, la taille de texte choisie par
+        le lecteur : ×0,875 (petite), ×1 (normale), ×1,125 (grande), ×1,25 (très grande). Le menu « Taille du texte » de
+        la barre d’outils la change ici, et les valeurs ci-dessous suivent.
+      </p>
       {ROLES.map((role) => (
         <div
           key={role.name}
