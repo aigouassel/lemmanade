@@ -7,7 +7,7 @@ import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
 import { Dropdown, DropdownItem, DropdownSection, DropdownSeparator } from "./Dropdown.tsx";
 
 const meta = preview.meta({
-  title: "Mise en page/Dropdown",
+  title: "Composants/Dropdown",
   component: Dropdown,
   decorators: [(Story) => <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-start", minHeight: 400 }}>{Story()}</div>],
 });

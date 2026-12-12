@@ -20,7 +20,22 @@ const meta = preview.meta({
   title: "Mise en page/TableOfContents",
   component: TableOfContents,
   args: { items: ITEMS },
-  parameters: { layout: "fullscreen" },
+  /*
+   * The table of contents shows from a 1200 px wide window only, and the window of a story is
+   * its iframe: a desktop width is imposed, whatever room Storybook leaves it.
+   */
+  globals: { viewport: { value: "1280-800", isRotated: false } },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "Un sommaire flottant à droite de la fenêtre : un rail de tirets, un par titre, qui s’ouvre en liste au survol ou au focus clavier. Le titre en cours suit le défilement. **Il n’apparaît qu’à partir de 1200 px de large** (en dessous, la colonne de lecture ne laisse pas de place) : sur cette page, l’aperçu est souvent plus étroit, et le sommaire y reste caché. Ouvrir la story seule (canevas), où la largeur est imposée à 1280 px.",
+      },
+      // In an iframe: rendered inline, the fixed rail would escape the preview.
+      story: { inline: false, height: "480px" },
+    },
+  },
   render: (args) => (
     <Page>
       <PageTitle>Une page longue</PageTitle>
@@ -46,7 +61,7 @@ export const Default = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "Visible à partir de 1200 px de large. Survoler le rail (ou y entrer avec Tab) ouvre la liste.",
+        story: "Survoler le rail (ou y entrer avec Tab) ouvre la liste ; un clic fait défiler jusqu’au titre.",
       },
     },
   },

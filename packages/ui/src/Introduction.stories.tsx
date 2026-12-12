@@ -70,18 +70,18 @@ const SECTIONS: { title: string; text: string; path: string }[] = [
   },
   {
     title: "Composants",
-    text: "Les briques : bouton, lien, champ, tag, pastille de note, bandeau, carte, logo…",
+    text: "Les briques : bouton, lien, champ, menu déroulant, tag, pastille de note, bandeau, carte, logo…",
     path: "/docs/composants-button--docs",
   },
   {
     title: "Composites",
-    text: "Les blocs du quiz : carte de question, zone de réponse, correction, solution, ligne du registre.",
+    text: "Des blocs de contenu assemblés à partir de plusieurs composants, pour le quiz et la lecture : carte de question, zone de réponse, correction, solution, références, ligne du registre.",
     path: "/docs/composites-questioncard--docs",
   },
   {
     title: "Mise en page",
-    text: "La page et son titre, l’en-tête de l’app, les sections et leurs intertitres, le sommaire, le menu déroulant.",
-    path: "/docs/mise-en-page-appheader--docs",
+    text: "La structure d’un écran : la page et son titre, l’en-tête de l’app, les sections et leurs intertitres, le sommaire.",
+    path: "/docs/mise-en-page-page--docs",
   },
   {
     title: "Exemples",
