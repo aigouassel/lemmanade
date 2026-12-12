@@ -1,18 +1,6 @@
-import { Prose, ReferenceList, type Reference } from "@lemmanade/ui";
-import { MathText } from "../../math/MathText.tsx";
+import { ReferenceList, type Reference } from "@lemmanade/ui";
 
-/*
- * The building blocks of /citron (LemonPage): reading text with LaTeX and the references.
- */
-
-/** Markdown + LaTeX in the reading typography. Write the source with String.raw. */
-export function Md({ children }: { children: string }) {
-  return (
-    <Prose>
-      <MathText>{children}</MathText>
-    </Prose>
-  );
-}
+/* The references of /citron (LemonPage), and the list that shows them at the end of the page. */
 
 export const BERRY_HANNAY: Reference = {
   title: "Umbilic points on Gaussian random surfaces",

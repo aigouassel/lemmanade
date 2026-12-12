@@ -1,6 +1,6 @@
 import { AnimatedLogo, GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
 import type { ReactNode } from "react";
-import { MathText } from "../math/MathText.tsx";
+import { Md } from "../math/Md.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
 import { DOMAIN_LABELS } from "../i18n/labels.ts";
 import styles from "./LandingPage.module.css";
@@ -31,9 +31,7 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
     text: "En texte libre, avec LaTeX et un aperçu en direct.",
     example: (
       <>
-        <Prose tone="ink">
-          <MathText>{"Par symétrie, $I = \\frac{\\pi}{8}\\ln 2$."}</MathText>
-        </Prose>
+        <Md tone="ink">{"Par symétrie, $I = \\frac{\\pi}{8}\\ln 2$."}</Md>
         <code className={styles.source}>{"$I = \\frac{\\pi}{8}\\ln 2$"}</code>
       </>
     ),

@@ -1,8 +1,8 @@
-import { GradeMark, Prose, QuestionCard, Tag, type Grade } from "@lemmanade/ui";
+import { GradeMark, QuestionCard, Tag, type Grade } from "@lemmanade/ui";
 import type { Domain, Level } from "@lemmanade/shared";
 import { useState, type ReactNode } from "react";
 import { BADGE_LABELS, DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
-import { MathText } from "../math/MathText.tsx";
+import { Md } from "../math/Md.tsx";
 import { domainTone } from "./domainColors.ts";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -48,9 +48,7 @@ export function QuestionFrame({
         </>
       }
       statement={
-        <Prose>
-          <MathText>{statement}</MathText>
-        </Prose>
+        <Md>{statement}</Md>
       }
       summary={summary}
     >

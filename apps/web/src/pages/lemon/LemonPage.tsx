@@ -1,4 +1,5 @@
 import { AnimatedLogo, CardGrid, CardGridItem, Divider, LinkButton, Page, PageTitle, Proof, Prose, Section, Statement, TableOfContents, Tag } from "@lemmanade/ui";
+import { Md } from "../../math/Md.tsx";
 import styles from "./Lemon.module.css";
 import {
   BERRY_HANNAY,
@@ -7,7 +8,6 @@ import {
   GULDIN_WIKIPEDIA,
   LEMON_WIKIPEDIA,
   LemonReferences,
-  Md,
   POINCARE_HOPF_WIKIPEDIA,
   VESICA_WIKIPEDIA,
 } from "./blocks.tsx";

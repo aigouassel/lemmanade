@@ -7,7 +7,6 @@ import {
   GradingBlock,
   Page,
   PageTitle,
-  Prose,
   ProgressNote,
   Spinner,
   type Grade,
@@ -18,6 +17,7 @@ import { useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { GRADING_FAILURE_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
+import { Md } from "../math/Md.tsx";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { badgeLabel, QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
@@ -129,9 +129,7 @@ function QuizQuestion({ question, badge, onSave, onGrade }: { question: Question
         Quelques dizaines de secondes.
       </ProgressNote>
     ) : grading ? (
-      <Prose tone="verdict">
-        <MathText>{grading.verdict}</MathText>
-      </Prose>
+      <Md tone="verdict">{grading.verdict}</Md>
     ) : (
       <p className={styles.muted}>{answer ? "Réponse enregistrée, pas encore corrigée." : "Pas encore de réponse."}</p>
     );

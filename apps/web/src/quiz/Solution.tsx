@@ -1,7 +1,7 @@
-import { Prose, ReferenceList, SolutionBox } from "@lemmanade/ui";
+import { ReferenceList, SolutionBox } from "@lemmanade/ui";
 import type { Reveal } from "@lemmanade/shared";
 import { useState } from "react";
-import { MathText } from "../math/MathText.tsx";
+import { Md } from "../math/Md.tsx";
 import styles from "./Solution.module.css";
 
 /**
@@ -29,12 +29,8 @@ export function Solution({
         expanded={expanded}
         onExpandedChange={setExpanded}
       >
-        <Prose className={styles.answer}>
-          <MathText>{reveal.solution}</MathText>
-        </Prose>
-        <Prose>
-          <MathText>{reveal.explanation}</MathText>
-        </Prose>
+        <Md className={styles.answer}>{reveal.solution}</Md>
+        <Md>{reveal.explanation}</Md>
       </SolutionBox>
       {expanded && reveal.references.length > 0 && (
         <ReferenceList

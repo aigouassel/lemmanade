@@ -106,7 +106,8 @@ Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) pr
 `/citron`, ouverte à tous (lien « Le citron » centré dans la barre du haut pour un visiteur, sur la landing page et sur `/citron` même ; entrée « Le citron » du menu du compte une fois connecté), présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis (Euclide, les cathédrales), volume, courbure totale (Gauss-Bonnet), ombilics (Berry et Hannay, Poincaré-Hopf) et topologie. Chaque énoncé est encadré, sa preuve repliée ; les théorèmes cités renvoient à des références en fin de page.
 
 - **Écriture** : troisième personne, humour léger réservé aux titres de section.
-- **Code** : `apps/web/src/pages/lemon/` : `LemonPage.tsx` (le texte, en Markdown + LaTeX via `MathText`) et `blocks.tsx` (section, énoncé, preuve, cartes, références), avec les seuls composants du DS.
+- **Code** : `apps/web/src/pages/lemon/` : `LemonPage.tsx` (le texte, en Markdown + LaTeX via `Md`) et `blocks.tsx` (les références). Sections, énoncés, preuves et cartes sont des composants du DS (`Section`, `Statement`, `Proof`, `CardGrid`).
+- **Texte avec formules, partout dans l'app** : `apps/web/src/math/Md.tsx`, un `Prose` du DS autour d'un `MathText`, avec le `tone` de `Prose` (`default`, `ink`, `verdict`). Un `MathText` seul ne sert que dans un emplacement qui apporte sa propre typographie (`GradingBlock`, l'aperçu de la réponse).
 - **Sommaire** : `TableOfContents` du DS flotte à droite à partir de 1200 px ; les ancres sont lisibles (`/citron#volume`, `/citron#pour-aller-plus-loin`).
 - [docs/citron-mathematique.md](docs/citron-mathematique.md) reste la note de référence du dépôt, indépendante de la page.
 
