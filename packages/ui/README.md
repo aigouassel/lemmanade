@@ -11,6 +11,8 @@ pnpm storybook          # http://localhost:6006 (depuis la racine du monorepo)
 pnpm build-storybook    # build statique dans packages/ui/storybook-static
 ```
 
+- **En ligne** : https://aigouassel.github.io/lemmanade/, republié par `.github/workflows/storybook.yml` à chaque push sur `main` qui touche ce package (ou les dépendances), une fois les vérifications de la CI passées.
+
 - **Thème** : le bouton de thème de la barre d'outils (Clair / Sombre) pose `data-theme` sur `<html>`, comme l'app.
 - **Accessibilité** : l'onglet *Accessibility* lance axe sur chaque story ; une violation compte comme une erreur.
 - **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs du quiz), *Mise en page*, *Exemples* (un écran entier assemblé avec le DS seul).

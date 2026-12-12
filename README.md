@@ -15,7 +15,7 @@ packages/ui      Design system « Carnet » (tokens, composants, Storybook)
 
 Monorepo en workspaces pnpm. `@lemmanade/shared` et `@lemmanade/ui` sont consommés directement en source TypeScript (pas d'étape de build).
 
-Design system : `pnpm storybook` (http://localhost:6006). Voir [packages/ui](packages/ui/README.md).
+Design system : `pnpm storybook` (http://localhost:6006), ou en ligne sur https://aigouassel.github.io/lemmanade/. Voir [packages/ui](packages/ui/README.md).
 
 ## Conventions
 
@@ -190,6 +190,11 @@ Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et 
 
 **CI** : chaque push, sur toutes les branches, lance `.github/workflows/ci.yml` (typecheck, `check:css-vars`, tests
 unitaires). Le déploiement réutilise ce même workflow : un tag ne part en prod que s’il le passe.
+
+**Storybook** : publié sur GitHub Pages (https://aigouassel.github.io/lemmanade/) par
+`.github/workflows/storybook.yml`, à chaque push sur `main` qui touche `packages/ui`, les
+dépendances ou les workflows concernés, et seulement si les vérifications de `ci.yml` passent.
+Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 
 ## Feuille de route
 
