@@ -43,28 +43,6 @@
   gap: var(--space-1-5);
 }
 
-/* The family of lemons: three cards side by side, stacked on a phone. */
-.family {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (width >= 720px) {
-  .family {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.familyCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  height: 100%;
-}
-
 .cta {
   display: flex;
   flex-direction: column;

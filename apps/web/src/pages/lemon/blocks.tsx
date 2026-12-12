@@ -1,10 +1,8 @@
-import { Card, Prose, ReferenceList, SectionTitle, SolutionBox, Tag, type Reference } from "@lemmanade/ui";
-import { type ReactNode, useState } from "react";
+import { Prose, ReferenceList, type Reference } from "@lemmanade/ui";
 import { MathText } from "../../math/MathText.tsx";
-import styles from "./Lemon.module.css";
 
 /*
- * The building blocks of /citron (LemonPage): reading text with LaTeX, folded proofs, the family cards and the references.
+ * The building blocks of /citron (LemonPage): reading text with LaTeX and the references.
  */
 
 /** Markdown + LaTeX in the reading typography. Write the source with String.raw. */
@@ -13,43 +11,6 @@ export function Md({ children }: { children: string }) {
     <Prose>
       <MathText>{children}</MathText>
     </Prose>
-  );
-}
-
-/**
- * A proof, folded: the reader may look for it first. `of` names it for screen readers, since
- * every box on the page is titled "Preuve": "Preuve de l’angle des pointes".
- */
-export function Proof({ of, children }: { of: string; children: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <SolutionBox
-      title="Preuve"
-      label={`Preuve ${of}`}
-      expanded={open}
-      onExpandedChange={setOpen}
-    >
-      <Md>{children}</Md>
-    </SolutionBox>
-  );
-}
-
-/** The three members of the family (sphere, vesica piscis, spindle), as cards. */
-export function FamilyCards({ items }: { items: ReadonlyArray<{ tag: string; title: string; text: string }> }) {
-  return (
-    <ul className={styles.family}>
-      {items.map(({ tag, title, text }) => (
-        <li key={title}>
-          <Card className={styles.familyCard}>
-            <div className={styles.tags}>
-              <Tag tone="geometry">{tag}</Tag>
-            </div>
-            <SectionTitle as="h3">{title}</SectionTitle>
-            <Md>{text}</Md>
-          </Card>
-        </li>
-      ))}
-    </ul>
   );
 }
 

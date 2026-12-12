@@ -1,16 +1,14 @@
-import { AnimatedLogo, Divider, LinkButton, Page, PageTitle, Prose, Section, Statement, TableOfContents, Tag } from "@lemmanade/ui";
+import { AnimatedLogo, CardGrid, CardGridItem, Divider, LinkButton, Page, PageTitle, Proof, Prose, Section, Statement, TableOfContents, Tag } from "@lemmanade/ui";
 import styles from "./Lemon.module.css";
 import {
   BERRY_HANNAY,
   EUCLID_I_1,
-  FamilyCards,
   GAUSS_BONNET_WIKIPEDIA,
   GULDIN_WIKIPEDIA,
   LEMON_WIKIPEDIA,
   LemonReferences,
   Md,
   POINCARE_HOPF_WIKIPEDIA,
-  Proof,
   VESICA_WIKIPEDIA,
 } from "./blocks.tsx";
 
@@ -34,6 +32,25 @@ const SECTIONS = {
 const REFERENCES = { id: "pour-aller-plus-loin", title: "Pour aller plus loin" } as const;
 
 const TOC = [...Object.values(SECTIONS), REFERENCES].map(({ id, title }) => ({ id, label: title }));
+
+/** The family of lemons, from the sphere to the spindle (the "De la bille à l’aiguille" cards). */
+const FAMILY = [
+  {
+    tag: "a = 0",
+    title: "La bille",
+    text: "L’arc est un demi-cercle, les pointes s’effacent : c’est la sphère.",
+  },
+  {
+    tag: "a = r/2",
+    title: "Le vitrail",
+    text: String.raw`Le profil devient la vesica piscis (voir plus bas).`,
+  },
+  {
+    tag: "a → r",
+    title: "L’aiguille",
+    text: String.raw`Le rapport largeur / longueur $\sqrt{(r-a)/(r+a)}$ tend vers $0$ : à longueur fixée, le citron devient un segment.`,
+  },
+];
 
 export function LemonPage() {
   return (
@@ -79,29 +96,19 @@ export function LemonPage() {
 $$\rho(x) = \sqrt{r^2 - x^2} - a, \qquad |x| \le \ell.$$
 
 Un seul paramètre, le rapport $a/r$, décide de l’allure :`}</Md>
-        <FamilyCards
-          items={[
-            {
-              tag: "a = 0",
-              title: "La bille",
-              text: "L’arc est un demi-cercle, les pointes s’effacent : c’est la sphère.",
-            },
-            {
-              tag: "a = r/2",
-              title: "Le vitrail",
-              text: String.raw`Le profil devient la vesica piscis (voir plus bas).`,
-            },
-            {
-              tag: "a → r",
-              title: "L’aiguille",
-              text: String.raw`Le rapport largeur / longueur $\sqrt{(r-a)/(r+a)}$ tend vers $0$ : à longueur fixée, le citron devient un segment.`,
-            },
-          ]}
-        />
+        <CardGrid>
+          {FAMILY.map(({ tag, title, text }) => (
+            <CardGridItem key={title} title={title} tags={<Tag tone="geometry">{tag}</Tag>}>
+              <Md>{text}</Md>
+            </CardGridItem>
+          ))}
+        </CardGrid>
         <Statement>
           <Md>{String.raw`**Proposition.** Les pointes du citron forment un angle de $2\arccos(a/r)$.`}</Md>
         </Statement>
-        <Proof of="de l’angle des pointes">{String.raw`Soit $C$ le centre du cercle, $H$ son projeté sur l’axe et $T$ une pointe : le triangle $CHT$ est rectangle en $H$, avec $CH = a$, $HT = \ell$ et $CT = r$. La tangente au cercle en $T$ est perpendiculaire au rayon $CT$ ; l’angle $\theta$ qu’elle fait avec l’axe est donc le complémentaire de $\widehat{HTC}$, d’où $\cos\theta = \sin\widehat{HTC} = a/r$. Par symétrie, l’angle de la pointe vaut $2\theta$. $\square$`}</Proof>
+        <Proof title="Preuve" label="Preuve de l’angle des pointes">
+          <Md>{String.raw`Soit $C$ le centre du cercle, $H$ son projeté sur l’axe et $T$ une pointe : le triangle $CHT$ est rectangle en $H$, avec $CH = a$, $HT = \ell$ et $CT = r$. La tangente au cercle en $T$ est perpendiculaire au rayon $CT$ ; l’angle $\theta$ qu’elle fait avec l’axe est donc le complémentaire de $\widehat{HTC}$, d’où $\cos\theta = \sin\widehat{HTC} = a/r$. Par symétrie, l’angle de la pointe vaut $2\theta$. $\square$`}</Md>
+        </Proof>
       </Section>
 
       <Section {...SECTIONS.vesica}>
@@ -109,14 +116,17 @@ Un seul paramètre, le rapport $a/r$, décide de l’allure :`}</Md>
         <Statement>
           <Md>{String.raw`**Proposition.** Pour $a = r/2$, le profil du citron est une vesica piscis : sa longueur vaut $\sqrt{3}$ fois sa largeur, et ses pointes forment un angle de $120^\circ$.`}</Md>
         </Statement>
-        <Proof of="de la vesica piscis">{String.raw`Les deux arcs du profil appartiennent à des cercles de rayon $r$ dont les centres $O_1$ et $O_2$, symétriques par rapport à l’axe, sont distants de $2a = r$ : chaque cercle passe par le centre de l’autre. Une pointe $T$ est à distance $r$ de $O_1$ et de $O_2$, donc le triangle $O_1 O_2 T$ est équilatéral, de hauteur $\ell = \frac{\sqrt{3}}{2}\,r$. La longueur vaut $2\ell = \sqrt{3}\,r$, la largeur $2(r - a) = r$. Enfin $2\arccos(1/2) = 120^\circ$. $\square$`}</Proof>
+        <Proof title="Preuve" label="Preuve de la vesica piscis">
+          <Md>{String.raw`Les deux arcs du profil appartiennent à des cercles de rayon $r$ dont les centres $O_1$ et $O_2$, symétriques par rapport à l’axe, sont distants de $2a = r$ : chaque cercle passe par le centre de l’autre. Une pointe $T$ est à distance $r$ de $O_1$ et de $O_2$, donc le triangle $O_1 O_2 T$ est équilatéral, de hauteur $\ell = \frac{\sqrt{3}}{2}\,r$. La longueur vaut $2\ell = \sqrt{3}\,r$, la largeur $2(r - a) = r$. Enfin $2\arccos(1/2) = 120^\circ$. $\square$`}</Md>
+        </Proof>
       </Section>
 
       <Section {...SECTIONS.volume}>
         <Statement>
           <Md>{String.raw`**Proposition.** Le volume du citron vaut $$V = \frac{2\pi}{3}\,\ell\,(2r^2 + a^2) - 2\pi a r^2 \arcsin\frac{\ell}{r}.$$`}</Md>
         </Statement>
-        <Proof of="du volume">{String.raw`On somme les disques de rayon $\rho(x)$ :
+        <Proof title="Preuve" label="Preuve du volume">
+          <Md>{String.raw`On somme les disques de rayon $\rho(x)$ :
 
 $$V = \int_{-\ell}^{\ell} \pi\,\rho(x)^2\,dx, \qquad \rho^2 = r^2 + a^2 - x^2 - 2a\sqrt{r^2 - x^2}.$$
 
@@ -124,7 +134,8 @@ Tout s’intègre à vue, sauf la racine, qui fait apparaître l’arc sinus :
 
 $$\int_{-\ell}^{\ell} \sqrt{r^2 - x^2}\,dx = a\ell + r^2 \arcsin\frac{\ell}{r}.$$
 
-On regroupe avec $\ell^2 = r^2 - a^2$. Vérification : pour $a = 0$, on a $\ell = r$ et l’on retrouve $\frac{4}{3}\pi r^3$, le volume de la boule. $\square$`}</Proof>
+On regroupe avec $\ell^2 = r^2 - a^2$. Vérification : pour $a = 0$, on a $\ell = r$ et l’on retrouve $\frac{4}{3}\pi r^3$, le volume de la boule. $\square$`}</Md>
+        </Proof>
         <Md>{String.raw`Le **théorème de Guldin** offre une autre voie : le volume est l’aire du segment circulaire qui engendre le citron, multipliée par la distance que parcourt son centre de gravité. Le calcul est laissé au lecteur.`}</Md>
       </Section>
 
@@ -133,7 +144,9 @@ On regroupe avec $\ell^2 = r^2 - a^2$. Vérification : pour $a = 0$, on a $\ell 
         <Statement>
           <Md>{String.raw`**Proposition.** Sur la partie lisse du citron (privé de ses pointes), $$\iint K\,dA = 4\pi\,\frac{\ell}{r}.$$`}</Md>
         </Statement>
-        <Proof of="de la courbure totale">{String.raw`Pour une surface de révolution dont le profil $\rho(s)$ est paramétré par l’abscisse curviligne, $K = -\rho''/\rho$ et $dA = 2\pi\rho\,ds$, d’où $\iint K\,dA = 2\pi\big[\rho'(s_0) - \rho'(s_1)\big]$. Aux pointes, $\rho' = \pm\sin\theta$ avec $\cos\theta = a/r$ (voir l’angle des pointes), soit $\rho' = \pm \ell/r$. $\square$`}</Proof>
+        <Proof title="Preuve" label="Preuve de la courbure totale">
+          <Md>{String.raw`Pour une surface de révolution dont le profil $\rho(s)$ est paramétré par l’abscisse curviligne, $K = -\rho''/\rho$ et $dA = 2\pi\rho\,ds$, d’où $\iint K\,dA = 2\pi\big[\rho'(s_0) - \rho'(s_1)\big]$. Aux pointes, $\rho' = \pm\sin\theta$ avec $\cos\theta = a/r$ (voir l’angle des pointes), soit $\rho' = \pm \ell/r$. $\square$`}</Md>
+        </Proof>
         <Md>{String.raw`Le reste, $4\pi\,(1 - \ell/r)$, est concentré dans les deux pointes, cônes de défaut angulaire $2\pi\,(1 - \ell/r)$ chacun : le total vaut bien $4\pi$.`}</Md>
       </Section>
 
@@ -144,7 +157,9 @@ Le citron lui-même n’en a pourtant aucun.`}</Md>
         <Statement>
           <Md>{String.raw`**Proposition.** Pour $a > 0$, la partie lisse du citron n’a aucun ombilic.`}</Md>
         </Statement>
-        <Proof of="de l’absence d’ombilic">{String.raw`Les lignes de courbure d’une surface de révolution sont les méridiens et les parallèles. Le long d’un méridien, arc d’un cercle de rayon $r$, la courbure normale vaut $1/r$. Le long d’un parallèle, cercle de rayon $\rho$, elle vaut $(\rho + a)/(r\rho)$, la projection de sa courbure $1/\rho$ sur la normale. Ces deux courbures principales ne sont égales que si $a = 0$. $\square$`}</Proof>
+        <Proof title="Preuve" label="Preuve de l’absence d’ombilic">
+          <Md>{String.raw`Les lignes de courbure d’une surface de révolution sont les méridiens et les parallèles. Le long d’un méridien, arc d’un cercle de rayon $r$, la courbure normale vaut $1/r$. Le long d’un parallèle, cercle de rayon $\rho$, elle vaut $(\rho + a)/(r\rho)$, la projection de sa courbure $1/\rho$ sur la normale. Ces deux courbures principales ne sont égales que si $a = 0$. $\square$`}</Md>
+        </Proof>
         <Md>{String.raw`Sur une surface lisse de genre $0$, le **théorème de Poincaré-Hopf** impose que les indices des lignes de courbure totalisent $\chi = 2$. Le citron n’étant pas lisse en ses pointes, le théorème ne s’applique pas tel quel, mais le bilan s’y retrouve : autour de chaque pointe, les parallèles forment des cercles concentriques, d’indice $+1$. Comme la courbure, l’indice se concentre dans les pointes.`}</Md>
       </Section>
 
