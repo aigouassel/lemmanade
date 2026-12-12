@@ -20,6 +20,7 @@ packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```zsh
 pnpm dev          # web :5173 + api :8787
 pnpm typecheck    # tous les packages
+pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une variable inconnue sans rien dire)
 pnpm test         # Vitest (projets shared, web, api:unit, api:int) ; --project <nom> pour filtrer
 pnpm storybook    # design system sur :6006
 ```
@@ -66,7 +67,7 @@ Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cett
 
 - Les tests d'intégration (`api:int`) tournent chacun dans une **transaction annulée** : ils ne doivent jamais modifier la branche `dev`.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : vérificateur et étapes de génération sont remplacés par des faux, la clé maîtresse par une clé jetable.
-- Avant de considérer une tâche terminée : `pnpm typecheck` et `pnpm test` au vert.
+- Avant de considérer une tâche terminée : `pnpm typecheck`, `pnpm check:css-vars` et `pnpm test` au vert.
 
 ## Documentation à jour
 

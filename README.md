@@ -168,6 +168,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | --------------------------------------------- | ------------------------------------------- |
 | `pnpm dev`                                    | web + api en parallèle, avec rechargement   |
 | `pnpm typecheck`                              | vérification des types de tous les packages |
+| `pnpm check:css-vars`                        | vérifie que chaque `var(--…)` du front et du DS est définie (`scripts/check-css-vars.ts`) |
 | `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api start`          | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
@@ -183,7 +184,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 
 En prod, un seul service Render sert l'API et le front compilé (branche Neon `main`, région
 Frankfurt). On déploie **uniquement par un tag git** : `git tag v1.0.0 && git push origin v1.0.0`
-lance le workflow `.github/workflows/deploy.yml` (typecheck, tests unitaires, puis deploy hook
+lance le workflow `.github/workflows/deploy.yml` (typecheck, variables CSS, tests unitaires, puis deploy hook
 Render). Configuration : `render.yaml`. Mise en place, variables, sécurité et limites :
 [Déploiement](docs/deployment.md).
 

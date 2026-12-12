@@ -10,6 +10,7 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
+    "check:css-vars": "node scripts/check-css-vars.ts",
     "storybook": "pnpm --filter @lemmanade/ui storybook",
     "build-storybook": "pnpm --filter @lemmanade/ui build-storybook",
     "test": "vitest run",

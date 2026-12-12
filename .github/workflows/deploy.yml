@@ -28,6 +28,7 @@ jobs:
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm check:css-vars
       # Integration tests need the Neon dev branch: they stay local.
       - run: pnpm exec vitest run --project shared --project web --project api:unit
 
