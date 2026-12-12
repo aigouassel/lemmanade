@@ -128,6 +128,16 @@ Il est idempotent : relancé, il ne change rien.
 
 La page affiche ces listes en liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), la liste de ses fiches en banque (cours, puis méthode), chacune liée à sa page `/fiches/:id`, et le nombre de questions. On y arrive depuis la vue Liste de la carte, où chaque titre est un lien.
 
+## Le programme d'un domaine
+
+Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule à partir du graphe** (`programmeOf`, dans `packages/domain/src/study/programme.ts`, réexporté par `@lemmanade/shared`). Ce sont les notions de ce domaine et de ce niveau, chacune après ses prérequis :
+
+- **Seuls les prérequis internes à la sélection** ordonnent : un prérequis d'un autre domaine ou d'un niveau antérieur est supposé déjà connu. Les liens « à explorer » n'ordonnent rien.
+- **Tri topologique (algorithme de Kahn)** : on prend, parmi les notions dont tous les prérequis sont placés, la première par titre (collation française). Le même graphe donne donc toujours le même programme, quel que soit l'ordre d'arrivée des notions.
+- La validation interdit les cycles ; si l'un passait quand même, ses notions seraient ajoutées à la fin, par titre, plutôt que perdues.
+
+Le front le calcule à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
+
 ## État actuel
 
 347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 162

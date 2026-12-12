@@ -8,3 +8,4 @@ export * from "./graph.ts";
 export * from "./sheet.ts";
 export * from "./repositories.ts";
 export * from "./reading.ts";
+export * from "./programme.ts";
