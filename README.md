@@ -138,6 +138,10 @@ Tant que le lecteur n'y a pas touché, « Contraste renforcé » reflète le ré
 - **Affichage** : histogramme empilé (génération en bas, correction au-dessus), dessiné en HTML/CSS sans librairie de graphiques, avec une info-bulle au survol ou au focus clavier ; le même détail en tableau en dessous (périodes avec consommation seulement). Les deux couleurs viennent d'une palette vérifiée pour les daltonismes, dans les deux thèmes.
 - **Montants** : calculés avec la grille de prix figée à chaque appel (voir « Génération d'un quiz »). Ils restent une estimation : le montant facturé fait foi dans la Console Anthropic.
 
+## Notions
+
+Les questions de la banque sont rattachées à des **notions** (« diagonalisation », « théorème de Rouché »…), reliées en graphe par des liens de prérequis et des liens « à explorer ». 347 notions couvrent les 15 domaines, de L1 à M1. Le graphe est écrit à la main dans `apps/api/src/db/notions/`, validé (aucun cycle, aucun prérequis d'un niveau plus avancé) puis synchronisé sur chaque branche par `db:seed-notions`. Aucune interface ne l'affiche encore : c'est le socle des [fiches](docs/study-sheets.md). Détails, règles des slugs et validation : [Notions](docs/notions.md).
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -166,6 +170,8 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 - Seule la banque est copiée (`question`, `reference`) : quiz, réponses et questions vues dépendent des comptes,
   propres à chaque branche.
 - Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
+- La copie n'emporte pas les notions des questions : quand les fichiers de notions changent, ou après avoir copié
+  de nouvelles questions, lancer `db:seed-notions` et `db:seed-notions:main` (voir [Notions](docs/notions.md)).
 
 `apps/api/.env` contient pour cela `MAIN_DATABASE_URL` (URL directe de `main`, jamais commitée).
 
@@ -177,7 +183,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage) | aucun |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL) | aucun — clés générées en test, réponses d'Anthropic simulées |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel) | aucun — clés générées en test, réponses d'Anthropic simulées |
 | `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
@@ -200,6 +206,8 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm --filter @lemmanade/api db:copy-bank`   | copie la banque de questions de `dev` vers `main` |
 | `pnpm --filter @lemmanade/api db:seed <email>` | (ré)initialise 3 quiz pour un compte        |
 | `pnpm --filter @lemmanade/api db:seed-bank`   | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` (liens vérifiés, sans doublon) |
+| `pnpm --filter @lemmanade/api db:seed-notions` | synchronise le graphe de notions de `src/db/notions/` sur `dev` (validé, idempotent) |
+| `pnpm --filter @lemmanade/api db:seed-notions:main` | idem sur `main` |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 
 ## Déploiement
@@ -237,4 +245,5 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction
-- [ ] Fiches et notions : fiches de cours et de méthode reliées par un graphe de notions, en banque ou privées ([conception](docs/study-sheets.md), [idées](docs/ideas.md))
+- [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](docs/notions.md))
+- [ ] Fiches : fiches de cours et de méthode par notion, en banque ou privées ([conception](docs/study-sheets.md), [idées](docs/ideas.md))

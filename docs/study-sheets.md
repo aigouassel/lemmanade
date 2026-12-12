@@ -1,7 +1,8 @@
 # Fiches et notions (conception)
 
-> **Statut : en conception.** Rien de ce document n'est encore implémenté. Il consigne les décisions
-> prises et les questions encore ouvertes, et servira de base à l'implémentation.
+> **Statut : en conception.** Les notions et leur graphe sont implémentés (voir [Notions](notions.md)) ;
+> les fiches et la page notion ne le sont pas encore. Ce document consigne les décisions prises et les
+> questions encore ouvertes.
 
 ## Pourquoi
 
@@ -32,6 +33,12 @@ question seule est trop étroite. L'échelle retenue est la **notion** : « diag
 des valeurs intermédiaires »…
 
 Les notions forment un **vocabulaire partagé**, comme les domaines : un utilisateur n'en crée pas.
+Le graphe est écrit à la main dans le dépôt (347 notions, de L1 à M1) : voir [Notions](notions.md).
+
+Le **slug** d'une notion est unique dans tout le graphe, et figé une fois synchronisé : il doit être assez
+précis pour ne jamais devenir ambigu (`open-mapping-banach` et `open-mapping-holomorphic` pour deux
+théorèmes homonymes). Une unicité par domaine a été écartée : chaque lien entre domaines devrait alors
+préciser le domaine. À reconsidérer si les homonymes se multiplient.
 
 ### Le graphe relie des notions, pas des fiches
 
@@ -119,7 +126,8 @@ sheet            id, notion_id, kind, owner_id?, content, …   owner_id vide = 
    question, possibilité de modifier sa réponse (la correction est alors effacée).
 3. **Où vivent « erreurs fréquentes » et « ce qu'on te demandera »** de la page notion : dans `notion`,
    ou dans une petite fiche dédiée ?
-4. **Comment naissent les notions et le graphe ?** Générés par Claude puis vérifiés, écrits à la main,
-   ou un mélange ? Et comment rattacher les questions existantes de la banque à leurs notions ?
+4. **Comment une question générée reçoit-elle ses notions ?** Le graphe et le rattachement des questions
+   existantes sont écrits à la main ([Notions](notions.md)). Une question générée par Claude n'a pas de
+   notion : faut-il que le pipeline de génération choisisse ses notions dans le graphe, et vérifie ce choix ?
 5. **Comment vérifier une fiche** avant de la mettre en banque, sur le modèle de la vérification à
    l'aveugle des questions ? Une fiche privée est-elle vérifiée aussi ?

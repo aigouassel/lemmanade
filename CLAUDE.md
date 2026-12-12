@@ -61,6 +61,8 @@ pnpm --filter @lemmanade/api db:migrate:main   # 1. toutes les migrations sur ma
 pnpm --filter @lemmanade/api db:copy-bank      # 2. questions + références, dev → main
 ```
 
+Une session qui a modifié les fichiers de notions (`apps/api/src/db/notions/`), ou copié de nouvelles questions, synchronise aussi le graphe sur les deux branches : `db:seed-notions` puis `db:seed-notions:main`. Le slug d'une notion est figé une fois synchronisé : le choisir assez précis pour ne jamais devenir ambigu ([docs/notions.md](docs/notions.md)).
+
 Une session qui n'a introduit ni migration ni question (interface, design system, doc) ne lance ni ne propose ces commandes. Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cette copie.
 
 ## Tests

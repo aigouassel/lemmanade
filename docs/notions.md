@@ -1,0 +1,114 @@
+# Notions et graphe de notions
+
+La **notion** est l'unité d'étude de lemmanade : « diagonalisation », « théorème des valeurs
+intermédiaires »… Plus fine qu'un domaine, plus large qu'une question. Les notions sont reliées en
+**graphe**, et chaque question de la banque est rattachée aux notions qu'elle travaille. Ce graphe est
+le socle des fiches à venir (voir [Fiches et notions](study-sheets.md)).
+
+Le graphe est **partagé par tous les utilisateurs**, comme la banque de questions, et **écrit à la main**
+dans le dépôt. Aucune interface ne l'affiche encore.
+
+## Modèle de données
+
+| Table             | Rôle                                                   | Clé                                |
+| ----------------- | ------------------------------------------------------ | ---------------------------------- |
+| `notion`          | slug, domaine, niveau, titre                           | `id`, `slug` unique                |
+| `notion_link`     | une arête du graphe, avec son type                     | `(from_notion_id, to_notion_id)`   |
+| `question_notion` | les notions d'une question de la banque                | `(question_id, notion_id)`         |
+
+- **Un domaine et un niveau par notion** : son domaine principal, même si d'autres l'utilisent, et le
+  niveau où elle est introduite.
+- **Le titre** est du contenu affiché, en français, comme un énoncé de question. Il peut être corrigé.
+- **`question_notion → notion` est en `ON DELETE RESTRICT`** : une notion encore utilisée par une question
+  ne peut pas être supprimée.
+
+Schéma : `apps/api/src/db/schema.ts`. Migration : `apps/api/drizzle/0009_notions.sql`.
+
+### Les deux types de liens
+
+| Type           | Sens                                                       |
+| -------------- | ---------------------------------------------------------- |
+| `prerequisite` | `from` doit être connue avant `to` (« `from` mène à `to` ») |
+| `related`      | « à explorer » : latéral, sans dépendance                   |
+
+- « Mène à » est le sens inverse d'un prérequis : il n'est pas stocké une seconde fois.
+- Un lien `related` est stocké une seule fois par paire (du plus petit slug vers le plus grand), qu'il soit
+  déclaré d'un côté ou des deux.
+- Au plus un lien par paire de notions. La base refuse un lien d'une notion vers elle-même (`check`).
+
+## Le slug : l'identité d'une notion
+
+Le slug (`permutation-signature`) est l'identifiant stable, en anglais. Les fichiers sources et les liens
+désignent les notions par leur slug.
+
+- **Unique dans tout le graphe**, tous domaines confondus (index unique en base).
+- **Figé une fois synchronisé.** Renommer un slug ferait voir au script une notion nouvelle, et il garderait
+  l'ancienne avec ses rattachements (il ne supprime jamais).
+- **Assez précis pour ne jamais devenir ambigu.** Un mot générique est qualifié : `permutation-signature`
+  et pas `signature` (une forme quadratique en a une aussi), `probabilistic-independence` et pas
+  `independence`. Deux théorèmes homonymes ont deux slugs distincts : `open-mapping-banach` et
+  `open-mapping-holomorphic`.
+
+Les titres sont uniques eux aussi, sans tenir compte de la casse, pour que deux notions ne s'affichent
+jamais sous le même nom. Cette règle est vérifiée par la validation, pas par la base.
+
+## Les fichiers sources
+
+`apps/api/src/db/notions/` contient un fichier par domaine (`linear-algebra.ts`…). Chaque notion y déclare
+ses prérequis et ses notions « à explorer », par slug, y compris dans d'autres domaines :
+
+```ts
+{ slug: "diagonalization", level: "L1-L2", title: "Diagonalisation", prerequisites: ["characteristic-polynomial", "direct-sums"] },
+```
+
+`question-notions.ts` rattache chaque question de la banque, par son `id` (le même sur `dev` et `main`), à
+une ou plusieurs notions.
+
+## La validation
+
+`validateNotions` (`apps/api/src/notions/graph.ts`) refuse :
+
+- un slug mal formé ou en double, un titre vide ou en double ;
+- un lien vers une notion inconnue, ou vers soi-même ;
+- deux liens différents entre les mêmes notions (un prérequis et un lien « à explorer », ou un prérequis
+  dans chaque sens) ;
+- **un prérequis d'un niveau plus avancé** que la notion qui en dépend (une notion M1 ne peut pas être
+  prérequise d'une notion L1-L2) ;
+- **un cycle de prérequis**, même long (A → B → C → A). Une contrainte `check` ne voit qu'une ligne à la fois :
+  c'est donc un parcours en profondeur (`findCycle`) qui garantit un graphe orienté sans cycle ;
+- une question sans notion, ou rattachée à une notion inconnue.
+
+Le test `apps/api/src/db/notions/notions.test.ts` fait tourner cette validation sur les vraies données :
+une erreur dans le graphe fait échouer `pnpm test`. Il vérifie aussi que chaque domaine est couvert et
+qu'aucune notion n'est isolée.
+
+## Synchroniser une branche
+
+```zsh
+pnpm --filter @lemmanade/api db:seed-notions        # dev
+pnpm --filter @lemmanade/api db:seed-notions:main   # main
+```
+
+La branche doit d'abord avoir toutes les migrations. Les fichiers font foi. Le script n'écrit rien si le
+graphe est invalide ou si une question rattachée n'existe pas sur la branche. Sinon, en une transaction :
+
+- il ajoute les notions, ou met à jour par slug leur titre, domaine et niveau. Il **ne supprime jamais** une
+  notion : une notion retirée des fichiers est seulement signalée ;
+- il remplace les liens par ceux des fichiers ;
+- il donne à chaque question rattachée exactement les notions des fichiers, et signale les questions de la
+  branche qui n'en ont aucune.
+
+Il est idempotent : relancé, il ne change rien.
+
+**Une modification des fichiers de notions se synchronise sur les deux branches.** Une question copiée de
+`dev` vers `main` par `db:copy-bank` n'emporte pas ses notions : relancer `db:seed-notions:main` ensuite.
+
+## État actuel
+
+347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 72
+questions de la banque sont rattachées, à une ou deux notions chacune.
+
+- Les fondations (ensembles et applications, relations d'équivalence, récurrence, dénombrabilité) sont
+  rangées en combinatoire, faute de domaine dédié.
+- Les questions générées par Claude après coup n'ont pas encore de notion : le pipeline de génération reste
+  à adapter (question ouverte dans [Fiches et notions](study-sheets.md)).
