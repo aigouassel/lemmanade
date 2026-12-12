@@ -1,4 +1,5 @@
 import { AnimatedLogo, CardGrid, CardGridItem, Divider, LinkButton, Page, PageTitle, Proof, Prose, Section, Statement, TableOfContents, Tag } from "@lemmanade/ui";
+import { authClient } from "../../auth/client.ts";
 import { Md } from "../../math/Md.tsx";
 import styles from "./Lemon.module.css";
 import {
@@ -53,6 +54,8 @@ const FAMILY = [
 ];
 
 export function LemonPage() {
+  const session = authClient.useSession();
+  const visitor = !session.isPending && !session.data;
   return (
     <Page className={styles.page}>
       <div className={styles.hero}>
@@ -182,15 +185,21 @@ Le logo de lemmanade raconte ce passage. Sur la page d’accueil, il se construi
         ]}
       />
 
-      <Divider />
-      <div className={styles.cta}>
-        <Prose>
-          <p>Place aux questions.</p>
-        </Prose>
-        <LinkButton variant="primary" href="/decouverte">
-          Essayer un quiz
-        </LinkButton>
-      </div>
+      {/* The invitation to try a quiz is for visitors: a signed-in reader has their registry.
+          Hidden while the session loads, so it never flashes for them. */}
+      {visitor && (
+        <>
+          <Divider />
+          <div className={styles.cta}>
+            <Prose>
+              <p>Place aux questions.</p>
+            </Prose>
+            <LinkButton variant="primary" href="/decouverte">
+              Essayer un quiz
+            </LinkButton>
+          </div>
+        </>
+      )}
     </Page>
   );
 }
