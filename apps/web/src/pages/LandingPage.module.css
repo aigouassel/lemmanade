@@ -6,16 +6,17 @@
   overflow-x: clip;
 }
 
-/* The logo building itself, as in the mockup: large, just under the header, past the right
-   edge, faded, behind the text and out of the way of clicks. Out of the flex flow (absolute),
-   so it takes no gap. */
+/* The logo building itself: large, centred on the whole pitch (title to note, not on the top
+   padding), past the right edge on a phone, faded, behind the text and out of the way of clicks. Out of
+   the flex flow (absolute), so it takes no gap. */
 .decor {
   --decor-overflow: -64px;
   position: absolute;
-  top: var(--space-2);
+  top: calc(50% + var(--intro-top) / 2);
   right: var(--decor-overflow);
   z-index: -1;
   opacity: var(--opacity-decor);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 
@@ -33,11 +34,20 @@
 }
 
 /* The hero gets room above and below: the pitch breathes before the three steps. */
+/* The pitch, its actions and its note: the frame the logo is centred on. */
+.intro {
+  --intro-top: var(--space-8);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--intro-top);
+}
+
 .hero {
   display: flex;
   flex-direction: column;
   gap: var(--space-3-5);
-  padding-top: var(--space-8);
 }
 
 .lede {
@@ -64,8 +74,8 @@
 
 /* Three columns side by side when there is room, one under the other on a phone. */
 @media (width >= 720px) {
-  .hero {
-    padding-top: var(--space-12);
+  .intro {
+    --intro-top: var(--space-12);
   }
 
   .steps {

@@ -1,4 +1,13 @@
-import { AnimatedLogo, GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
+import {
+  AnimatedLogo,
+  GradeMark,
+  LinkButton,
+  Page,
+  PageTitle,
+  Prose,
+  SectionTitle,
+  Tag,
+} from "@lemmanade/ui";
 import { ArrowDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Md } from "../math/Md.tsx";
@@ -20,7 +29,13 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
           ] as const
         ).map(([notion, level], index) => (
           <div key={notion} className={styles.tags}>
-            {index > 0 && <ArrowDown size={14} strokeWidth={1.75} className={styles.arrow} />}
+            {index > 0 && (
+              <ArrowDown
+                size={14}
+                strokeWidth={1.75}
+                className={styles.arrow}
+              />
+            )}
             <span className={styles.notion}>{notion}</span>
             <Tag>{level}</Tag>
           </div>
@@ -34,10 +49,14 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
     example: (
       <>
         <div className={styles.tags}>
-          <Tag tone={domainTone("linear-algebra")}>{DOMAIN_LABELS["linear-algebra"]}</Tag>
+          <Tag tone={domainTone("linear-algebra")}>
+            {DOMAIN_LABELS["linear-algebra"]}
+          </Tag>
           <Tag>Fiche méthode</Tag>
         </div>
-        <Md tone="ink">{"Si $\\chi_A$ est scindé à racines simples, $A$ est diagonalisable."}</Md>
+        <Md tone="ink">
+          {"Si $\\chi_A$ est scindé à racines simples, $A$ est diagonalisable."}
+        </Md>
       </>
     ),
   },
@@ -57,31 +76,41 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
 export function LandingPage() {
   return (
     <Page width="wide" className={styles.page}>
-      {/* Decoration behind the pitch: the logo building itself (hidden from screen readers). */}
-      <div className={styles.decor}>
-        <AnimatedLogo />
-      </div>
-      <div className={styles.hero}>
-        <PageTitle size="hero">Étudier les maths, une notion à la fois.</PageTitle>
-        <p className={styles.lede}>
-          Du L1 au M1 : une carte des notions pour se repérer, des fiches pour revoir le cours et la
-          méthode, et des quiz courts que Claude prépare et corrige.
+      <div className={styles.intro}>
+        {/* Decoration behind the pitch: the logo building itself (hidden from screen readers). */}
+        <div className={styles.decor}>
+          <AnimatedLogo />
+        </div>
+        <div className={styles.hero}>
+          <PageTitle size="hero">
+            Étudier les maths, une notion à la fois.
+          </PageTitle>
+          <p className={styles.lede}>
+            Du L1 au M1 : une carte des notions pour se repérer, des fiches pour
+            revoir le cours et la méthode, et des quiz courts que Claude prépare
+            et corrige.
+          </p>
+        </div>
+        <div className={styles.actions}>
+          <LinkButton
+            variant="primary"
+            block="narrow"
+            href="/connexion?inscription"
+          >
+            Créer un compte
+          </LinkButton>
+          <LinkButton block="narrow" href="/bibliotheque">
+            Parcourir la bibliothèque
+          </LinkButton>
+          <LinkButton block="narrow" href="/decouverte">
+            Mode découverte
+          </LinkButton>
+        </div>
+        <p className={styles.note}>
+          La carte et la bibliothèque sont libres d'accès. Les quiz utilisent ta
+          propre clé Anthropic.
         </p>
       </div>
-      <div className={styles.actions}>
-        <LinkButton variant="primary" block="narrow" href="/connexion?inscription">
-          Créer un compte
-        </LinkButton>
-        <LinkButton block="narrow" href="/bibliotheque">
-          Parcourir la bibliothèque
-        </LinkButton>
-        <LinkButton block="narrow" href="/decouverte">
-          Mode découverte
-        </LinkButton>
-      </div>
-      <p className={styles.note}>
-        La carte et la bibliothèque sont libres d'accès. Les quiz utilisent ta propre clé Anthropic.
-      </p>
 
       <ol className={styles.steps}>
         {STEPS.map(({ title, text, example }, index) => (
