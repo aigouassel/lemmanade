@@ -80,7 +80,7 @@ const SECTIONS: { title: string; text: string; path: string }[] = [
   },
   {
     title: "Mise en page",
-    text: "La page et son titre, l’en-tête de l’app, les intertitres, le menu déroulant.",
+    text: "La page et son titre, l’en-tête de l’app, les sections et leurs intertitres, le sommaire, le menu déroulant.",
     path: "/docs/mise-en-page-appheader--docs",
   },
   {

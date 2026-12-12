@@ -79,6 +79,10 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 <LinkProvider component={RouterAnchor}>{app}</LinkProvider>;
 ```
 
+### Sections de page
+
+`Section` est une section de page : un `SectionTitle`, puis ses blocs empilés (`gap` `--space-3`). Elle se nomme d'après son titre (`aria-labelledby`, `id` généré s'il n'est pas fourni), prend `--space-2` au-dessus et en dessous (qui s'ajoutent au `gap` de la page), et laisse `--space-2` de plus sous le titre qu'entre les blocs. Son `id` est l'ancre que vise un `TableOfContents`.
+
 ### Sommaire flottant
 
 `TableOfContents` est le sommaire d'une page longue, à la manière de Notion : un rail de tirets flotte sur la droite (un tiret par titre, celui en cours plus marqué), et la liste s'ouvre au survol **ou au focus clavier**. Il ne s'affiche qu'à partir de 1200 px, là où la colonne de lecture laisse de la place.

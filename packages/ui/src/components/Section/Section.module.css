@@ -1,0 +1,13 @@
+/* Blocks one under the other; a little room above and below the whole section, added to the
+   gap of the page it sits in. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+/* The title keeps a little more room under it than the blocks between themselves. */
+.title {
+  margin-bottom: var(--space-2);
+}

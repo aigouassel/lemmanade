@@ -8,7 +8,7 @@ export type SectionTitleProps = {
   as?: "h2" | "h3";
   /** To name a <section> with `aria-labelledby`. */
   id?: string;
-  className?: string;
+  className?: string | undefined;
 };
 
 /** A heading inside a page, in the serif: one per section of a screen (settings, usage history…). */

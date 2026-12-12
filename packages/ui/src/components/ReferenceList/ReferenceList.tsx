@@ -41,11 +41,11 @@ export function ReferenceList({
   const Heading = `h${headingLevel}` as const;
   return (
     <section
-      className={cx(styles.section, className)}
+      className={cx(styles.section, placement === "page" && styles.page, className)}
       {...(headingId ? { "aria-labelledby": headingId } : { "aria-label": title })}
     >
       {placement === "page" ? (
-        <SectionTitle as={headingLevel === 2 ? "h2" : "h3"} {...(headingId ? { id: headingId } : {})}>
+        <SectionTitle as={headingLevel === 2 ? "h2" : "h3"} className={styles.pageTitle} {...(headingId ? { id: headingId } : {})}>
           {title}
         </SectionTitle>
       ) : (

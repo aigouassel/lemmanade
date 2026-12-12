@@ -4,6 +4,16 @@
   gap: var(--space-1-5);
 }
 
+/* A page section: the same rhythm as Section (room above and below, a little more under the
+   title). */
+.page {
+  padding-block: var(--space-2);
+}
+
+.pageTitle {
+  margin-bottom: var(--space-2);
+}
+
 .title {
   margin: 0;
   font-family: var(--font-serif);
