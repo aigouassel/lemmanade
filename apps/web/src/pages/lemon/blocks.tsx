@@ -4,7 +4,7 @@ import { MathText } from "../../math/MathText.tsx";
 import styles from "./Lemon.module.css";
 
 /*
- * The building blocks of /citron (LemonPage): reading text with LaTeX, sections, statements
+ * The building blocks of /citron (LemonPage): reading text with LaTeX, statements
  * and folded proofs, the family cards and the references.
  */
 
@@ -14,19 +14,6 @@ export function Md({ children }: { children: string }) {
     <Prose>
       <MathText>{children}</MathText>
     </Prose>
-  );
-}
-
-/**
- * A section of the page, named by its SectionTitle. `id` goes on the heading: the anchor the
- * table of contents points to (a readable slug, "volume").
- */
-export function LemonSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className={styles.section}>
-      <SectionTitle id={id}>{title}</SectionTitle>
-      {children}
-    </section>
   );
 }
 
