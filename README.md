@@ -7,7 +7,7 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 ## Structure
 
 ```
-apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre)
+apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre, préférences d'affichage)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
 packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 packages/ui      Design system « Carnet » (tokens, composants, Storybook)
@@ -101,6 +101,17 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) propose un quiz tiré au hasard de la banque, sans Claude et sans rien enregistrer : la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
 
+## Affichage
+
+Le bouton œil de l'en-tête (et « Affichage… » dans le menu du compte) ouvre une modale de préférences, appliquées tout de suite et gardées **sur l'appareil seulement** (`localStorage`, clé `lemmanade:display`, rien en base) :
+
+- à gauche, **Thème** (auto, qui suit l'appareil ; clair ; sombre) et **Taille du texte** (petite, normale, grande, très grande) ;
+- à droite, trois interrupteurs : **Contraste renforcé**, **Animations réduites**, **Daltonien friendly**.
+
+Tant que le lecteur n'y a pas touché, « Contraste renforcé » reflète le réglage de l'appareil (`prefers-contrast`) ; un choix l'emporte ensuite dans les deux sens. Des animations réduites demandées par l'appareil (`prefers-reduced-motion`) s'appliquent toujours : l'interrupteur est alors allumé et désactivé.
+
+`apps/web/src/theme/displayPreferences.ts` lit et valide le stockage (un champ inconnu reprend sa valeur par défaut ; l'ancienne clé `lemmanade:color-mode` est reprise), résout chaque choix face au système et pose les attributs sur `<html>` (`data-theme`, `data-contrast`, `data-motion`, `data-text-size`, `data-palette`) que lisent les tokens du DS. `index.html` applique les mêmes règles avant le premier affichage, pour éviter tout flash.
+
 ## Le citron mathématique
 
 `/citron`, ouverte à tous (lien « Le citron » centré dans la barre du haut pour un visiteur, sur la landing page et sur `/citron` même ; entrée « Le citron » du menu du compte une fois connecté), présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis (Euclide, les cathédrales), volume, courbure totale (Gauss-Bonnet), ombilics (Berry et Hannay, Poincaré-Hopf) et topologie. Chaque énoncé est encadré, sa preuve repliée ; les théorèmes cités renvoient à des références en fin de page.
@@ -164,7 +175,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | Projet     | Ce qui est testé                                   | Besoins                         |
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
-| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation) | aucun |
+| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage) | aucun |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL) | aucun — clés générées en test, réponses d'Anthropic simulées |
 | `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau) et `/api/anthropic-key` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
@@ -222,5 +233,6 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
 - [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse
 - [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves
+- [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction

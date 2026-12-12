@@ -5,34 +5,26 @@ import {
   DropdownSeparator,
   IconButton,
   LinkButton,
-  SegmentedControl,
 } from "@lemmanade/ui";
-import { ChartColumn, CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
+import { ChartColumn, CircleUserRound, Citrus, Eye, LogOut, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
-import type { ColorModePreference } from "../theme/useColorMode.ts";
 import { authClient } from "./client.ts";
 import styles from "./UserMenu.module.css";
-
-const THEME_OPTIONS = [
-  { value: "day", label: "Clair" },
-  { value: "night", label: "Sombre" },
-  { value: "auto", label: "Auto" },
-] as const satisfies ReadonlyArray<{ value: ColorModePreference; label: string }>;
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 type Props = {
   /** Also offer "Créer un compte" to a signed-out visitor (landing page, discovery mode). */
   signUp?: boolean;
-  colorMode: ColorModePreference;
-  onColorModeChange: (mode: ColorModePreference) => void;
+  /** Opens the "Affichage" dialog (theme, contrast, motion, text size, colours). */
+  onOpenDisplay: () => void;
 };
 
 /**
  * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
- * usage, settings, the lemon page, theme, sign out).
+ * usage, settings, the lemon page, display, sign out).
  */
-export function UserMenu({ signUp = false, colorMode, onColorModeChange }: Props) {
+export function UserMenu({ signUp = false, onOpenDisplay }: Props) {
   const session = authClient.useSession();
   const navigate = useNavigate();
 
@@ -85,10 +77,15 @@ export function UserMenu({ signUp = false, colorMode, onColorModeChange }: Props
           <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
             Le citron
           </DropdownItem>
-          <DropdownSection>
-            Thème
-            <SegmentedControl aria-label="Thème" size="sm" value={colorMode} onChange={onColorModeChange} options={THEME_OPTIONS} />
-          </DropdownSection>
+          <DropdownItem
+            onClick={() => {
+              close();
+              onOpenDisplay();
+            }}
+            icon={<Eye {...icon} />}
+          >
+            Affichage…
+          </DropdownItem>
           <DropdownSeparator />
           <DropdownItem
             onClick={() => {

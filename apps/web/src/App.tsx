@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { AppHeader, Link, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
-import { ChevronLeft } from "lucide-react";
+import { AppHeader, IconButton, Link, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
+import { ChevronLeft, Eye } from "lucide-react";
+import { useState } from "react";
 import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
@@ -14,8 +15,8 @@ import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
 import { UsagePage } from "./pages/UsagePage.tsx";
 import { RouterAnchor } from "./routing/RouterAnchor.tsx";
-import { ThemeToggle } from "./theme/ThemeToggle.tsx";
-import { useColorMode } from "./theme/useColorMode.ts";
+import { DisplayDialog } from "./theme/DisplayDialog.tsx";
+import { useDisplayPreferences } from "./theme/useDisplayPreferences.ts";
 
 function Loading() {
   return (
@@ -40,7 +41,9 @@ function RequireSession({ children }: { children: ReactNode }) {
 }
 
 export function App() {
-  const { mode, setMode, theme } = useColorMode();
+  const display = useDisplayPreferences();
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const openDisplay = () => setDisplayOpen(true);
   const session = authClient.useSession();
   const { pathname } = useLocation();
   const signedIn = !session.isPending && Boolean(session.data);
@@ -79,13 +82,25 @@ export function App() {
         }
         end={
           <>
-            <ThemeToggle theme={theme} onChange={setMode} />
+            <IconButton
+              aria-label="Affichage"
+              icon={<Eye size={20} strokeWidth={1.75} aria-hidden="true" />}
+              onClick={openDisplay}
+            />
             {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
             {pathname !== "/connexion" && (
-              <UserMenu signUp={offerSignUp} colorMode={mode} onColorModeChange={setMode} />
+              <UserMenu signUp={offerSignUp} onOpenDisplay={openDisplay} />
             )}
           </>
         }
+      />
+      <DisplayDialog
+        open={displayOpen}
+        onClose={() => setDisplayOpen(false)}
+        preferences={display.preferences}
+        system={display.system}
+        onChange={display.update}
+        onReset={display.reset}
       />
       <Routes>
         <Route path="/" element={<Home />} />

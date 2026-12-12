@@ -7,12 +7,27 @@
     <title>lemmanade</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
-      // Resolve the theme before the first paint, so a dark-mode user never sees a white
-      // flash while React loads. Same logic as src/theme/useColorMode.ts, which takes over.
+      // Apply the display preferences before the first paint (no white flash for a dark-mode
+      // reader, no jump in text size). Same rules as src/theme/displayPreferences.ts, which
+      // takes over once React starts: keep both in step.
       try {
-        var mode = localStorage.getItem("lemmanade:color-mode");
-        var dark = mode === "night" || (mode !== "day" && matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        var root = document.documentElement;
+        var p = {};
+        var stored = localStorage.getItem("lemmanade:display");
+        if (stored) {
+          var parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === "object") p = parsed;
+        } else {
+          p = { theme: localStorage.getItem("lemmanade:color-mode") };
+        }
+        var media = function (q) { return matchMedia(q).matches; };
+        var dark = p.theme === "night" || (p.theme !== "day" && media("(prefers-color-scheme: dark)"));
+        root.dataset.theme = dark ? "dark" : "light";
+        var contrast = typeof p.moreContrast === "boolean" ? p.moreContrast : media("(prefers-contrast: more)");
+        if (contrast) root.dataset.contrast = "more";
+        if (p.reducedMotion === true || media("(prefers-reduced-motion: reduce)")) root.dataset.motion = "reduce";
+        if (p.textSize === "small" || p.textSize === "large" || p.textSize === "x-large") root.dataset.textSize = p.textSize;
+        if (p.colorBlind === true) root.dataset.palette = "cvd";
       } catch (e) {}
     </script>
   </head>
