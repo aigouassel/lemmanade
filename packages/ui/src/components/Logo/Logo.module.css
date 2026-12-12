@@ -23,6 +23,18 @@
   flex: none;
 }
 
+/* wordmark="wide": on a phone, only the lemon shows; the word stays for screen readers. */
+@media (width < 544px) {
+  .wordmarkWide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .peel {
   fill: var(--color-lemon);
 }

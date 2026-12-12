@@ -57,3 +57,23 @@ export const Back = meta.story({
     end: themeButton,
   },
 });
+
+export const VisitorWithNavigation = meta.story({
+  name: "Visiteur, avec navigation",
+  args: {
+    start: <Logo wordmark="wide" />,
+    center: (
+      <a href="#citron" aria-current="page">
+        Le citron
+      </a>
+    ),
+    end: (
+      <>
+        {themeButton}
+        <LinkButton variant="primary" href="#inscription">
+          Créer un compte
+        </LinkButton>
+      </>
+    ),
+  },
+});

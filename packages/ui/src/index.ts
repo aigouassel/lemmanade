@@ -19,7 +19,7 @@ export { Divider } from "./components/Divider/Divider.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
-export { LemonMark, Logo } from "./components/Logo/Logo.tsx";
+export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";
 export { Prose, type ProseProps } from "./components/Prose/Prose.tsx";
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from "./components/SegmentedControl/SegmentedControl.tsx";
 export { Skeleton, type SkeletonProps } from "./components/Skeleton/Skeleton.tsx";

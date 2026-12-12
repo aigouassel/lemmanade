@@ -36,12 +36,22 @@ export function LemonMark({ size = 22 }: { size?: number }) {
   );
 }
 
+export type LogoProps = {
+  size?: "md" | "lg";
+  /**
+   * `always` (default) shows the word; `wide` keeps only the lemon on a phone (under 544 px),
+   * to make room in a crowded header. The word is then visually hidden, still read aloud.
+   */
+  wordmark?: "always" | "wide";
+  className?: string;
+};
+
 /** The lemon and the wordmark "lemmanade", in the serif. */
-export function Logo({ size = "md", className }: { size?: "md" | "lg"; className?: string }) {
+export function Logo({ size = "md", wordmark = "always", className }: LogoProps) {
   return (
     <span className={cx(styles.logo, styles[size], className)}>
       <LemonMark size={size === "lg" ? 28 : 22} />
-      lemmanade
+      <span className={wordmark === "wide" ? styles.wordmarkWide : undefined}>lemmanade</span>
     </span>
   );
 }

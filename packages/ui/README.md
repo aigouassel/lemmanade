@@ -46,6 +46,10 @@ Le symbole est le « citron troué » (version Volume de la maquette). Les math�
   Posé en décor derrière un texte, il prend l'opacité `--opacity-decor` (0,6 en clair, 0,92 en sombre, où le papier foncé l'éteint davantage).
 - `apps/web/public/favicon.svg` : le même dessin pour l'onglet. Un fichier statique ne lit pas les tokens : ses couleurs y sont recopiées, à mettre à jour si les tokens `--color-lemon*` changent.
 
+### Barre du haut
+
+`AppHeader` a trois emplacements : `start` (logo ou lien retour), `center` (navigation, facultatif) et `end` (thème, compte). Avec un `center`, la barre passe en grille `1fr auto 1fr` : les liens du milieu sont centrés sur la barre quelle que soit la largeur des côtés, et un côté trop large pour sa moitié (sur téléphone) grandit plutôt que de recouvrir le centre. Les liens du centre sont des entrées discrètes (fond au survol) ; la page courante, marquée par `aria-current="page"` (le `NavLink` de React Router le pose), est soulignée. Pour faire de la place sur téléphone, `<Logo wordmark="wide" />` ne garde que le citron sous 544 px (le mot reste lu par les lecteurs d'écran).
+
 ### Liens et routeur
 
 Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkButton`, `RegistryRow`, `DropdownItem`) dessinent un `<a>` par défaut ; l'app fournit son composant de lien une fois, à la racine :
