@@ -54,14 +54,14 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 
 ## Base de données : la banque de questions dev → main
 
-Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Avant la fin de chaque session de développement :**
+Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
 pnpm --filter @lemmanade/api db:migrate:main   # 1. toutes les migrations sur main
 pnpm --filter @lemmanade/api db:copy-bank      # 2. questions + références, dev → main
 ```
 
-Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cette copie.
+Une session qui n'a introduit ni migration ni question (interface, design system, doc) ne lance ni ne propose ces commandes. Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cette copie.
 
 ## Tests
 
