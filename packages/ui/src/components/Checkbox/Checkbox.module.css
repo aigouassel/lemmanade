@@ -55,15 +55,14 @@
   border: none;
 }
 
+/* Titled like a form field (TextField's label): filters read as one form. */
 .legend {
   margin-bottom: var(--space-1);
   padding: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: var(--text-label);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
 }
 
 .options {

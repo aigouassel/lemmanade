@@ -147,17 +147,25 @@ La boîte est une région nommée par son titre. Si plusieurs boîtes partagent 
 
 Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas sur cet écran. Une icône Lucide décorative, un titre (`as` : `h2` par défaut, `h1` quand l'état tient lieu de page), une ou deux phrases, et une action (un `Button` ou un `LinkButton`). Il se centre dans l'espace que lui donne son parent. Exemple : la carte des notions sur un téléphone tenu à la verticale (« Tourne ton téléphone pour explorer la carte. », avec « Voir la liste »).
 
+### Tag retirable
+
+`Tag` prend `onRemove` (et `removeLabel`, qui nomme la croix : « Retirer algèbre linéaire ») pour un filtre choisi : une petite croix au bout du tag, dont la zone cliquable atteint 44 px autour d'elle sans changer la taille du tag.
+
 ### Cases à cocher (`Checkbox`, `CheckboxGroup`)
 
-Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>` en petites capitales) : un lecteur d'écran annonce le titre avec chaque option. `density="compact"` ramène les lignes à 32 px avec une souris ; un écran tactile garde ses cibles de 44 px. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
+Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>`, titré comme un champ de formulaire) : un lecteur d'écran annonce le titre avec chaque option. `density="compact"` ramène les lignes à 32 px avec une souris ; un écran tactile garde ses cibles de 44 px. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
+
+### Sélection (`SelectMenu`)
+
+Un choix parmi une liste, présenté comme un champ de formulaire : un libellé au-dessus, un bouton de 44 px qui montre le choix courant (avec un chevron), et sous lui un `Dropdown` aussi large que le bouton (`placement="stretch"`), qui défile au-delà de huit lignes environ. Les options peuvent contenir un `Tag` et un compteur, ce qu'un `<select>` natif ne permet pas ; le choix courant porte la coche. Le bouton est nommé par le libellé suivi de la valeur (« Domaine, Tous les domaines »). Avec `multiple`, chaque ligne se coche ou se décoche et le panneau reste ouvert pendant les choix ; le bouton affiche `placeholder`, et les choix se montrent hors du menu, en `Tag` retirables par exemple. Exemple : le filtre par domaine de la bibliothèque.
 
 ### Tableau (`DataTable`)
 
-Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas ; `density="compact"` resserre les lignes (environ 36 px) et passe le texte au rôle `meta`, pour parcourir une longue liste. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
+Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas ; `summary` affiche une ligne au-dessus du tableau (« 3 fiches sur 4 »), annoncée quand elle change ; `density="compact"` resserre les lignes (environ 36 px) et passe le texte au rôle `meta`, pour parcourir une longue liste. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
 
 ### Choix dans un menu
 
-`DropdownItem` prend `selected` quand les lignes d'un `Dropdown` sont des choix (un filtre) : la ligne choisie porte une coche et est annoncée enfoncée (`aria-pressed`). Une ligne d'action ordinaire n'a pas de `selected`.
+`DropdownItem` prend `selected` quand les lignes d'un `Dropdown` sont des choix (un filtre) : la ligne choisie porte une coche et est annoncée enfoncée (`aria-pressed`). Une ligne d'action ordinaire n'a pas de `selected`. `placement="stretch"` rend le panneau aussi large que son bouton et le fait défiler au-delà d'une hauteur (une liste de choix) ; par défaut (`end`), il garde sa largeur et s'aligne à droite du bouton (un menu de compte).
 
 ## Principes
 

@@ -24,6 +24,17 @@
   display: none;
 }
 
+/* As wide as the trigger, scrolling past about eight rows. */
+.stretch {
+  --menu-max-height: 360px;
+
+  right: 0;
+  left: 0;
+  width: auto;
+  max-height: var(--menu-max-height);
+  overflow-y: auto;
+}
+
 .section {
   display: flex;
   flex-direction: column;

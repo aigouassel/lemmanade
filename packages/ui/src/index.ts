@@ -35,6 +35,7 @@ export { IconButton, type IconButtonProps } from "./components/IconButton/IconBu
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";
 export { Prose, type ProseProps } from "./components/Prose/Prose.tsx";
+export { SelectMenu, type SelectMenuOption, type SelectMenuProps } from "./components/SelectMenu/SelectMenu.tsx";
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from "./components/SegmentedControl/SegmentedControl.tsx";
 export { Switch, type SwitchProps } from "./components/Switch/Switch.tsx";
 export { Skeleton, type SkeletonProps } from "./components/Skeleton/Skeleton.tsx";

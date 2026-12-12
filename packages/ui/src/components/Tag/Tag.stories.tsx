@@ -35,3 +35,9 @@ export const Branches = meta.story({
     </div>
   ),
 });
+
+/** A chosen filter: the cross removes it (its target reaches 44 px around it). */
+export const Removable = meta.story({
+  name: "Retirable",
+  args: { tone: "algebra", children: "algèbre linéaire", onRemove: () => {}, removeLabel: "Retirer algèbre linéaire" },
+});

@@ -21,6 +21,11 @@ export type DropdownProps = {
   onOpenChange?: (open: boolean) => void;
   /** Uncontrolled mode: open on first render. */
   defaultOpen?: boolean;
+  /**
+   * `end` (default): a fixed-width panel aligned on the trigger's right edge (an account menu).
+   * `stretch`: the panel as wide as the trigger, scrolling past a height (a list of choices).
+   */
+  placement?: "end" | "stretch";
   className?: string;
 };
 
@@ -37,6 +42,7 @@ export function Dropdown({
   open: controlledOpen,
   onOpenChange,
   defaultOpen = false,
+  placement = "end",
   className,
 }: DropdownProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
@@ -81,7 +87,7 @@ export function Dropdown({
           triggerRef.current = element;
         },
       })}
-      <nav id={panelId} aria-label={label} hidden={!open} className={styles.panel}>
+      <nav id={panelId} aria-label={label} hidden={!open} className={cx(styles.panel, placement === "stretch" && styles.stretch)}>
         {typeof children === "function" ? children(close) : children}
       </nav>
     </div>

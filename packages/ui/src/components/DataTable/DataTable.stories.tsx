@@ -24,7 +24,7 @@ const meta = preview.meta({
   args: { columns: COLUMNS, rows: ROWS, rowKey: (r: Row) => r.id, caption: "Fiches de la bibliothèque" },
 });
 
-export const Default = meta.story({ name: "Tableau" });
+export const Default = meta.story({ name: "Tableau", args: { summary: "3 fiches" } });
 
 export const Empty = meta.story({
   name: "Sans résultat",
