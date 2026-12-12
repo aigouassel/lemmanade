@@ -130,8 +130,9 @@ La page affiche ces listes en liens vers les pages des autres notions (avec leur
 
 ## État actuel
 
-347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 72
-questions de la banque sont rattachées, à une ou deux notions chacune.
+347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 162
+questions de la banque sont toutes rattachées, à une ou plusieurs notions : les 72 premières par leur `id`,
+les 90 écrites avec leurs notions (deux pour chacune de 45 notions, trois par domaine) par leur énoncé.
 
 - Les fondations (ensembles et applications, relations d'équivalence, récurrence, dénombrabilité) sont
   rangées en combinatoire, faute de domaine dédié.

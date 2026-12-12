@@ -284,5 +284,5 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction
 - [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](docs/notions.md))
 - [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste
-- [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, premières fiches écrites à la main
+- [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune)
 - [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](docs/study-sheets.md), [idées](docs/ideas.md))

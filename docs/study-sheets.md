@@ -108,7 +108,8 @@ l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer 
 3. **Quelques fiches écrites à la main** dans le dépôt (cours et méthode de la diagonalisation, et deux ou
    trois autres notions), comme les 60 premières questions : elles calent le format et le rendu avant le pipeline.
    Fait : cours et méthode de la diagonalisation, cours du théorème des valeurs intermédiaires, méthode des
-   développements limités (`apps/api/src/db/sheets/`).
+   développements limités (`apps/api/src/db/sheets/`). Puis 45 notions de plus, trois par domaine, chacune
+   avec sa fiche de cours, sa fiche méthode et deux questions de quiz : 94 fiches en banque au total.
 4. **La génération d'une fiche en banque**, sur la clé de l'utilisateur, depuis la page d'une notion sans
    fiche (« pas encore de fiche méthode, en générer une ? »).
 5. **Les fiches privées sur mesure**.
