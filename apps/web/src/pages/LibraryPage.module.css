@@ -21,6 +21,8 @@
 }
 
 .filters {
+  --filters-top: var(--space-4);
+
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -37,4 +39,29 @@
 
 .results {
   min-width: 0;
+}
+
+/* The domain menu and, under it, the chosen domains as tags. */
+.domains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Side by side, the filters stay in view while the table scrolls. No inner scrolling: it
+   would clip the domain menu, and the column (about 400 px) fits the window. */
+@media (width >= 720px) {
+  .filters {
+    position: sticky;
+    top: var(--filters-top);
+  }
 }

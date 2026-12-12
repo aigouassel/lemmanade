@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, SHEET_KINDS, type SheetListItem } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, SHEET_KINDS, type Domain, type SheetListItem } from "@lemmanade/shared";
 import {
   Banner,
   Checkbox,
@@ -8,12 +8,14 @@ import {
   Link,
   LinkButton,
   Page,
-  PageTitle,
+  SelectMenu,
   Spinner,
   Tag,
   TextButton,
   TextField,
+  VisuallyHidden,
   type DataTableColumn,
+  type SelectMenuOption,
 } from "@lemmanade/ui";
 import { BookOpen } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
@@ -51,11 +53,12 @@ const COLUMNS: DataTableColumn<SheetListItem>[] = [
 ];
 
 /** Domains in the order of their French name, as everywhere else in the app. */
-const DOMAIN_OPTIONS = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
+const DOMAIN_OPTIONS: Domain[] = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
 
 /**
  * The library (/bibliotheque), open to everyone: every sheet of the bank, one per row, with a
- * title search and filters by type, level and domain. The filters live in the address.
+ * title search and filters by type, level and domain in a column that stays in view while the
+ * table scrolls. The filters live in the address.
  */
 export function LibraryPage() {
   const state = useLibrary();
@@ -126,19 +129,20 @@ export function LibraryPage() {
     });
   }
 
+  // Domains come from a menu (several at once); the chosen ones show as removable tags under it.
+  const domainOptions: SelectMenuOption<Domain>[] = DOMAIN_OPTIONS.map((d) => ({
+    value: d,
+    label: <Tag tone={domainTone(d)}>{DOMAIN_LABELS[d]}</Tag>,
+    count: counts.domains.get(d) ?? 0,
+  }));
+  const setDomains = (domains: Domain[]) => update({ ...filters, domains });
+
   return (
     <Page width="wider">
-      <PageTitle
-        meta={
-          <span aria-live="polite">
-            {filtered
-              ? `${results.length} fiche${plural(results.length)} sur ${sheets.length}`
-              : `${sheets.length} fiche${plural(sheets.length)}`}
-          </span>
-        }
-      >
-        La bibliothèque
-      </PageTitle>
+      {/* No visible title: the page is its search. Screen readers still land on a heading. */}
+      <VisuallyHidden>
+        <h1>La bibliothèque</h1>
+      </VisuallyHidden>
       <div className={styles.layout}>
         <search className={styles.filters} role="search" aria-label="Rechercher et filtrer les fiches">
           <TextField
@@ -150,9 +154,31 @@ export function LibraryPage() {
           />
           <CheckboxGroup legend="Type" density="compact">{options("kinds", SHEET_KINDS, (k) => SHEET_KIND_LABELS[k])}</CheckboxGroup>
           <CheckboxGroup legend="Niveau" density="compact">{options("levels", LEVELS, (l) => LEVEL_LABELS[l])}</CheckboxGroup>
-          <CheckboxGroup legend="Domaine" density="compact">
-            {options("domains", DOMAIN_OPTIONS, (d) => <Tag tone={domainTone(d)}>{DOMAIN_LABELS[d]}</Tag>)}
-          </CheckboxGroup>
+          <div className={styles.domains}>
+            <SelectMenu
+              multiple
+              label="Domaine"
+              placeholder={filters.domains.length === 0 ? "Tous les domaines" : "Ajouter un domaine"}
+              values={filters.domains}
+              options={domainOptions}
+              onChange={setDomains}
+            />
+            {filters.domains.length > 0 && (
+              <ul className={styles.chosen} aria-label="Domaines choisis">
+                {filters.domains.map((d) => (
+                  <li key={d}>
+                    <Tag
+                      tone={domainTone(d)}
+                      onRemove={() => setDomains(filters.domains.filter((x) => x !== d))}
+                      removeLabel={`Retirer ${DOMAIN_LABELS[d]}`}
+                    >
+                      {DOMAIN_LABELS[d]}
+                    </Tag>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {filtered && <TextButton onClick={() => update({ query: "", domains: [], kinds: [], levels: [] })}>Effacer les filtres</TextButton>}
         </search>
         <DataTable
@@ -163,6 +189,11 @@ export function LibraryPage() {
           rowKey={(s) => s.id}
           density="compact"
           empty="Aucune fiche ne correspond à cette recherche."
+          summary={
+            filtered
+              ? `${results.length} fiche${plural(results.length)} sur ${sheets.length}`
+              : `${sheets.length} fiche${plural(sheets.length)}`
+          }
         />
       </div>
     </Page>
