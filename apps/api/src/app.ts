@@ -4,6 +4,8 @@ import {
   DiscoveryQuestion,
   AnthropicKeyInput,
   AnswerInput,
+  NOTION_ERRORS,
+  NotionSlug,
   QUIZ_ERRORS,
   QuizId,
   type QuizSummary,
@@ -29,7 +31,7 @@ import { UsageMeter } from "./usage/meter.ts";
 import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
 import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
 import { getQuizSummary, listRegistry } from "./quiz/repository.ts";
-import { getNotionGraph } from "./notions/repository.ts";
+import { getNotionDetail, getNotionGraph } from "./notions/repository.ts";
 
 /** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
 function isForeignKeyViolation(e: unknown): boolean {
@@ -86,6 +88,14 @@ export function createApp(deps: AppDeps) {
   app.get("/notions", async (c) => {
     c.header("Cache-Control", "public, max-age=300");
     return c.json(await getNotionGraph(deps.db));
+  });
+
+  app.get("/notions/:slug", async (c) => {
+    const slug = NotionSlug.safeParse(c.req.param("slug"));
+    const detail = slug.success ? await getNotionDetail(deps.db, slug.data) : null;
+    if (!detail) return c.json({ error: NOTION_ERRORS.notFound }, 404);
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json(detail);
   });
 
   const authenticated = authenticate(deps.verifyToken, async (id) => {

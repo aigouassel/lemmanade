@@ -36,3 +36,26 @@ export type NotionEdge = z.infer<typeof NotionEdge>;
  */
 export const NotionGraph = z.object({ notions: z.array(NotionNode), links: z.array(NotionEdge) });
 export type NotionGraph = z.infer<typeof NotionGraph>;
+
+/**
+ * Response of `GET /api/notions/:slug` (public): a notion and its neighbourhood in the graph.
+ * Each list is sorted by title (French collation).
+ */
+export const NotionDetail = z.object({
+  notion: NotionNode,
+  /** What to know first (`prerequisite` links towards this notion). */
+  prerequisites: z.array(NotionNode),
+  /** What this notion opens onto (`prerequisite` links from it). */
+  leadsTo: z.array(NotionNode),
+  /** "To explore": `related` links, either way. */
+  related: z.array(NotionNode),
+  /** How many bank questions touch this notion. The questions themselves stay hidden: they make quizzes. */
+  questionCount: z.number().int().min(0),
+});
+export type NotionDetail = z.infer<typeof NotionDetail>;
+
+/** Error codes of the notion routes, in `{ error }` bodies. */
+export const NOTION_ERRORS = {
+  /** 404: no notion with this slug. */
+  notFound: "notion_not_found",
+} as const;
