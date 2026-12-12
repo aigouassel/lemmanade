@@ -48,7 +48,21 @@ Le symbole est le « citron troué » (version Volume de la maquette). Les math�
 
 ### Barre du haut
 
-`AppHeader` a trois emplacements : `start` (logo ou lien retour), `center` (navigation, facultatif) et `end` (thème, compte). Sa largeur et ses espacements sont **les mêmes sur toutes les pages** (la colonne la plus large, `--measure-wide`), quelle que soit la colonne de la page en dessous : le logo et les boutons ne bougent pas d'une page à l'autre. Il n'y a donc pas de prop de largeur. Avec un `center`, la barre passe en grille `1fr auto 1fr` : les liens du milieu sont centrés sur la barre quelle que soit la largeur des côtés, et un côté trop large pour sa moitié (sur téléphone) grandit plutôt que de recouvrir le centre. Les liens du centre sont des `LinkButton variant="text"` : du texte nu, souligné au survol ; `current` marque la page affichée (`aria-current="page"`), qui reste soulignée. Pour faire de la place sur téléphone, `<Logo wordmark="wide" />` ne garde que le citron sous 544 px (le mot reste lu par les lecteurs d'écran).
+`AppHeader` a trois emplacements : `start` (logo ou lien retour), `center` (navigation, facultatif) et `end` (thème, compte). Sa largeur et ses espacements sont **les mêmes sur toutes les pages** (la colonne la plus large, `--measure-wide`), quelle que soit la colonne de la page en dessous : le logo et les boutons ne bougent pas d'une page à l'autre. Il n'y a donc pas de prop de largeur. Avec un `center`, la barre passe en grille `1fr auto 1fr` : les liens du milieu sont centrés sur la barre quelle que soit la largeur des côtés, et un côté trop large pour sa moitié (sur téléphone) grandit plutôt que de recouvrir le centre. Les liens du centre sont des `Link variant="nav"` (voir *Liens*). Pour faire de la place sur téléphone, `<Logo wordmark="wide" />` ne garde que le citron sous 544 px (le mot reste lu par les lecteurs d'écran).
+
+### Liens
+
+Trois rôles, une prop `variant` de `Link` (décrits dans *Composants/Link*) :
+
+| Rôle | `variant` | Usage | Rendu |
+|---|---|---|---|
+| Dans le texte | `inline` (défaut) | au fil d'une phrase : bandeau, paragraphe | souligné ; `tone` `default`, `inherit`, `muted` |
+| Navigation | `nav` | entrée d'une barre (centre de l'`AppHeader`) | texte nu, souligné au survol et sur la page courante (`current`) ; `size` `sm` / `md` / `lg` = rôles ui / ui-lg / lead |
+| Référence | `reference` | lien autonome : liste de références | bleu (`--color-link`), souligné au survol et au focus |
+
+- Une adresse externe (http, https) ajoute la flèche ↗, `target="_blank"` et `rel="noopener"`, quel que soit le rôle ; `external` ne sert qu'à forcer l'un ou l'autre.
+- **Pourquoi la référence ne va jamais dans une phrase.** Un lien distingué par la seule couleur doit contraster à 3:1 avec le texte autour (WCAG 1.4.1). En clair, `--color-link` y parvient ; en sombre, aucun bleu ne tient à la fois 4,5:1 sur le fond et 3:1 avec le texte clair. Au fil d'une phrase, on prend donc `inline`.
+- Un bouton qui ressemble à un lien et agit sur place est un `TextButton` ; un lien qui ressemble à un bouton, un `LinkButton`.
 
 ### Liens et routeur
 

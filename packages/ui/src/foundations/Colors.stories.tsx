@@ -94,6 +94,12 @@ export const Palette = meta.story({
           ]}
         />
       </Section>
+      <Section
+        title="Les liens de référence"
+        note="Un bleu distinct de l’encre : 4,5:1 sur toutes les surfaces. Réservé aux liens autonomes (listes de références), jamais au fil d’une phrase."
+      >
+        <Swatches tokens={[{ name: "--color-link", role: "Lien de référence" }]} />
+      </Section>
       <Section title="Le citron" note="Couleurs de marque, réservées au symbole du logo : jamais pour du texte ni pour porter un sens.">
         <Swatches
           tokens={[

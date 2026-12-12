@@ -6,7 +6,7 @@ export type AppHeaderProps = {
   /** Left: the logo (linked home) or a back link ("‹ Registre"). */
   start: ReactNode;
   /**
-   * Centre: navigation links (`<LinkButton variant="text" current={…}>`), centred on the bar
+   * Centre: navigation links (`<Link variant="nav" current={…}>`), centred on the bar
    * whatever the widths of the sides.
    */
   center?: ReactNode;

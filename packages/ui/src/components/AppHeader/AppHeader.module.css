@@ -42,7 +42,7 @@
   text-decoration: none;
 }
 
-/* The centre: layout only; its links bring their own look (LinkButton variant="text"). */
+/* The centre: layout only; its links bring their own look (Link variant="nav"). */
 .center {
   display: flex;
   align-items: center;

@@ -28,25 +28,11 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* The reference's typography; its colour and underline come from Link variant="reference". */
 .link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-text);
   font-family: var(--font-serif);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.link svg {
-  flex: none;
-  color: var(--color-text-muted);
 }
 
 .note {

@@ -1,6 +1,6 @@
-import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx.ts";
+import { Link } from "../Link/Link.tsx";
 import styles from "./ReferenceList.module.css";
 
 export type Reference = {
@@ -21,7 +21,7 @@ export type ReferenceListProps = {
   className?: string;
 };
 
-/** Further reading under a solution: external links, each opening in a new tab. */
+/** Further reading under a solution: reference links (blue), each opening in a new tab. */
 export function ReferenceList({ title, references, headingLevel = 3, headingId, className }: ReferenceListProps) {
   if (references.length === 0) return null;
   const Heading = `h${headingLevel}` as const;
@@ -36,10 +36,9 @@ export function ReferenceList({ title, references, headingLevel = 3, headingId, 
       <ul className={styles.list}>
         {references.map((reference) => (
           <li key={reference.url} className={styles.item}>
-            <a href={reference.url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+            <Link variant="reference" href={reference.url} external className={styles.link}>
               {reference.title}
-              <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-            </a>
+            </Link>
             {reference.note && <span className={styles.note}>{reference.note}</span>}
           </li>
         ))}

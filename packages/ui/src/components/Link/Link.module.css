@@ -31,6 +31,53 @@
   font-weight: var(--weight-medium);
 }
 
+/* nav: a navigation entry in a bar. Bare text, as tall as a touch target; underlined on hover
+   and on the current page (the underline, not a colour, says where one is). */
+.nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-none);
+  text-decoration: none;
+  text-underline-offset: 6px;
+  white-space: nowrap;
+}
+
+.nav:hover,
+.nav[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.navSm {
+  font-size: var(--text-ui);
+}
+
+.navMd {
+  font-size: var(--text-ui-lg);
+}
+
+.navLg {
+  font-size: var(--text-lead);
+}
+
+/* reference: a standalone link, told apart by its colour alone (fine outside a sentence);
+   underlined on hover and keyboard focus. Takes the surrounding font (a reference title). */
+.reference {
+  color: var(--color-link);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.reference:hover,
+.reference:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
 .arrow {
   display: inline;
   margin-left: var(--space-0-5);

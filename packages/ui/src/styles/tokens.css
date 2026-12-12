@@ -39,6 +39,10 @@
 
   --color-focus: #3d6fe0;
 
+  /* Reference links (standalone): blue, not the ink. 4.5:1 on every surface, and 3:1 with the
+     text in the light theme (the dark theme cannot reach both: never inside a sentence). */
+  --color-link: #1a70b7;
+
   /* The logo's lemon: brand colours, used by the mark only (never for text or meaning) */
   --color-lemon: #efc531;
   --color-lemon-shade: #c8971a; /* the inner wall of the hole */
@@ -167,6 +171,7 @@
   --color-on-action: #1b1a18;
 
   --color-focus: #3d6fe0;
+  --color-link: #5ea1d9; /* ≥ 5.7:1 on every dark surface */
 
   --color-lemon: #efc531;
   --color-lemon-shade: #b9890f;

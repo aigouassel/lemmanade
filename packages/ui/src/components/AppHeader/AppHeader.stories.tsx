@@ -1,6 +1,7 @@
 import { ChevronLeft, CircleUserRound, Moon } from "lucide-react";
 import preview from "../../../.storybook/preview.tsx";
 import { LinkButton } from "../Button/Button.tsx";
+import { Link } from "../Link/Link.tsx";
 import { IconButton } from "../IconButton/IconButton.tsx";
 import { Logo } from "../Logo/Logo.tsx";
 import { AppHeader } from "./AppHeader.tsx";
@@ -63,9 +64,9 @@ export const VisitorWithNavigation = meta.story({
   args: {
     start: <Logo wordmark="wide" />,
     center: (
-      <LinkButton variant="text" href="#citron">
+      <Link variant="nav" href="#citron">
         Le citron
-      </LinkButton>
+      </Link>
     ),
     end: (
       <>

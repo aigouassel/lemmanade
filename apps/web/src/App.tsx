@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppHeader, LinkButton, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
+import { AppHeader, Link, LinkProvider, Logo, Spinner } from "@lemmanade/ui";
 import { ChevronLeft } from "lucide-react";
 import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-router";
 import styles from "./App.module.css";
@@ -72,9 +72,9 @@ export function App() {
         start={start}
         center={
           showNav ? (
-            <LinkButton variant="text" href="/citron" current={pathname === "/citron"}>
+            <Link variant="nav" href="/citron" current={pathname === "/citron"}>
               Le citron
-            </LinkButton>
+            </Link>
           ) : undefined
         }
         end={
