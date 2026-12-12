@@ -1,16 +1,79 @@
-import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, Spinner, Tag } from "@lemmanade/ui";
+import { DOMAINS, LEVELS, SHEET_KINDS, type SheetListItem } from "@lemmanade/shared";
+import {
+  Banner,
+  Checkbox,
+  CheckboxGroup,
+  DataTable,
+  EmptyState,
+  Link,
+  LinkButton,
+  Page,
+  PageTitle,
+  Spinner,
+  Tag,
+  TextButton,
+  TextField,
+  type DataTableColumn,
+} from "@lemmanade/ui";
 import { BookOpen } from "lucide-react";
 import { useMemo } from "react";
+import { useSearchParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
-import { shelveSheets } from "../notions/library.ts";
+import {
+  facetCounts,
+  filtersFromParams,
+  filtersToParams,
+  searchSheets,
+  type LibraryFacet,
+  type LibraryFilters,
+} from "../notions/library.ts";
 import { useLibrary } from "../notions/useLibrary.ts";
 import styles from "./LibraryPage.module.css";
 
-/** The library (/bibliotheque), open to everyone: every sheet of the bank, by domain and notion. */
+const plural = (n: number) => (n > 1 ? "s" : "");
+
+const COLUMNS: DataTableColumn<SheetListItem>[] = [
+  {
+    key: "notion",
+    header: "Notion",
+    width: "42%",
+    rowHeader: true,
+    cell: (s) => (
+      <Link href={`/fiches/${s.id}`} variant="reference">
+        {s.notion.title}
+      </Link>
+    ),
+  },
+  { key: "kind", header: "Type", width: "20%", cell: (s) => SHEET_KIND_LABELS[s.kind] },
+  { key: "domain", header: "Domaine", width: "24%", cell: (s) => capitalized(DOMAIN_LABELS[s.notion.domain]) },
+  { key: "level", header: "Niveau", cell: (s) => <Tag>{LEVEL_LABELS[s.notion.level]}</Tag> },
+];
+
+/** Domains in the order of their French name, as everywhere else in the app. */
+const DOMAIN_OPTIONS = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
+
+/**
+ * The library (/bibliotheque), open to everyone: every sheet of the bank, one per row, with a
+ * title search and filters by type, level and domain. The filters live in the address.
+ */
 export function LibraryPage() {
   const state = useLibrary();
-  const shelves = useMemo(() => (state.kind === "ok" ? shelveSheets(state.data.sheets) : []), [state]);
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => filtersFromParams(params), [params]);
+  // `replace`: typing or ticking does not stack history entries; "back" leaves the library.
+  const update = (next: LibraryFilters) => setParams(filtersToParams(next), { replace: true });
+
+  const sheets = state.kind === "ok" ? state.data.sheets : [];
+  const results = useMemo(() => searchSheets(sheets, filters), [sheets, filters]);
+  const counts = useMemo(
+    () => ({
+      domains: facetCounts(sheets, filters, "domains"),
+      kinds: facetCounts(sheets, filters, "kinds"),
+      levels: facetCounts(sheets, filters, "levels"),
+    }),
+    [sheets, filters],
+  );
 
   if (state.kind === "loading") {
     return (
@@ -28,9 +91,7 @@ export function LibraryPage() {
       </Page>
     );
   }
-
-  const count = state.data.sheets.length;
-  if (count === 0) {
+  if (sheets.length === 0) {
     return (
       <EmptyState
         as="h1"
@@ -43,38 +104,64 @@ export function LibraryPage() {
     );
   }
 
+  const filtered = filters.query.trim() !== "" || filters.domains.length + filters.kinds.length + filters.levels.length > 0;
+
+  /** A checkbox for each option of a facet, with what ticking it would give. */
+  function options<T extends string>(facet: LibraryFacet, values: readonly T[], label: (value: T) => string) {
+    const chosen: readonly string[] = filters[facet];
+    return values.map((value) => {
+      const count = counts[facet].get(value) ?? 0;
+      const checked = chosen.includes(value);
+      return (
+        <Checkbox
+          key={value}
+          label={label(value)}
+          count={count}
+          checked={checked}
+          // An option that would give nothing stays listed but cannot be ticked; once ticked, it can always be unticked.
+          disabled={count === 0 && !checked}
+          onChange={(on) => update({ ...filters, [facet]: on ? [...chosen, value] : chosen.filter((v) => v !== value) })}
+        />
+      );
+    });
+  }
+
   return (
-    <Page>
-      <PageTitle meta={`${count} fiche${count > 1 ? "s" : ""}`}>La bibliothèque</PageTitle>
-      <Prose>
-        <p>
-          Les fiches de cours et de méthode, une par notion et par type, partagées par tout le monde. Chaque notion a aussi sa
-          page, avec ses prérequis et ce à quoi elle mène.
-        </p>
-      </Prose>
-      {shelves.map(({ domain, notions }) => (
-        <Section key={domain} title={capitalized(DOMAIN_LABELS[domain])}>
-          <ul className={styles.notions}>
-            {notions.map(({ notion, sheets }) => (
-              <li key={notion.slug} className={styles.notion}>
-                <span className={styles.heading}>
-                  <Link href={`/notions/${notion.slug}`}>{notion.title}</Link>
-                  <Tag>{LEVEL_LABELS[notion.level]}</Tag>
-                </span>
-                <ul className={styles.sheets} aria-label={`Fiches : ${notion.title}`}>
-                  {sheets.map((s) => (
-                    <li key={s.id}>
-                      <Link href={`/fiches/${s.id}`} variant="reference">
-                        {SHEET_KIND_LABELS[s.kind]}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ))}
+    <Page width="wide">
+      <PageTitle
+        meta={
+          <span aria-live="polite">
+            {filtered
+              ? `${results.length} fiche${plural(results.length)} sur ${sheets.length}`
+              : `${sheets.length} fiche${plural(sheets.length)}`}
+          </span>
+        }
+      >
+        La bibliothèque
+      </PageTitle>
+      <div className={styles.layout}>
+        <search className={styles.filters} role="search" aria-label="Rechercher et filtrer les fiches">
+          <TextField
+            type="search"
+            label="Rechercher un titre"
+            value={filters.query}
+            onChange={(event) => update({ ...filters, query: event.target.value })}
+            autoComplete="off"
+          />
+          <CheckboxGroup legend="Type">{options("kinds", SHEET_KINDS, (k) => SHEET_KIND_LABELS[k])}</CheckboxGroup>
+          <CheckboxGroup legend="Niveau">{options("levels", LEVELS, (l) => LEVEL_LABELS[l])}</CheckboxGroup>
+          <CheckboxGroup legend="Domaine">{options("domains", DOMAIN_OPTIONS, (d) => capitalized(DOMAIN_LABELS[d]))}</CheckboxGroup>
+          {filtered && <TextButton onClick={() => update({ query: "", domains: [], kinds: [], levels: [] })}>Effacer les filtres</TextButton>}
+        </search>
+        <DataTable
+          className={styles.results}
+          caption="Fiches de la bibliothèque"
+          columns={COLUMNS}
+          rows={results}
+          rowKey={(s) => s.id}
+          empty="Aucune fiche ne correspond à cette recherche."
+        />
+      </div>
     </Page>
   );
 }

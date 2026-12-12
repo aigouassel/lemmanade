@@ -4,34 +4,37 @@
   padding: var(--space-12) 0;
 }
 
-.notions {
+/* Filters on the left, results on the right; stacked on a phone. */
+.layout {
+  --filters-width: 240px;
+
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (width >= 720px) {
+  .layout {
+    grid-template-columns: var(--filters-width) minmax(0, 1fr);
+  }
+}
+
+.filters {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: flex-start;
+  gap: var(--space-6);
 }
 
-.notion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.filters > * {
+  align-self: stretch;
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+.filters > button {
+  align-self: flex-start;
 }
 
-/* A notion's sheets, side by side under its title. */
-.sheets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.results {
+  min-width: 0;
 }
