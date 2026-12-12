@@ -143,6 +143,10 @@ La boîte est une région nommée par son titre. Si plusieurs boîtes partagent 
 - **Filtre.** `dimmed` estompe des nœuds (opacité `--opacity-dimmed`) sans les déplacer : la géographie reste. Une zone entièrement estompée s'estompe aussi.
 - **Accessibilité.** Un dessin ne se lit pas au lecteur d'écran : la carte se nomme (`aria-label`), annonce comment s'y déplacer, et doit être accompagnée d'une vue texte des mêmes données. Le déplacement des groupes se fait à la souris ou au doigt seulement. Libellés internes en français, modifiables par `labels`.
 
+### État vide (`EmptyState`)
+
+Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas sur cet écran. Une icône Lucide décorative, un titre (`as` : `h2` par défaut, `h1` quand l'état tient lieu de page), une ou deux phrases, et une action (un `Button` ou un `LinkButton`). Il se centre dans l'espace que lui donne son parent. Exemple : la carte des notions sur un téléphone tenu à la verticale (« Tourne ton téléphone pour explorer la carte. », avec « Voir la liste »).
+
 ### Choix dans un menu
 
 `DropdownItem` prend `selected` quand les lignes d'un `Dropdown` sont des choix (un filtre) : la ligne choisie porte une coche et est annoncée enfoncée (`aria-pressed`). Une ligne d'action ordinaire n'a pas de `selected`.

@@ -18,6 +18,7 @@ export { Card, type CardProps } from "./components/Card/Card.tsx";
 export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } from "./components/CardGrid/CardGrid.tsx";
 export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
+export { EmptyState, type EmptyStateProps } from "./components/EmptyState/EmptyState.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export {
   GraphMap,
