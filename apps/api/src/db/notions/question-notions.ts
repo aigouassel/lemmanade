@@ -47,7 +47,7 @@ export const QUESTION_NOTIONS: QuestionNotions = {
   "113e4031-bd48-4369-af3f-82602324e560": ["connectedness", "induced-product-topology"], // ℚ connexe ?
   "982856c8-d1cc-46e6-9ab8-5db796a6aa6b": ["matrix-groups-topology", "connectedness"], // GLₙ(ℝ) connexe ?
   "763fa7fd-67ff-46f8-ac25-5a829bb0770d": ["multivariable-continuity", "polar-coordinates"], // xy/(x² + y²) continue en 0 ?
-  "88eeb974-a3c4-44fb-9cd2-f63f04826c44": ["differentials-of-matrix-maps", "differential"], // différentielle de A ↦ A²
+  "88eeb974-a3c4-44fb-9cd2-f63f04826c44": ["differentials-of-matrix-maps", "differential-of-a-map"], // différentielle de A ↦ A²
   "9529c653-247a-43e8-841f-02d1ab8d4d08": ["differentials-of-matrix-maps"], // différentielle de det en Iₙ
   "983a247f-fc44-4f71-9744-0d94dcf25de5": ["real-integrals-by-residues"], // ∫ dx/(1 + x⁴)
   "8ae5ef26-b1a9-49fd-a4bd-f4d62e24b9b4": ["residue-theorem"], // ∮ dz/(z² + 1) sur |z| = 2
@@ -74,7 +74,7 @@ export const QUESTION_NOTIONS: QuestionNotions = {
   "bfce6850-4770-4370-a4d0-788a2547359d": ["infinite-dimension"], // normes sur ℝ[X]
   "352ef519-2696-4718-8dd0-7028e16a861e": ["banach-spaces"], // C([0,1]), ‖·‖₁ complet ?
   "87c985b0-a89e-4acc-9960-8b3b132b2632": ["infinite-dimension", "sequence-spaces"], // boule unité de ℓ² compacte ?
-  "6150f111-66d8-4b18-99f7-d3191d661506": ["shift-operators", "spectrum"], // décalage à droite : valeurs propres ?
+  "6150f111-66d8-4b18-99f7-d3191d661506": ["shift-operators", "operator-spectrum"], // décalage à droite : valeurs propres ?
   "9e9921e5-1f85-4a6f-abe4-3f82bbf9f882": ["cauchy-distribution", "characteristic-functions"], // moyenne de lois de Cauchy
   "be2d1e65-a0dd-40d1-857e-3a2fe588e278": ["convergence-in-probability"], // en probabilité ⇒ presque sûre ?
   "21aee024-7f01-4849-af33-a54324b7ffb7": ["random-walks", "recurrence-transience"], // marche simple sur ℤ récurrente ?

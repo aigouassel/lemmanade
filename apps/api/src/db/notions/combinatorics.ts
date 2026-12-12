@@ -23,7 +23,7 @@ export const COMBINATORICS = inDomain("combinatorics", [
   { slug: "catalan-numbers", level: "L3", title: "Nombres de Catalan", prerequisites: ["generating-series", "binomial-coefficients"] },
   { slug: "integer-partitions", level: "L3", title: "Partitions d'entiers", prerequisites: ["generating-series"] },
   { slug: "graphs-basics", level: "L1-L2", title: "Graphes : sommets, degrés, chemins", prerequisites: ["counting-principles"] },
-  { slug: "trees", level: "L1-L2", title: "Arbres", prerequisites: ["graphs-basics"] },
+  { slug: "graph-trees", level: "L1-L2", title: "Arbres", prerequisites: ["graphs-basics"] },
   { slug: "eulerian-graphs", level: "L1-L2", title: "Graphes eulériens", prerequisites: ["graphs-basics"] },
   { slug: "ramsey-theorem", level: "L3", title: "Théorème de Ramsey", prerequisites: ["pigeonhole-principle", "graphs-basics"] },
   { slug: "burnside-lemma", level: "L3", title: "Lemme de Burnside (compter des orbites)", prerequisites: ["orbit-stabilizer"] },

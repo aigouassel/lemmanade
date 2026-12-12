@@ -10,7 +10,7 @@ export const GEOMETRY = inDomain("geometry", [
   { slug: "regular-polygons", level: "L1-L2", title: "Polygones réguliers et racines de l'unité", prerequisites: ["roots-of-unity", "complex-plane-geometry"] },
   { slug: "conics", level: "L1-L2", title: "Coniques", prerequisites: ["lines-and-planes"] },
   { slug: "parametrized-curves", level: "L1-L2", title: "Courbes paramétrées", prerequisites: ["differentiability", "plane-vectors"] },
-  { slug: "curvature", level: "L3", title: "Longueur, abscisse curviligne et courbure", prerequisites: ["parametrized-curves", "riemann-integral"] },
+  { slug: "curve-curvature", level: "L3", title: "Longueur, abscisse curviligne et courbure", prerequisites: ["parametrized-curves", "riemann-integral"] },
   { slug: "affine-spaces", level: "L3", title: "Espaces affines et barycentres", prerequisites: ["vector-spaces"] },
   { slug: "affine-maps", level: "L3", title: "Applications affines", prerequisites: ["affine-spaces", "linear-maps"] },
   { slug: "convex-geometry", level: "L3", title: "Convexité et enveloppe convexe", prerequisites: ["affine-spaces"] },
@@ -21,6 +21,6 @@ export const GEOMETRY = inDomain("geometry", [
   { slug: "projective-geometry-finite-fields", level: "M1", title: "Géométrie projective sur un corps fini", prerequisites: ["projective-spaces", "finite-fields"] },
   { slug: "homographies-cross-ratio", level: "M1", title: "Homographies et birapport", prerequisites: ["projective-spaces"], related: ["conformal-maps"] },
   { slug: "polyhedral-symmetry-groups", level: "M1", title: "Groupes d'isométries des polyèdres réguliers", prerequisites: ["isometry-classification", "group-actions"], related: ["burnside-lemma"] },
-  { slug: "hyperbolic-geometry", level: "M1", title: "Géométrie hyperbolique (demi-plan de Poincaré)", prerequisites: ["homographies-cross-ratio", "curvature"] },
-  { slug: "surfaces", level: "M1", title: "Surfaces : première forme fondamentale et courbure de Gauss", prerequisites: ["curvature", "submanifolds"] },
+  { slug: "hyperbolic-geometry", level: "M1", title: "Géométrie hyperbolique (demi-plan de Poincaré)", prerequisites: ["homographies-cross-ratio", "curve-curvature"] },
+  { slug: "surfaces", level: "M1", title: "Surfaces : première forme fondamentale et courbure de Gauss", prerequisites: ["curve-curvature", "submanifolds"] },
 ]);
