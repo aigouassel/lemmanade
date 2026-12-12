@@ -271,22 +271,5 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 
 ## Feuille de route
 
-- [x] Squelette : accueil (hero « Nouveau quiz », registre), bascule de thème
-- [x] Persistance : Neon + Drizzle, utilisateurs, registre servi depuis la base
-- [x] Authentification : Neon Auth (code email + Google), landing page, JWT vérifié par l'API
-- [x] BYOK : l'utilisateur fournit sa clé API Anthropic, vérifiée puis stockée chiffrée côté API
-- [x] Génération d'un quiz par Claude : tâche de fond, vérification à l'aveugle, références via web search
-- [x] Coût de chaque quiz : tokens et coût figé, affichés dans le registre et sur la page du quiz
-- [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse
-- [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse
-- [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois
-- [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste
-- [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse
-- [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves
-- [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil
-- [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau
-- [ ] Approfondissements : fil de questions de suivi sous chaque correction
-- [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](docs/notions.md))
-- [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste
-- [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune)
-- [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](docs/study-sheets.md), [idées](docs/ideas.md))
+La vue d'ensemble est dans [docs/roadmap.md](docs/roadmap.md) ; l'avancement est suivi en issues dans le
+projet GitHub [lemmanade](https://github.com/users/aigouassel/projects/5).

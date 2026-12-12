@@ -75,4 +75,4 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 
 ## Documentation à jour
 
-Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, scripts, feuille de route), `docs/` pour les détails, `packages/ui/README.md` et la story pour le design system.
+Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, scripts), `docs/` pour les détails (la feuille de route vit dans `docs/roadmap.md`, l'avancement est suivi en issues dans le projet GitHub lemmanade), `packages/ui/README.md` et la story pour le design system.

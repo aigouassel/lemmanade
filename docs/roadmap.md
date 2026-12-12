@@ -1,0 +1,36 @@
+# Feuille de route
+
+L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://github.com/users/aigouassel/projects/5) ; ce fichier en garde la vue d'ensemble.
+
+- [x] Squelette : accueil (hero « Nouveau quiz », registre), bascule de thème ([#1](https://github.com/aigouassel/lemmanade/issues/1))
+- [x] Persistance : Neon + Drizzle, utilisateurs, registre servi depuis la base ([#2](https://github.com/aigouassel/lemmanade/issues/2))
+- [x] Authentification : Neon Auth (code email + Google), landing page, JWT vérifié par l'API ([#3](https://github.com/aigouassel/lemmanade/issues/3))
+- [x] BYOK : l'utilisateur fournit sa clé API Anthropic, vérifiée puis stockée chiffrée côté API ([#4](https://github.com/aigouassel/lemmanade/issues/4))
+- [x] Génération d'un quiz par Claude : tâche de fond, vérification à l'aveugle, références via web search ([#5](https://github.com/aigouassel/lemmanade/issues/5))
+- [x] Coût de chaque quiz : tokens et coût figé, affichés dans le registre et sur la page du quiz ([#6](https://github.com/aigouassel/lemmanade/issues/6))
+- [x] Page d'un quiz : énoncés en LaTeX (KaTeX), réponse avec aperçu, solution révélée après réponse ([#7](https://github.com/aigouassel/lemmanade/issues/7))
+- [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse ([#8](https://github.com/aigouassel/lemmanade/issues/8))
+- [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois ([#9](https://github.com/aigouassel/lemmanade/issues/9))
+- [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste ([#10](https://github.com/aigouassel/lemmanade/issues/10))
+- [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse ([#11](https://github.com/aigouassel/lemmanade/issues/11))
+- [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves ([#12](https://github.com/aigouassel/lemmanade/issues/12))
+- [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil ([#13](https://github.com/aigouassel/lemmanade/issues/13))
+- [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau ([#14](https://github.com/aigouassel/lemmanade/issues/14))
+- [ ] Approfondissements : fil de questions de suivi sous chaque correction ([#15](https://github.com/aigouassel/lemmanade/issues/15))
+- [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](notions.md)) ([#16](https://github.com/aigouassel/lemmanade/issues/16))
+- [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste ([#17](https://github.com/aigouassel/lemmanade/issues/17))
+- [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/lemmanade/issues/18))
+- [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](study-sheets.md), [idées](ideas.md)) ([#19](https://github.com/aigouassel/lemmanade/issues/19))
+
+## Épopées à investiguer
+
+Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une épopée :
+
+- Répétition espacée ([#21](https://github.com/aigouassel/lemmanade/issues/21))
+- Parcours par notion ([#22](https://github.com/aigouassel/lemmanade/issues/22))
+- Tuteur conversationnel ([#23](https://github.com/aigouassel/lemmanade/issues/23))
+- Session intense ([#24](https://github.com/aigouassel/lemmanade/issues/24))
+- Personas ([#25](https://github.com/aigouassel/lemmanade/issues/25))
+- Fiches publiques et auteurs ([#26](https://github.com/aigouassel/lemmanade/issues/26))
+
+La mise en place du domaine (DDD) et de `@lemmanade/claude` est suivie dans [#20](https://github.com/aigouassel/lemmanade/issues/20) ([architecture](architecture.md)).
