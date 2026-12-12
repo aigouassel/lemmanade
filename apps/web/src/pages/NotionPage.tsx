@@ -3,7 +3,7 @@ import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, 
 import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
-import { capitalized } from "../notions/filters.ts";
+import { domainTone } from "../quiz/domainColors.ts";
 import { useNotion } from "../notions/useNotion.ts";
 import styles from "./NotionPage.module.css";
 
@@ -47,7 +47,8 @@ export function NotionPage() {
       <PageTitle
         meta={
           <span className={styles.meta}>
-            {capitalized(DOMAIN_LABELS[notion.domain])} <Tag>{LEVEL_LABELS[notion.level]}</Tag>
+            <Tag tone={domainTone(notion.domain)}>{DOMAIN_LABELS[notion.domain]}</Tag>
+            <Tag>{LEVEL_LABELS[notion.level]}</Tag>
           </span>
         }
       >
@@ -121,7 +122,7 @@ function NotionList({ notions, home }: { notions: NotionNode[]; home: Domain }) 
             {n.title}
           </Link>
           <Tag>{LEVEL_LABELS[n.level]}</Tag>
-          {n.domain !== home && <Tag>{capitalized(DOMAIN_LABELS[n.domain])}</Tag>}
+          {n.domain !== home && <Tag tone={domainTone(n.domain)}>{DOMAIN_LABELS[n.domain]}</Tag>}
         </li>
       ))}
     </ul>

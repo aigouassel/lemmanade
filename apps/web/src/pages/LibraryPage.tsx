@@ -16,10 +16,10 @@ import {
   type DataTableColumn,
 } from "@lemmanade/ui";
 import { BookOpen } from "lucide-react";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
-import { capitalized } from "../notions/filters.ts";
+import { domainTone } from "../quiz/domainColors.ts";
 import {
   facetCounts,
   filtersFromParams,
@@ -46,7 +46,7 @@ const COLUMNS: DataTableColumn<SheetListItem>[] = [
     ),
   },
   { key: "kind", header: "Type", width: "20%", cell: (s) => SHEET_KIND_LABELS[s.kind] },
-  { key: "domain", header: "Domaine", width: "24%", cell: (s) => capitalized(DOMAIN_LABELS[s.notion.domain]) },
+  { key: "domain", header: "Domaine", width: "24%", cell: (s) => <Tag tone={domainTone(s.notion.domain)}>{DOMAIN_LABELS[s.notion.domain]}</Tag> },
   { key: "level", header: "Niveau", cell: (s) => <Tag>{LEVEL_LABELS[s.notion.level]}</Tag> },
 ];
 
@@ -107,7 +107,7 @@ export function LibraryPage() {
   const filtered = filters.query.trim() !== "" || filters.domains.length + filters.kinds.length + filters.levels.length > 0;
 
   /** A checkbox for each option of a facet, with what ticking it would give. */
-  function options<T extends string>(facet: LibraryFacet, values: readonly T[], label: (value: T) => string) {
+  function options<T extends string>(facet: LibraryFacet, values: readonly T[], label: (value: T) => ReactNode) {
     const chosen: readonly string[] = filters[facet];
     return values.map((value) => {
       const count = counts[facet].get(value) ?? 0;
@@ -127,7 +127,7 @@ export function LibraryPage() {
   }
 
   return (
-    <Page width="wide">
+    <Page width="wider">
       <PageTitle
         meta={
           <span aria-live="polite">
@@ -148,9 +148,11 @@ export function LibraryPage() {
             onChange={(event) => update({ ...filters, query: event.target.value })}
             autoComplete="off"
           />
-          <CheckboxGroup legend="Type">{options("kinds", SHEET_KINDS, (k) => SHEET_KIND_LABELS[k])}</CheckboxGroup>
-          <CheckboxGroup legend="Niveau">{options("levels", LEVELS, (l) => LEVEL_LABELS[l])}</CheckboxGroup>
-          <CheckboxGroup legend="Domaine">{options("domains", DOMAIN_OPTIONS, (d) => capitalized(DOMAIN_LABELS[d]))}</CheckboxGroup>
+          <CheckboxGroup legend="Type" density="compact">{options("kinds", SHEET_KINDS, (k) => SHEET_KIND_LABELS[k])}</CheckboxGroup>
+          <CheckboxGroup legend="Niveau" density="compact">{options("levels", LEVELS, (l) => LEVEL_LABELS[l])}</CheckboxGroup>
+          <CheckboxGroup legend="Domaine" density="compact">
+            {options("domains", DOMAIN_OPTIONS, (d) => <Tag tone={domainTone(d)}>{DOMAIN_LABELS[d]}</Tag>)}
+          </CheckboxGroup>
           {filtered && <TextButton onClick={() => update({ query: "", domains: [], kinds: [], levels: [] })}>Effacer les filtres</TextButton>}
         </search>
         <DataTable
@@ -159,6 +161,7 @@ export function LibraryPage() {
           columns={COLUMNS}
           rows={results}
           rowKey={(s) => s.id}
+          density="compact"
           empty="Aucune fiche ne correspond à cette recherche."
         />
       </div>

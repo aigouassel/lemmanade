@@ -4,7 +4,7 @@ import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";
-import { capitalized } from "../notions/filters.ts";
+import { domainTone } from "../quiz/domainColors.ts";
 import { useSheet } from "../notions/useSheet.ts";
 import styles from "./SheetPage.module.css";
 
@@ -49,7 +49,9 @@ export function SheetPage() {
       <PageTitle
         meta={
           <span className={styles.meta}>
-            {SHEET_KIND_LABELS[sheet.kind]} · {capitalized(DOMAIN_LABELS[notion.domain])} <Tag>{LEVEL_LABELS[notion.level]}</Tag>
+            {SHEET_KIND_LABELS[sheet.kind]}
+            <Tag tone={domainTone(notion.domain)}>{DOMAIN_LABELS[notion.domain]}</Tag>
+            <Tag>{LEVEL_LABELS[notion.level]}</Tag>
           </span>
         }
       >
