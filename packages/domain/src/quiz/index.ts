@@ -11,3 +11,4 @@ export * from "./composition.ts";
 export * from "./quiz.ts";
 export * from "./repositories.ts";
 export * from "./generation-run.ts";
+export * from "./discovery.ts";

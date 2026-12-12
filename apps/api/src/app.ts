@@ -10,6 +10,7 @@ import {
   SHEET_ERRORS,
   SheetId,
   QuizId,
+  type DiscoveryQuiz,
   type QuizSummary,
   USAGE_ERRORS,
   UsagePeriod,
@@ -18,6 +19,7 @@ import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
 import {
   composeQuiz,
+  drawDiscoveryQuiz,
   runGeneration,
   runGrading,
   type AnswerGrader,
@@ -33,9 +35,9 @@ import type { Keyring } from "./byok/keyring.ts";
 import { deleteAnthropicKey, getAnthropicKeyStatus, loadAnthropicKey, saveAnthropicKey } from "./byok/repository.ts";
 import type { Db } from "./db/client.ts";
 import { quiz, userProfile } from "./db/schema.ts";
-import { drawDiscoveryQuiz, revealQuestion } from "./discovery/discovery.ts";
 import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
 import { drizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
+import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
 import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
 import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
 import { drizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
@@ -73,6 +75,7 @@ export function createApp(deps: AppDeps) {
   const sheets = drizzleSheetRepository(deps.db);
   // The quiz context's.
   const quizzes = drizzleQuizRepository(deps.db);
+  const bank = drizzleBankRepository(deps.db);
   const generations = drizzleGenerationRepository(deps.db);
   const gradings = drizzleGradingRepository(deps.db);
   // The account context's.
@@ -84,7 +87,7 @@ export function createApp(deps: AppDeps) {
   });
 
   // Discovery mode, public (no account): a random quiz from the bank, statements only.
-  app.get("/discovery", async (c) => c.json(await drawDiscoveryQuiz(deps.db)));
+  app.get("/discovery", async (c) => c.json({ questions: await drawDiscoveryQuiz(bank) } satisfies DiscoveryQuiz));
 
   // The solution of a bank question, once the visitor has written an answer (never stored):
   // the same "no solution before an answer" contract as for signed-in users, without grading.
@@ -96,7 +99,7 @@ export function createApp(deps: AppDeps) {
       if (!id.success) return c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
       const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
       if (!input.success) return c.json({ error: DISCOVERY_ERRORS.invalidAnswer }, 400);
-      const reveal = await revealQuestion(deps.db, id.data);
+      const reveal = await bank.solution(id.data);
       return reveal ? c.json(reveal) : c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
     },
   );

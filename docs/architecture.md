@@ -1,8 +1,7 @@
 # Architecture : domaine, contextes et adaptateurs
 
 > **Statut : en cours de migration.** Le vocabulaire, le contexte `study`, le contexte `quiz` et
-> `@lemmanade/claude` sont en place. Restent la découverte, puis le contexte `account` (clé BYOK, rapport
-> de consommation).
+> `@lemmanade/claude` sont en place. Reste le contexte `account` (clé BYOK, rapport de consommation).
 
 ## Pourquoi
 
@@ -83,7 +82,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
-   Claude derrière des ports, le coût compté par réponse. Fait, sauf la découverte.
+   Claude derrière des ports, le coût compté par réponse. Fait.
 4. Le contexte `account` : la clé BYOK et la consommation.
 
 Chaque étape garde le comportement identique, avec typage et tests au vert.
@@ -100,6 +99,7 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `quiz.ts` | les projections `RegistryEntry` et `QuizPage`, `badgeOf`, `revealsSolution` (« pas de solution avant une réponse ») |
 | `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `page`, `saveAnswer` |
 | `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
+| `discovery.ts` | le port `BankRepository` (lecture seule) et le tirage `drawDiscoveryQuiz` des visiteurs |
 | `grading.ts` (suite) | le port `GradingRepository` (`start` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
 
 Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`classifyFailure` de `@lemmanade/claude`)

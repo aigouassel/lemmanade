@@ -32,7 +32,7 @@ Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz tiré d
 
 ## API
 
-Deux routes **publiques**, sans authentification (`apps/api/src/discovery/discovery.ts`) :
+Deux routes **publiques**, sans authentification (le tirage dans `packages/domain/src/quiz/discovery.ts`, la lecture de la banque dans `apps/api/src/infrastructure/quiz/bank-repository.ts`) :
 
 - **`GET /api/discovery`** : `{ questions: [{ id, position, domain, level, statement }] }`. Les énoncés
   seulement, **jamais les solutions**. Le tirage réutilise `chooseBankSlots` (même règle que pour les
