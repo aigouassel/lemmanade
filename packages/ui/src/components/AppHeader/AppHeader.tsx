@@ -13,16 +13,18 @@ export type AppHeaderProps = {
   center?: ReactNode;
   /** Right: icon buttons (theme, account) or the visitor's "Se connecter / Créer un compte". */
   end?: ReactNode;
-  /** Match the page under it: `wide` on a `<Page width="wide">` (landing). */
-  width?: "reading" | "wide";
   className?: string;
 };
 
-/** The 56 px bar on top of every screen, with a hairline under it. */
-export function AppHeader({ start, center, end, width = "reading", className }: AppHeaderProps) {
+/**
+ * The 56 px bar on top of every screen, with a hairline under it. Its width and spacing never
+ * change from one page to another (the widest column, `--measure-wide`), whatever the column
+ * of the page under it: the logo and the buttons stay put while navigating.
+ */
+export function AppHeader({ start, center, end, className }: AppHeaderProps) {
   return (
     <header className={cx(styles.header, className)}>
-      <div className={cx(styles.inner, width === "wide" && styles.wide, center !== undefined && styles.withCenter)}>
+      <div className={cx(styles.inner, center !== undefined && styles.withCenter)}>
         <div className={styles.start}>{start}</div>
         {center !== undefined && (
           <nav aria-label="Navigation principale" className={styles.center}>

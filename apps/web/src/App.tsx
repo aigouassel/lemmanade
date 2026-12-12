@@ -71,8 +71,6 @@ export function App() {
       <AppHeader
         start={start}
         center={showNav ? <NavLink to="/citron">Le citron</NavLink> : undefined}
-        // The landing page is wider: the header stays aligned with it.
-        width={visitor && pathname === "/" ? "wide" : "reading"}
         end={
           <>
             <ThemeToggle theme={theme} onChange={setMode} />
