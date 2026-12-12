@@ -1,0 +1,67 @@
+# CLAUDE.md
+
+lemmanade : des quiz de mathématiques courts (L1 → M1). L'utilisateur répond, Claude génère les questions et corrige. Chaque utilisateur fournit sa propre clé Anthropic (BYOK).
+
+Le [README](README.md) décrit le fonctionnement complet (auth, génération, correction, base, déploiement). Ce fichier ne garde que l'essentiel et les règles à respecter.
+
+## Le repo
+
+Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
+
+```
+apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui
+apps/api         Hono sur Node + Drizzle (Postgres Neon) : seul endroit qui parle à Claude
+packages/shared  Schémas Zod + types partagés entre web et api
+packages/ui      Design system « Carnet » : tokens, composants, Storybook
+```
+
+`@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape de build.
+
+```zsh
+pnpm dev          # web :5173 + api :8787
+pnpm typecheck    # tous les packages
+pnpm test         # Vitest (projets shared, web, api:unit, api:int) ; --project <nom> pour filtrer
+pnpm storybook    # design system sur :6006
+```
+
+## Design system : règles obligatoires
+
+Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [packages/ui/README.md](packages/ui/README.md).
+
+- **Chercher avant d'écrire.** Avant de créer un élément d'interface, vérifier ce qu'exporte `packages/ui/src/index.ts` (ou Storybook). Un bouton, un lien, un champ, un tag, un bandeau, une carte, un menu viennent du DS, jamais d'un `<button>` ou d'un `<input>` stylé à la main.
+- **Pas d'autre librairie d'UI.** Ni Primer, ni MUI, ni Tailwind, ni librairie de composants. Icônes : `lucide-react` uniquement.
+- **Ce qui manque va d'abord dans le DS.** Un composant ou une variante absente s'ajoute dans `packages/ui` (un dossier `components/<Nom>/` avec `.tsx`, `.module.css` et `.stories.tsx`), s'exporte depuis `index.ts`, puis s'utilise dans l'app. Pas de composant local dans `apps/web` qui duplique ou contourne le DS.
+- **Ne pas redessiner un composant du DS depuis l'app.** Pas de `className` qui surcharge ses couleurs, bordures ou typographie. Si le rendu ne convient pas, faire évoluer le composant (ou ajouter une prop) dans le DS.
+- **Le DS reste agnostique du métier.** `packages/ui` n'importe ni `@lemmanade/shared` ni KaTeX, et ne connaît pas React Router (liens via `LinkProvider`). C'est `apps/web` qui fait la correspondance : domaine → `tone`, Markdown/LaTeX → contenu rendu passé en slot.
+- **Uniquement des tokens dans le CSS.** Partout (`packages/ui` comme `apps/web`), les CSS Modules n'utilisent que les variables de `packages/ui/src/styles/tokens.css` : couleurs, espacements, rayons, polices, tailles de texte. Si un token manque, l'ajouter à `tokens.css` (clair **et** sombre) plutôt que d'écrire une valeur en dur. Seules exceptions : les points de rupture des `@media` (CSS n'y accepte pas `var()`) et les épaisseurs de trait (`1px`, `2px`) des bordures et du focus.
+- **Les CSS Modules de l'app servent à la mise en page** : grille, placement, espacement entre composants du DS.
+- **Accessibilité.** Cibles tactiles de 44 px, focus visible, jamais la couleur seule pour porter un sens, aucune violation axe dans l'onglet *Accessibility* de Storybook. Le rouge est réservé à « faux » et au stylo du correcteur : aucun domaine n'est rouge.
+- **Les deux thèmes.** Tout rendu se vérifie en clair et en sombre (`data-theme` sur `<html>`).
+
+## Langues
+
+- **Le code est en anglais** : fichiers, identifiants, tables et colonnes SQL, routes, commentaires, tests, messages de commit.
+- **Seul ce que voit l'utilisateur est en français.** Les valeurs stockées sont des clés anglaises stables, traduites pour l'affichage dans `apps/web/src/i18n/labels.ts`.
+- L'API renvoie des codes d'erreur (`{ "error": "invalid_token" }`) ; c'est le front qui les traduit.
+- La documentation (`README.md`, `docs/`, `packages/ui/README.md`, ce fichier) est en français.
+
+## Base de données : la banque de questions dev → main
+
+Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Avant la fin de chaque session de développement :**
+
+```zsh
+pnpm --filter @lemmanade/api db:migrate:main   # 1. toutes les migrations sur main
+pnpm --filter @lemmanade/api db:copy-bank      # 2. questions + références, dev → main
+```
+
+Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cette copie.
+
+## Tests
+
+- Les tests d'intégration (`api:int`) tournent chacun dans une **transaction annulée** : ils ne doivent jamais modifier la branche `dev`.
+- **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : vérificateur et étapes de génération sont remplacés par des faux, la clé maîtresse par une clé jetable.
+- Avant de considérer une tâche terminée : `pnpm typecheck` et `pnpm test` au vert.
+
+## Documentation à jour
+
+Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, scripts, feuille de route), `docs/` pour les détails, `packages/ui/README.md` et la story pour le design system.
