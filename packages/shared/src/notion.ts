@@ -51,6 +51,8 @@ export const NotionDetail = z.object({
   related: z.array(NotionNode),
   /** How many bank questions touch this notion. The questions themselves stay hidden: they make quizzes. */
   questionCount: z.number().int().min(0),
+  /** Its sheets in the bank: one per kind at most, course first. Same shape as SheetSummary (sheet.ts imports this file, hence spelled out). */
+  sheets: z.array(z.object({ id: z.uuid(), kind: z.enum(["course", "method"]) })),
 });
 export type NotionDetail = z.infer<typeof NotionDetail>;
 

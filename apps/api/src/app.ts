@@ -7,6 +7,8 @@ import {
   NOTION_ERRORS,
   NotionSlug,
   QUIZ_ERRORS,
+  SHEET_ERRORS,
+  SheetId,
   QuizId,
   type QuizSummary,
   USAGE_ERRORS,
@@ -32,6 +34,7 @@ import { getUsageReport, isValidTimeZone } from "./usage/report.ts";
 import { getQuizDetail, saveAnswer, type QuizUnavailable } from "./quiz/detail.ts";
 import { getQuizSummary, listRegistry } from "./quiz/repository.ts";
 import { getNotionDetail, getNotionGraph } from "./notions/repository.ts";
+import { getSheet } from "./sheets/repository.ts";
 
 /** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
 function isForeignKeyViolation(e: unknown): boolean {
@@ -94,6 +97,15 @@ export function createApp(deps: AppDeps) {
     const slug = NotionSlug.safeParse(c.req.param("slug"));
     const detail = slug.success ? await getNotionDetail(deps.db, slug.data) : null;
     if (!detail) return c.json({ error: NOTION_ERRORS.notFound }, 404);
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json(detail);
+  });
+
+  // Public for now: bank sheets only. Private sheets will need the reader's account.
+  app.get("/sheets/:id", async (c) => {
+    const id = SheetId.safeParse(c.req.param("id"));
+    const detail = id.success ? await getSheet(deps.db, id.data, null) : null;
+    if (!detail) return c.json({ error: SHEET_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
     return c.json(detail);
   });

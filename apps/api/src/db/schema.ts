@@ -7,6 +7,8 @@ import {
   NOTION_LINK_KINDS,
   QUIZ_STATUSES,
   SCOPES,
+  SHEET_KINDS,
+  type SheetBody,
 } from "@lemmanade/shared";
 import { sql } from "drizzle-orm";
 import {
@@ -17,6 +19,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -42,6 +45,7 @@ export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAI
 export const gradingStatusEnum = pgEnum("grading_status", GRADING_STATUSES);
 export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading"]);
 export const notionLinkKindEnum = pgEnum("notion_link_kind", NOTION_LINK_KINDS);
+export const sheetKindEnum = pgEnum("sheet_kind", SHEET_KINDS);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -313,4 +317,31 @@ export const questionNotion = pgTable(
       .references(() => notion.id, { onDelete: "restrict" }),
   },
   (t) => [primaryKey({ columns: [t.questionId, t.notionId] }), index("question_notion_notion_idx").on(t.notionId)],
+);
+
+/**
+ * Study sheets (docs/study-sheets.md). `owner_id` empty: a sheet of the bank, shared by everyone;
+ * set: a private sheet, seen by its owner only. The content is checked by the shared SheetBody
+ * schema against `kind` on every write: the database only knows it is JSON.
+ */
+export const sheet = pgTable(
+  "sheet",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // A notion that has sheets cannot be removed.
+    notionId: uuid("notion_id")
+      .notNull()
+      .references(() => notion.id, { onDelete: "restrict" }),
+    kind: sheetKindEnum("kind").notNull(),
+    ownerId: uuid("owner_id").references(() => userProfile.id, { onDelete: "cascade" }),
+    content: jsonb("content").$type<SheetBody["content"]>().notNull(),
+    createdAt: timestampNow("created_at"),
+    updatedAt: timestampNow("updated_at"),
+  },
+  (t) => [
+    index("sheet_notion_idx").on(t.notionId),
+    index("sheet_owner_idx").on(t.ownerId),
+    // The bank holds one sheet per notion and kind.
+    uniqueIndex("sheet_bank_notion_kind_idx").on(t.notionId, t.kind).where(sql`${t.ownerId} is null`),
+  ],
 );
