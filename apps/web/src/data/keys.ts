@@ -1,0 +1,24 @@
+import type { UsagePeriod } from "@lemmanade/shared";
+
+/*
+ * Every cache key of the app, in two families:
+ *   public   the same for everyone (map, notions, sheets, discovery): kept a while, like the
+ *            API's own `Cache-Control: public, max-age=300`
+ *   account  the signed-in user's own data: always revalidated, and dropped at sign-out
+ * Keys are arrays from general to specific: invalidating ["account", "quizzes"] also reaches
+ * every quiz under it.
+ */
+export const keys = {
+  public: ["public"] as const,
+  notionGraph: () => ["public", "notions"] as const,
+  notion: (slug: string) => ["public", "notions", slug] as const,
+  library: () => ["public", "sheets"] as const,
+  sheet: (id: string) => ["public", "sheets", id] as const,
+  discovery: () => ["public", "discovery"] as const,
+
+  account: ["account"] as const,
+  registry: () => ["account", "quizzes"] as const,
+  quiz: (id: string) => ["account", "quizzes", id] as const,
+  usage: (period: UsagePeriod, timeZone: string) => ["account", "usage", period, timeZone] as const,
+  anthropicKey: () => ["account", "anthropic-key"] as const,
+};

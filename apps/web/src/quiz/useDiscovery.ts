@@ -1,34 +1,28 @@
 import { DiscoveryQuiz, Reveal } from "@lemmanade/shared";
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { publicRequest } from "../api.ts";
-import { quizErrorMessage } from "./useQuiz.ts";
+import { keys } from "../data/keys.ts";
+import { queryState } from "../data/queryState.ts";
 
 export type DiscoveryState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quiz: DiscoveryQuiz };
 
 /**
  * A discovery quiz, drawn at random from the bank by the public API: no account, nothing
- * stored. `redraw` draws another one.
+ * stored. The draw is kept until `redraw` (never stale): leaving the page and coming back
+ * finds the same questions.
  */
 export function useDiscovery() {
-  const [state, setState] = useState<DiscoveryState>({ kind: "loading" });
-
-  const draw = useCallback(async (signal?: AbortSignal) => {
-    setState({ kind: "loading" });
-    try {
-      const quiz = DiscoveryQuiz.parse(await publicRequest("GET", "/discovery", signal ? { signal } : {}));
-      setState({ kind: "ok", quiz });
-    } catch (err) {
-      if (!signal?.aborted) setState({ kind: "error", message: quizErrorMessage(err) });
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void draw(controller.signal);
-    return () => controller.abort();
-  }, [draw]);
-
-  return { state, redraw: () => void draw() };
+  const query = useQuery({
+    queryKey: keys.discovery(),
+    queryFn: async ({ signal }) => DiscoveryQuiz.parse(await publicRequest("GET", "/discovery", { signal })),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+  const state = queryState(query);
+  const discovery: DiscoveryState =
+    // A redraw shows the loading state, not the previous questions.
+    query.isFetching ? { kind: "loading" } : state.kind === "ok" ? { kind: "ok", quiz: state.data } : state.kind === "missing" ? { kind: "error", message: "Aucune question à tirer." } : state;
+  return { state: discovery, redraw: () => void query.refetch() };
 }
 
 /** The solution of a discovery question; the answer is sent (the API requires one) but never stored. */

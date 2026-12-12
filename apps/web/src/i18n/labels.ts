@@ -1,3 +1,4 @@
+import { ApiError } from "../api.ts";
 import {
   ANTHROPIC_KEY_ERRORS,
   DISCOVERY_ERRORS,
@@ -105,4 +106,9 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
     default:
       return `Erreur inattendue (HTTP ${status}).`;
   }
+}
+
+/** French message for any failure of an API call: its error code when the API sent one. */
+export function errorMessage(err: unknown): string {
+  return err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 }

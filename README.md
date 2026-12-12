@@ -38,6 +38,20 @@ pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple pour ce
 
 En dev, Vite relaie `/api/*` vers l'API.
 
+## Données côté front : le cache
+
+Toutes les lectures de l'API passent par **TanStack Query** ([doc](https://tanstack.com/query/latest/docs/framework/react/overview)) : un seul cache pour l'app (`apps/web/src/data/`). Une page déjà visitée s'affiche tout de suite, depuis le cache, puis se met à jour si ses données ont vieilli.
+
+- **Deux familles de clés** (`data/keys.ts`) :
+  - `public` (carte, notions, fiches, bibliothèque, découverte) : fraîches **5 minutes**, comme le `Cache-Control: public, max-age=300` de l'API ;
+  - `account` (registre, quiz, consommation, clé API) : **revalidées à chaque visite**, et **vidées quand l'utilisateur change** (déconnexion, session expirée, autre compte), par `useAccountCache`.
+- **Polling** : le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation, un quiz toutes les 3 secondes tant qu'une correction tourne (`refetchInterval`).
+- **Après une action** : la réponse de l'API (quiz mis à jour, statut de la clé) est écrite directement dans le cache ; ce qu'elle rend périmé (registre, consommation) est invalidé et se recharge.
+- **Échecs** : une erreur `4xx` n'est pas retentée, une panne réseau ou serveur l'est une fois. Des données déjà affichées restent à l'écran si un rafraîchissement échoue.
+- **Le tirage de la découverte** est gardé jusqu'à « Nouveau tirage » : revenir sur la page retrouve les mêmes questions.
+
+Les hooks (`useQuiz`, `useRegistry`, `useNotion`…) gardent leur forme `{ kind: "loading" | "ok" | … }` : les pages ne voient pas le cache.
+
 ## Authentification
 
 [Neon Auth](https://neon.com/docs/auth/overview) (Managed Better Auth), provisionné par branche Neon :
@@ -197,7 +211,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, régions sans chevauchement), niveaux de zoom, coupure des libellés | aucun |
-| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, disposition des domaines gardée, rangement de la bibliothèque) | aucun |
+| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, disposition des domaines gardée, rangement de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel), validation des fiches (et des fiches écrites à la main) | aucun — clés générées en test, réponses d'Anthropic simulées |
 | `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 

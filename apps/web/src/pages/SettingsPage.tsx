@@ -2,7 +2,8 @@ import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, Spinner, Tex
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
-import { errorMessage, useAnthropicKey } from "../byok/useAnthropicKey.ts";
+import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
+import { errorMessage } from "../i18n/labels.ts";
 import styles from "./SettingsPage.module.css";
 
 const verifiedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });

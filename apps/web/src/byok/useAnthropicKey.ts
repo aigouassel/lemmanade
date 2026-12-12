@@ -1,43 +1,38 @@
 import { AnthropicKeyStatus } from "@lemmanade/shared";
-import { useCallback, useEffect, useState } from "react";
-import { ApiError, apiGet, apiRequest } from "../api.ts";
-import { apiErrorMessage } from "../i18n/labels.ts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGet, apiRequest } from "../api.ts";
+import { keys } from "../data/keys.ts";
+import { queryState } from "../data/queryState.ts";
 
 export type AnthropicKeyState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; status: AnthropicKeyStatus };
 
-export function errorMessage(err: unknown): string {
-  return err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
-}
-
 /**
- * The signed-in user's Anthropic key status, plus save/remove actions.
+ * The signed-in user's Anthropic key status, plus save/remove actions, shared by every page
+ * through the cache (the registry and the settings read the same entry).
  * `save` and `remove` throw on failure, so the form can show the error next to the input.
  */
 export function useAnthropicKey() {
-  const [state, setState] = useState<AnthropicKeyState>({ kind: "loading" });
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: keys.anthropicKey(),
+    queryFn: async ({ signal }) => AnthropicKeyStatus.parse(await apiGet("/anthropic-key", signal)),
+  });
+  const state = queryState(query);
+  const key: AnthropicKeyState =
+    state.kind === "ok" ? { kind: "ready", status: state.data } : state.kind === "missing" ? { kind: "error", message: "Statut de la clé introuvable." } : state;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    apiGet("/anthropic-key", controller.signal)
-      .then((data) => setState({ kind: "ready", status: AnthropicKeyStatus.parse(data) }))
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) setState({ kind: "error", message: errorMessage(err) });
-      });
-    return () => controller.abort();
-  }, []);
+  const save = async (value: string) => {
+    const status = AnthropicKeyStatus.parse(await apiRequest("PUT", "/anthropic-key", { body: { key: value } }));
+    client.setQueryData(keys.anthropicKey(), status);
+  };
 
-  const save = useCallback(async (key: string) => {
-    const status = AnthropicKeyStatus.parse(await apiRequest("PUT", "/anthropic-key", { body: { key } }));
-    setState({ kind: "ready", status });
-  }, []);
-
-  const remove = useCallback(async () => {
+  const remove = async () => {
     await apiRequest("DELETE", "/anthropic-key");
-    setState({ kind: "ready", status: { present: false } });
-  }, []);
+    client.setQueryData<AnthropicKeyStatus>(keys.anthropicKey(), { present: false });
+  };
 
-  return { state, save, remove };
+  return { state: key, save, remove };
 }

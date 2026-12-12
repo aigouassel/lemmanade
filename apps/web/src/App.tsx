@@ -6,6 +6,7 @@ import { Link as RouterLink, Navigate, Route, Routes, useLocation } from "react-
 import styles from "./App.module.css";
 import { authClient } from "./auth/client.ts";
 import { UserMenu } from "./auth/UserMenu.tsx";
+import { useAccountCache } from "./data/useAccountCache.ts";
 import { DiscoveryPage } from "./pages/DiscoveryPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
@@ -52,6 +53,7 @@ export function App() {
   const { pathname } = useLocation();
   const signedIn = !session.isPending && Boolean(session.data);
   const visitor = !session.isPending && !session.data;
+  useAccountCache(session.isPending ? undefined : (session.data?.user.id ?? null));
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";

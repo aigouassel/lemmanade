@@ -1,69 +1,49 @@
 import { QuizDetail } from "@lemmanade/shared";
-import { useCallback, useEffect, useState } from "react";
-import { ApiError, apiGet, apiRequest } from "../api.ts";
-import { apiErrorMessage } from "../i18n/labels.ts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGet, apiRequest } from "../api.ts";
+import { keys } from "../data/keys.ts";
+import { queryState } from "../data/queryState.ts";
 
 export type QuizState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quiz: QuizDetail };
-
-export const quizErrorMessage = (err: unknown) =>
-  err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 
 /** How often the quiz is reloaded while Claude grades an answer. */
 const POLL_INTERVAL_MS = 3_000;
 
+const isGrading = (quiz: QuizDetail | undefined) => quiz?.questions.some((q) => q.answer?.gradingStatus === "grading") ?? false;
+
 /**
  * A quiz for its page, saving an answer and asking for its correction (the API answers both
- * with the updated quiz). While a correction runs, the quiz reloads itself until it lands.
+ * with the updated quiz, written straight into the cache). While a correction runs, the quiz
+ * reloads itself until it lands.
  */
 export function useQuiz(id: string) {
-  const [state, setState] = useState<QuizState>({ kind: "loading" });
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: keys.quiz(id),
+    queryFn: async ({ signal }) => QuizDetail.parse(await apiGet(`/quizzes/${id}`, signal)),
+    refetchInterval: (q) => (isGrading(q.state.data) ? POLL_INTERVAL_MS : false),
+  });
+  const state = queryState(query);
+  const quiz: QuizState =
+    state.kind === "ok" ? { kind: "ok", quiz: state.data } : state.kind === "missing" ? { kind: "error", message: "Ce quiz n'existe plus." } : state;
 
-  const load = useCallback(
-    async (signal: AbortSignal) => {
-      try {
-        setState({ kind: "ok", quiz: QuizDetail.parse(await apiGet(`/quizzes/${id}`, signal)) });
-      } catch (err) {
-        if (!signal.aborted) setState({ kind: "error", message: quizErrorMessage(err) });
-      }
-    },
-    [id],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  const grading = state.kind === "ok" && state.quiz.questions.some((q) => q.answer?.gradingStatus === "grading");
-
-  useEffect(() => {
-    if (!grading) return;
-    const controller = new AbortController();
-    const timer = setInterval(() => void load(controller.signal), POLL_INTERVAL_MS);
-    return () => {
-      clearInterval(timer);
-      controller.abort();
-    };
-  }, [grading, load]);
+  /** The updated quiz goes into the cache; the registry (grades, totals) and usage will reload. */
+  const settle = async (data: unknown) => {
+    client.setQueryData(keys.quiz(id), QuizDetail.parse(data));
+    await client.invalidateQueries({ queryKey: keys.registry(), exact: true });
+  };
 
   /** Throws on failure: the caller shows the error next to the answer. */
-  const saveAnswer = useCallback(
-    async (position: number, content: string) => {
-      const data = await apiRequest("PUT", `/quizzes/${id}/answers/${position}`, { body: { content } });
-      setState({ kind: "ok", quiz: QuizDetail.parse(data) });
-    },
-    [id],
-  );
+  const saveAnswer = async (position: number, content: string) => {
+    await settle(await apiRequest("PUT", `/quizzes/${id}/answers/${position}`, { body: { content } }));
+  };
 
   /** Starts Claude's correction of the saved answer; throws on failure, like `saveAnswer`. */
-  const requestGrading = useCallback(
-    async (position: number) => {
-      const data = await apiRequest("POST", `/quizzes/${id}/answers/${position}/grading`);
-      setState({ kind: "ok", quiz: QuizDetail.parse(data) });
-    },
-    [id],
-  );
+  const requestGrading = async (position: number) => {
+    await settle(await apiRequest("POST", `/quizzes/${id}/answers/${position}/grading`));
+    // A correction costs: the usage report changes once it lands.
+    await client.invalidateQueries({ queryKey: ["account", "usage"] });
+  };
 
-  return { state, saveAnswer, requestGrading };
+  return { state: quiz, saveAnswer, requestGrading };
 }

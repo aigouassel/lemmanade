@@ -15,17 +15,13 @@ import {
 import { type QuizSummary, score } from "@lemmanade/shared";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { ApiError, apiRequest } from "../api.ts";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
-import { apiErrorMessage, BADGE_LABELS, DOMAIN_LABELS, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
+import { BADGE_LABELS, DOMAIN_LABELS, errorMessage, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./HomePage.module.css";
-
-const errorMessage = (err: unknown) =>
-  err instanceof ApiError ? apiErrorMessage(err.code, err.status) : "Réponse inattendue du serveur.";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
 const shortDate = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -52,7 +48,7 @@ function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
 }
 
 export function HomePage() {
-  const { state, refresh, generating } = useRegistry();
+  const { state, generating, startQuiz: requestQuiz, removeQuiz: deleteQuiz } = useRegistry();
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const { state: keyState } = useAnthropicKey();
@@ -63,9 +59,8 @@ export function HomePage() {
     setStarting(true);
     setStartError(null);
     try {
-      await apiRequest("POST", "/quizzes");
       // The new quiz appears as "generating"; the registry then polls until it is ready.
-      await refresh();
+      await requestQuiz();
     } catch (err) {
       setStartError(errorMessage(err));
     } finally {
@@ -75,8 +70,7 @@ export function HomePage() {
 
   async function removeQuiz(id: string) {
     try {
-      await apiRequest("DELETE", `/quizzes/${id}`);
-      await refresh();
+      await deleteQuiz(id);
     } catch (err) {
       setStartError(errorMessage(err));
     }

@@ -6,7 +6,7 @@ import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
 import { revealDiscovery, useDiscovery } from "../quiz/useDiscovery.ts";
-import { quizErrorMessage } from "../quiz/useQuiz.ts";
+import { errorMessage } from "../i18n/labels.ts";
 import styles from "./DiscoveryPage.module.css";
 
 /**
@@ -84,7 +84,7 @@ function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
     try {
       setReveal(await revealDiscovery(question.id, draft));
     } catch (err) {
-      setError(quizErrorMessage(err));
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
     }

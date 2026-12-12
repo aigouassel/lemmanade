@@ -21,7 +21,8 @@ import { Md } from "../math/Md.tsx";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { badgeLabel, QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
-import { quizErrorMessage, useQuiz } from "../quiz/useQuiz.ts";
+import { errorMessage } from "../i18n/labels.ts";
+import { useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
@@ -175,7 +176,7 @@ function AnswerEditor({ question, onSave, onGrade }: { question: QuestionDetail 
     try {
       await action();
     } catch (err) {
-      setError(quizErrorMessage(err));
+      setError(errorMessage(err));
     } finally {
       setBusy(null);
     }

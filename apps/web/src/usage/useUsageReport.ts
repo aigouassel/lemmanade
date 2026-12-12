@@ -1,6 +1,8 @@
 import { UsageReport, type UsagePeriod } from "@lemmanade/shared";
-import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api.ts";
+import { keys } from "../data/keys.ts";
+import { queryState } from "../data/queryState.ts";
 
 export type UsageReportState =
   | { kind: "loading" }
@@ -10,21 +12,16 @@ export type UsageReportState =
 /** The viewer's IANA time zone ("Europe/Paris"): periods are cut on their own calendar. */
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+/** The usage report of a period. Switching period keeps the previous report on screen until the new one lands. */
 export function useUsageReport(period: UsagePeriod): UsageReportState {
-  const [state, setState] = useState<UsageReportState>({ kind: "loading" });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setState((s) => (s.kind === "ok" ? s : { kind: "loading" }));
-    const query = new URLSearchParams({ period, tz: timeZone() });
-    apiGet(`/usage?${query}`, controller.signal)
-      .then((body) => setState({ kind: "ok", report: UsageReport.parse(body) }))
-      .catch((e: unknown) => {
-        if (controller.signal.aborted) return;
-        setState({ kind: "error", message: e instanceof Error ? e.message : String(e) });
-      });
-    return () => controller.abort();
-  }, [period]);
-
+  const tz = timeZone();
+  const query = useQuery({
+    queryKey: keys.usage(period, tz),
+    queryFn: async ({ signal }) => UsageReport.parse(await apiGet(`/usage?${new URLSearchParams({ period, tz })}`, signal)),
+    placeholderData: keepPreviousData,
+  });
+  const state = queryState(query);
+  if (state.kind === "ok") return { kind: "ok", report: state.data };
+  if (state.kind === "missing") return { kind: "error", message: "Consommation introuvable." };
   return state;
 }
