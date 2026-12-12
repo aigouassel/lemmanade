@@ -15,7 +15,7 @@ pnpm build-storybook    # build statique dans packages/ui/storybook-static
 
 - **Thème** : le bouton de thème de la barre d'outils (Clair / Sombre) pose `data-theme` sur `<html>`, comme l'app.
 - **Accessibilité** : l'onglet *Accessibility* lance axe sur chaque story ; une violation compte comme une erreur.
-- **Introduction** : la page d'accueil (`src/Introduction.stories.tsx`), construite avec le DS lui-même : aperçu, principes, rubriques et utilisation. Storybook ouvre la première entrée de la barre latérale ; `storySort` (`.storybook/preview.tsx`) la place en tête.
+- **Introduction** : la page d'accueil (`src/Introduction.stories.tsx`), construite avec le DS lui-même : aperçu, principes, rubriques et utilisation. Storybook ouvre la première entrée de la barre latérale ; `storySorts` (`.storybook/main.ts`) la place en tête et fixe l'ordre des rubriques.
 - **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs du quiz), *Mise en page*, *Exemples* (un écran entier assemblé avec le DS seul).
 
 ## Utilisation

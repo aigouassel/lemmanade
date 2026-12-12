@@ -24,9 +24,6 @@ export default definePreview({
       // Fail the a11y panel (and `test-storybook`) on violations, not just warn.
       test: "error",
     },
-    options: {
-      storySort: { order: ["Introduction", "Fondations", "Composants", "Composites", "Mise en page", "Exemples"] },
-    },
   },
   tags: ["autodocs"],
 });
