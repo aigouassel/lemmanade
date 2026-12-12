@@ -1,3 +1,4 @@
+import { ANTHROPIC_KEY_PATTERN } from "@lemmanade/domain/account";
 import { z } from "zod";
 
 /*
@@ -10,7 +11,7 @@ export const AnthropicKeyInput = z.object({
   key: z
     .string()
     .trim()
-    .regex(/^sk-ant-[A-Za-z0-9_-]{20,200}$/),
+    .regex(ANTHROPIC_KEY_PATTERN),
 });
 export type AnthropicKeyInput = z.infer<typeof AnthropicKeyInput>;
 

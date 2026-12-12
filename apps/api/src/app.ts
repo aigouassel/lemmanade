@@ -19,7 +19,7 @@ import {
   UsagePeriod,
 } from "@lemmanade/shared";
 import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
-import { isValidTimeZone, replaceKey, UsageMeter, type KeyStatus } from "@lemmanade/domain/account";
+import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus } from "@lemmanade/domain/account";
 import {
   composeQuiz,
   drawDiscoveryQuiz,
@@ -35,9 +35,9 @@ import { bodyLimit } from "hono/body-limit";
 import { authenticate, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
-import { drizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
-import { drizzleProfileRepository } from "./infrastructure/account/profile-repository.ts";
-import { drizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
+import { DrizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
+import { DrizzleProfileRepository } from "./infrastructure/account/profile-repository.ts";
+import { DrizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
 import { drizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
 import { drizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
 import { drizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
@@ -74,9 +74,9 @@ export function createApp(deps: AppDeps) {
   const generations = drizzleGenerationRepository(deps.db);
   const gradings = drizzleGradingRepository(deps.db);
   // The account context's.
-  const usage = drizzleUsageRepository(deps.db);
-  const keys = drizzleAnthropicKeyRepository(deps.db, deps.keyring);
-  const profiles = drizzleProfileRepository(deps.db);
+  const usage = new DrizzleUsageRepository(deps.db);
+  const keys = new DrizzleAnthropicKeyRepository(deps.db, deps.keyring);
+  const profiles = new DrizzleProfileRepository(deps.db);
 
   app.get("/health", async (c) => {
     await deps.ping();
@@ -150,7 +150,7 @@ export function createApp(deps: AppDeps) {
     if (composed.missing.length === 0) return c.json(await quizzes.summary(userId, composed.id), 201);
 
     const meter = new UsageMeter();
-    const writer = deps.createWriter(apiKey, meter);
+    const writer = deps.createWriter(apiKey.reveal(), meter);
     const job = { quizId: composed.id, userId, missing: composed.missing };
     deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: classifyFailure }, job));
     return c.json({ id: composed.id, date: composed.date, status: "generating" } satisfies QuizSummary, 202);
@@ -213,7 +213,7 @@ export function createApp(deps: AppDeps) {
       return c.json({ error }, status);
     }
     const meter = new UsageMeter();
-    const grader = deps.createGrader(apiKey, meter);
+    const grader = deps.createGrader(apiKey.reveal(), meter);
     deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: classifyFailure }, job));
 
     const detail = await quizzes.page(userId, id.data);
@@ -244,7 +244,8 @@ export function createApp(deps: AppDeps) {
       if (!parsed.success) return c.json({ error: ANTHROPIC_KEY_ERRORS.invalidFormat }, 400);
 
       // Verified before saving: an unverified key is never stored.
-      const result = await replaceKey(keys, deps.verifyAnthropicKey, c.get("identity").userId, parsed.data.key);
+      const key = AnthropicKey.create(parsed.data.key);
+      const result = await replaceKey(keys, deps.verifyAnthropicKey, c.get("identity").userId, key);
       if (result === "rejected") return c.json({ error: ANTHROPIC_KEY_ERRORS.rejected }, 422);
       if (result === "unavailable") return c.json({ error: ANTHROPIC_KEY_ERRORS.unavailable }, 503);
       return c.json(keyStatusOut(result));

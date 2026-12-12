@@ -9,16 +9,16 @@ function isForeignKeyViolation(e: unknown): boolean {
 }
 
 /** The users' profiles in Postgres, each tied by a foreign key to its Neon Auth account. */
-export function drizzleProfileRepository(db: Db): ProfileRepository {
-  return {
-    async ensure(userId) {
-      try {
-        // Idempotent: a no-op when the profile already exists (one round trip, no lock).
-        await db.insert(userProfile).values({ id: userId }).onConflictDoNothing();
-      } catch (e) {
-        if (isForeignKeyViolation(e)) throw new UnknownAccountError();
-        throw e;
-      }
-    },
-  };
+export class DrizzleProfileRepository implements ProfileRepository {
+  constructor(private readonly db: Db) {}
+
+  async ensure(userId: string): Promise<void> {
+    try {
+      // Idempotent: a no-op when the profile already exists (one round trip, no lock).
+      await this.db.insert(userProfile).values({ id: userId }).onConflictDoNothing();
+    } catch (e) {
+      if (isForeignKeyViolation(e)) throw new UnknownAccountError();
+      throw e;
+    }
+  }
 }

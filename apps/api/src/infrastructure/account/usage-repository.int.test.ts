@@ -6,7 +6,7 @@ import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccoun
 import { createTestIssuer } from "../../../test/jwt.ts";
 import { sqlClient, type Db } from "../../db/client.ts";
 import { claudeUsage, userProfile } from "../../db/schema.ts";
-import { drizzleUsageRepository } from "./usage-repository.ts";
+import { DrizzleUsageRepository } from "./usage-repository.ts";
 
 /*
  * Usage report against the real database (Neon dev branch), in rolled-back transactions.
@@ -62,7 +62,7 @@ describe("UsageRepository.report", () => {
       await resetTestAccount(tx);
       await seedHistory(tx);
 
-      const report = await drizzleUsageRepository(tx).report(testUserId, "day", "Europe/Paris", NOW);
+      const report = await new DrizzleUsageRepository(tx).report(testUserId, "day", "Europe/Paris", NOW);
 
       expect(report?.buckets).toHaveLength(30);
       expect(report?.buckets[0]?.start).toBe("2026-11-12");
@@ -83,7 +83,7 @@ describe("UsageRepository.report", () => {
       await resetTestAccount(tx);
       await seedHistory(tx);
 
-      const report = await drizzleUsageRepository(tx).report(testUserId, "day", "UTC", NOW);
+      const report = await new DrizzleUsageRepository(tx).report(testUserId, "day", "UTC", NOW);
 
       const [yesterday, today] = report!.buckets.slice(-2);
       expect(yesterday?.generation.costUsd).toBeCloseTo(0.15);
@@ -96,12 +96,12 @@ describe("UsageRepository.report", () => {
       await resetTestAccount(tx);
       await seedHistory(tx);
 
-      const weeks = await drizzleUsageRepository(tx).report(testUserId, "week", "Europe/Paris", NOW);
+      const weeks = await new DrizzleUsageRepository(tx).report(testUserId, "week", "Europe/Paris", NOW);
       expect(weeks?.buckets).toHaveLength(12);
       expect(weeks?.buckets.at(-1)?.start).toBe("2026-12-07");
       expect(weeks?.buckets.at(-1)?.generation.costUsd).toBeCloseTo(0.15);
 
-      const months = await drizzleUsageRepository(tx).report(testUserId, "month", "Europe/Paris", NOW);
+      const months = await new DrizzleUsageRepository(tx).report(testUserId, "month", "Europe/Paris", NOW);
       expect(months?.buckets).toHaveLength(12);
       expect(months?.buckets[0]?.start).toBe("2026-01-01");
       expect(months?.buckets.find((b) => b.start === "2026-10-01")?.generation.costUsd).toBe(1);
@@ -116,7 +116,7 @@ describe("UsageRepository.report", () => {
       await tx.insert(userProfile).values({ id: other });
       await tx.insert(claudeUsage).values(usageRow(other, "grading", "2026-12-11T10:00:00Z", 999_000));
 
-      const report = await drizzleUsageRepository(tx).report(testUserId, "day", "Europe/Paris", NOW);
+      const report = await new DrizzleUsageRepository(tx).report(testUserId, "day", "Europe/Paris", NOW);
 
       expect(report?.total.generation.costUsd).toBe(1.15);
       expect(report?.total.generation.calls).toBe(6);
@@ -130,7 +130,7 @@ describe("UsageRepository.report", () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
 
-      const report = await drizzleUsageRepository(tx).report(testUserId, "month", "Europe/Paris", NOW);
+      const report = await new DrizzleUsageRepository(tx).report(testUserId, "month", "Europe/Paris", NOW);
 
       expect(report?.total.generation).toEqual({ costUsd: 0, inputTokens: 0, outputTokens: 0, webSearches: 0, calls: 0 });
       expect(report?.buckets.every((b) => b.generation.calls === 0 && b.grading.calls === 0)).toBe(true);

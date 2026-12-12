@@ -100,7 +100,7 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 
 | Domaine (`packages/domain/src/account/`) | Contenu |
 | --- | --- |
-| `key.ts` | `KeyStatus` (jamais la clé, seulement ses quatre derniers caractères), le port `KeyVerifier`, le port `AnthropicKeyRepository` et le cas d'usage `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
+| `key.ts` | la classe `AnthropicKey` (forme vérifiée par `create`, `lastFour` ; elle ne se montre jamais : journalisée, sérialisée ou interpolée, elle s'affiche masquée, et seul `reveal` donne le secret pour un appel à Anthropic), la projection `KeyStatus`, le port `KeyVerifier`, le port `AnthropicKeyRepository` et le cas d'usage `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
 | `usage.ts` | `CallUsage`, `UsageTotals`, le compteur `UsageMeter` |
 | `report.ts` | les types du rapport de consommation, `isValidTimeZone` |
 | `repositories.ts` | le port `UsageRepository` : `record` (ne lève jamais d'erreur), `report` ; le port `ProfileRepository` (`ensure`, à la première requête authentifiée) et `UnknownAccountError` |

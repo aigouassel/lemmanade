@@ -7,7 +7,7 @@ import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { anthropicKey, userProfile } from "../db/schema.ts";
-import { drizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
+import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 
 /*
  * /api/anthropic-key against the real database (Neon dev branch), with a fake Anthropic
@@ -72,7 +72,7 @@ describe("/api/anthropic-key", () => {
 
       const [row] = await tx.select().from(anthropicKey).where(eq(anthropicKey.userId, testUserId));
       expect(row!.ciphertext.toString("utf8")).not.toContain("sk-ant");
-      expect(await drizzleAnthropicKeyRepository(tx, testKeyring).load(testUserId)).toBe(KEY);
+      expect((await new DrizzleAnthropicKeyRepository(tx, testKeyring).load(testUserId))?.reveal()).toBe(KEY);
     });
   });
 
@@ -85,7 +85,7 @@ describe("/api/anthropic-key", () => {
 
       expect(await res.json()).toMatchObject({ hint: "sk-ant-…zz99" });
       expect(await tx.select().from(anthropicKey).where(eq(anthropicKey.userId, testUserId))).toHaveLength(1);
-      expect(await drizzleAnthropicKeyRepository(tx, testKeyring).load(testUserId)).toBe(replacement);
+      expect((await new DrizzleAnthropicKeyRepository(tx, testKeyring).load(testUserId))?.reveal()).toBe(replacement);
     });
   });
 
