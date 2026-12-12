@@ -1,4 +1,7 @@
+import { SHEET_KINDS } from "@lemmanade/domain/study";
 import { z } from "zod";
+
+export { SHEET_KINDS } from "@lemmanade/domain/study";
 import { NotionNode } from "./notion.ts";
 
 /**
@@ -8,7 +11,6 @@ import { NotionNode } from "./notion.ts";
  * The content is structured, each text in Markdown with LaTeX: a review can reject one item,
  * and the app renders each item with the design system's statement and proof frames.
  */
-export const SHEET_KINDS = ["course", "method"] as const;
 export const SheetKind = z.enum(SHEET_KINDS);
 export type SheetKind = z.infer<typeof SheetKind>;
 

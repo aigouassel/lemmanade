@@ -116,8 +116,17 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.15)
 
+  packages/domain:
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/shared:
     dependencies:
+      '@lemmanade/domain':
+        specifier: workspace:*
+        version: link:../domain
       zod:
         specifier: ^4.6.7
         version: 4.6.7

@@ -11,11 +11,12 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui
 apps/api         Hono sur Node + Drizzle (Postgres Neon) : seul endroit qui parle à Claude
-packages/shared  Schémas Zod + types partagés entre web et api
+packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz) : voir docs/architecture.md
+packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; réutilise le vocabulaire du domaine)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```
 
-`@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape de build.
+`@lemmanade/domain`, `@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend de rien : ni Drizzle, ni Hono, ni SDK Anthropic.
 
 ```zsh
 pnpm dev          # web :5173 + api :8787

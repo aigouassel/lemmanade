@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 /*
  * A single `pnpm test` for the whole monorepo, split into Vitest projects:
+ *   domain    → pure business rules (no database, no network)
  *   shared    → pure tests of the data contract
  *   ui        → pure logic of the design system (map layout)
  *   web       → pure front-end helpers (no DOM)
@@ -12,6 +13,14 @@ import { configDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     projects: [
+      {
+        test: {
+          name: "domain",
+          root: "./packages/domain",
+          include: ["src/**/*.test.ts"],
+          passWithNoTests: true,
+        },
+      },
       {
         test: {
           name: "shared",

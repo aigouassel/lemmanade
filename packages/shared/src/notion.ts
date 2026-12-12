@@ -1,4 +1,7 @@
+import { NOTION_LINK_KINDS } from "@lemmanade/domain/study";
 import { z } from "zod";
+
+export { NOTION_LINK_KINDS } from "@lemmanade/domain/study";
 import { Domain, Level } from "./quiz.ts";
 
 /**
@@ -7,7 +10,6 @@ import { Domain, Level } from "./quiz.ts";
  *   prerequisite  oriented: `from` must be known before `to` ("from leads to to")
  *   related       lateral, "to explore": no dependency, stored once per pair
  */
-export const NOTION_LINK_KINDS = ["prerequisite", "related"] as const;
 export const NotionLinkKind = z.enum(NOTION_LINK_KINDS);
 export type NotionLinkKind = z.infer<typeof NotionLinkKind>;
 

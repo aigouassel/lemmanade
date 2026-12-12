@@ -1,0 +1,17 @@
+{
+  "name": "@lemmanade/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./curriculum": "./src/curriculum.ts",
+    "./study": "./src/study/index.ts",
+    "./quiz": "./src/quiz/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

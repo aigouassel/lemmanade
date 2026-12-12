@@ -9,6 +9,7 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 ```
 apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre, préférences d'affichage)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
+packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (voir docs/architecture.md)
 packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 packages/ui      Design system « Carnet » (tokens, composants, Storybook)
 ```

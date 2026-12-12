@@ -1,4 +1,17 @@
+import { DOMAINS, LEVELS } from "@lemmanade/domain/curriculum";
+import {
+  BADGES,
+  GENERATION_FAILURES,
+  GRADES,
+  GRADING_STATUSES,
+  QUIZ_STATUSES,
+  REFERENCE_SCOPES,
+} from "@lemmanade/domain/quiz";
 import { z } from "zod";
+
+// The vocabulary belongs to the domain; the contract validates it and passes it on.
+export { DOMAINS, LEVELS } from "@lemmanade/domain/curriculum";
+export { BADGES, GENERATION_FAILURES, GRADES, GRADING_STATUSES, QUIZ_STATUSES } from "@lemmanade/domain/quiz";
 
 /**
  * Data contract shared by the API and the web app.
@@ -7,32 +20,14 @@ import { z } from "zod";
  * Text fields are plain text with LaTeX between `$…$`.
  */
 
-export const LEVELS = ["L1-L2", "L3", "M1"] as const;
 export const Level = z.enum(LEVELS);
 export type Level = z.infer<typeof Level>;
 
-export const DOMAINS = [
-  "real-analysis",
-  "linear-algebra",
-  "groups",
-  "rings-and-fields",
-  "number-theory",
-  "topology",
-  "differential-calculus",
-  "complex-analysis",
-  "measure-and-integration",
-  "functional-analysis",
-  "probability",
-  "combinatorics",
-  "geometry",
-  "odes",
-  "series",
-] as const;
 export const Domain = z.enum(DOMAINS);
 export type Domain = z.infer<typeof Domain>;
 
 /** Whether a reference covers the whole topic or this question only. */
-export const SCOPES = ["topic", "question"] as const;
+export const SCOPES = REFERENCE_SCOPES;
 
 export const Reference = z.object({
   title: z.string(),
@@ -69,40 +64,18 @@ export const Quiz = z.object({
 export type Quiz = z.infer<typeof Quiz>;
 
 /** Claude's grade for an answer. */
-export const GRADES = ["correct", "partial", "incorrect"] as const;
 export const Grade = z.enum(GRADES);
 export type Grade = z.infer<typeof Grade>;
 
 /** What the registry shows per question: a grade, an answer awaiting grading, or no answer. */
-export const BADGES = [...GRADES, "ungraded", "empty"] as const;
 export const Badge = z.enum(BADGES);
 export type Badge = z.infer<typeof Badge>;
 
-/**
- * Lifecycle of a quiz. Claude generates it in the background: the quiz exists as soon as the
- * user asks for it (`generating`), then gets its questions (`ready`) or a failure reason (`failed`).
- */
-export const QUIZ_STATUSES = ["generating", "ready", "failed"] as const;
+/** Lifecycle of a quiz (see @lemmanade/domain). */
 export const QuizStatus = z.enum(QUIZ_STATUSES);
 export type QuizStatus = z.infer<typeof QuizStatus>;
 
-/** Why a generation failed. Stable keys: the web app shows a French message for each. */
-export const GENERATION_FAILURES = [
-  /** Anthropic refused the user's key (revoked since it was saved). */
-  "key_rejected",
-  /** The user's Anthropic account has no credit left. */
-  "insufficient_credit",
-  /** Anthropic was unreachable, overloaded or rate-limited the key. */
-  "unavailable",
-  /** Claude declined the request (safety stop). */
-  "refused",
-  /** No question survived the independent check, even after regenerating. */
-  "unverified",
-  /** The API stopped during the generation (restart, crash). */
-  "interrupted",
-  /** Anything else: a bug on our side. */
-  "internal",
-] as const;
+/** Why a generation failed (see @lemmanade/domain). */
 export const GenerationFailure = z.enum(GENERATION_FAILURES);
 export type GenerationFailure = z.infer<typeof GenerationFailure>;
 
@@ -155,7 +128,6 @@ export const Grading = z.object({
 export type Grading = z.infer<typeof Grading>;
 
 /** A correction under way (Claude is grading in the background), or one that failed. */
-export const GRADING_STATUSES = ["grading", "failed"] as const;
 export const GradingStatus = z.enum(GRADING_STATUSES);
 export type GradingStatus = z.infer<typeof GradingStatus>;
 
