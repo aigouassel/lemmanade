@@ -1,5 +1,5 @@
 import { NotionDetail, SheetDetail, SheetLibrary } from "@lemmanade/shared";
-import { eq, isNull } from "drizzle-orm";
+import { asc, eq, isNull, notExists } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction, testAccountId } from "../../test/db.ts";
@@ -21,10 +21,25 @@ afterAll(async () => {
   await sqlClient.end();
 });
 
-/** A sheet on a notion that no hand-written file uses, so the test owns the slot. */
-async function insertSheet(tx: Db, ownerId: string | null) {
-  const [target] = await tx.select({ id: notion.id }).from(notion).where(eq(notion.slug, "galois-correspondence"));
-  if (!target) throw new Error("notion galois-correspondence missing: run db:seed-notions");
+type Target = { id: string; slug: string };
+
+/**
+ * A notion with no sheet at all yet, so the test owns its slots: chosen in the database rather
+ * than named, since the bank keeps gaining sheets.
+ */
+async function freeNotion(tx: Db): Promise<Target> {
+  const [target] = await tx
+    .select({ id: notion.id, slug: notion.slug })
+    .from(notion)
+    .where(notExists(tx.select({ id: sheet.id }).from(sheet).where(eq(sheet.notionId, notion.id))))
+    .orderBy(asc(notion.slug))
+    .limit(1);
+  if (!target) throw new Error("no notion without a sheet: run db:seed-notions");
+  return target;
+}
+
+/** A method sheet on the target notion, in the bank (`ownerId` null) or private. */
+async function insertSheet(tx: Db, target: Target, ownerId: string | null) {
   if (ownerId) await tx.insert(userProfile).values({ id: ownerId }).onConflictDoNothing();
   const [row] = await tx
     .insert(sheet)
@@ -36,10 +51,11 @@ async function insertSheet(tx: Db, ownerId: string | null) {
 describe("GET /api/sheets", () => {
   it("lists every bank sheet with its notion, never a private one, without an account", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const shared = await insertSheet(tx, null);
+      const target = await freeNotion(tx);
+      const shared = await insertSheet(tx, target, null);
       await tx.delete(sheet).where(eq(sheet.id, shared));
-      const privateId = await insertSheet(tx, await testAccountId());
-      const bank = await insertSheet(tx, null);
+      const privateId = await insertSheet(tx, target, await testAccountId());
+      const bank = await insertSheet(tx, target, null);
 
       const res = await createTestApp(tx, issuer).request("/api/sheets");
       expect(res.status).toBe(200);
@@ -59,32 +75,34 @@ describe("GET /api/sheets", () => {
 describe("GET /api/sheets/:id", () => {
   it("serves a bank sheet with its notion, without an account", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const id = await insertSheet(tx, null);
+      const target = await freeNotion(tx);
+      const id = await insertSheet(tx, target, null);
       const res = await createTestApp(tx, issuer).request(`/api/sheets/${id}`);
 
       expect(res.status).toBe(200);
       expect(res.headers.get("cache-control")).toBe("public, max-age=300");
       const detail = SheetDetail.parse(await res.json());
-      expect(detail).toMatchObject({ id, kind: "method", notion: { slug: "galois-correspondence" } });
+      expect(detail).toMatchObject({ id, kind: "method", notion: { slug: target.slug } });
       expect(detail.content).toEqual(TAYLOR_EXPANSIONS_METHOD.content);
     });
   });
 
   it("lists bank sheets on their notion's page, and hides private ones", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const bank = await insertSheet(tx, null);
+      const target = await freeNotion(tx);
+      const bank = await insertSheet(tx, target, null);
       await tx.delete(sheet).where(eq(sheet.id, bank));
-      const privateId = await insertSheet(tx, await testAccountId());
+      const privateId = await insertSheet(tx, target, await testAccountId());
       const app = createTestApp(tx, issuer);
 
-      const detail = NotionDetail.parse(await (await app.request("/api/notions/galois-correspondence")).json());
+      const detail = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
       expect(detail.sheets).toEqual([]);
       const res = await app.request(`/api/sheets/${privateId}`);
       expect(res.status).toBe(404);
       expect(await res.json()).toEqual({ error: "sheet_not_found" });
 
-      const shared = await insertSheet(tx, null);
-      const again = NotionDetail.parse(await (await app.request("/api/notions/galois-correspondence")).json());
+      const shared = await insertSheet(tx, target, null);
+      const again = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
       expect(again.sheets).toEqual([{ id: shared, kind: "method" }]);
     });
   });
