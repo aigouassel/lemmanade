@@ -73,7 +73,8 @@
 }
 
 .reference:hover,
-.reference:focus-visible {
+.reference:focus-visible,
+:global([data-contrast="more"]) .reference {
   text-decoration: underline;
   text-decoration-thickness: 1px;
 }

@@ -33,9 +33,25 @@ import { Button, Tag, GradeMark } from "@lemmanade/ui";
 
 `styles.css` charge les polices auto-hébergées (Fontsource), les tokens et quelques règles de base (`body`, focus visible, `prefers-reduced-motion`).
 
-### Thème
+### Thème et préférences d'affichage
 
-Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'est à l'app de poser l'attribut sur `<html>` (et de suivre `prefers-color-scheme` en mode « Auto »).
+Les tokens clairs sont sur `:root`, les sombres sous `[data-theme="dark"]`. C'est à l'app de poser les attributs sur `<html>`, en suivant le système quand le lecteur n'a rien imposé :
+
+| Attribut | Effet |
+|---|---|
+| `data-theme="dark"` | thème sombre (`light` sinon) |
+| `data-contrast="more"` | textes secondaires plus foncés, filets plus visibles (bordure forte ≥ 3:1), liens de référence soulignés |
+| `data-motion="reduce"` | durées à 0, animations coupées (en plus de `prefers-reduced-motion`, que le DS suit seul) |
+| `data-text-size="small"` / `"large"` / `"x-large"` | toute l'échelle typographique ×0,875 / ×1,125 / ×1,25, via `--text-scale` |
+| `data-palette="cvd"` | couleurs des domaines lisibles en daltonisme |
+
+Ce sont des **adaptations**, pas des simulations : aucune ne reproduit une déficience (contrairement aux filtres de vision de l'addon a11y, outils de conception). La palette `cvd` ne compte pas sur la teinte seule : les fonds des domaines diffèrent aussi en clarté. Simulés en deutéranopie, protanopie et tritanopie (Machado 2009), les deux plus proches restent à ≥ 0,064 en OKLab (clair) et ≥ 0,078 (sombre), contre 0,001 pour la palette par défaut ; le texte tient ≥ 4,5:1 sur son fond. `prefersReducedMotion()` (`utils/motion.ts`) lit le système et l'attribut, pour ce qui bouge en JS (défilement doux).
+
+### Fenêtre modale
+
+`Dialog` repose sur l'élément natif `<dialog>` ouvert avec `showModal()` : le navigateur garde le focus dedans, rend la page inerte, ferme sur Échap et rend le focus au bouton d'ouverture. Un clic sur le fond ferme aussi. Le titre (visible) la nomme ; `description` est lue avec lui ; `footer` reçoit les actions. `width="wide"` (800 px) pour une modale en colonnes.
+
+`SegmentedControl` accepte un `label` visible et un `hint` : il devient un champ de réglage (libellé et aide lus avec le groupe). `Switch` est le réglage oui / non : libellé et aide à gauche, interrupteur (`role="switch"`, `aria-checked`) à droite, cible de 44 px ; un clic sur le libellé bascule aussi, et allumé / éteint se distinguent par la position et le remplissage du curseur. La modale « Affichage » de l'app combine les deux.
 
 ### Logo
 

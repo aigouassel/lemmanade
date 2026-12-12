@@ -84,29 +84,31 @@
   /*
    * Type roles: each one pairs a size with its line height. Named after what the text is,
    * not how big it is: pick the role, never a size. A role without a --leading-* twin is
-   * set on a single line (or inherits from its parent).
+   * set on a single line (or inherits from its parent). Every size is multiplied by
+   * --text-scale: the reader's text size (data-text-size on <html>), 1 by default.
    */
-  --text-figure: 40px; /* a key figure: the usage total */
+  --text-scale: 1;
+  --text-figure: calc(40px * var(--text-scale)); /* a key figure: the usage total */
   --leading-figure: 1.1;
   /* The landing headline: 32px on a phone, growing with the width up to 40px (reached ~720px). */
-  --text-display: clamp(32px, 25.6px + 2vw, 40px);
+  --text-display: clamp(calc(32px * var(--text-scale)), calc((25.6px + 2vw) * var(--text-scale)), calc(40px * var(--text-scale)));
   --leading-display: 1.1;
-  --text-title: 32px; /* page title */
+  --text-title: calc(32px * var(--text-scale)); /* page title */
   --leading-title: 1.15;
-  --text-section-title: 24px; /* a heading inside a page */
+  --text-section-title: calc(24px * var(--text-scale)); /* a heading inside a page */
   --leading-section-title: 1.25;
-  --text-card-title: 20px; /* a heading inside a card: solution, references */
+  --text-card-title: calc(20px * var(--text-scale)); /* a heading inside a card: solution, references */
   --leading-card-title: 1.3;
-  --text-lead: 17px; /* serif sentence set apart: verdict, lede, empty state */
+  --text-lead: calc(17px * var(--text-scale)); /* serif sentence set apart: verdict, lede, empty state */
   --leading-lead: 1.45;
-  --text-body: 16px; /* what is read: statements, corrections */
+  --text-body: calc(16px * var(--text-scale)); /* what is read: statements, corrections */
   --leading-body: 1.55;
-  --text-ui-lg: 15px; /* what is handled: buttons, inputs, menu items, interface paragraphs */
-  --text-ui: 14px; /* default interface text, forms */
+  --text-ui-lg: calc(15px * var(--text-scale)); /* what is handled: buttons, inputs, menu items, interface paragraphs */
+  --text-ui: calc(14px * var(--text-scale)); /* default interface text, forms */
   --leading-ui: 1.5;
-  --text-meta: 13px; /* metadata, statuses, costs, raw answer input */
+  --text-meta: calc(13px * var(--text-scale)); /* metadata, statuses, costs, raw answer input */
   --leading-meta: 1.45;
-  --text-label: 12px; /* small caps labels, tags */
+  --text-label: calc(12px * var(--text-scale)); /* small caps labels, tags */
   --leading-none: 1; /* single-line controls: buttons, tags, grade marks */
 
   --weight-regular: 400;
@@ -138,6 +140,7 @@
   --radius: 8px;
   --radius-lg: 12px;
   --shadow-popover: 0 12px 32px rgb(20 16 10 / 14%);
+  --color-backdrop: rgb(20 16 10 / 40%); /* behind a modal dialog */
 
   /* Layout */
   --measure: 840px;
@@ -208,6 +211,80 @@
   --chart-correction: #b48720;
 
   --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);
+  --color-backdrop: rgb(0 0 0 / 60%);
+}
+
+/*
+ * Display preferences, set on <html> by the app from the reader's choices (the "Affichage"
+ * dialog), never stored server-side. Each one is an adaptation, not a simulation.
+ */
+
+/* Text size: the whole type scale grows, headings included. */
+[data-text-size="small"] {
+  --text-scale: 0.875;
+}
+
+[data-text-size="large"] {
+  --text-scale: 1.125;
+}
+
+[data-text-size="x-large"] {
+  --text-scale: 1.25;
+}
+
+/* More contrast: darker secondary text, visible hairlines (reference links get underlined,
+   in Link). The resolved choice: the app follows prefers-contrast when the reader picks
+   "Système". */
+:root:not([data-theme="dark"])[data-contrast="more"] {
+  --color-text: #12100d;
+  --color-text-muted: #45403a;
+  --color-border: #b5ad9f;
+  --color-border-strong: #857d70;
+}
+
+[data-theme="dark"][data-contrast="more"] {
+  --color-text: #f7f4ee;
+  --color-text-muted: #d0cabf;
+  --color-border: #615d56;
+  --color-border-strong: #8a857b;
+}
+
+/*
+ * Colour-blind palette for the domains: the hues alone cannot stay apart for every kind of
+ * colour blindness, so the tints also differ in lightness. Simulated (Machado 2009) for
+ * deuteranopia, protanopia and tritanopia, the closest two stay ≥ 0.064 apart in OKLab
+ * (light) and ≥ 0.078 (dark), against 0.001 for the default palette; text ≥ 4.5:1 on its tint.
+ */
+:root:not([data-theme="dark"])[data-palette="cvd"] {
+  --dom-analysis-fg: #1a1714;
+  --dom-analysis-bg: #d6dbe3;
+  --dom-algebra-fg: #1a1714;
+  --dom-algebra-bg: #dbadc2;
+  --dom-arithmetic-fg: #1a1714;
+  --dom-arithmetic-bg: #f0d2b3;
+  --dom-geometry-fg: #1a1714;
+  --dom-geometry-bg: #57aa88;
+  --dom-probability-fg: #1a1714;
+  --dom-probability-bg: #eef1f3;
+}
+
+[data-theme="dark"][data-palette="cvd"] {
+  --dom-analysis-fg: #f5f2ec;
+  --dom-analysis-bg: #173a57;
+  --dom-algebra-fg: #f5f2ec;
+  --dom-algebra-bg: #97597b;
+  --dom-arithmetic-fg: #1a1714;
+  --dom-arithmetic-bg: #bf840b;
+  --dom-geometry-fg: #f5f2ec;
+  --dom-geometry-bg: #146449;
+  --dom-probability-fg: #1a1714;
+  --dom-probability-bg: #50a8d9;
+}
+
+/* Reduced motion: the system setting, or the reader's choice in the app (data-motion). */
+[data-motion="reduce"] {
+  --duration-fast: 0ms;
+  --duration: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

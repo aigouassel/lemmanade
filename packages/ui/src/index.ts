@@ -16,6 +16,7 @@ export { Banner, type BannerProps, type BannerVariant } from "./components/Banne
 export { Button, LinkButton, type ButtonProps, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
 export { Card, type CardProps } from "./components/Card/Card.tsx";
 export { CardGrid, CardGridItem, type CardGridItemProps, type CardGridProps } from "./components/CardGrid/CardGrid.tsx";
+export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
@@ -23,6 +24,7 @@ export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";
 export { Prose, type ProseProps } from "./components/Prose/Prose.tsx";
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from "./components/SegmentedControl/SegmentedControl.tsx";
+export { Switch, type SwitchProps } from "./components/Switch/Switch.tsx";
 export { Skeleton, type SkeletonProps } from "./components/Skeleton/Skeleton.tsx";
 export { Spinner, type SpinnerProps } from "./components/Spinner/Spinner.tsx";
 export { Tag, TAG_TONES, type TagProps, type TagTone } from "./components/Tag/Tag.tsx";

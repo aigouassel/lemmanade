@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "./motion.ts";
+
 /**
  * Scrolls to a heading (smoothly, unless the user asked for reduced motion) and puts its id in
  * the address bar without a new history entry, keeping history.state (a router may store its
@@ -7,8 +9,7 @@
 export function goToHeading(id: string, { focus = true }: { focus?: boolean } = {}): boolean {
   const target = document.getElementById(id);
   if (!target) return false;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   window.history.replaceState(window.history.state, "", `#${id}`);
   if (focus) {
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
