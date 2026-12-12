@@ -119,7 +119,7 @@ Il est idempotent : relancé, il ne change rien.
 
 `/notions/:slug` est publique, comme la carte. Elle lit `GET /api/notions/:slug` (sans compte, même cache de 5 minutes ; `404 { "error": "notion_not_found" }` pour un slug inconnu ou mal formé) : la notion, ses **prérequis**, ce à quoi elle **mène**, ses notions **à explorer**, chaque liste triée par titre, et le **nombre** de questions de la banque qui la touchent. Les questions elles-mêmes restent cachées : elles servent aux quiz.
 
-La page affiche ces listes en liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), une section « Fiches », vide tant que les fiches n'existent pas, et le nombre de questions. On y arrive depuis la vue Liste de la carte, où chaque titre est un lien.
+La page affiche ces listes en liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), la liste de ses fiches en banque (cours, puis méthode), chacune liée à sa page `/fiches/:id`, et le nombre de questions. On y arrive depuis la vue Liste de la carte, où chaque titre est un lien.
 
 ## État actuel
 

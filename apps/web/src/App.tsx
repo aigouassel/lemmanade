@@ -12,6 +12,7 @@ import { LandingPage } from "./pages/LandingPage.tsx";
 import { LemonPage } from "./pages/lemon/LemonPage.tsx";
 import { NotionMapPage } from "./pages/NotionMapPage.tsx";
 import { NotionPage } from "./pages/NotionPage.tsx";
+import { SheetPage } from "./pages/SheetPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { SignInPage } from "./pages/SignInPage.tsx";
@@ -55,7 +56,7 @@ export function App() {
   const offerSignUp = visitor && pathname === "/decouverte";
   // A visitor finds the lemon page and the notion map in the bar, on the landing page and on
   // those pages (underlined as the current page there); a signed-in user, in the account menu.
-  const showNav = visitor && (pathname === "/" || pathname === "/citron" || pathname === "/carte" || pathname.startsWith("/notions/"));
+  const showNav = visitor && (pathname === "/" || pathname === "/citron" || pathname === "/carte" || pathname.startsWith("/notions/") || pathname.startsWith("/fiches/"));
 
   // Home shows the logo; every other page leads back to it.
   const start =
@@ -119,6 +120,7 @@ export function App() {
         {/* The notions and their links, as a map: open to everyone. */}
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
+        <Route path="/fiches/:id" element={<SheetPage />} />
         <Route
           path="/quiz/:id"
           element={

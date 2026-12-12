@@ -1,0 +1,29 @@
+.status {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
+
+.meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A statement with its proof, or an example with its explanation: kept together. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The steps carry their number in their text: no list marker. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

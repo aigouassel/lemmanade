@@ -7,6 +7,7 @@ import {
   type Domain,
   type GenerationFailure,
   type Level,
+  type SheetKind,
 } from "@lemmanade/shared";
 
 /*
@@ -33,6 +34,8 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
 };
 
 export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };
+
+export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Fiche de cours", method: "Fiche méthode" };
 
 export const BADGE_LABELS: Record<Badge, string> = {
   correct: "juste",

@@ -146,6 +146,14 @@ Les questions de la banque sont rattachées à des **notions** (« diagonalisati
 
 `/carte`, ouverte à tous (lien « La carte » dans la barre pour les visiteurs, dans le menu du compte une fois connecté), dessine le graphe sur toute la hauteur de la fenêtre avec le composant `GraphMap` du DS. Elle s'ouvre sur les 15 domaines, des zones nommées par une étiquette ; en zoomant, les titres des notions et leurs liens apparaissent (prérequis : trait plein avec une pointe à mi-chemin ; à explorer : pointillé). On s'y déplace en glissant, à la molette, en pinçant ou au clavier. Chaque domaine se déplace en faisant glisser son étiquette ; la disposition est gardée dans le `localStorage` de l'appareil (`lemmanade:notion-map-layout`), et un bouton la rétablit. Sur un téléphone tenu à la verticale, la carte laisse place à une invitation à le tourner (une page web ne peut pas imposer l'orientation), avec un accès à la liste. Les filtres par niveau et par domaine **estompent** ce qu'ils écartent, sans rien déplacer. La vue **Liste** dit la même chose en texte (domaines, notions, prérequis), avec les mêmes filtres, qui y masquent. Chaque notion a sa page, `/notions/:slug`, publique aussi : ses prérequis, ce à quoi elle mène, ses notions à explorer, en liens, et le nombre de questions de la banque qui la touchent ; on y arrive depuis la vue Liste. Données : `GET /api/notions` et `GET /api/notions/:slug`, publiques. Détails : [Notions](docs/notions.md#la-carte).
 
+## Fiches
+
+Une **fiche** est écrite pour une notion, en deux types : la **fiche de cours** (définitions, théorèmes avec l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, étapes, pièges, exemple traité). Son contenu est **structuré** (`packages/shared/src/sheet.ts`), chaque texte en Markdown avec LaTeX. La banque en garde une par notion et par type ; les fiches privées viendront ensuite.
+
+- **Lecture** : la page d'une notion liste ses fiches ; chacune a sa page, `/fiches/:id`, publique (`GET /api/sheets/:id` ; une fiche privée d'un autre répond comme une fiche absente, `404`).
+- **Fiches écrites à la main** : `apps/api/src/db/sheets/`, un fichier par notion, synchronisées par `db:seed-sheets` (validées : schéma du type, notion connue, une par type, formules fermées).
+- **À venir** : génération et relecture critique par Claude, fiches privées sur mesure. Conception : [Fiches](docs/study-sheets.md).
+
 ## Base de données
 
 Postgres sur [Neon](https://neon.tech), projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
@@ -176,6 +184,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 - Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
 - La copie n'emporte pas les notions des questions : quand les fichiers de notions changent, ou après avoir copié
   de nouvelles questions, lancer `db:seed-notions` et `db:seed-notions:main` (voir [Notions](docs/notions.md)).
+- Les fiches écrites à la main se synchronisent de la même façon : `db:seed-sheets` et `db:seed-sheets:main`, après les notions.
 
 `apps/api/.env` contient pour cela `MAIN_DATABASE_URL` (URL directe de `main`, jamais commitée).
 
@@ -188,8 +197,8 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, régions sans chevauchement), niveaux de zoom, coupure des libellés | aucun |
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte) | aucun |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel) | aucun — clés générées en test, réponses d'Anthropic simulées |
-| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions` et `/api/notions/:slug` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel), validation des fiches (et des fiches écrites à la main) | aucun — clés générées en test, réponses d'Anthropic simulées |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.
@@ -213,6 +222,8 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm --filter @lemmanade/api db:seed-bank`   | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` (liens vérifiés, sans doublon) |
 | `pnpm --filter @lemmanade/api db:seed-notions` | synchronise le graphe de notions de `src/db/notions/` sur `dev` (validé, idempotent) |
 | `pnpm --filter @lemmanade/api db:seed-notions:main` | idem sur `main` |
+| `pnpm --filter @lemmanade/api db:seed-sheets` | synchronise les fiches écrites à la main de `src/db/sheets/` sur `dev` (validées, une par notion et par type, remplacées si elles changent) |
+| `pnpm --filter @lemmanade/api db:seed-sheets:main` | idem sur `main` |
 | `pnpm --filter @lemmanade/api db:studio`      | explorateur Drizzle Studio                  |
 
 ## Déploiement
@@ -252,4 +263,5 @@ Relance manuelle possible depuis l’onglet *Actions* (*Run workflow*).
 - [ ] Approfondissements : fil de questions de suivi sous chaque correction
 - [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](docs/notions.md))
 - [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste
-- [ ] Fiches : fiches de cours et de méthode par notion, en banque ou privées ([conception](docs/study-sheets.md), [idées](docs/ideas.md))
+- [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, premières fiches écrites à la main
+- [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](docs/study-sheets.md), [idées](docs/ideas.md))

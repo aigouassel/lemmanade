@@ -2,12 +2,12 @@ import type { Domain, NotionNode } from "@lemmanade/shared";
 import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, Spinner, Tag } from "@lemmanade/ui";
 import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
-import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
+import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
 import { useNotion } from "../notions/useNotion.ts";
 import styles from "./NotionPage.module.css";
 
-/** The page of a notion (/notions/:slug), open to everyone: where it sits in the graph, and soon its sheets. */
+/** The page of a notion (/notions/:slug), open to everyone: where it sits in the graph, and its sheets. */
 export function NotionPage() {
   const { slug = "" } = useParams();
   const state = useNotion(slug);
@@ -41,7 +41,7 @@ export function NotionPage() {
     );
   }
 
-  const { notion, prerequisites, leadsTo, related, questionCount } = state.detail;
+  const { notion, prerequisites, leadsTo, related, questionCount, sheets } = state.data;
   return (
     <Page>
       <PageTitle
@@ -77,9 +77,21 @@ export function NotionPage() {
       )}
 
       <Section title="Fiches">
-        <Prose>
-          <p>Pas encore de fiche pour cette notion.</p>
-        </Prose>
+        {sheets.length > 0 ? (
+          <ul className={styles.list}>
+            {sheets.map((s) => (
+              <li key={s.id} className={styles.item}>
+                <Link href={`/fiches/${s.id}`} variant="reference">
+                  {SHEET_KIND_LABELS[s.kind]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Prose>
+            <p>Pas encore de fiche pour cette notion.</p>
+          </Prose>
+        )}
       </Section>
 
       <Section title="Dans les quiz">

@@ -1,7 +1,8 @@
 # Fiches et notions (conception)
 
-> **Statut : en conception.** Les notions, leur graphe et la page notion sont implémentés (voir
-> [Notions](notions.md)) ; les fiches ne le sont pas encore. Ce document consigne les décisions prises et les
+> **Statut : en partie implémenté.** Les notions, leur graphe, la page notion et les fiches en banque
+> (table `sheet`, pages `/fiches/:id`, premières fiches écrites à la main) existent ; la génération, la
+> relecture et les fiches privées pas encore. Ce document consigne les décisions prises et les
 > questions encore ouvertes.
 
 ## Pourquoi
@@ -103,9 +104,11 @@ l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer 
 ### L'ordre de construction
 
 1. **La page notion** (`/notions/:slug`, publique) : sans elle, une fiche n'a nulle part où vivre. Fait.
-2. **La table `sheet`** et l'affichage d'une fiche en banque, sur la page de sa notion.
+2. **La table `sheet`** et l'affichage d'une fiche en banque, sur la page de sa notion. Fait.
 3. **Quelques fiches écrites à la main** dans le dépôt (cours et méthode de la diagonalisation, et deux ou
    trois autres notions), comme les 60 premières questions : elles calent le format et le rendu avant le pipeline.
+   Fait : cours et méthode de la diagonalisation, cours du théorème des valeurs intermédiaires, méthode des
+   développements limités (`apps/api/src/db/sheets/`).
 4. **La génération d'une fiche en banque**, sur la clé de l'utilisateur, depuis la page d'une notion sans
    fiche (« pas encore de fiche méthode, en générer une ? »).
 5. **Les fiches privées sur mesure**.
@@ -133,19 +136,23 @@ pour les questions.
 Les **fiches privées sont vérifiées aussi** : une erreur de maths est aussi grave dans une fiche personnelle.
 Le coût retombe sur la clé de son auteur.
 
-## Modèle de données envisagé
-
-Esquisse, pas encore de code :
+## Modèle de données
 
 ```
 notion           id, slug, domain, level, title        vocabulaire partagé
 notion_link      from_notion_id → to_notion_id, kind   le graphe (prerequisite | related)
 question_notion  question_id ↔ notion_id               une question touche plusieurs notions
-sheet            id, notion_id, kind, owner_id?, content, …   owner_id vide = fiche en banque
+sheet            id, notion_id, kind, owner_id?, content (jsonb), created_at, updated_at
 ```
 
+- `content` suit le schéma partagé de son type (`packages/shared/src/sheet.ts`, `SheetBody`) : la base ne sait
+  que c'est du JSON, l'API le valide à chaque écriture et à chaque lecture.
+- La banque garde **une fiche par notion et par type** : index unique partiel sur `(notion_id, kind)` où
+  `owner_id` est vide. Une notion qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
+
 - `owner_id` vide : fiche en banque. Renseigné : fiche privée de cet utilisateur.
-- Règle d'accès : « la fiche est en banque, ou elle m'appartient ».
+- Règle d'accès : « la fiche est en banque, ou elle m'appartient ». Une fiche privée d'un autre répond comme une
+  fiche absente (`404`), pour qu'un identifiant deviné n'apprenne rien.
 - Aucune table existante n'est modifiée.
 
 ## Questions ouvertes
