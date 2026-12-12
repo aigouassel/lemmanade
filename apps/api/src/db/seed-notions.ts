@@ -16,7 +16,8 @@ import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { edgesOf, validateNotions } from "../notions/graph.ts";
-import { NOTIONS, QUESTION_NOTIONS } from "./notions/index.ts";
+import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
+import { NOTIONS, QUESTION_NOTIONS as MAPPED_BY_ID } from "./notions/index.ts";
 import { notion, notionLink, question, questionNotion } from "./schema.ts";
 
 const target = process.env.DB_TARGET === "main" ? "main" : "dev";
@@ -27,7 +28,11 @@ if (!url) {
   process.exit(1);
 }
 
-const errors = validateNotions(NOTIONS, QUESTION_NOTIONS);
+// Notion questions are checked by their statement here; their ids are found on the branch below.
+const errors = validateNotions(NOTIONS, {
+  ...MAPPED_BY_ID,
+  ...Object.fromEntries(NOTION_QUESTIONS.map((q) => [q.statement, q.notions])),
+});
 if (errors.length > 0) {
   console.error(`✗ The notion graph is invalid, nothing written:\n${errors.join("\n")}`);
   process.exit(1);
@@ -37,6 +42,29 @@ const client = postgres(url, { max: 1 });
 const db = drizzle(client);
 
 try {
+  // A notion question is the bank question with its level, domain and statement (db:seed-bank
+  // inserted it, db:copy-bank brought it to main with the same id).
+  const byStatement = new Map(
+    (
+      await db
+        .select({ id: question.id, level: question.level, domain: question.domain, statement: question.statement })
+        .from(question)
+        .where(inArray(question.statement, NOTION_QUESTIONS.map((q) => q.statement)))
+    ).map((q) => [`${q.level}\n${q.domain}\n${q.statement}`, q.id]),
+  );
+  const notFound = NOTION_QUESTIONS.filter((q) => !byStatement.has(`${q.level}\n${q.domain}\n${q.statement}`));
+  if (notFound.length > 0) {
+    console.error(
+      `✗ ${notFound.length} notion question(s) are not on ${target} (run db:seed-bank, then db:copy-bank for main), nothing written:\n` +
+        notFound.map((q) => q.statement.slice(0, 80)).join("\n"),
+    );
+    process.exit(1);
+  }
+  const QUESTION_NOTIONS: Record<string, string[]> = {
+    ...MAPPED_BY_ID,
+    ...Object.fromEntries(NOTION_QUESTIONS.map((q) => [byStatement.get(`${q.level}\n${q.domain}\n${q.statement}`)!, q.notions])),
+  };
+
   const questionIds = Object.keys(QUESTION_NOTIONS);
   const present = new Set(
     (await db.select({ id: question.id }).from(question).where(inArray(question.id, questionIds))).map((q) => q.id),

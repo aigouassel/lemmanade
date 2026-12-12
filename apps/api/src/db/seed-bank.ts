@@ -1,5 +1,6 @@
 /**
- * Adds the hand-written questions of bank-questions.ts to the shared bank of the dev branch.
+ * Adds the hand-written questions (bank-questions.ts, and notion-questions/ which name their
+ * notions) to the shared bank of the dev branch.
  *   pnpm --filter @lemmanade/api db:seed-bank
  * Then `pnpm db:migrate:main` and `pnpm db:copy-bank` bring them to main.
  *
@@ -10,9 +11,13 @@
 import { LEVELS, Question } from "@lemmanade/shared";
 import { and, eq } from "drizzle-orm";
 import { addToBank, type NewQuestion } from "../quiz/bank.ts";
-import { BANK_QUESTIONS } from "./bank-questions.ts";
+import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";
 import { db, sqlClient } from "./client.ts";
+import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
 import { question } from "./schema.ts";
+
+// The notions of a notion question are linked by db:seed-notions, not stored with the question.
+const BANK_QUESTIONS: NewQuestion[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.map(({ notions: _, ...q }) => q)];
 
 async function urlLoads(url: string): Promise<boolean> {
   try {

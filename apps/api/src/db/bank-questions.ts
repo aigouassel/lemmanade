@@ -1,5 +1,5 @@
-import type { Reference } from "@lemmanade/shared";
 import type { NewQuestion } from "../quiz/bank.ts";
+import { exo7, wp } from "./references.ts";
 
 /*
  * Hand-written questions for the shared bank: 20 per level, with domains suited to each level.
@@ -10,22 +10,6 @@ import type { NewQuestion } from "../quiz/bank.ts";
  */
 
 const r = String.raw;
-
-/** A French Wikipedia article. */
-function wp(title: string, scope: Reference["scope"], note: string): Reference {
-  return {
-    title,
-    url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`,
-    source: "Wikipédia",
-    scope,
-    note,
-  };
-}
-
-/** An Exo7 lecture (Université de Lille), as a PDF. */
-function exo7(chapter: string, title: string, note: string): Reference {
-  return { title, url: `https://exo7.emath.fr/cours/ch_${chapter}.pdf`, source: "Exo7 (Université de Lille)", scope: "topic", note };
-}
 
 export const BANK_QUESTIONS: NewQuestion[] = [
   // ───────────────────────────── L1–L2 ─────────────────────────────
