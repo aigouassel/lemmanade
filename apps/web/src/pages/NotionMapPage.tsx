@@ -21,6 +21,7 @@ import {
 import { useMemo, useState } from "react";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized, filteredOut, listNotions, NO_FILTERS, type NotionFilters } from "../notions/filters.ts";
+import { useMapLayout } from "../notions/useMapLayout.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import styles from "./NotionMapPage.module.css";
@@ -163,13 +164,20 @@ function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilter
   // Memoized on the graph alone: a filter change fades nodes without laying the map out again.
   const map = useMemo(() => toMap(graph), [graph]);
   const dimmed = useMemo(() => filteredOut(graph.notions, filters), [graph, filters]);
+  const layout = useMapLayout();
   return (
     <>
       <VisuallyHidden>
         <h1>Carte des notions</h1>
         <p>La vue Liste présente les mêmes notions et leurs liens sous forme de texte.</p>
+        <p>Chaque domaine se déplace en faisant glisser son nom ; la disposition est gardée sur cet appareil.</p>
       </VisuallyHidden>
-      <GraphMap {...map} dimmed={dimmed} aria-label={`Carte des notions : ${graph.notions.length} notions en ${map.groups.length} domaines`} />
+      <GraphMap
+        {...map}
+        dimmed={dimmed}
+        groupOffsets={layout.offsets}
+        onGroupOffsetsChange={layout.update}
+        aria-label={`Carte des notions : ${graph.notions.length} notions en ${map.groups.length} domaines`} />
     </>
   );
 }
