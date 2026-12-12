@@ -8,6 +8,8 @@
    title). */
 .page {
   padding-block: var(--space-2);
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-border-strong);
 }
 
 .pageTitle {

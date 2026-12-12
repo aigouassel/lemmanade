@@ -20,8 +20,8 @@ export type SectionProps = {
 
 /**
  * A section of a page: a SectionTitle, then its blocks one under the other. It names itself
- * after its title (`aria-labelledby`), takes a little room above and below, and leaves a little
- * more under the title than between the blocks.
+ * after its title (`aria-labelledby`), takes a little room above and below, shows its extent
+ * with a rule down the left edge, and leaves a little more under the title than between the blocks.
  */
 export function Section({ title, id, as = "h2", className, children }: SectionProps) {
   const generatedId = useId();

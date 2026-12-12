@@ -81,7 +81,7 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 
 ### Sections de page
 
-`Section` est une section de page : un `SectionTitle`, puis ses blocs empilés (`gap` `--space-3`). Elle se nomme d'après son titre (`aria-labelledby`, `id` généré s'il n'est pas fourni), prend `--space-2` au-dessus et en dessous (qui s'ajoutent au `gap` de la page), et laisse `--space-2` de plus sous le titre qu'entre les blocs. Son `id` est l'ancre que vise un `TableOfContents`.
+`Section` est une section de page : un `SectionTitle`, puis ses blocs empilés (`gap` `--space-3`). Elle se nomme d'après son titre (`aria-labelledby`, `id` généré s'il n'est pas fourni), prend `--space-2` au-dessus et en dessous (qui s'ajoutent au `gap` de la page), et laisse `--space-2` de plus sous le titre qu'entre les blocs. Un trait de 3 px à gauche (`--color-border-strong`, contenu décalé de `--space-4`) en montre le début et la fin ; une `ReferenceList placement="page"` reprend le même trait. Son `id` est l'ancre que vise un `TableOfContents`.
 
 ### Sommaire flottant
 
