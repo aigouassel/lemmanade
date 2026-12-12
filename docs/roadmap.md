@@ -22,6 +22,9 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/lemmanade/issues/18))
 - [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](study-sheets.md), [idées](ideas.md)) ([#19](https://github.com/aigouassel/lemmanade/issues/19))
 - [ ] Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives ([#28](https://github.com/aigouassel/lemmanade/issues/28))
+- [ ] Revoir la carte des notions : rendu, clic sur une notion, relecture du graphe, fiches au dernier palier de zoom ([#30](https://github.com/aigouassel/lemmanade/issues/30))
+- [ ] Lexique : sur une fiche, « Activer le lexique » permet de survoler un terme pour revoir sa définition ([#31](https://github.com/aigouassel/lemmanade/issues/31))
+- [ ] Fiches en favori : un bouton sur la fiche, un filtre « Mes favoris » dans la bibliothèque ([#32](https://github.com/aigouassel/lemmanade/issues/32))
 
 ## Épopées à investiguer
 
