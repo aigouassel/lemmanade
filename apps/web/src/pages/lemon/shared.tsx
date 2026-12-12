@@ -53,8 +53,6 @@ export function Proof({ of, children }: { of: string; children: string }) {
       label={`Preuve ${of}`}
       expanded={open}
       onExpandedChange={setOpen}
-      expandLabel="Voir la preuve"
-      collapseLabel="Replier la preuve"
     >
       <Md>{children}</Md>
     </SolutionBox>
@@ -150,6 +148,14 @@ export const VESICA_WIKIPEDIA: Reference = {
 };
 
 /** Further reading at the end of a page (a level-2 heading, like the sections). */
-export function LemonReferences({ title, references }: { title: string; references: ReadonlyArray<Reference> }) {
-  return <ReferenceList title={title} references={references} headingLevel={2} />;
+export function LemonReferences({
+  id,
+  title,
+  references,
+}: {
+  id?: string;
+  title: string;
+  references: ReadonlyArray<Reference>;
+}) {
+  return <ReferenceList title={title} references={references} headingLevel={2} headingId={id} />;
 }

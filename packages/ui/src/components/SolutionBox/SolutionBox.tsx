@@ -1,15 +1,15 @@
-import { ChevronDown, ChevronUp, Lock } from "lucide-react";
+import { ChevronDown, Lock } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { cx } from "../../utils/cx.ts";
-import { IconButton } from "../IconButton/IconButton.tsx";
 import styles from "./SolutionBox.module.css";
 
 export type SolutionBoxProps = {
   /** "Solution de référence". */
   title: string;
   /**
-   * Names the region for assistive technology when several boxes share a title on one page
-   * ("Preuve de l’angle des pointes"); the title by default.
+   * Names the region (and the toggle) for assistive technology when several boxes share a
+   * title on one page ("Preuve de l’angle des pointes"); the title by default. Start it with
+   * the title, so the spoken name contains the visible one.
    */
   label?: string;
   /**
@@ -20,11 +20,12 @@ export type SolutionBoxProps = {
   lockedText?: ReactNode;
   /** Unlocked content: the solution, the explanation. */
   children?: ReactNode;
-  /** Foldable when both are given; always open otherwise. */
+  /**
+   * Foldable when both are given; always open otherwise. The whole title strip is then the
+   * toggle (the whole box while folded), a button announced as expanded or collapsed.
+   */
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  expandLabel?: string;
-  collapseLabel?: string;
   className?: string;
 };
 
@@ -37,8 +38,6 @@ export function SolutionBox({
   children,
   expanded,
   onExpandedChange,
-  expandLabel = "Déplier la solution",
-  collapseLabel = "Replier la solution",
   className,
 }: SolutionBoxProps) {
   const bodyId = useId();
@@ -55,28 +54,24 @@ export function SolutionBox({
   const foldable = expanded !== undefined && onExpandedChange !== undefined;
   const open = !foldable || expanded;
   return (
-    <section className={cx(styles.box, className)} aria-label={label ?? title}>
-      <div className={styles.header}>
-        <span className={styles.title}>{title}</span>
-        {foldable && (
-          <IconButton
-            shape="square"
-            muted
-            className={styles.toggle}
-            aria-label={expanded ? collapseLabel : expandLabel}
-            aria-expanded={expanded}
-            aria-controls={bodyId}
-            icon={
-              expanded ? (
-                <ChevronUp size={18} strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
-              )
-            }
-            onClick={() => onExpandedChange(!expanded)}
-          />
-        )}
-      </div>
+    <section className={cx(styles.box, foldable && styles.foldable, className)} aria-label={label ?? title}>
+      {foldable ? (
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-label={label}
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          onClick={() => onExpandedChange(!expanded)}
+        >
+          <span className={styles.title}>{title}</span>
+          <ChevronDown className={styles.chevron} size={18} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      ) : (
+        <div className={styles.header}>
+          <span className={styles.title}>{title}</span>
+        </div>
+      )}
       <div id={bodyId} className={styles.body} hidden={!open}>
         {children}
       </div>

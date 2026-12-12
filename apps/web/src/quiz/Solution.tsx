@@ -28,8 +28,6 @@ export function Solution({
         title="Solution de référence"
         expanded={expanded}
         onExpandedChange={setExpanded}
-        expandLabel="Afficher la solution"
-        collapseLabel="Masquer la solution"
       >
         <Prose className={styles.answer}>
           <MathText>{reveal.solution}</MathText>

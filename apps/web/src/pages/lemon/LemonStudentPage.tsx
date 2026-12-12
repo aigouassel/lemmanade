@@ -72,8 +72,6 @@ Autre façon de le voir : fais tourner un cercle entier autour d’un axe qui le
           title="Le calcul"
           expanded={volumeOpen}
           onExpandedChange={setVolumeOpen}
-          expandLabel="Voir le calcul"
-          collapseLabel="Replier le calcul"
         >
           <Md>{String.raw`On somme des disques :
 

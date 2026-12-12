@@ -71,13 +71,15 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 
 - Chaque `id` est celui du **titre** visé (pas de sa section) : au clic, la page défile jusqu'à lui (sans animation avec `prefers-reduced-motion`), l'ancre passe dans l'URL sans nouvelle entrée d'historique (`history.state` est conservé pour le routeur), et le focus va sur le titre.
 - Le titre en cours suit le défilement : le dernier passé au-dessus du premier quart de la fenêtre, ou le dernier de tous en bas de page. `activeId` l'impose (stories).
-- `SectionTitle` prend un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord.
+- `SectionTitle` et le titre de `ReferenceList` prennent un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord. `ReferenceList` accepte un `headingId` pour figurer au sommaire.
 
 Fermé, le panneau est seulement transparent : ses liens restent focusables, et y entrer avec Tab l'ouvre.
 
-### Plusieurs `SolutionBox` sur une page
+### `SolutionBox` repliable
 
-La boîte est une région nommée par son titre. Si plusieurs boîtes partagent le même titre (« Preuve »), `label` leur donne un nom distinct pour les lecteurs d'écran (« Preuve du volume ») : deux régions de même nom ne se distinguent pas (règle axe `landmark-unique`).
+Repliable (`expanded` et `onExpandedChange` fournis), la boîte a pour bouton **toute sa bande de titre** : fermée, toute la boîte se clique ; ouverte, la bande la referme, et le contenu reste du texte normal (sélection, liens). Le bouton porte le titre visible et `aria-expanded`, comme un accordéon : il n'y a pas de libellé « Déplier / Replier » à fournir.
+
+La boîte est une région nommée par son titre. Si plusieurs boîtes partagent le même titre (« Preuve »), `label` leur donne un nom distinct pour les lecteurs d'écran (« Preuve du volume »), qui nomme aussi son bouton : deux régions de même nom ne se distinguent pas (règle axe `landmark-unique`). Le `label` commence par le titre visible, pour que le nom prononcé contienne le texte affiché (WCAG 2.5.3).
 
 ## Principes
 

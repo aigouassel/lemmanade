@@ -10,6 +10,8 @@
   font-size: var(--text-card-title);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-card-title);
+  /* Reached from a table of contents: a little room above it, as SectionTitle. */
+  scroll-margin-top: var(--space-6);
 }
 
 .list {

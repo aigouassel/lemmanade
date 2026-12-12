@@ -21,8 +21,8 @@ import {
  * /citron, working draft (draft 4): the third person throughout, light humour in the titles
  * only, named theorems, statements in textbook frames and folded proofs, the builders and their windows.
  */
-/* The sections, in order: their anchors (#volume…) and titles, shared by the page and its
-   table of contents. */
+/* The sections, in order, then the further reading: their anchors (#volume…) and titles,
+   shared by the page and its table of contents. */
 const SECTIONS = {
   definition: { id: "definition", title: "Un fruit défini au compas" },
   family: { id: "famille", title: "De la bille à l’aiguille" },
@@ -33,7 +33,9 @@ const SECTIONS = {
   topology: { id: "topologie", title: "Un trou qui change tout" },
 } as const;
 
-const TOC = Object.values(SECTIONS).map(({ id, title }) => ({ id, label: title }));
+const REFERENCES = { id: "pour-aller-plus-loin", title: "Pour aller plus loin" } as const;
+
+const TOC = [...Object.values(SECTIONS), REFERENCES].map(({ id, title }) => ({ id, label: title }));
 
 export function LemonDraftPage() {
   return (
@@ -145,7 +147,7 @@ Le logo de lemmanade raconte ce passage. Sur la page d’accueil, il se construi
       </LemonSection>
 
       <LemonReferences
-        title="Pour aller plus loin"
+        {...REFERENCES}
         references={[
           EUCLID_I_1,
           VESICA_WIKIPEDIA,

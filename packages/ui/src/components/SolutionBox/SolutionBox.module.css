@@ -24,8 +24,48 @@
   text-transform: uppercase;
 }
 
+/* Foldable: the title strip is the toggle and carries the box's padding, so the whole box is
+   clickable while folded. The body keeps the same padding below it. */
+.foldable {
+  --box-padding: var(--space-3-5);
+  gap: 0;
+  padding: 0;
+}
+
 .toggle {
-  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--box-padding);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+  transition:
+    transform var(--duration) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.toggle:hover .chevron {
+  color: var(--color-text);
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.foldable .body {
+  padding: 0 var(--box-padding) var(--box-padding);
 }
 
 .body {

@@ -37,3 +37,19 @@ export const Open = meta.story({
     );
   },
 });
+
+export const Folded = meta.story({
+  name: "Repliée (toute la boîte se clique)",
+  render: function Render() {
+    const [expanded, setExpanded] = useState(false);
+    return (
+      <SolutionBox title="Preuve" label="Preuve du volume" expanded={expanded} onExpandedChange={setExpanded}>
+        <Prose>
+          <p>
+            On somme les disques de rayon <M>{"\\rho(x)"}</M> : <M>{"V = \\int_{-\\ell}^{\\ell} \\pi\\,\\rho(x)^2\\,dx"}</M>.
+          </p>
+        </Prose>
+      </SolutionBox>
+    );
+  },
+});

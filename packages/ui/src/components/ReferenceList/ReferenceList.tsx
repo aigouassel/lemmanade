@@ -16,16 +16,23 @@ export type ReferenceListProps = {
   references: ReadonlyArray<Reference>;
   /** Level of the title in the page outline (a question card's sections are h3). */
   headingLevel?: 2 | 3 | 4;
+  /** An id for the title: the anchor a table of contents points to. */
+  headingId?: string;
   className?: string;
 };
 
 /** Further reading under a solution: external links, each opening in a new tab. */
-export function ReferenceList({ title, references, headingLevel = 3, className }: ReferenceListProps) {
+export function ReferenceList({ title, references, headingLevel = 3, headingId, className }: ReferenceListProps) {
   if (references.length === 0) return null;
   const Heading = `h${headingLevel}` as const;
   return (
-    <section className={cx(styles.section, className)} aria-label={title}>
-      <Heading className={styles.title}>{title}</Heading>
+    <section
+      className={cx(styles.section, className)}
+      {...(headingId ? { "aria-labelledby": headingId } : { "aria-label": title })}
+    >
+      <Heading id={headingId} className={styles.title}>
+        {title}
+      </Heading>
       <ul className={styles.list}>
         {references.map((reference) => (
           <li key={reference.url} className={styles.item}>

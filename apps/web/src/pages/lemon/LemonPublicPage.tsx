@@ -83,8 +83,6 @@ C’est ce passage que raconte notre logo : sur la page d’accueil, il se const
           title="Les formules"
           expanded={formulasOpen}
           onExpandedChange={setFormulasOpen}
-          expandLabel="Voir les formules"
-          collapseLabel="Replier les formules"
         >
           <Md>{String.raw`Si l’arc vient d’un cercle de rayon $r$ dont le centre est à distance $a$ de l’axe, la demi-longueur du citron est $\ell = \sqrt{r^2 - a^2}$ et son volume vaut
 
