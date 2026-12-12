@@ -1,0 +1,72 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  font-family: var(--font-sans);
+}
+
+.box {
+  --box-size: 18px;
+
+  flex: none;
+  width: var(--box-size);
+  height: var(--box-size);
+  margin: 0;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The label fills the row: the whole line is a target, the count pushed to the end. */
+.label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  color: var(--color-text);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.disabled .box,
+.disabled .label {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+}

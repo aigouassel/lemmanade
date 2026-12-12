@@ -147,6 +147,14 @@ La boîte est une région nommée par son titre. Si plusieurs boîtes partagent 
 
 Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas sur cet écran. Une icône Lucide décorative, un titre (`as` : `h2` par défaut, `h1` quand l'état tient lieu de page), une ou deux phrases, et une action (un `Button` ou un `LinkButton`). Il se centre dans l'espace que lui donne son parent. Exemple : la carte des notions sur un téléphone tenu à la verticale (« Tourne ton téléphone pour explorer la carte. », avec « Voir la liste »).
 
+### Cases à cocher (`Checkbox`, `CheckboxGroup`)
+
+Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>` en petites capitales) : un lecteur d'écran annonce le titre avec chaque option. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
+
+### Tableau (`DataTable`)
+
+Des lignes de données sous des en-têtes de colonnes : un élément par ligne. Les colonnes se décrivent (`header`, `cell`, `width` en part du tableau) ; celle qui nomme la ligne prend `rowHeader` (un `<th scope="row">`). `caption` nomme le tableau pour les lecteurs d'écran, sans s'afficher ; `empty` remplace les lignes quand il n'y en a pas. Sur un écran étroit, le tableau garde ses colonnes et défile de côté, dans une zone qui prend le focus (défilement au clavier). Exemple : la bibliothèque des fiches.
+
 ### Choix dans un menu
 
 `DropdownItem` prend `selected` quand les lignes d'un `Dropdown` sont des choix (un filtre) : la ligne choisie porte une coche et est annoncée enfoncée (`aria-pressed`). Une ligne d'action ordinaire n'a pas de `selected`.
