@@ -23,7 +23,7 @@ export function capitalized(label: string): string {
 export type ListedNotion = NotionNode & { prerequisites: string[]; related: string[] };
 export type ListedDomain = { domain: Domain; notions: ListedNotion[] };
 
-const LEVEL_ORDER: Record<Level, number> = { "L1-L2": 0, L3: 1, M1: 2 };
+export const LEVEL_ORDER: Record<Level, number> = { "L1-L2": 0, L3: 1, M1: 2 };
 
 /**
  * The text view of the map: the domains matching the filters (in French alphabetical order),

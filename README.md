@@ -151,6 +151,7 @@ Les questions de la banque sont rattachées à des **notions** (« diagonalisati
 Une **fiche** est écrite pour une notion, en deux types : la **fiche de cours** (définitions, théorèmes avec l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, étapes, pièges, exemple traité). Son contenu est **structuré** (`packages/shared/src/sheet.ts`), chaque texte en Markdown avec LaTeX. La banque en garde une par notion et par type ; les fiches privées viendront ensuite.
 
 - **Lecture** : la page d'une notion liste ses fiches ; chacune a sa page, `/fiches/:id`, publique (`GET /api/sheets/:id` ; une fiche privée d'un autre répond comme une fiche absente, `404`).
+- **La bibliothèque** (`/bibliotheque`, publique, lien « La bibliothèque » dans la barre pour tout le monde, sur toutes les pages) liste toutes les fiches de la banque, par domaine puis par notion (`GET /api/sheets`, sans leur contenu).
 - **Fiches écrites à la main** : `apps/api/src/db/sheets/`, un fichier par notion, synchronisées par `db:seed-sheets` (validées : schéma du type, notion connue, une par type, formules fermées).
 - **À venir** : génération et relecture critique par Claude, fiches privées sur mesure. Conception : [Fiches](docs/study-sheets.md).
 
@@ -196,9 +197,9 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, régions sans chevauchement), niveaux de zoom, coupure des libellés | aucun |
-| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte) | aucun |
+| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, disposition des domaines gardée, rangement de la bibliothèque) | aucun |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, vérification des clés Anthropic, pipeline de génération (domaines, vérification à l'aveugle, filtre des URL), validation du graphe de notions (et du graphe réel), validation des fiches (et des fiches écrites à la main) | aucun — clés générées en test, réponses d'Anthropic simulées |
-| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.

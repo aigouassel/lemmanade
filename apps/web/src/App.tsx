@@ -11,6 +11,7 @@ import { HomePage } from "./pages/HomePage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { LemonPage } from "./pages/lemon/LemonPage.tsx";
 import { NotionMapPage } from "./pages/NotionMapPage.tsx";
+import { LibraryPage } from "./pages/LibraryPage.tsx";
 import { NotionPage } from "./pages/NotionPage.tsx";
 import { SheetPage } from "./pages/SheetPage.tsx";
 import { QuizPage } from "./pages/QuizPage.tsx";
@@ -54,16 +55,18 @@ export function App() {
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && pathname === "/decouverte";
-  // A visitor finds the lemon page and the notion map in the bar, on the landing page and on
-  // those pages (underlined as the current page there); a signed-in user, in the account menu.
-  const showNav = visitor && (pathname === "/" || pathname === "/citron" || pathname === "/carte" || pathname.startsWith("/notions/") || pathname.startsWith("/fiches/"));
+  // The library is in the bar for everyone, on every page. A visitor also finds the notion map
+  // and the lemon page there, on the landing page and on the public pages (underlined as the
+  // current page); a signed-in user finds those two in the account menu.
+  const publicPage = ["/", "/citron", "/carte", "/bibliotheque"].includes(pathname) || pathname.startsWith("/notions/") || pathname.startsWith("/fiches/");
+  const showVisitorNav = visitor && publicPage;
 
   // Home shows the logo; every other page leads back to it.
   const start =
     pathname === "/" ? (
       <RouterLink to="/" aria-label={signedIn ? "lemmanade, registre" : "lemmanade, accueil"}>
-        {/* With the centre link, only the lemon on a phone: the bar would be too crowded. */}
-        <Logo wordmark={showNav ? "wide" : "always"} />
+        {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
+        <Logo wordmark="wide" />
       </RouterLink>
     ) : (
       <RouterLink to="/">
@@ -77,16 +80,21 @@ export function App() {
       <AppHeader
         start={start}
         center={
-          showNav ? (
-            <>
-              <Link variant="nav" href="/carte" current={pathname === "/carte"}>
-                La carte
-              </Link>
-              <Link variant="nav" href="/citron" current={pathname === "/citron"}>
-                Le citron
-              </Link>
-            </>
-          ) : undefined
+          <>
+            <Link variant="nav" href="/bibliotheque" current={pathname === "/bibliotheque"}>
+              La bibliothèque
+            </Link>
+            {showVisitorNav && (
+              <>
+                <Link variant="nav" href="/carte" current={pathname === "/carte"}>
+                  La carte
+                </Link>
+                <Link variant="nav" href="/citron" current={pathname === "/citron"}>
+                  Le citron
+                </Link>
+              </>
+            )}
+          </>
         }
         end={
           <>
@@ -119,6 +127,7 @@ export function App() {
         <Route path="/citron" element={<LemonPage />} />
         {/* The notions and their links, as a map: open to everyone. */}
         <Route path="/carte" element={<NotionMapPage />} />
+        <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
         <Route path="/fiches/:id" element={<SheetPage />} />
         <Route

@@ -49,6 +49,13 @@
   gap: var(--space-6);
 }
 
+/* A phone: up to three links between the logo and the buttons, closer together. */
+@media (width < 544px) {
+  .center {
+    gap: var(--space-3);
+  }
+}
+
 .end {
   justify-self: end;
   display: flex;
