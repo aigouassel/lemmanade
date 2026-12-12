@@ -20,7 +20,7 @@ import styles from './App.module.css';
 import { authClient } from './auth/client.ts';
 import { UserMenu } from './auth/UserMenu.tsx';
 import { useAccountCache } from './data/useAccountCache.ts';
-import { DiscoveryPage } from './pages/DiscoveryPage.tsx';
+import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { LemonPage } from './pages/lemon/LemonPage.tsx';
@@ -72,7 +72,7 @@ export function App() {
   );
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
-  const offerSignUp = visitor && pathname === '/decouverte';
+  const offerSignUp = visitor && (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
   // The library is in the bar for everyone, on every page, after the registry for a signed-in
   // user. A visitor also finds the notion map and the lemon page there, on the landing page and
   // on the public pages (underlined as the current page); a signed-in user finds those two in
@@ -175,7 +175,8 @@ export function App() {
         {/* The quiz list was "le registre": old links still land on it. */}
         <Route path="/registre" element={<Navigate to="/quiz" replace />} />
         {/* Discovery mode: open to everyone, signed in or not. */}
-        <Route path="/decouverte" element={<DiscoveryPage />} />
+        <Route path="/decouverte" element={<DiscoveryDrawPage />} />
+        <Route path="/decouverte/:slug" element={<DiscoveryPage />} />
         {/* The lemon as a mathematical object: open to everyone. */}
         <Route path="/citron" element={<LemonPage />} />
         {/* The notions and their links, as a map: open to everyone. */}
@@ -183,14 +184,8 @@ export function App() {
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
         <Route path="/fiches/:id" element={<SheetPage />} />
-        <Route
-          path="/quiz/:id"
-          element={
-            <RequireSession>
-              <QuizPage />
-            </RequireSession>
-          }
-        />
+        {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
+        <Route path="/quiz/:slug" element={<QuizPage />} />
         <Route
           path="/consommation"
           element={

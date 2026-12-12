@@ -32,7 +32,8 @@ export function QuestionFrame({
   /** The question's grade; none in discovery mode. */
   badge?: Grade;
   summary?: ReactNode;
-  children: ReactNode;
+  /** The answer area; none for a read-only statement. */
+  children?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(true);
   return (

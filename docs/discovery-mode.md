@@ -1,21 +1,23 @@
 # Mode découverte
 
-Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz tiré de la
-[banque de questions](question-bank.md), sans Claude, et sans rien enregistrer.
+Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz existant, celui de
+quelqu'un, tiré au hasard, sans Claude, et sans rien enregistrer. On en voit les énoncés, jamais
+les réponses de son auteur.
 
 ## Parcours
 
-1. Sur la landing page, le bouton **« Mode découverte »** mène à `/decouverte`. La page est aussi
-   ouverte aux utilisateurs connectés.
+1. Sur la landing page, le bouton **« Mode découverte »** mène à `/decouverte`, qui tire un quiz prêt
+   au hasard puis remplace l'adresse par `/decouverte/:slug` (le titre du quiz en minuscules et tirets) :
+   on peut la partager, elle rouvre le même quiz. La page est aussi ouverte aux utilisateurs connectés.
+   C'est une page distincte de `/quiz/:slug`, la page du quiz de son auteur.
 2. **Nav bar** (visiteur sans compte) : comme sur la landing page, le logo ; à droite, le thème,
    « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
    « Se connecter » disparaît : il mène à la même page que « Créer un compte ».
 3. **Une ligne d'information**, discrète, au-dessus des questions. Pour un visiteur sans compte, elle
    rappelle que Claude ne corrige pas et que rien n'est enregistré, avec un lien « Créer un compte ».
-   Pour tout le monde, elle indique que rafraîchir la page donne un nouveau quiz, avec un lien en ligne
-   « tires-en un ici » qui fait la même chose sans recharger (les réponses en cours sont effacées).
-   Le titre « Mode découverte » n'est pas affiché : il reste un `h1` lu par les lecteurs d'écran.
-4. Trois cartes de questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents, repliables
+   Pour tout le monde, un lien « tires-en un ici » tire un autre quiz et l'ouvre (nouvelle adresse,
+   réponses en cours effacées).
+4. Le titre du quiz, avec son jour en petit, puis trois cartes de questions, une par niveau (L1–L2, L3, M1), repliables
    comme sur la page d'un quiz. Le visiteur écrit sa réponse (Markdown + LaTeX, avec aperçu), puis clique
    sur **« Voir la solution »** : solution, explication et références s'affichent dépliées.
    **Pas de verdict** : c'est au visiteur de comparer.
@@ -25,18 +27,21 @@ Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz tiré d
 | Règle                             | Choix                                                                                     |
 | --------------------------------- | ----------------------------------------------------------------------------------------- |
 | Claude                            | jamais appelé : ni génération, ni correction                                              |
-| Questions déjà vues               | **pas de suivi** : chaque quiz est tiré au hasard dans toute la banque, sans mémoire      |
+| Quel quiz                         | un quiz **prêt** existant, de n'importe quel utilisateur, tiré au hasard                  |
+| Ce qu'on en voit                  | titre, jour, énoncés : **jamais** les réponses ni les corrections de son auteur            |
 | Après une réponse                 | la solution neutre complète : solution, explication, références                           |
 | Limite d'accès                    | **aucune** : la banque est de fait publique                                               |
 | Inscription après la découverte   | les questions vues en découverte sont **oubliées** : le compte démarre à zéro             |
 
 ## API
 
-Deux routes **publiques**, sans authentification (le tirage dans `packages/domain/src/quiz/discovery.ts`, la lecture de la banque dans `apps/api/src/infrastructure/quiz/bank-repository.ts`) :
+Trois routes **publiques**, sans authentification (la lecture dans `packages/domain/src/quiz/discovery.ts`, les quiz dans `apps/api/src/infrastructure/quiz/quiz-repository.ts`, les solutions dans `bank-repository.ts`) :
 
-- **`GET /api/discovery`** : `{ questions: [{ id, position, domain, level, statement }] }`. Les énoncés
-  seulement, **jamais les solutions**. Le tirage réutilise `chooseBankSlots` (même règle que pour les
-  comptes : une question par niveau, trois domaines différents), mais sur toute la banque.
+- **`GET /api/discovery`** : `{ slug }`, celui d'un quiz prêt tiré au hasard ; `404 discovery_quiz_not_found`
+  quand aucun quiz n'est encore prêt.
+- **`GET /api/discovery/:slug`** : `{ title, slug, date, questions: [{ id, position, domain, level, statement }] }`.
+  Les énoncés seulement, **jamais les solutions ni les réponses de l'auteur** ; `404 discovery_quiz_not_found`
+  pour un slug inconnu, mal formé ou un quiz pas prêt.
 - **`POST /api/discovery/questions/:id/reveal`** avec `{ content }` : renvoie
   `{ solution, explanation, references }`. La réponse doit être non vide (20 000 caractères au plus),
   sinon `400 invalid_answer` ; une question inconnue donne `404 question_not_found`.
@@ -53,22 +58,12 @@ Ce n'est **pas une protection** : n'importe qui peut envoyer « x » et lire la 
 est publique. C'est un **contrat d'usage** : l'API impose le même parcours que l'interface (répondre
 d'abord), comme pour les comptes, où la solution n'arrive dans le navigateur qu'après une réponse.
 
-## Choix faits sans décision explicite
-
-Deux points n'avaient pas été tranchés au moment du cadrage. Ils ont été décidés pendant l'implémentation,
-et validés avec le plan :
-
-1. **Banque incomplète.** Si la banque n'a aucune question pour un niveau, le quiz découverte compte 1 ou
-   2 questions au lieu de 3, avec une mention sur la page (« ce quiz en compte N »), plutôt qu'une erreur.
-   Une banque vide affiche « La banque est vide ». Le contrat le permet : `questions` a au plus 3 éléments.
-2. **Découpage en commits.** Un commit pour l'API et ses tests d'intégration, un pour l'interface, un
-   pour cette documentation.
-
 ## Tests
 
 `apps/api/src/discovery/discovery.int.test.ts`, contre la branche Neon dev, sans jeton :
 
-- un tirage donne une question par niveau, trois domaines différents, et uniquement les énoncés ;
+- le tirage donne le slug d'un quiz prêt ;
+- la lecture par slug donne titre, jour et énoncés, sans réponse de l'auteur ni solution, et 404 pour un slug inconnu ou mal formé ;
 - aucune route n'écrit en base (comptage des tables avant et après) ;
 - `reveal` renvoie solution, explication et références après une réponse ;
 - `reveal` refuse une réponse vide ou absente (vérifié par mutation : sans ce contrôle, le test échoue) ;

@@ -12,7 +12,10 @@ import {
   SHEET_ERRORS,
   SheetId,
   QuizId,
+  type DiscoveryDraw,
   type DiscoveryQuiz,
+  QuizSlug,
+  type QuizBySlug,
   type QuizSummary,
   type SheetDetail,
   USAGE_ERRORS,
@@ -23,8 +26,9 @@ import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus }
 import {
   answerQuestion,
   composeQuiz,
-  drawDiscoveryQuiz,
+  discoveryQuiz,
   readQuiz,
+  readQuizBySlug,
   removeQuiz,
   runGeneration,
   runGrading,
@@ -36,7 +40,8 @@ import {
 import { listLibrary, readSheet, type Sheet } from "@lemmanade/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { authenticate, type AuthEnv, type VerifyToken } from "./auth.ts";
+import { slugOf } from "./quiz/title.ts";
+import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
 import { DrizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
@@ -87,8 +92,18 @@ export function createApp(deps: AppDeps) {
     return c.json({ ok: true, db: true });
   });
 
-  // Discovery mode, public (no account): a random quiz from the bank, statements only.
-  app.get("/discovery", async (c) => c.json({ questions: await drawDiscoveryQuiz(bank) } satisfies DiscoveryQuiz));
+  // Discovery mode, public (no account): someone's ready quiz, drawn at random, then read by
+  // its slug (the page puts it in its URL). Statements only, never the owner's answers.
+  app.get("/discovery", async (c) => {
+    const slug = await quizzes.randomReadySlug();
+    return slug ? c.json({ slug } satisfies DiscoveryDraw) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
+  });
+
+  app.get("/discovery/:slug", async (c) => {
+    const slug = QuizSlug.safeParse(c.req.param("slug"));
+    const quiz = slug.success ? await discoveryQuiz(quizzes, slug.data) : null;
+    return quiz ? c.json(quiz satisfies DiscoveryQuiz) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
+  });
 
   // The solution of a bank question, once the visitor has written an answer (never stored):
   // the same "no solution before an answer" contract as for signed-in users, without grading.
@@ -157,12 +172,23 @@ export function createApp(deps: AppDeps) {
     const writer = deps.createWriter(apiKey.reveal(), meter);
     const job = { quizId: composed.id, userId, missing: composed.missing };
     deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: classifyFailure }, job));
-    return c.json({ id: composed.id, date: composed.date, title: composed.title, status: "generating" } satisfies QuizSummary, 202);
+    return c.json({ id: composed.id, date: composed.date, title: composed.title, slug: slugOf(composed.title), status: "generating" } satisfies QuizSummary, 202);
   });
 
   const unavailable = { not_found: [QUIZ_ERRORS.notFound, 404], not_ready: [QUIZ_ERRORS.notReady, 409] } as const;
   const refuse = (c: Context<AuthEnv>, reason: QuizUnavailable) =>
     c.json({ error: unavailable[reason][0] }, unavailable[reason][1]);
+
+  // A ready quiz by its slug, its shared URL: public. Its owner gets the full page (answers,
+  // solutions they unlocked), anyone else, signed in or not, the statements only.
+  app.get("/quizzes/by-slug/:slug", identify(deps.verifyToken), async (c) => {
+    const slug = QuizSlug.safeParse(c.req.param("slug"));
+    if (!slug.success) return c.json({ error: QUIZ_ERRORS.notFound }, 404);
+    const page = await readQuizBySlug(quizzes, c.get("viewerId"), slug.data);
+    if (page === "not_found") return c.json({ error: QUIZ_ERRORS.notFound }, 404);
+    if (page === "not_ready") return c.json({ error: QUIZ_ERRORS.notReady }, 409);
+    return c.json(page satisfies QuizBySlug);
+  });
 
   // A ready quiz for its page. Solutions are withheld until the question is answered.
   app.get("/quizzes/:id", authenticated, async (c) => {

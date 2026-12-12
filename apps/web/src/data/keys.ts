@@ -14,11 +14,13 @@ export const keys = {
   notion: (slug: string) => ["public", "notions", slug] as const,
   library: () => ["public", "sheets"] as const,
   sheet: (id: string) => ["public", "sheets", id] as const,
-  discovery: () => ["public", "discovery"] as const,
+  discoveryQuiz: (slug: string) => ["public", "discovery", slug] as const,
 
   account: ["account"] as const,
   registry: () => ["account", "quizzes"] as const,
-  quiz: (id: string) => ["account", "quizzes", id] as const,
+  // Under "account" even when public: what it holds depends on who asks (the owner sees more),
+  // so it goes at sign-out.
+  quiz: (slug: string) => ["account", "quizzes", slug] as const,
   usage: (period: UsagePeriod, timeZone: string) => ["account", "usage", period, timeZone] as const,
   anthropicKey: () => ["account", "anthropic-key"] as const,
 };

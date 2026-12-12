@@ -72,6 +72,11 @@ export const quiz = pgTable(
     date: date("date", { mode: "string" }).notNull(),
     // Drawn with faker on every insert (Drizzle calls $defaultFn): tells apart a day's quizzes.
     title: text("title").notNull().$defaultFn(drawQuizTitle),
+    // The title in the URL (/quiz/silent-orbit), derived by Postgres so it never drifts from it.
+    // Unique: a quiz is found, and shared, by it.
+    slug: text("slug")
+      .notNull()
+      .generatedAlwaysAs(sql`lower(trim(both '-' from regexp_replace(title, '[^a-zA-Z0-9]+', '-', 'g')))`),
     // The default only backfills quizzes created before generation existed: the API always
     // inserts `generating` explicitly.
     status: quizStatusEnum("status").notNull().default("ready"),
@@ -80,6 +85,7 @@ export const quiz = pgTable(
   },
   (t) => [
     // The registry lists a user's quizzes from newest to oldest.
+    uniqueIndex("quiz_slug_idx").on(t.slug),
     index("quiz_user_date_idx").on(t.userId, t.date.desc(), t.createdAt.desc()),
     // A failure reason exactly when the quiz failed.
     check("quiz_failure_check", sql`(${t.status} = 'failed') = (${t.failure} is not null)`),

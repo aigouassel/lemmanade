@@ -25,6 +25,10 @@ export interface QuizRepository {
   summary(userId: string, quizId: string): Promise<RegistryEntry>;
   /** The user's quiz with its questions and answers; `null`: no such quiz for this user. */
   findById(userId: string, quizId: string): Promise<Quiz | null>;
+  /** Any user's quiz by its slug; `null`: no such quiz. */
+  findBySlug(slug: string): Promise<Quiz | null>;
+  /** The slug of a ready quiz drawn at random among everyone's; `null`: none yet. */
+  randomReadySlug(): Promise<string | null>;
   /** What Claude calls cost the quiz, all tasks together; `null`: no call recorded. */
   usage(quizId: string): Promise<QuizUsage | null>;
   /**

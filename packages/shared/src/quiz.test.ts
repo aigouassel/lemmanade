@@ -14,6 +14,7 @@ describe("QuizSummary", () => {
     id: "88a9dc07-13d7-4d6f-9d8e-a8f0c26f6d38",
     date: "2026-12-10",
     title: "Silent Orbit",
+    slug: "silent-orbit",
     status: "ready",
     domains: ["series", "groups", "functional-analysis"],
     badges: ["correct", "partial", "empty"],
@@ -56,6 +57,7 @@ describe("QuizSummary", () => {
       id: valid.id,
       date: valid.date,
       title: valid.title,
+      slug: valid.slug,
       status: "generating",
     };
     expect(QuizSummary.parse(generating)).toEqual(generating);
@@ -66,6 +68,7 @@ describe("QuizSummary", () => {
       id: valid.id,
       date: valid.date,
       title: valid.title,
+      slug: valid.slug,
       status: "failed",
       usage: null,
     };

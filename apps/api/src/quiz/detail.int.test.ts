@@ -120,6 +120,52 @@ describe("GET /api/quizzes/:id", () => {
   });
 });
 
+describe("GET /api/quizzes/by-slug/:slug", () => {
+  /** The test account's answered quiz: its slug. */
+  async function myQuiz(tx: Db) {
+    await resetTestAccount(tx);
+    const id = await createQuiz(tx, testUserId, "2026-12-11", [{ content: "MY-ANSWER", grade: "correct" }, null, null]);
+    const [row] = await tx.select({ slug: quiz.slug }).from(quiz).where(eq(quiz.id, id));
+    return { id, slug: row!.slug };
+  }
+
+  it("gives its owner the full page, with the id the answers go to", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { id, slug } = await myQuiz(tx);
+      const res = await call(tx, "GET", `/quizzes/by-slug/${slug}`);
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toMatchObject({ access: "owner", quiz: { id, slug, date: "2026-12-11" } });
+      expect(body.quiz.questions[0].answer.content).toBe("MY-ANSWER");
+    });
+  });
+
+  it("gives anyone else, with or without an account, the statements only", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { slug } = await myQuiz(tx);
+      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      await tx.insert(userProfile).values({ id: other });
+      const app = createTestApp(tx, issuer);
+
+      for (const headers of [{}, { Authorization: `Bearer ${await issuer.sign(other, { email: "other@lemmanade.test" })}` }]) {
+        const res = await app.request(`/api/quizzes/by-slug/${slug}`, { headers });
+        expect(res.status).toBe(200);
+        const body = await res.json();
+        expect(body.access).toBe("public");
+        expect(Object.keys(body.quiz).sort()).toEqual(["date", "questions", "slug", "title"]);
+        expect(JSON.stringify(body)).not.toMatch(/MY-ANSWER|Solution|Explanation/);
+      }
+    });
+  });
+
+  it("answers 404 for an unknown slug", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      expect((await call(tx, "GET", "/quizzes/by-slug/no-such-quiz-anywhere")).status).toBe(404);
+    });
+  });
+});
+
 describe("PUT /api/quizzes/:id/answers/:position", () => {
   it("saves a trimmed answer and answers with the quiz, now revealing that solution", async () => {
     await inRolledBackTransaction(async (tx) => {

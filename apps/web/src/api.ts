@@ -29,6 +29,14 @@ export function publicRequest(method: Method, path: string, options: Options = {
   return send(method, path, options);
 }
 
+/**
+ * Call to a public route that shows more to the right person (a quiz to its owner): sends the
+ * token when signed in, nothing otherwise.
+ */
+export async function optionalRequest(method: Method, path: string, options: Options = {}): Promise<unknown> {
+  return send(method, path, options, await apiToken());
+}
+
 async function send(method: Method, path: string, options: Options, token?: string): Promise<unknown> {
   const res = await fetch(`/api${path}`, {
     method,

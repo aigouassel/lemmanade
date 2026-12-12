@@ -117,3 +117,14 @@ const capitalize = (word: string) =>
 export function drawQuizTitle(): string {
   return `${capitalize(faker.helpers.arrayElement(ADJECTIVES))} ${capitalize(faker.helpers.arrayElement(NOUNS))}`;
 }
+
+/**
+ * A title in the URL: "Self-reliant Brook" → "self-reliant-brook". The same rule as the
+ * generated column `quiz.slug`, in Postgres (schema.ts): keep both in step.
+ */
+export function slugOf(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}

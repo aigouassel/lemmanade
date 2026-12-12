@@ -1,25 +1,11 @@
-import type { BankCandidate, BankRepository, DiscoveryQuestion, Solution } from "@lemmanade/domain/quiz";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import type { BankRepository, Solution } from "@lemmanade/domain/quiz";
+import { asc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { question, reference } from "../../db/schema.ts";
 
 /** The shared bank, read-only, in Postgres with Drizzle. */
 export class DrizzleBankRepository implements BankRepository {
   constructor(private readonly db: Db) {}
-
-  candidates(): Promise<BankCandidate[]> {
-    return this.db
-      .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
-      .from(question)
-      .orderBy(question.level, question.domain, sql`random()`);
-  }
-
-  statements(ids: string[]): Promise<Omit<DiscoveryQuestion, "position">[]> {
-    return this.db
-      .select({ id: question.id, domain: question.domain, level: question.level, statement: question.statement })
-      .from(question)
-      .where(inArray(question.id, ids));
-  }
 
   async solution(questionId: string): Promise<Solution | null> {
     const [found] = await this.db

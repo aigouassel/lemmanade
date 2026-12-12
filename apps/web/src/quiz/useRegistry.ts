@@ -39,7 +39,6 @@ export function useRegistry() {
   /** Removes a failed quiz; throws on failure. Its usage line stays, so usage is not touched. */
   const removeQuiz = async (id: string) => {
     await apiRequest("DELETE", `/quizzes/${id}`);
-    client.removeQueries({ queryKey: keys.quiz(id) });
     await client.invalidateQueries({ queryKey: keys.registry(), exact: true });
   };
 

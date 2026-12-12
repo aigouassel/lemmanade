@@ -1,4 +1,4 @@
-import { DiscoveryQuiz, Reveal } from "@lemmanade/shared";
+import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@lemmanade/shared";
 import { useQuery } from "@tanstack/react-query";
 import { publicRequest } from "../api.ts";
 import { keys } from "../data/keys.ts";
@@ -7,22 +7,25 @@ import { queryState } from "../data/queryState.ts";
 export type DiscoveryState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quiz: DiscoveryQuiz };
 
 /**
- * A discovery quiz, drawn at random from the bank by the public API: no account, nothing
- * stored. The draw is kept until `redraw` (never stale): leaving the page and coming back
- * finds the same questions.
+ * A quiz for discovery mode, read by its slug: an existing quiz, someone's, statements only.
+ * A quiz doesn't change once ready: kept for good.
  */
-export function useDiscovery() {
+export function useDiscoveryQuiz(slug: string) {
   const query = useQuery({
-    queryKey: keys.discovery(),
-    queryFn: async ({ signal }) => DiscoveryQuiz.parse(await publicRequest("GET", "/discovery", { signal })),
+    queryKey: keys.discoveryQuiz(slug),
+    queryFn: async ({ signal }) => DiscoveryQuiz.parse(await publicRequest("GET", `/discovery/${slug}`, { signal })),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
   const state = queryState(query);
   const discovery: DiscoveryState =
-    // A redraw shows the loading state, not the previous questions.
-    query.isFetching ? { kind: "loading" } : state.kind === "ok" ? { kind: "ok", quiz: state.data } : state.kind === "missing" ? { kind: "error", message: "Aucune question à tirer." } : state;
-  return { state: discovery, redraw: () => void query.refetch() };
+    state.kind === "ok" ? { kind: "ok", quiz: state.data } : state.kind === "missing" ? { kind: "error", message: "Ce quiz n’existe pas." } : state;
+  return discovery;
+}
+
+/** The slug of a ready quiz drawn at random; throws when there is none yet (404). */
+export async function drawDiscoveryQuiz(): Promise<string> {
+  return DiscoveryDraw.parse(await publicRequest("GET", "/discovery")).slug;
 }
 
 /** The solution of a discovery question; the answer is sent (the API requires one) but never stored. */

@@ -1,74 +1,119 @@
 import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@lemmanade/ui";
 import type { DiscoveryQuestion, Reveal } from "@lemmanade/shared";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { ApiError } from "../api.ts";
 import { authClient } from "../auth/client.ts";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
-import { revealDiscovery, useDiscovery } from "../quiz/useDiscovery.ts";
+import { formatDay } from "../quiz/formatDay.ts";
+import { drawDiscoveryQuiz, revealDiscovery, useDiscoveryQuiz } from "../quiz/useDiscovery.ts";
 import { errorMessage } from "../i18n/labels.ts";
 import styles from "./DiscoveryPage.module.css";
 
 /**
- * Discovery mode, open to everyone: a quiz drawn from the question bank. No Claude: after each
- * answer, the reference solution is shown as is, without a verdict. Nothing is saved.
+ * Discovery mode, open to everyone: an existing quiz, someone's, read by its slug
+ * (/decouverte/:slug, so it can be shared). No Claude: after each answer, the reference
+ * solution is shown as is, without a verdict. Nothing is saved.
  */
 export function DiscoveryPage() {
-  const { state, redraw } = useDiscovery();
-  const session = authClient.useSession();
-  const visitor = !session.isPending && !session.data;
+  const { slug = "" } = useParams();
+  const state = useDiscoveryQuiz(slug);
 
   return (
     <Page>
-      <Banner variant="info" title="Mode découverte : rien n’est enregistré.">
-        {visitor && (
-          <>
-            <Link href="/connexion?inscription" tone="inherit">
-              Créer un compte
-            </Link>
-            {" · "}
-          </>
-        )}
-        Un autre quiz ?{" "}
-        <TextButton tone="inherit" onClick={redraw}>
-          Tires-en un ici
-        </TextButton>
-        .
-      </Banner>
-
-      <PageTitle>Un quiz au hasard</PageTitle>
-
+      <DiscoveryBanner />
       {state.kind === "loading" && (
         <p className={styles.muted} role="status">
           <Spinner size={14} />
-          Tirage d’un quiz…
+          Chargement du quiz…
         </p>
       )}
       {state.kind === "error" && (
-        <Banner variant="critical" title="Impossible de tirer un quiz.">
+        <Banner variant="critical" title="Impossible d’ouvrir ce quiz.">
           {state.message}
         </Banner>
       )}
-      {state.kind === "ok" && state.quiz.questions.length === 0 && (
-        <Banner variant="info" title="La banque est vide.">
-          Aucune question n’a encore été générée. Reviens bientôt !
-        </Banner>
-      )}
-      {state.kind === "ok" && state.quiz.questions.length > 0 && (
+      {state.kind === "ok" && (
         <>
-          {state.quiz.questions.length < 3 && (
-            <p className={styles.muted}>
-              La banque n’a pas encore de question pour tous les niveaux : ce quiz en compte{" "}
-              {state.quiz.questions.length}.
-            </p>
-          )}
+          <PageTitle meta={formatDay(state.quiz.date)}>{state.quiz.title}</PageTitle>
           {state.quiz.questions.map((q) => (
-            // Keyed by question: a new draw starts with blank answers.
+            // Keyed by question: another quiz starts with blank answers.
             <DiscoveryCard key={q.id} question={q} />
           ))}
         </>
       )}
     </Page>
+  );
+}
+
+/**
+ * /decouverte, without a slug: draws a ready quiz at random, then puts its slug in the URL
+ * (`replace`: "back" doesn't land on the draw again).
+ */
+export function DiscoveryDrawPage() {
+  const draw = useDrawQuiz({ replace: true });
+  const started = useRef(false);
+  useEffect(() => {
+    // Once, even under StrictMode's double effect in development.
+    if (started.current) return;
+    started.current = true;
+    void draw.run();
+  }, [draw]);
+
+  return (
+    <Page>
+      <DiscoveryBanner />
+      {draw.error === null ? (
+        <p className={styles.muted} role="status">
+          <Spinner size={14} />
+          Tirage d’un quiz…
+        </p>
+      ) : (
+        <Banner variant="info" title="Aucun quiz à tirer pour l’instant.">
+          {draw.error}
+        </Banner>
+      )}
+    </Page>
+  );
+}
+
+/** Draws a quiz and opens it; `error` once a draw failed (no quiz yet, network…). */
+function useDrawQuiz({ replace }: { replace: boolean }) {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const run = useCallback(async () => {
+    setError(null);
+    try {
+      navigate(`/decouverte/${await drawDiscoveryQuiz()}`, { replace });
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 404 ? "Aucun quiz n’a encore été préparé. Reviens bientôt !" : errorMessage(err));
+    }
+  }, [navigate, replace]);
+  return useMemo(() => ({ run, error }), [run, error]);
+}
+
+function DiscoveryBanner() {
+  const session = authClient.useSession();
+  const visitor = !session.isPending && !session.data;
+  const draw = useDrawQuiz({ replace: false });
+  return (
+    <Banner variant="info" title="Mode découverte : rien n’est enregistré.">
+      {visitor && (
+        <>
+          <Link href="/connexion?inscription" tone="inherit">
+            Créer un compte
+          </Link>
+          {" · "}
+        </>
+      )}
+      Un autre quiz ?{" "}
+      <TextButton tone="inherit" onClick={() => void draw.run()}>
+        Tires-en un ici
+      </TextButton>
+      .{draw.error && ` ${draw.error}`}
+    </Banner>
   );
 }
 

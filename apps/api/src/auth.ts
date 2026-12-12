@@ -75,3 +75,21 @@ export function authenticate(verify: VerifyToken, ensureProfile: EnsureProfile) 
     await next();
   });
 }
+
+export type OptionalAuthEnv = { Variables: { viewerId: string | null } };
+
+/**
+ * For public routes that show more to the right person: reads `Authorization: Bearer <jwt>`
+ * when there is one and sets `viewerId`, `null` otherwise. A missing or invalid token is not
+ * an error here: the route is public, the request is then simply anonymous.
+ */
+export function identify(verify: VerifyToken) {
+  return createMiddleware<OptionalAuthEnv>(async (c, next) => {
+    const header = c.req.header("Authorization");
+    const token = header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
+    let viewerId: string | null = null;
+    if (token) viewerId = await verify(token).then((identity) => identity.userId, () => null);
+    c.set("viewerId", viewerId);
+    await next();
+  });
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Answer } from "./answer.ts";
-import { answerQuestion, readQuiz, removeQuiz, startGrading } from "./answering.ts";
+import { answerQuestion, readQuiz, readQuizBySlug, removeQuiz, startGrading } from "./answering.ts";
 import type { GradingRepository } from "./grading.ts";
 import type { QuizUsage } from "./projections.ts";
 import { Question } from "./question.ts";
@@ -31,7 +31,7 @@ const graded = Answer.restore({
 
 function quiz(answer: Answer | null, status: QuizStatus = "ready"): Quiz {
   const slots: QuizSlot[] = status === "ready" ? [{ position: 1, question, answer, fromBank: true }] : [];
-  return Quiz.restore({ id: "z", userId: "u", date: "2026-12-01", status, failure: status === "failed" ? "refused" : null, slots });
+  return Quiz.restore({ id: "z", userId: "u", title: "Silent Orbit", slug: "silent-orbit", date: "2026-12-01", status, failure: status === "failed" ? "refused" : null, slots });
 }
 
 /** A quiz store in memory; `conflicts` makes the next saves fail, as if someone wrote first. */
@@ -46,6 +46,14 @@ class InMemoryQuizRepository implements QuizRepository {
 
   async findById(): Promise<Quiz | null> {
     return this.current;
+  }
+
+  async findBySlug(slug: string): Promise<Quiz | null> {
+    return this.current?.slug === slug ? this.current : null;
+  }
+
+  async randomReadySlug(): Promise<string | null> {
+    return this.current?.status === "ready" ? this.current.slug : null;
   }
 
   async usage(): Promise<QuizUsage | null> {
@@ -150,5 +158,26 @@ describe("answering use cases", () => {
 
     expect(await removeQuiz(new InMemoryQuizRepository(quiz(graded)), "u", "z")).toBe("not_removable");
     expect(await removeQuiz(new InMemoryQuizRepository(quiz(null, "failed")), "u", "z")).toBe("removed");
+  });
+});
+
+describe("readQuizBySlug", () => {
+  it("gives its owner the full page", async () => {
+    const page = await readQuizBySlug(new InMemoryQuizRepository(quiz(graded)), "u", "silent-orbit");
+    expect(page).toMatchObject({ access: "owner", quiz: { id: "z", title: "Silent Orbit" } });
+  });
+
+  it("gives anyone else, signed in or not, the statements only", async () => {
+    for (const viewer of ["someone-else", null]) {
+      const page = await readQuizBySlug(new InMemoryQuizRepository(quiz(graded)), viewer, "silent-orbit");
+      if (typeof page === "string" || page.access !== "public") throw new Error("expected the public page");
+      expect(Object.keys(page.quiz.questions[0]!).sort()).toEqual(["domain", "level", "position", "statement"]);
+      expect(JSON.stringify(page)).not.toContain("Converge");
+    }
+  });
+
+  it("finds no quiz under another slug, nor a quiz not ready", async () => {
+    expect(await readQuizBySlug(new InMemoryQuizRepository(quiz(null)), "u", "other-slug")).toBe("not_found");
+    expect(await readQuizBySlug(new InMemoryQuizRepository(quiz(null, "generating")), "u", "silent-orbit")).toBe("not_ready");
   });
 });

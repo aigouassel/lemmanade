@@ -12,7 +12,8 @@ import {
   type QuizUsage,
   type RegistryEntry,
 } from "@lemmanade/domain/quiz";
-import { and, asc, desc, eq, inArray, isNull, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, notExists, sql, type SQL } from "drizzle-orm";
+import { drawQuizTitle, slugOf } from "../../quiz/title.ts";
 import type { Db } from "../../db/client.ts";
 import { answer, claudeUsage, question, questionSeen, quiz, quizQuestion, reference, userProfile } from "../../db/schema.ts";
 import { markSeen, placeInQuiz } from "../../quiz/bank.ts";
@@ -60,6 +61,26 @@ function toQuizUsage(row: {
   };
 }
 
+/** How many titles to draw at once when looking for one whose slug is free. */
+const TITLE_CANDIDATES = 10;
+
+/**
+ * A title whose slug no quiz has yet. With thousands of words on each side, a collision is
+ * rare: the first draw almost always fits, and ten candidates leave no realistic chance of
+ * running out.
+ */
+async function freeTitle(tx: Db): Promise<string> {
+  for (;;) {
+    const titles = Array.from({ length: TITLE_CANDIDATES }, drawQuizTitle);
+    const taken = await tx
+      .select({ slug: quiz.slug })
+      .from(quiz)
+      .where(inArray(quiz.slug, titles.map(slugOf)));
+    const free = titles.find((t) => !taken.some((r) => r.slug === slugOf(t)));
+    if (free) return free;
+  }
+}
+
 /** A user's quizzes in Postgres, with Drizzle: each method is one atomic operation. */
 export class DrizzleQuizRepository implements QuizRepository {
   constructor(private readonly db: Db) {}
@@ -100,8 +121,10 @@ export class DrizzleQuizRepository implements QuizRepository {
 
     const [created] = await tx
       .insert(quiz)
-      .values({ userId, date, status: missing.length === 0 ? "ready" : "generating" })
-      .onConflictDoNothing()
+      .values({ userId, date, title: await freeTitle(tx), status: missing.length === 0 ? "ready" : "generating" })
+      // Only the "one generation per user" index: a taken slug (a race, after freeTitle) must
+      // fail loudly, not pass for a generation in progress.
+      .onConflictDoNothing({ target: quiz.userId, where: sql`${quiz.status} = 'generating'` })
       .returning({ id: quiz.id, date: quiz.date, title: quiz.title });
     // The partial unique index `quiz_one_generating_per_user_idx` stays the last safeguard.
     if (!created) return null;
@@ -134,12 +157,35 @@ export class DrizzleQuizRepository implements QuizRepository {
     return summary;
   }
 
-  async findById(userId: string, quizId: string): Promise<Quiz | null> {
+  findById(userId: string, quizId: string): Promise<Quiz | null> {
+    return this.load(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
+  }
+
+  findBySlug(slug: string): Promise<Quiz | null> {
+    return this.load(eq(quiz.slug, slug));
+  }
+
+  async randomReadySlug(): Promise<string | null> {
+    const [row] = await this.db.select({ slug: quiz.slug }).from(quiz).where(eq(quiz.status, "ready")).orderBy(sql`random()`).limit(1);
+    return row?.slug ?? null;
+  }
+
+  /** The quiz matching `where`, with its questions, their references and its answers. */
+  private async load(where: SQL | undefined): Promise<Quiz | null> {
     const [row] = await this.db
-      .select({ id: quiz.id, userId: quiz.userId, date: quiz.date, status: quiz.status, failure: quiz.failure })
+      .select({
+        id: quiz.id,
+        userId: quiz.userId,
+        title: quiz.title,
+        slug: quiz.slug,
+        date: quiz.date,
+        status: quiz.status,
+        failure: quiz.failure,
+      })
       .from(quiz)
-      .where(and(eq(quiz.id, quizId), eq(quiz.userId, userId)));
+      .where(where);
     if (!row) return null;
+    const quizId = row.id;
 
     const slots = await this.db
       .select({ position: quizQuestion.position, fromBank: takenFromBank, question, answer })
@@ -251,6 +297,7 @@ export class DrizzleQuizRepository implements QuizRepository {
         id: quiz.id,
         date: quiz.date,
         title: quiz.title,
+        slug: quiz.slug,
         status: quiz.status,
         failure: quiz.failure,
         domain: question.domain,
@@ -279,15 +326,16 @@ export class DrizzleQuizRepository implements QuizRepository {
 
     return [...byQuiz.values()].map((group): RegistryEntry => {
       const first = group[0]!;
-      const { id, date, title, status, failure } = first;
-      if (status === "generating") return { id, date, title, status };
+      const { id, date, title, slug, status, failure } = first;
+      if (status === "generating") return { id, date, title, slug, status };
       const quizUsage = toQuizUsage(first);
       // The check constraint `quiz_failure_check` guarantees a reason for a failed quiz.
-      if (status === "failed") return { id, date, title, status, failure: failure ?? "internal", usage: quizUsage };
+      if (status === "failed") return { id, date, title, slug, status, failure: failure ?? "internal", usage: quizUsage };
       return {
         id,
         date,
         title,
+        slug,
         status,
         usage: quizUsage,
         fromBank: group.filter((r) => r.fromBank === true).length,

@@ -267,7 +267,7 @@ function Row({
         <RegistryRow
           status="ready"
           title={title}
-          href={`/quiz/${quiz.id}`}
+          href={`/quiz/${quiz.slug}`}
           score={formatScore(quiz)}
           cost={cost?.amount ?? ""}
           {...(cost ? { costDetail: cost.detail } : {})}

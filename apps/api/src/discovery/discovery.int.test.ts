@@ -1,10 +1,11 @@
-import { DISCOVERY_ERRORS, LEVELS } from "@lemmanade/shared";
-import { sql } from "drizzle-orm";
+import { DISCOVERY_ERRORS } from "@lemmanade/shared";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
-import { inRolledBackTransaction } from "../../test/db.ts";
+import { createQuiz, createThrowawayAccount, inRolledBackTransaction } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
+import { quiz, userProfile } from "../db/schema.ts";
 import { addToBank } from "../quiz/bank.ts";
 
 /*
@@ -46,24 +47,57 @@ async function secretQuestion(tx: Db) {
   return id!;
 }
 
+/** Someone's ready quiz, answered: discovery must never show the answers. Its slug. */
+async function someonesQuiz(tx: Db): Promise<string> {
+  const owner = await createThrowawayAccount(tx, "owner@lemmanade.test");
+  await tx.insert(userProfile).values({ id: owner });
+  const id = await createQuiz(tx, owner, "2026-12-11", [{ content: "OWNER-ANSWER", grade: "correct" }, null, null]);
+  const [row] = await tx.select({ slug: quiz.slug }).from(quiz).where(eq(quiz.id, id));
+  return row!.slug;
+}
+
 describe("GET /api/discovery", () => {
-  it("draws, without an account, one question per level in three different domains, statements only", async () => {
+  it("draws, without an account, the slug of a ready quiz", async () => {
     await inRolledBackTransaction(async (tx) => {
-      await secretQuestion(tx);
-      // The dev bank holds questions of every level: three questions to draw.
+      await someonesQuiz(tx);
       const res = await call(tx, "GET", "/discovery");
 
       expect(res.status).toBe(200);
-      const { questions } = await res.json();
-      expect(questions.map((q: { level: string }) => q.level)).toEqual([...LEVELS]);
-      expect(questions.map((q: { position: number }) => q.position)).toEqual([1, 2, 3]);
-      expect(new Set(questions.map((q: { domain: string }) => q.domain)).size).toBe(3);
-      for (const q of questions) expect(Object.keys(q).sort()).toEqual(["domain", "id", "level", "position", "statement"]);
+      const { slug } = await res.json();
+      const [found] = await tx.select({ status: quiz.status }).from(quiz).where(eq(quiz.slug, slug));
+      expect(found?.status).toBe("ready");
+    });
+  });
+});
+
+describe("GET /api/discovery/:slug", () => {
+  it("shows the quiz's title, day and statements, never its owner's answers nor the solutions", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const slug = await someonesQuiz(tx);
+      const res = await call(tx, "GET", `/discovery/${slug}`);
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toMatchObject({ slug, date: "2026-12-11", title: expect.any(String) });
+      expect(body.questions.map((q: { position: number }) => q.position)).toEqual([1, 2, 3]);
+      for (const q of body.questions) expect(Object.keys(q).sort()).toEqual(["domain", "id", "level", "position", "statement"]);
+      expect(JSON.stringify(body)).not.toMatch(/OWNER-ANSWER|Solution|Explanation/);
+    });
+  });
+
+  it("answers 404 for an unknown or malformed slug", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      for (const slug of ["no-such-quiz-anywhere", "Not A Slug"]) {
+        const res = await call(tx, "GET", `/discovery/${encodeURIComponent(slug)}`);
+        expect(res.status).toBe(404);
+        expect(await res.json()).toEqual({ error: DISCOVERY_ERRORS.quizNotFound });
+      }
     });
   });
 
   it("stores nothing", async () => {
     await inRolledBackTransaction(async (tx) => {
+      const slug = await someonesQuiz(tx);
       const count = async () =>
         (
           await tx.execute<{ n: string }>(
@@ -73,7 +107,7 @@ describe("GET /api/discovery", () => {
         )[0]!.n;
       const before = await count();
 
-      const { questions } = await (await call(tx, "GET", "/discovery")).json();
+      const { questions } = await (await call(tx, "GET", `/discovery/${slug}`)).json();
       await call(tx, "POST", `/discovery/questions/${questions[0].id}/reveal`, { content: "My answer" });
 
       expect(await count()).toBe(before);

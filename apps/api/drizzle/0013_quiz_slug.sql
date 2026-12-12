@@ -1,0 +1,2 @@
+ALTER TABLE "quiz" ADD COLUMN "slug" text GENERATED ALWAYS AS (lower(trim(both '-' from regexp_replace(title, '[^a-zA-Z0-9]+', '-', 'g')))) STORED NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "quiz_slug_idx" ON "quiz" USING btree ("slug");

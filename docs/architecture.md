@@ -134,10 +134,10 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `answer.ts` | la classe `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `quiz.ts` | l'agrégat `Quiz` et ses emplacements (`QuizSlot`) : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
 | `projections.ts` | les projections de lecture `RegistryEntry` et `QuizPage`, de simples types |
-| `answering.ts` | les cas d'usage `readQuiz`, `answerQuestion`, `startGrading`, `removeQuiz` : charger l'agrégat, le laisser décider, sauvegarder sous condition |
+| `answering.ts` | les cas d'usage `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, énoncés seuls pour les autres), `answerQuestion`, `startGrading`, `removeQuiz` : charger l'agrégat, le laisser décider, sauvegarder sous condition |
 | `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
 | `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
-| `discovery.ts` | le port `BankRepository` (lecture seule) et le tirage `drawDiscoveryQuiz` des visiteurs |
+| `discovery.ts` | le port `BankRepository` (les solutions, en lecture seule) et `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
 | `grading.ts` (suite) | le port `GradingRepository` (`markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
 
 Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`classifyFailure` de `@lemmanade/claude`)

@@ -50,7 +50,7 @@ Toutes les lectures de l'API passent par **TanStack Query** ([doc](https://tanst
 - **Polling** : le registre se recharge toutes les 5 secondes tant qu'un quiz est en préparation, un quiz toutes les 3 secondes tant qu'une correction tourne (`refetchInterval`).
 - **Après une action** : la réponse de l'API (quiz mis à jour, statut de la clé) est écrite directement dans le cache ; ce qu'elle rend périmé (registre, consommation) est invalidé et se recharge.
 - **Échecs** : une erreur `4xx` n'est pas retentée, une panne réseau ou serveur l'est une fois. Des données déjà affichées restent à l'écran si un rafraîchissement échoue.
-- **Le tirage de la découverte** est gardé jusqu'à « Nouveau tirage » : revenir sur la page retrouve les mêmes questions.
+- **Un quiz de la découverte** est gardé une fois chargé : un quiz prêt ne change plus.
 
 Les hooks (`useQuiz`, `useRegistry`, `useNotion`…) gardent leur forme `{ kind: "loading" | "ok" | … }` : les pages ne voient pas le cache.
 
@@ -113,7 +113,8 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 ## Page d'un quiz
 
-- **Route** : `/quiz/:id`, ouverte depuis la liste des quiz (seuls les quiz prêts ont une page).
+- **Route** : `/quiz/:slug`, le titre du quiz en minuscules et tirets (« Silent Orbit » → `silent-orbit`), unique parmi tous les quiz (colonne générée `quiz.slug`). La page est **publique**, pour qu'un quiz se partage par son adresse : `GET /api/quizzes/by-slug/:slug` (jeton facultatif) donne à son auteur la page complète, et à tout autre, connecté ou non, **les énoncés seuls** (ni réponses, ni corrections, ni solutions), avec un lien pour l'essayer en mode découverte. Les actions (répondre, corriger) passent toujours par l'id du quiz, que seul l'auteur reçoit. Seuls les quiz prêts ont une page.
+- **En-tête** : le titre du quiz, et en petit dessous le jour, les notes et le coût.
 - **Rendu** : Markdown + LaTeX (`react-markdown`, `remark-math`, `rehype-katex`), sans HTML brut. Les `$$…$$` écrits en ligne sont mis sur leurs propres lignes pour être centrés. `katex` doit rester sur la même version que celle de `rehype-katex` (0.16) : la feuille de style et le HTML doivent venir de la même version.
 - **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques, comme dans la liste des quiz : voir [Tags de domaine](docs/domain-tags.md).
 - **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier une réponse efface sa correction ; renvoyer le même texte la garde.
@@ -121,7 +122,7 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 ## Mode découverte
 
-Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) propose un quiz tiré au hasard de la banque, sans Claude et sans rien enregistrer : la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
+Sans compte, `/decouverte` (bouton « Mode découverte » de la landing page) tire au hasard un quiz prêt existant, celui de quelqu'un, puis met son slug dans l'adresse (`/decouverte/:slug`, partageable). On y voit ses énoncés, jamais les réponses de son auteur ; sans Claude et sans rien enregistrer, la solution s'affiche après chaque réponse, sans verdict. Routes publiques `GET /api/discovery` (un slug au hasard), `GET /api/discovery/:slug` et `POST /api/discovery/questions/:id/reveal`. Détails, règles et choix d'implémentation : [Mode découverte](docs/discovery-mode.md).
 
 ## Affichage
 

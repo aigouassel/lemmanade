@@ -13,11 +13,12 @@ export type QuizUsage = { costUsd: number; inputTokens: number; outputTokens: nu
 
 /** One line of the registry. Every quiz has a title, drawn at creation, to tell apart a day's quizzes. */
 export type RegistryEntry =
-  | { id: string; date: string; title: string; status: "generating" }
+  | { id: string; date: string; title: string; slug: string; status: "generating" }
   | {
       id: string;
       date: string;
       title: string;
+      slug: string;
       status: "ready";
       usage: QuizUsage | null;
       /** How many of its questions came from the bank (free) rather than generated for it. */
@@ -25,7 +26,7 @@ export type RegistryEntry =
       domains: Domain[];
       badges: Badge[];
     }
-  | { id: string; date: string; title: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
+  | { id: string; date: string; title: string; slug: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
 
 /** A correction as the page shows it. */
 export type GradingView = { grade: Grade; verdict: string; feedback: string; gradedAt: string };
@@ -49,8 +50,27 @@ export type QuestionPage = {
   reveal: { solution: string; explanation: string; references: Reference[] } | null;
 };
 
-/** A ready quiz, for its page. */
-export type QuizPage = { id: string; date: string; usage: QuizUsage | null; fromBank: number; questions: QuestionPage[] };
+/** A ready quiz, for its owner's page. */
+export type QuizPage = {
+  id: string;
+  title: string;
+  slug: string;
+  date: string;
+  usage: QuizUsage | null;
+  fromBank: number;
+  questions: QuestionPage[];
+};
+
+/** A ready quiz as anyone but its owner sees it: statements only, never answers or solutions. */
+export type PublicQuizPage = {
+  title: string;
+  slug: string;
+  date: string;
+  questions: { position: number; domain: Domain; level: Level; statement: string }[];
+};
+
+/** A quiz page found by its slug: the owner's full page, or the public one. */
+export type QuizPageBySlug = { access: "owner"; quiz: QuizPage } | { access: "public"; quiz: PublicQuizPage };
 
 /** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
 export type QuizUnavailable = "not_found" | "not_ready";

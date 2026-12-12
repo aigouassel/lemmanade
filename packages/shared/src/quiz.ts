@@ -92,11 +92,15 @@ export const QuizUsage = z.object({
 export type QuizUsage = z.infer<typeof QuizUsage>;
 
 /** Summary of a quiz for the home page registry: only a ready quiz has questions to show. */
+/** A quiz's title in the URL, unique among all quizzes: "silent-orbit". */
+export const QuizSlug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
 export const QuizSummary = z.discriminatedUnion("status", [
   z.object({
     id: QuizId,
     date: z.iso.date(),
     title: z.string(),
+    slug: QuizSlug,
     status: z.literal("ready"),
     domains: z.array(Domain).length(3),
     badges: z.array(Badge).length(3),
@@ -105,11 +109,13 @@ export const QuizSummary = z.discriminatedUnion("status", [
     fromBank: z.number().int().min(0).max(3),
   }),
   z.object({ id: QuizId, date: z.iso.date(),
-    title: z.string(), status: z.literal("generating") }),
+    title: z.string(),
+    slug: QuizSlug, status: z.literal("generating") }),
   z.object({
     id: QuizId,
     date: z.iso.date(),
     title: z.string(),
+    slug: QuizSlug,
     status: z.literal("failed"),
     failure: GenerationFailure,
     usage: QuizUsage.nullable(),
@@ -171,6 +177,8 @@ export type QuestionDetail = z.infer<typeof QuestionDetail>;
 /** Response of `GET /api/quizzes/:id`: a ready quiz, for its page. */
 export const QuizDetail = z.object({
   id: QuizId,
+  title: z.string(),
+  slug: QuizSlug,
   date: z.iso.date(),
   usage: QuizUsage.nullable(),
   /** How many of its questions came from the bank (free) rather than generated for it. */
@@ -178,6 +186,22 @@ export const QuizDetail = z.object({
   questions: z.array(QuestionDetail).length(3),
 });
 export type QuizDetail = z.infer<typeof QuizDetail>;
+
+/** A ready quiz as anyone but its owner sees it at /quiz/:slug: statements only. */
+export const PublicQuiz = z.object({
+  title: z.string(),
+  slug: QuizSlug,
+  date: z.iso.date(),
+  questions: z.array(QuestionDetail.pick({ position: true, domain: true, level: true, statement: true })).length(3),
+});
+export type PublicQuiz = z.infer<typeof PublicQuiz>;
+
+/** Response of `GET /api/quizzes/by-slug/:slug`: the owner's full page, or the public one. */
+export const QuizBySlug = z.discriminatedUnion("access", [
+  z.object({ access: z.literal("owner"), quiz: QuizDetail }),
+  z.object({ access: z.literal("public"), quiz: PublicQuiz }),
+]);
+export type QuizBySlug = z.infer<typeof QuizBySlug>;
 
 /** Error codes of the quiz routes, in `{ error }` bodies. */
 export const QUIZ_ERRORS = {

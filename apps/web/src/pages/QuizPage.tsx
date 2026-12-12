@@ -5,19 +5,21 @@ import {
   Button,
   GradeMark,
   GradingBlock,
+  Link,
   Page,
   PageTitle,
   ProgressNote,
   Spinner,
   type Grade,
 } from "@lemmanade/ui";
-import { score, type QuestionDetail } from "@lemmanade/shared";
+import { score, type PublicQuiz, type QuestionDetail } from "@lemmanade/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { GRADING_FAILURE_LABELS } from "../i18n/labels.ts";
 import { MathText } from "../math/MathText.tsx";
 import { Md } from "../math/Md.tsx";
+import { formatDay } from "../quiz/formatDay.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { badgeLabel, QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
@@ -25,23 +27,7 @@ import { errorMessage } from "../i18n/labels.ts";
 import { useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
-// `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
-const titleDate = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-const titleDateWithYear = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const savedAt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-
-/** "Jeudi 10 décembre", with the year only when it isn't this one. */
-function formatTitle(isoDate: string): string {
-  const date = new Date(isoDate);
-  const text = (date.getUTCFullYear() === new Date().getFullYear() ? titleDate : titleDateWithYear).format(date);
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 /** Same rule as the registry: no answer is "empty", an answer not graded yet "ungraded". */
 function badgeOf(question: QuestionDetail): Grade {
@@ -50,8 +36,8 @@ function badgeOf(question: QuestionDetail): Grade {
 }
 
 export function QuizPage() {
-  const { id = "" } = useParams();
-  const { state, saveAnswer, requestGrading } = useQuiz(id);
+  const { slug = "" } = useParams();
+  const { state, saveAnswer, requestGrading } = useQuiz(slug);
 
   if (state.kind === "loading") {
     return (
@@ -73,6 +59,8 @@ export function QuizPage() {
     );
   }
 
+  if (state.kind === "public") return <PublicQuizView quiz={state.quiz} />;
+
   const { quiz } = state;
   const badges = quiz.questions.map(badgeOf);
   const corrected = badges.some((b) => b !== "ungraded");
@@ -83,6 +71,8 @@ export function QuizPage() {
       <PageTitle
         meta={
           <span className={styles.meta}>
+            <span>{formatDay(quiz.date)}</span>
+            <span aria-hidden="true">·</span>
             <span className={styles.grades}>
               {badges.map((b, i) => (
                 <GradeMark key={i} grade={b} label={`Question ${i + 1} : ${badgeLabel(b)}`} size="sm" />
@@ -103,7 +93,7 @@ export function QuizPage() {
           </span>
         }
       >
-        {formatTitle(quiz.date)}
+        {quiz.title}
       </PageTitle>
 
       {quiz.questions.map((q, i) => (
@@ -236,5 +226,31 @@ function AnswerEditor({ question, onSave, onGrade }: { question: QuestionDetail 
       )}
       {error && <Banner variant="critical">{error}</Banner>}
     </>
+  );
+}
+
+/**
+ * Someone else's quiz, opened from its shared URL: the statements only, never its owner's
+ * answers or the solutions. Trying it, with the solutions, is discovery mode's job.
+ */
+function PublicQuizView({ quiz }: { quiz: PublicQuiz }) {
+  return (
+    <Page>
+      <PageTitle meta={formatDay(quiz.date)}>{quiz.title}</PageTitle>
+      <Banner
+        variant="info"
+        title="Un quiz partagé."
+        action={
+          <Link href={`/decouverte/${quiz.slug}`} tone="inherit">
+            L’essayer en mode découverte
+          </Link>
+        }
+      >
+        Tu vois ses énoncés ; ses réponses restent à son auteur.
+      </Banner>
+      {quiz.questions.map((q) => (
+        <QuestionFrame key={q.position} position={q.position} domain={q.domain} level={q.level} statement={q.statement} />
+      ))}
+    </Page>
   );
 }

@@ -92,6 +92,13 @@
       "when": 1797099014113,
       "tag": "0012_quiz_title_not_null",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797100354199,
+      "tag": "0013_quiz_slug",
+      "breakpoints": true
     }
   ]
 }

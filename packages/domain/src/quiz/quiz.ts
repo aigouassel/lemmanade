@@ -16,6 +16,10 @@ export type QuizSlot = {
 export type QuizProps = {
   id: string;
   userId: string;
+  /** Its name, drawn at creation: "Silent Orbit". */
+  title: string;
+  /** Its title in the URL, unique among all quizzes: "silent-orbit". */
+  slug: string;
   /** Its day, `YYYY-MM-DD` in Paris. */
   date: string;
   status: QuizStatus;
@@ -35,6 +39,8 @@ export class Quiz {
   private constructor(
     readonly id: string,
     readonly userId: string,
+    readonly title: string,
+    readonly slug: string,
     readonly date: string,
     readonly status: QuizStatus,
     readonly failure: GenerationFailure | null,
@@ -42,8 +48,13 @@ export class Quiz {
   ) {}
 
   /** A quiz read from storage. */
-  static restore({ id, userId, date, status, failure, slots }: QuizProps): Quiz {
-    return new Quiz(id, userId, date, status, failure, [...slots].sort((a, b) => a.position - b.position));
+  static restore({ id, userId, title, slug, date, status, failure, slots }: QuizProps): Quiz {
+    return new Quiz(id, userId, title, slug, date, status, failure, [...slots].sort((a, b) => a.position - b.position));
+  }
+
+  /** Whose quiz it is: its owner sees their answers and the solutions; anyone else, statements only. */
+  isOwnedBy(userId: string | null): boolean {
+    return userId === this.userId;
   }
 
   /** A quiz with questions keeps its history: only a failed one can be removed. */
