@@ -1,7 +1,7 @@
 .prose {
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   font-optical-sizing: auto;
   overflow-wrap: break-word;
 }
@@ -30,7 +30,7 @@
 }
 
 .prose strong {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .prose code {
@@ -52,9 +52,9 @@
 
 .verdict {
   color: var(--color-pen);
-  font-size: 17px;
+  font-size: var(--text-lead);
   font-style: italic;
-  line-height: 1.45;
+  line-height: var(--leading-lead);
 }
 
 /*
@@ -71,5 +71,6 @@
 }
 
 .prose :global(.katex-display > .katex) {
-  font-size: 19px;
+  --formula-display-size: 19px;
+  font-size: var(--formula-display-size);
 }

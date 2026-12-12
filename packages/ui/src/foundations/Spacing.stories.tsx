@@ -4,10 +4,15 @@ import { TokenValue } from "./TokenValue.tsx";
 const meta = preview.meta({ title: "Fondations/Espacements et formes", tags: ["!autodocs"] });
 
 const SPACES = [
+  ["--space-0-5", "piste d’un contrôle segmenté, entre items de menu"],
   ["--space-1", "entre pastilles"],
+  ["--space-1-5", "étiquette et champ, padding du menu"],
   ["--space-2", "entre tags, boutons"],
+  ["--space-2-5", "entre l’icône et le texte d’un bandeau"],
   ["--space-3", "entre cartes"],
+  ["--space-3-5", "padding d’un bandeau, d’une solution"],
   ["--space-4", "marge mobile, padding de carte"],
+  ["--space-4-5", "padding horizontal d’un bouton"],
   ["--space-5", "entre blocs d’une page"],
   ["--space-6", "marge desktop"],
   ["--space-8", "bas de page"],
@@ -37,7 +42,7 @@ export const Spacing = meta.story({
   name: "Espacements",
   render: () => (
     <div style={{ maxWidth: 720 }}>
-      <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--color-text-muted)" }}>Base 4 px.</p>
+      <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--color-text-muted)" }}>Base 4 px, avec des demi-crans pour l’intérieur serré des composants.</p>
       {SPACES.map(([name, usage]) => (
         <div key={name} style={row}>
           <code style={{ fontFamily: "var(--font-mono)" }}>{name}</code>

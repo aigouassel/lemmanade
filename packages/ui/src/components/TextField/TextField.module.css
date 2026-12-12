@@ -1,13 +1,13 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1-5);
   font-family: var(--font-sans);
 }
 
 .label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
 }
 
 .input {
@@ -19,7 +19,7 @@
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--text-ui-lg);
 }
 
 .input::placeholder {
@@ -36,16 +36,17 @@
 }
 
 .mono {
+  --mono-tracking: 0.02em; /* keeps an API key legible, character by character */
   font-family: var(--font-mono);
-  font-size: 14px;
-  letter-spacing: 0.02em;
+  font-size: var(--text-ui);
+  letter-spacing: var(--mono-tracking);
 }
 
 .hint,
 .error {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
 }
 
 .hint {
@@ -54,5 +55,5 @@
 
 .error {
   color: var(--color-danger-fg);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }

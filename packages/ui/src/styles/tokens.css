@@ -71,11 +71,51 @@
   --chart-generation: #3f5e99;
   --chart-correction: #b58410;
 
-  /* Spacing, 4 px base */
+  /*
+   * Type roles: each one pairs a size with its line height. Named after what the text is,
+   * not how big it is: pick the role, never a size. A role without a --leading-* twin is
+   * set on a single line (or inherits from its parent).
+   */
+  --text-figure: 36px; /* a key figure: the usage total */
+  --leading-figure: 1.1;
+  --text-display: 34px; /* the landing headline */
+  --leading-display: 1.15;
+  --text-title: 26px; /* page title */
+  --leading-title: 1.2;
+  --text-section-title: 19px; /* a heading inside a page */
+  --leading-section-title: 1.3;
+  --text-card-title: 18px; /* a heading inside a card: solution, references */
+  --leading-card-title: 1.3;
+  --text-lead: 17px; /* serif sentence set apart: verdict, lede, empty state */
+  --leading-lead: 1.45;
+  --text-body: 16px; /* what is read: statements, corrections */
+  --leading-body: 1.55;
+  --text-ui-lg: 15px; /* what is handled: buttons, inputs, menu items, interface paragraphs */
+  --text-ui: 14px; /* default interface text, forms */
+  --leading-ui: 1.5;
+  --text-meta: 13px; /* metadata, statuses, costs, raw answer input */
+  --leading-meta: 1.45;
+  --text-label: 12px; /* small caps labels, tags */
+  --leading-none: 1; /* single-line controls: buttons, tags, grade marks */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --tracking-tight: -0.01em; /* large serif: titles, logo */
+  --tracking-caps: 0.04em; /* uppercase labels */
+  --tracking-caps-wide: 0.12em; /* uppercase label of the solution box */
+
+  /* Spacing, 4 px base, with half steps for tight component insides */
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
+  --space-4-5: 18px;
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;

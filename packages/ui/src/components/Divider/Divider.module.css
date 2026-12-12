@@ -12,7 +12,7 @@
   gap: var(--space-3);
   color: var(--color-text-muted);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--text-meta);
 }
 
 .line {

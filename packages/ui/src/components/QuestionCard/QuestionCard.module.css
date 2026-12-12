@@ -19,12 +19,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 
 /* The 44 px target overflows the card's padding instead of pushing the row down. */
 .toggle {
-  margin: -10px -10px -10px 0;
+  margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-2-5)) calc(-1 * var(--space-2-5)) 0;
 }
 
 .body {

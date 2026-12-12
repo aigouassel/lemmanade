@@ -1,16 +1,16 @@
 .note {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--space-3) 14px;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5);
   border-radius: var(--radius);
   background: var(--color-sunk);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .title {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .detail {

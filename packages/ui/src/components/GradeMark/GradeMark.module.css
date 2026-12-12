@@ -6,20 +6,22 @@
   justify-content: center;
   border-radius: var(--radius-grade);
   font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-none);
 }
 
 .md {
-  width: 22px;
-  height: 22px;
-  font-size: 13px;
+  --mark-size: 22px;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  font-size: var(--text-meta);
 }
 
 .sm {
-  width: 20px;
-  height: 20px;
-  font-size: 12px;
+  --mark-size: 20px;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  font-size: var(--text-label);
 }
 
 .correct {
@@ -57,6 +59,6 @@
   gap: var(--space-2);
   color: var(--grade-fg, var(--color-text-muted));
   font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
 }
