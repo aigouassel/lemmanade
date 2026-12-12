@@ -1,3 +1,37 @@
+/* The page holds the decoration: positioned, its own stacking context (the logo goes behind the
+   text with z-index -1), and clipped so the logo's overflow never adds a horizontal scrollbar. */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* The logo building itself, as in the mockup: large, just under the header, past the right
+   edge, faded, behind the text and out of the way of clicks. Out of the flex flow (absolute),
+   so it takes no gap. */
+.decor {
+  --decor-overflow: -64px;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--decor-overflow);
+  z-index: -1;
+  opacity: var(--opacity-decor);
+  pointer-events: none;
+}
+
+/* On a wide screen the column's edge is mid-page: keep the logo whole, inside the column, and
+   keep the pitch out from under it (its lines would cross the text). */
+@media (width >= 720px) {
+  .decor {
+    right: 0;
+  }
+
+  .hero {
+    --decor-room: 300px; /* the logo's size, AnimatedLogo's default */
+    padding-right: var(--decor-room);
+  }
+}
+
 /* The hero gets room above and below: the pitch breathes before the three steps. */
 .hero {
   display: flex;

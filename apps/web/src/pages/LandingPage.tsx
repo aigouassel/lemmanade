@@ -1,4 +1,4 @@
-import { GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
+import { AnimatedLogo, GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
 import type { ReactNode } from "react";
 import { MathText } from "../math/MathText.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
@@ -53,7 +53,11 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
 /** Home page for signed-out visitors. */
 export function LandingPage() {
   return (
-    <Page width="wide">
+    <Page width="wide" className={styles.page}>
+      {/* Decoration behind the pitch: the logo building itself (hidden from screen readers). */}
+      <div className={styles.decor}>
+        <AnimatedLogo />
+      </div>
       <div className={styles.hero}>
         <PageTitle size="hero">Un zest de maths, le soir.</PageTitle>
         <p className={styles.lede}>

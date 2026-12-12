@@ -43,6 +43,7 @@
   --color-lemon: #efc531;
   --color-lemon-shade: #c8971a; /* the inner wall of the hole */
   --color-lemon-shine: #fff6cf; /* the highlight of the animated logo */
+  --opacity-decor: 0.6; /* a decoration behind text (the hero's animated logo) */
 
   /* Banners */
   --color-warn-bg: #f7ead3;
@@ -170,6 +171,7 @@
   --color-lemon: #efc531;
   --color-lemon-shade: #b9890f;
   --color-lemon-shine: #fff6cf;
+  --opacity-decor: 0.92; /* the dark paper swallows more: the logo stays lemon, not khaki */
 
   --color-warn-bg: #3a2c17;
   --color-warn-fg: #f2c688;
