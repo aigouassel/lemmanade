@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Domain, Level } from "./quiz.ts";
 
 /**
  * Notions: the unit of study (see docs/notions.md). A notion has one home domain and one level,
@@ -14,3 +15,24 @@ export type NotionLinkKind = z.infer<typeof NotionLinkKind>;
 export const NOTION_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const NotionSlug = z.string().regex(NOTION_SLUG_PATTERN);
 export type NotionSlug = z.infer<typeof NotionSlug>;
+
+/** A notion as the public map shows it. */
+export const NotionNode = z.object({
+  slug: NotionSlug,
+  domain: Domain,
+  level: Level,
+  /** User-facing, in French. */
+  title: z.string(),
+});
+export type NotionNode = z.infer<typeof NotionNode>;
+
+/** An edge of the graph, by slug: see NOTION_LINK_KINDS for its direction. */
+export const NotionEdge = z.object({ from: NotionSlug, to: NotionSlug, kind: NotionLinkKind });
+export type NotionEdge = z.infer<typeof NotionEdge>;
+
+/**
+ * Response of `GET /api/notions` (public): the whole graph. Notions are sorted by slug and links
+ * by (from, to): the same graph always comes in the same order, so the map lays it out the same.
+ */
+export const NotionGraph = z.object({ notions: z.array(NotionNode), links: z.array(NotionEdge) });
+export type NotionGraph = z.infer<typeof NotionGraph>;

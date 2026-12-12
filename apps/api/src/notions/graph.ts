@@ -89,6 +89,8 @@ export function validateNotions(notions: NotionSource[], questionNotions: Questi
     if (bySlug.has(n.slug)) errors.push(`duplicate slug "${n.slug}"`);
     const title = n.title.trim().toLocaleLowerCase("fr");
     if (title === "") errors.push(`"${n.slug}" has no title`);
+    // Plain text: the map draws titles as SVG text, where LaTeX cannot be rendered (ℤ, not $\mathbb{Z}$).
+    if (n.title.includes("$")) errors.push(`"${n.slug}" has LaTeX in its title: use Unicode`);
     else if (byTitle.has(title)) errors.push(`"${n.slug}" has the same title as "${byTitle.get(title)}": "${n.title}"`);
     else byTitle.set(title, n.slug);
     bySlug.set(n.slug, n);

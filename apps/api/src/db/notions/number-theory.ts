@@ -1,4 +1,4 @@
-import { inDomain, r } from "./define.ts";
+import { inDomain } from "./define.ts";
 
 export const NUMBER_THEORY = inDomain("number-theory", [
   { slug: "divisibility", level: "L1-L2", title: "Divisibilité et division euclidienne" },
@@ -9,7 +9,7 @@ export const NUMBER_THEORY = inDomain("number-theory", [
   { slug: "irrationality", level: "L1-L2", title: "Irrationalité", prerequisites: ["primes-factorization"] },
   { slug: "linear-diophantine-equations", level: "L1-L2", title: "Équations diophantiennes linéaires", prerequisites: ["gcd-bezout"] },
   { slug: "modular-arithmetic", level: "L1-L2", title: "Congruences", prerequisites: ["divisibility", "equivalence-relations"] },
-  { slug: "integers-mod-n", level: "L1-L2", title: r`L'anneau $\mathbb{Z}/n\mathbb{Z}$`, prerequisites: ["modular-arithmetic", "gcd-bezout"] },
+  { slug: "integers-mod-n", level: "L1-L2", title: "L'anneau ℤ/nℤ", prerequisites: ["modular-arithmetic", "gcd-bezout"] },
   { slug: "fermat-little-theorem", level: "L1-L2", title: "Petit théorème de Fermat", prerequisites: ["integers-mod-n", "primes-factorization"] },
   { slug: "euler-totient", level: "L1-L2", title: "Indicatrice d'Euler et théorème d'Euler", prerequisites: ["integers-mod-n"], related: ["fermat-little-theorem"] },
   { slug: "chinese-remainder-theorem", level: "L1-L2", title: "Lemme chinois", prerequisites: ["integers-mod-n"] },

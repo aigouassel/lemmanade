@@ -73,6 +73,10 @@ describe("validateNotions", () => {
     expect(errors).toEqual(['"b" has the same title as "a": " diagonalisation "']);
   });
 
+  it("refuses LaTeX in a title", () => {
+    expect(validateNotions([notion("zn", { title: "$\\mathbb{Z}$" })])).toEqual(['"zn" has LaTeX in its title: use Unicode']);
+  });
+
   it("refuses a prerequisite introduced at a later level", () => {
     const errors = validateNotions([notion("jordan", { level: "M1" }), notion("rank", { prerequisites: ["jordan"] })]);
     expect(errors).toEqual(['"jordan" (M1) cannot be a prerequisite of "rank" (L1-L2)']);

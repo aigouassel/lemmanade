@@ -1,4 +1,4 @@
-import { inDomain, r } from "./define.ts";
+import { inDomain } from "./define.ts";
 
 export const RINGS_AND_FIELDS = inDomain("rings-and-fields", [
   { slug: "complex-numbers", level: "L1-L2", title: "Nombres complexes : forme algébrique et trigonométrique" },
@@ -13,7 +13,7 @@ export const RINGS_AND_FIELDS = inDomain("rings-and-fields", [
   { slug: "euclidean-rings", level: "L3", title: "Anneaux euclidiens", prerequisites: ["integral-domains", "polynomial-arithmetic"] },
   { slug: "principal-ideal-domains", level: "L3", title: "Anneaux principaux", prerequisites: ["euclidean-rings"] },
   { slug: "factorial-rings", level: "L3", title: "Anneaux factoriels", prerequisites: ["principal-ideal-domains"] },
-  { slug: "gaussian-integers", level: "L3", title: r`Entiers de Gauss $\mathbb{Z}[i]$`, prerequisites: ["euclidean-rings", "complex-numbers"] },
+  { slug: "gaussian-integers", level: "L3", title: "Entiers de Gauss ℤ[i]", prerequisites: ["euclidean-rings", "complex-numbers"] },
   { slug: "irreducible-polynomials", level: "L3", title: "Irréductibilité des polynômes (Eisenstein, réduction modulo p)", prerequisites: ["factorial-rings"] },
   { slug: "cyclotomic-polynomials", level: "L3", title: "Polynômes cyclotomiques", prerequisites: ["roots-of-unity", "irreducible-polynomials"] },
   { slug: "field-extensions", level: "L3", title: "Extensions de corps et degré", prerequisites: ["ring-quotients", "dimension"] },
