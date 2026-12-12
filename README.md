@@ -84,15 +84,15 @@ echo "BYOK_MASTER_KEYS=1:$(openssl rand -base64 32)" >> apps/api/.env
 > Perdre la clé maîtresse rend les clés enregistrées illisibles (les utilisateurs devront les ressaisir).
 > Rotation : ajouter `,2:<nouvelle clé>` ; les nouvelles clés sont chiffrées en v2, les anciennes restent lisibles en v1.
 
-## Accueil, registre et barre de navigation
+## Accueil, quiz et barre de navigation
 
-- **`/`** : la page d'accueil pour un visiteur ; pour un utilisateur connecté, un **accueil provisoire** (un état vide qui mène au registre), en attendant mieux.
-- **`/registre`** (connecté seulement) : la liste des quiz et le bouton « Nouveau quiz ».
-- **La barre** porte « Le registre » (connecté), puis « La bibliothèque » (tout le monde, sur toutes les pages), et pour un visiteur sur les pages publiques « La carte » et « Le citron ». Hors de l'accueil, le lien de gauche ramène à l'accueil.
+- **`/`** : la page d'accueil pour un visiteur, qui présente l'app en trois temps (explorer la carte, étudier les fiches, s'entraîner avec les quiz) et mène à l'inscription, à la bibliothèque et au mode découverte ; pour un utilisateur connecté, un **accueil provisoire** (un état vide qui mène aux quiz), en attendant mieux.
+- **`/quiz`** (connecté seulement, page « Quiz ») : la liste des quiz et le bouton « Nouveau quiz ». L'ancienne adresse `/registre` y redirige.
+- **La barre** porte « Les quiz » (connecté), puis « La bibliothèque » (tout le monde, sur toutes les pages), et pour un visiteur sur les pages publiques « La carte » et « Le citron ». Hors de l'accueil, le lien de gauche ramène à l'accueil.
 
 ## Génération d'un quiz
 
-Le bouton « Nouveau quiz » du registre appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la [banque de questions](docs/question-bank.md), partagée par tous les utilisateurs :
+Le bouton « Nouveau quiz » de la liste des quiz appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la [banque de questions](docs/question-bank.md), partagée par tous les utilisateurs :
 
 - **Chaque niveau** reçoit, si la banque en a une, une question que l'utilisateur n'a jamais vue (tirée au hasard, trois domaines différents).
 - **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
@@ -113,9 +113,9 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 ## Page d'un quiz
 
-- **Route** : `/quiz/:id`, ouverte depuis le registre (seuls les quiz prêts ont une page).
+- **Route** : `/quiz/:id`, ouverte depuis la liste des quiz (seuls les quiz prêts ont une page).
 - **Rendu** : Markdown + LaTeX (`react-markdown`, `remark-math`, `rehype-katex`), sans HTML brut. Les `$$…$$` écrits en ligne sont mis sur leurs propres lignes pour être centrés. `katex` doit rester sur la même version que celle de `rehype-katex` (0.16) : la feuille de style et le HTML doivent venir de la même version.
-- **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques, comme dans le registre : voir [Tags de domaine](docs/domain-tags.md).
+- **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques, comme dans la liste des quiz : voir [Tags de domaine](docs/domain-tags.md).
 - **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier une réponse efface sa correction ; renvoyer le même texte la garde.
 - **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
 
@@ -139,7 +139,7 @@ Tant que le lecteur n'y a pas touché, « Contraste renforcé » reflète le ré
 `/citron`, ouverte à tous (lien « Le citron » centré dans la barre du haut pour un visiteur, sur la landing page et sur `/citron` même ; entrée « Le citron » du menu du compte une fois connecté), présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis (Euclide, les cathédrales), volume, courbure totale (Gauss-Bonnet), ombilics (Berry et Hannay, Poincaré-Hopf) et topologie. Chaque énoncé est encadré, sa preuve repliée ; les théorèmes cités renvoient à des références en fin de page.
 
 - **Écriture** : troisième personne, humour léger réservé aux titres de section.
-- **Fin de page** : « Place aux questions. » et le bouton « Essayer un quiz » (vers `/decouverte`) ne s'affichent que pour un visiteur ; un utilisateur connecté a son registre.
+- **Fin de page** : « Place aux questions. » et le bouton « Essayer un quiz » (vers `/decouverte`) ne s'affichent que pour un visiteur ; un utilisateur connecté a ses quiz.
 - **Code** : `apps/web/src/pages/lemon/` : `LemonPage.tsx` (le texte, en Markdown + LaTeX via `Md`) et `blocks.tsx` (les références). Sections, énoncés, preuves et cartes sont des composants du DS (`Section`, `Statement`, `Proof`, `CardGrid`).
 - **Texte avec formules, partout dans l'app** : `apps/web/src/math/Md.tsx`, un `Prose` du DS autour d'un `MathText`, avec le `tone` de `Prose` (`default`, `ink`, `verdict`). Un `MathText` seul ne sert que dans un emplacement qui apporte sa propre typographie (`GradingBlock`, l'aperçu de la réponse).
 - **Sommaire** : `TableOfContents` du DS flotte à droite à partir de 1200 px ; les ancres sont lisibles (`/citron#volume`, `/citron#pour-aller-plus-loin`).

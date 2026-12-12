@@ -113,10 +113,10 @@ export function App() {
             {signedIn && (
               <Link
                 variant="nav"
-                href="/registre"
-                current={pathname === '/registre'}
+                href="/quiz"
+                current={pathname === '/quiz'}
               >
-                Le registre
+                Les quiz
               </Link>
             )}
             {showVisitorNav && (
@@ -165,13 +165,15 @@ export function App() {
         <Route path="/" element={<Home />} />
         <Route path="/connexion" element={<SignInPage />} />
         <Route
-          path="/registre"
+          path="/quiz"
           element={
             <RequireSession>
               <RegistryPage />
             </RequireSession>
           }
         />
+        {/* The quiz list was "le registre": old links still land on it. */}
+        <Route path="/registre" element={<Navigate to="/quiz" replace />} />
         {/* Discovery mode: open to everyone, signed in or not. */}
         <Route path="/decouverte" element={<DiscoveryPage />} />
         {/* The lemon as a mathematical object: open to everyone. */}

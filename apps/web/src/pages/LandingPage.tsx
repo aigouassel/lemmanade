@@ -1,4 +1,5 @@
 import { AnimatedLogo, GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
+import { ArrowDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Md } from "../math/Md.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
@@ -7,38 +8,42 @@ import styles from "./LandingPage.module.css";
 
 const STEPS: { title: string; text: string; example: ReactNode }[] = [
   {
-    title: "Claude prépare",
-    text: "Trois questions courtes, du L1 au M1, dans trois domaines différents.",
+    title: "Explore",
+    text: "Une carte de plus de 300 notions du L1 au M1, reliées par leurs prérequis.",
     example: (
-      <div className={styles.levels}>
+      <div className={styles.path}>
         {(
           [
-            ["L1–L2", "real-analysis"],
-            ["L3", "linear-algebra"],
-            ["M1", "probability"],
+            ["Valeurs propres", "L1–L2"],
+            ["Diagonalisation", "L1–L2"],
+            ["Réduction de Jordan", "L3"],
           ] as const
-        ).map(([level, domain]) => (
-          <div key={level} className={styles.tags}>
+        ).map(([notion, level], index) => (
+          <div key={notion} className={styles.tags}>
+            {index > 0 && <ArrowDown size={14} strokeWidth={1.75} className={styles.arrow} />}
+            <span className={styles.notion}>{notion}</span>
             <Tag>{level}</Tag>
-            <Tag tone={domainTone(domain)}>{DOMAIN_LABELS[domain]}</Tag>
           </div>
         ))}
       </div>
     ),
   },
   {
-    title: "Tu réponds",
-    text: "En texte libre, avec LaTeX et un aperçu en direct.",
+    title: "Étudie",
+    text: "Pour chaque notion, une fiche de cours et une fiche méthode, avec leurs pièges.",
     example: (
       <>
-        <Md tone="ink">{"Par symétrie, $I = \\frac{\\pi}{8}\\ln 2$."}</Md>
-        <code className={styles.source}>{"$I = \\frac{\\pi}{8}\\ln 2$"}</code>
+        <div className={styles.tags}>
+          <Tag tone={domainTone("linear-algebra")}>{DOMAIN_LABELS["linear-algebra"]}</Tag>
+          <Tag>Fiche méthode</Tag>
+        </div>
+        <Md tone="ink">{"Si $\\chi_A$ est scindé à racines simples, $A$ est diagonalisable."}</Md>
       </>
     ),
   },
   {
-    title: "Claude corrige",
-    text: "Un verdict, une correction détaillée et des références pour aller plus loin.",
+    title: "Entraîne-toi",
+    text: "Trois questions courtes que Claude prépare, puis corrige comme un professeur.",
     example: (
       <div className={styles.grading}>
         <GradeMark grade="correct" label="Juste" size="sm" showLabel />
@@ -57,20 +62,26 @@ export function LandingPage() {
         <AnimatedLogo />
       </div>
       <div className={styles.hero}>
-        <PageTitle size="hero">Un zeste de maths, le soir.</PageTitle>
+        <PageTitle size="hero">Étudier les maths, une notion à la fois.</PageTitle>
         <p className={styles.lede}>
-          Trois questions allant du L1 au M1. Claude les prépare, tu réponds, et il corrige comme un
-          professeur.
+          Du L1 au M1 : une carte des notions pour se repérer, des fiches pour revoir le cours et la
+          méthode, et des quiz courts que Claude prépare et corrige.
         </p>
       </div>
       <div className={styles.actions}>
         <LinkButton variant="primary" block="narrow" href="/connexion?inscription">
           Créer un compte
         </LinkButton>
+        <LinkButton block="narrow" href="/bibliotheque">
+          Parcourir la bibliothèque
+        </LinkButton>
         <LinkButton block="narrow" href="/decouverte">
           Mode découverte
         </LinkButton>
       </div>
+      <p className={styles.note}>
+        La carte et la bibliothèque sont libres d'accès. Les quiz utilisent ta propre clé Anthropic.
+      </p>
 
       <ol className={styles.steps}>
         {STEPS.map(({ title, text, example }, index) => (

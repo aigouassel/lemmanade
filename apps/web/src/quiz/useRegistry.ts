@@ -28,7 +28,7 @@ export function useRegistry() {
   });
   const state = queryState(query);
   const registry: RegistryState =
-    state.kind === "ok" ? { kind: "ok", quizzes: state.data } : state.kind === "missing" ? { kind: "error", message: "Registre introuvable." } : state;
+    state.kind === "ok" ? { kind: "ok", quizzes: state.data } : state.kind === "missing" ? { kind: "error", message: "Quiz introuvables." } : state;
 
   /** Asks for a new quiz; throws on failure. It appears as "generating", then the registry polls. */
   const startQuiz = async () => {

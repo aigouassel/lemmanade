@@ -2,10 +2,10 @@
 
 Chaque question d'un quiz porte un domaine (`Domain`, dans `packages/shared/src/quiz.ts`), affiché sous forme de tag :
 
-- dans le **registre**, sur chaque ligne de quiz ;
+- dans la **liste des quiz**, sur chaque ligne ;
 - sur la **page d'un quiz**, au-dessus de chaque énoncé.
 
-La couleur d'un tag dépend de la **branche des mathématiques** à laquelle appartient le domaine, pas du domaine lui-même. D'un coup d'œil sur le registre, on voit ainsi quelles branches ont été travaillées.
+La couleur d'un tag dépend de la **branche des mathématiques** à laquelle appartient le domaine, pas du domaine lui-même. D'un coup d'œil sur la liste des quiz, on voit ainsi quelles branches ont été travaillées.
 
 La correspondance est définie dans [`apps/web/src/quiz/domainColors.ts`](../apps/web/src/quiz/domainColors.ts).
 

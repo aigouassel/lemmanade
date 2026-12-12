@@ -78,7 +78,7 @@ export function RegistryPage() {
 
   return (
     <Page>
-      <PageTitle meta={state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined}>Registre</PageTitle>
+      <PageTitle meta={state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined}>Quiz</PageTitle>
 
       {missingKey && (
         <Banner
@@ -109,7 +109,7 @@ export function RegistryPage() {
       {state.kind === "loading" && (
         <p className={styles.muted} role="status">
           <Spinner size={14} />
-          Chargement du registre…
+          Chargement des quiz…
         </p>
       )}
       {state.kind === "error" && (
