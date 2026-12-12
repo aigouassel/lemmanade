@@ -4,18 +4,11 @@
   gap: var(--space-4);
 }
 
-.subhead {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 600;
-}
-
 .text {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui);
 }
 
 .key {
@@ -38,16 +31,16 @@
 
 .hint {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--text-ui-lg);
   overflow-wrap: anywhere;
 }
 
 .verified {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   color: var(--grade-ok-fg);
-  font-size: 13px;
+  font-size: var(--text-meta);
 }
 
 .form {
@@ -58,7 +51,7 @@
 
 .console {
   align-self: flex-start;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .actions {

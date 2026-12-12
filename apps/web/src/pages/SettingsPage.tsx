@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Link, Page, PageTitle, Spinner, TextField } from "@lemmanade/ui";
+import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, Spinner, TextField } from "@lemmanade/ui";
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
@@ -23,9 +23,9 @@ function AnthropicKeySection() {
 
   return (
     <section aria-labelledby="anthropic-key-title" className={styles.section}>
-      <h2 id="anthropic-key-title" className={styles.subhead}>
+      <SectionTitle id="anthropic-key-title">
         Clé API Anthropic
-      </h2>
+      </SectionTitle>
       <p className={styles.text}>
         Claude prépare et corrige tes quiz avec ta propre clé : les appels sont facturés sur ton compte Anthropic. Elle
         est vérifiée auprès d’Anthropic, puis stockée chiffrée ; elle n’est jamais réaffichée en entier.

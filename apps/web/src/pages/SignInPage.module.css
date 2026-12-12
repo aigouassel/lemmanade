@@ -1,13 +1,13 @@
 .lede {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui);
 }
 
 .email {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
@@ -18,17 +18,18 @@
 }
 
 .code input {
-  letter-spacing: 0.3em;
+  --code-tracking: 0.3em; /* spreads the one-time code digits apart */
+  letter-spacing: var(--code-tracking);
 }
 
 .back {
   align-self: flex-start;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .note {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
 }

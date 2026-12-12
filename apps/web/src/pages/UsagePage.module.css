@@ -4,7 +4,7 @@
   gap: var(--space-2);
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 15px;
+  font-size: var(--text-ui-lg);
 }
 
 .total {
@@ -15,9 +15,9 @@
 
 .amount {
   font-family: var(--font-serif);
-  font-size: 36px;
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: var(--text-figure);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-figure);
   font-variant-numeric: tabular-nums;
 }
 
@@ -26,7 +26,7 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-ui-lg);
 }
 
 .split div {
@@ -40,27 +40,20 @@
 
 .split dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
 .detail {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-meta);
 }
 
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.subhead {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 600;
 }
 
 .tableWrapper {
@@ -70,14 +63,14 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-variant-numeric: tabular-nums;
 }
 
 .table caption {
   padding-bottom: var(--space-2);
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-meta);
   text-align: left;
 }
 
@@ -92,29 +85,29 @@
 .table th:first-child {
   padding-left: 0;
   text-align: left;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .table td:last-child {
   padding-right: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .table thead th {
   color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
 }
 
 .table tfoot th,
 .table tfoot td {
   border-bottom: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .note {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
 }

@@ -1,4 +1,4 @@
-import { GradeMark, LinkButton, Page, PageTitle, Prose, Tag } from "@lemmanade/ui";
+import { GradeMark, LinkButton, Page, PageTitle, Prose, SectionTitle, Tag } from "@lemmanade/ui";
 import type { ReactNode } from "react";
 import { MathText } from "../math/MathText.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
@@ -77,7 +77,7 @@ export function LandingPage() {
               <span className={styles.number} aria-hidden="true">
                 {index + 1}.
               </span>
-              <h2>{title}</h2>
+              <SectionTitle>{title}</SectionTitle>
             </div>
             <p className={styles.text}>{text}</p>
             <div className={styles.example} aria-hidden="true">

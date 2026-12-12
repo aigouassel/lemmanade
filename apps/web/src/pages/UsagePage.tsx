@@ -1,4 +1,4 @@
-import { Banner, Card, Page, PageTitle, SegmentedControl, Spinner } from "@lemmanade/ui";
+import { Banner, Card, Page, PageTitle, SectionTitle, SegmentedControl, Spinner } from "@lemmanade/ui";
 import { addUsage, type UsageAmount, type UsageBucket, type UsagePeriod } from "@lemmanade/shared";
 import { useState } from "react";
 import { formatCost } from "../quiz/formatUsage.ts";
@@ -55,9 +55,9 @@ export function UsagePage() {
 
           <section aria-labelledby="usage-history-title" className={styles.section}>
             <SegmentedControl aria-label="Découpage" value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />
-            <h2 id="usage-history-title" className={styles.subhead}>
+            <SectionTitle id="usage-history-title">
               {PERIOD_TITLES[period]}
-            </h2>
+            </SectionTitle>
             <UsageChart period={state.report.period} buckets={state.report.buckets} />
             <UsageTable period={state.report.period} buckets={state.report.buckets} />
           </section>
