@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { useMediaQuery } from "../useMediaQuery.ts";
 import {
   applyDisplay,
   DEFAULT_PREFERENCES,
@@ -17,18 +18,6 @@ function readStored(): DisplayPreferences {
     // localStorage can throw (private browsing, blocked storage): defaults.
     return DEFAULT_PREFERENCES;
   }
-}
-
-/** A media query's current answer, kept up to date when the system setting changes. */
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(query).matches,
-  );
 }
 
 /**

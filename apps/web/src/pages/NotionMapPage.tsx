@@ -6,6 +6,7 @@ import {
   cx,
   Dropdown,
   DropdownItem,
+  EmptyState,
   GraphMap,
   Page,
   PageTitle,
@@ -18,15 +19,23 @@ import {
   type GraphMapGroup,
   type GraphMapNode,
 } from "@lemmanade/ui";
+import { RotateCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized, filteredOut, listNotions, NO_FILTERS, type NotionFilters } from "../notions/filters.ts";
 import { useMapLayout } from "../notions/useMapLayout.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
+import { useMediaQuery } from "../useMediaQuery.ts";
 import styles from "./NotionMapPage.module.css";
 
 type View = "map" | "list";
+
+/**
+ * A phone held upright: the map reads sideways only, so the page invites to turn it. A web page
+ * cannot lock the orientation (screen.orientation.lock works in full screen, on Android only).
+ */
+const PORTRAIT_PHONE = "(orientation: portrait) and (width < 720px)";
 
 const VIEW_OPTIONS = [
   { value: "map", label: "Carte" },
@@ -63,6 +72,7 @@ export function NotionMapPage() {
   const state = useNotionGraph();
   const [view, setView] = useState<View>("map");
   const [filters, setFilters] = useState<NotionFilters>(NO_FILTERS);
+  const portraitPhone = useMediaQuery(PORTRAIT_PHONE);
 
   if (state.kind === "loading") {
     return (
@@ -92,9 +102,16 @@ export function NotionMapPage() {
           options={LEVEL_OPTIONS}
         />
         <DomainFilter value={filters.domain} onChange={(domain) => setFilters({ ...filters, domain })} />
-        {view === "map" && <Legend />}
+        {view === "map" && !portraitPhone && <Legend />}
       </Card>
-      {view === "map" ? <MapView graph={state.graph} filters={filters} /> : <ListView graph={state.graph} filters={filters} />}
+      {view === "list" ? (
+        <ListView graph={state.graph} filters={filters} />
+      ) : portraitPhone ? (
+        // Not mounted upright: the map frames itself on the size it gets when it mounts.
+        <TurnYourPhone onShowList={() => setView("list")} />
+      ) : (
+        <MapView graph={state.graph} filters={filters} />
+      )}
     </div>
   );
 }
@@ -157,6 +174,24 @@ function Legend() {
         à explorer
       </li>
     </ul>
+  );
+}
+
+function TurnYourPhone({ onShowList }: { onShowList: () => void }) {
+  return (
+    <EmptyState
+      as="h1"
+      className={styles.turn}
+      icon={<RotateCw size={32} strokeWidth={1.5} aria-hidden="true" />}
+      title="Tourne ton téléphone pour explorer la carte."
+      action={
+        <Button variant="secondary" onClick={onShowList}>
+          Voir la liste
+        </Button>
+      }
+    >
+      La carte se lit à l'horizontale. En attendant, la liste présente les mêmes notions.
+    </EmptyState>
   );
 }
 
