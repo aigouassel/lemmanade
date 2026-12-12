@@ -53,3 +53,8 @@ export {
 } from "./components/Dropdown/Dropdown.tsx";
 export { Page, PageTitle, type PageProps, type PageTitleProps } from "./components/Page/Page.tsx";
 export { SectionTitle, type SectionTitleProps } from "./components/SectionTitle/SectionTitle.tsx";
+export {
+  TableOfContents,
+  type TableOfContentsItem,
+  type TableOfContentsProps,
+} from "./components/TableOfContents/TableOfContents.tsx";

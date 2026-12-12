@@ -8,6 +8,11 @@ export type SolutionBoxProps = {
   /** "Solution de référence". */
   title: string;
   /**
+   * Names the region for assistive technology when several boxes share a title on one page
+   * ("Preuve de l’angle des pointes"); the title by default.
+   */
+  label?: string;
+  /**
    * Locked: the solution has not been sent yet (no answer saved). Only `lockedText` shows;
    * the content itself is not in the page.
    */
@@ -26,6 +31,7 @@ export type SolutionBoxProps = {
 /** The reference solution as a textbook frame: recessed box, hairline, small-caps title. */
 export function SolutionBox({
   title,
+  label,
   locked = false,
   lockedText,
   children,
@@ -49,7 +55,7 @@ export function SolutionBox({
   const foldable = expanded !== undefined && onExpandedChange !== undefined;
   const open = !foldable || expanded;
   return (
-    <section className={cx(styles.box, className)} aria-label={title}>
+    <section className={cx(styles.box, className)} aria-label={label ?? title}>
       <div className={styles.header}>
         <span className={styles.title}>{title}</span>
         {foldable && (

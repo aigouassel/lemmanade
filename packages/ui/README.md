@@ -61,6 +61,24 @@ function RouterAnchor({ href, ...rest }: LinkComponentProps) {
 <LinkProvider component={RouterAnchor}>{app}</LinkProvider>;
 ```
 
+### Sommaire flottant
+
+`TableOfContents` est le sommaire d'une page longue, à la manière de Notion : un rail de tirets flotte sur la droite (un tiret par titre, celui en cours plus marqué), et la liste s'ouvre au survol **ou au focus clavier**. Il ne s'affiche qu'à partir de 1200 px, là où la colonne de lecture laisse de la place.
+
+```tsx
+<TableOfContents items={[{ id: "volume", label: "Volume" }, { id: "angle", label: "Angle", level: 3 }]} />
+```
+
+- Chaque `id` est celui du **titre** visé (pas de sa section) : au clic, la page défile jusqu'à lui (sans animation avec `prefers-reduced-motion`), l'ancre passe dans l'URL sans nouvelle entrée d'historique (`history.state` est conservé pour le routeur), et le focus va sur le titre.
+- Le titre en cours suit le défilement : le dernier passé au-dessus du premier quart de la fenêtre, ou le dernier de tous en bas de page. `activeId` l'impose (stories).
+- `SectionTitle` prend un `scroll-margin-top`, pour qu'un titre atteint par une ancre ne colle pas au bord.
+
+Fermé, le panneau est seulement transparent : ses liens restent focusables, et y entrer avec Tab l'ouvre.
+
+### Plusieurs `SolutionBox` sur une page
+
+La boîte est une région nommée par son titre. Si plusieurs boîtes partagent le même titre (« Preuve »), `label` leur donne un nom distinct pour les lecteurs d'écran (« Preuve du volume ») : deux régions de même nom ne se distinguent pas (règle axe `landmark-unique`).
+
 ## Principes
 
 - **Agnostique du métier.** Le DS ne dépend ni de `@lemmanade/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).

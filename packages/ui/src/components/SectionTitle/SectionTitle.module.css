@@ -5,4 +5,6 @@
   font-size: var(--text-section-title);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-section-title);
+  /* Reached from a table of contents or an anchor: a little room above it. */
+  scroll-margin-top: var(--space-6);
 }
