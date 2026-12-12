@@ -133,12 +133,12 @@ La boîte est une région nommée par son titre. Si plusieurs boîtes partagent 
 
 ### Carte d'un graphe (`GraphMap`)
 
-`GraphMap` dessine un graphe groupé comme une carte : une région ronde par groupe (teinte du groupe, `tone`), ses nœuds dedans, les arêtes entre eux. Elle remplit son conteneur, qui lui donne sa hauteur.
+`GraphMap` dessine un graphe groupé comme un ciel de **constellations** : chaque groupe est une constellation nommée en capitales légères (teinte du groupe, `tone`, sur le nom seulement), ses nœuds sont des étoiles d'encre, d'autant plus grosses qu'elles ont de liens (un halo au-delà de six), ses arêtes internes les tracés entre elles. Aucune région n'est remplie ; tout le texte est en sans (IBM Plex Sans). Elle remplit son conteneur, qui lui donne sa hauteur.
 
 - **Disposition stable.** Calculée une fois par jeu de données avec d3-force, de façon déterministe : les mêmes nœuds, dans le même ordre, donnent toujours la même carte. Aucune région n'en chevauche une autre. Passer les données dans un ordre stable et les mémoriser (`useMemo`) : la disposition n'est recalculée que si elles changent.
-- **Zoom sémantique.** La carte s'ouvre sur les régions et leurs noms ; à partir d'un zoom de 0,8, chaque nœud montre son libellé (sur trois lignes au plus) et les arêtes apparaissent ; à partir de 2, un troisième niveau est réservé à ce que les nœuds contiendront. Textes et traits gardent la même taille à l'écran quel que soit le zoom.
+- **Zoom sémantique.** La carte s'ouvre sur les constellations : noms, étoiles et tracés internes. À partir d'un zoom de 0,8, chaque étoile montre son libellé (sur trois lignes au plus), le nom de la constellation passe au-dessus d'elle, et les arêtes entre groupes et le sens des arêtes orientées apparaissent ; à partir de 2, un troisième niveau est réservé à ce que les nœuds contiendront. Textes, étoiles, pointes et traits gardent la même taille à l'écran quel que soit le zoom.
 - **Navigation.** Glisser, molette ou pincement, les boutons de zoom en bas à droite ; au clavier, une fois la carte focalisée, flèches, + / − et 0 (vue d'ensemble). Les mouvements animés respectent la réduction des animations.
-- **Arêtes.** `directed` : trait plein et flèche (une dépendance) ; sinon pointillé. Le sens passe par la forme, jamais par la couleur seule.
+- **Arêtes.** `directed` : trait plein et petite pointe à mi-chemin, vers `to` (une dépendance) ; sinon pointillé. Le sens passe par la forme, jamais par la couleur seule.
 - **Filtre.** `dimmed` estompe des nœuds (opacité `--opacity-dimmed`) sans les déplacer : la géographie reste. Une région entièrement estompée s'estompe aussi.
 - **Accessibilité.** Un dessin ne se lit pas au lecteur d'écran : la carte se nomme (`aria-label`), annonce comment s'y déplacer, et doit être accompagnée d'une vue texte des mêmes données. Libellés internes en français, modifiables par `labels`.
 

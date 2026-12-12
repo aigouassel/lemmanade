@@ -144,7 +144,7 @@ Les questions de la banque sont rattachées à des **notions** (« diagonalisati
 
 ### La carte des notions
 
-`/carte`, ouverte à tous (lien « La carte » dans la barre pour les visiteurs, dans le menu du compte une fois connecté), dessine le graphe sur toute la hauteur de la fenêtre avec le composant `GraphMap` du DS. Elle s'ouvre sur les 15 domaines ; en zoomant, les titres des notions et leurs liens apparaissent (prérequis : trait plein et flèche ; à explorer : pointillé). On s'y déplace en glissant, à la molette, en pinçant ou au clavier. Les filtres par niveau et par domaine **estompent** ce qu'ils écartent, sans rien déplacer. La vue **Liste** dit la même chose en texte (domaines, notions, prérequis), avec les mêmes filtres, qui y masquent. Données : `GET /api/notions`, publique. Détails : [Notions](docs/notions.md#la-carte).
+`/carte`, ouverte à tous (lien « La carte » dans la barre pour les visiteurs, dans le menu du compte une fois connecté), dessine le graphe en constellations sur toute la hauteur de la fenêtre avec le composant `GraphMap` du DS. Elle s'ouvre sur les 15 domaines ; en zoomant, les titres des notions et leurs liens apparaissent (prérequis : trait plein avec une pointe à mi-chemin ; à explorer : pointillé). On s'y déplace en glissant, à la molette, en pinçant ou au clavier. Les filtres par niveau et par domaine **estompent** ce qu'ils écartent, sans rien déplacer. La vue **Liste** dit la même chose en texte (domaines, notions, prérequis), avec les mêmes filtres, qui y masquent. Données : `GET /api/notions`, publique. Détails : [Notions](docs/notions.md#la-carte).
 
 ## Base de données
 

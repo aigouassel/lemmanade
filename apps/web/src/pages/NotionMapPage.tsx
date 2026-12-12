@@ -144,8 +144,8 @@ function Legend() {
     <ul className={styles.legend}>
       <li>
         <svg className={styles.legendLine} viewBox="0 0 24 8" aria-hidden="true">
-          <line x1="0" y1="4" x2="18" y2="4" className={styles.legendStroke} />
-          <path d="M17,0 L24,4 L17,8 z" className={styles.legendArrow} />
+          <line x1="0" y1="4" x2="24" y2="4" className={styles.legendStroke} />
+          <path d="M8,1 L15,4 L8,7 z" className={styles.legendArrow} />
         </svg>
         prérequis
       </li>

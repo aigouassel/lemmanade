@@ -1,7 +1,7 @@
 /*
- * The map fills its container: give the container a height.
- * Sizes inside the scene are in world units, scaled by the zoom. Text and strokes keep the
- * same size on screen: text divides by --zoom (set by the component), strokes do not scale.
+ * Constellations: no filled region, stars and fine lines in ink, every text in the sans.
+ * Sizes inside the scene are world units, scaled by the zoom. What must keep its size on
+ * screen (text, stars, arrow heads) divides by --zoom, set by the component; strokes do not scale.
  */
 .root {
   --zoom: 1;
@@ -10,6 +10,7 @@
   height: 100%;
   overflow: hidden;
   background: var(--color-bg);
+  font-family: var(--font-sans);
 }
 
 .hint {
@@ -39,35 +40,29 @@
   outline-offset: -2px;
 }
 
-/* Tones: one per branch, as the domain tags. */
+/* The tone colours the constellation's name only. */
 .analysis {
   --tone-fg: var(--dom-analysis-fg);
-  --tone-bg: var(--dom-analysis-bg);
 }
 
 .algebra {
   --tone-fg: var(--dom-algebra-fg);
-  --tone-bg: var(--dom-algebra-bg);
 }
 
 .arithmetic {
   --tone-fg: var(--dom-arithmetic-fg);
-  --tone-bg: var(--dom-arithmetic-bg);
 }
 
 .geometry {
   --tone-fg: var(--dom-geometry-fg);
-  --tone-bg: var(--dom-geometry-bg);
 }
 
 .probability {
   --tone-fg: var(--dom-probability-fg);
-  --tone-bg: var(--dom-probability-bg);
 }
 
 .neutral {
   --tone-fg: var(--color-text-muted);
-  --tone-bg: var(--color-sunk);
 }
 
 .group,
@@ -76,35 +71,74 @@
   transition: opacity var(--duration) var(--ease);
 }
 
-.region {
-  fill: var(--tone-bg);
-  stroke: var(--tone-fg);
-  stroke-width: 1.5px;
-  vector-effect: non-scaling-stroke;
-}
-
 .groupLabel,
 .groupCaption {
   fill: var(--tone-fg);
-  font-family: var(--font-serif);
   font-weight: var(--weight-semibold);
+  text-transform: uppercase;
   text-anchor: middle;
 }
 
+/* From afar: the name over its constellation, large and light. */
 .groupLabel {
-  font-size: calc(var(--text-card-title) / var(--zoom));
+  font-size: calc(var(--text-section-title) / var(--zoom));
+  letter-spacing: var(--tracking-caps-wide);
   dominant-baseline: middle;
+  opacity: var(--opacity-decor);
 }
 
-/* Close up, the name moves above the region, out of the way of the labels. */
+/* Close up: the name moves above the constellation, out of the way of the stars' titles. */
 .groupCaption {
-  font-size: calc(var(--text-ui) / var(--zoom));
-  letter-spacing: var(--tracking-caps);
+  font-size: calc(var(--text-label) / var(--zoom));
+  letter-spacing: var(--tracking-caps-wide);
 }
 
-.groupCaption,
-.edges,
+.star {
+  fill: var(--color-text);
+  transform: scale(calc(1 / var(--zoom)));
+}
+
+.halo {
+  fill: var(--color-text);
+  opacity: var(--opacity-halo);
+  transform: scale(calc(1 / var(--zoom)));
+}
+
 .nodeLabel {
+  fill: var(--color-text-muted);
+  font-size: calc(var(--text-label) / var(--zoom));
+  text-anchor: middle;
+}
+
+/* Lines: meaning carried by the stroke, never by colour (solid with a head, or dotted). */
+.line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.undirected {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: var(--color-border-strong);
+  transform: scale(calc(1 / var(--zoom)));
+}
+
+.crossing .line {
+  stroke: var(--color-border);
+}
+
+/*
+ * Semantic zoom. From afar: the constellations (names, stars, inner lines). Closer: the
+ * stars' titles, the lines between constellations and the direction of prerequisites.
+ */
+.groupCaption,
+.nodeLabel,
+.crossing,
+.head {
   display: none;
 }
 
@@ -113,39 +147,10 @@
 }
 
 .root:not([data-detail="groups"]) .groupCaption,
-.root:not([data-detail="groups"]) .edges,
-.root:not([data-detail="groups"]) .nodeLabel {
+.root:not([data-detail="groups"]) .nodeLabel,
+.root:not([data-detail="groups"]) .crossing,
+.root:not([data-detail="groups"]) .head {
   display: inline;
-}
-
-.dot {
-  fill: var(--tone-fg);
-}
-
-.nodeLabel {
-  fill: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: calc(var(--text-label) / var(--zoom));
-  text-anchor: middle;
-}
-
-/* Edges: meaning carried by the line, never by colour alone (solid + arrow, or dashed). */
-.edge {
-  stroke: var(--color-border-strong);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.undirected {
-  stroke-dasharray: 4 4;
-}
-
-.crossing {
-  stroke: var(--color-text-muted);
-}
-
-.arrow {
-  fill: var(--color-border-strong);
 }
 
 .dimmed {

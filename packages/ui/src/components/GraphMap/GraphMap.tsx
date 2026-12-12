@@ -45,8 +45,13 @@ const DEFAULT_LABELS: GraphMapLabels = {
     "Faire glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, + et − pour zoomer, 0 pour revenir à la vue d'ensemble.",
 };
 
-/** Radius of a node's dot, in world units. */
-const DOT_RADIUS = 7;
+/** From this many links, a star gets a halo. */
+const BRIGHT_STAR = 6;
+
+/** A star's radius on screen (px), growing with its links: 2.5 px alone, up to ~6.5 px. */
+function starRadius(links: number): number {
+  return 2.5 + Math.min(links, 12) * 0.35;
+}
 const MAX_ZOOM = 3;
 /** Keyboard pan step, in screen pixels. */
 const PAN_STEP = 80;
@@ -67,7 +72,9 @@ function reducedMotion(): boolean {
 }
 
 /**
- * A map of a grouped graph: one round region per group, its nodes inside, edges between them.
+ * A map of a grouped graph, drawn as constellations: each group is a constellation named in
+ * light capitals, its nodes are stars (brighter with more edges), its inner edges the lines
+ * between them.
  * Drag to move, wheel or pinch to zoom, or the buttons; on keyboard focus, arrows move and
  * + / − / 0 zoom. The zoom changes what is shown (semantic zoom): the regions and their
  * names first, then each node's label and the edges.
@@ -84,7 +91,6 @@ export function GraphMap({ groups, nodes, edges, dimmed, "aria-label": label, la
   const fitRef = useRef<ZoomTransform>(zoomIdentity);
   const [detail, setDetail] = useState<MapDetail>("groups");
   const hintId = useId();
-  const arrowId = useId();
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -154,12 +160,17 @@ export function GraphMap({ groups, nodes, edges, dimmed, "aria-label": label, la
     action();
   };
 
-  const toneOf = new Map(groups.map((g) => [g.id, g.tone]));
   const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
   const isDimmed = (id: string) => dimmed?.has(id) ?? false;
   const groupDimmed = new Map(
     groups.map((g) => [g.id, nodes.some((n) => n.group === g.id) && nodes.every((n) => n.group !== g.id || isDimmed(n.id))]),
   );
+  // A notion with many links shines brighter: its star is bigger.
+  const degree = new Map<string, number>();
+  for (const e of edges) {
+    degree.set(e.from, (degree.get(e.from) ?? 0) + 1);
+    degree.set(e.to, (degree.get(e.to) ?? 0) + 1);
+  }
 
   return (
     <div className={cx(styles.root, className)} data-detail={detail}>
@@ -176,18 +187,12 @@ export function GraphMap({ groups, nodes, edges, dimmed, "aria-label": label, la
         aria-describedby={hintId}
         onKeyDown={onKeyDown}
       >
-        <defs>
-          <marker id={arrowId} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
-            <path d="M0,0 L10,5 L0,10 z" className={styles.arrow} />
-          </marker>
-        </defs>
         <g ref={sceneRef} aria-hidden="true">
           {groups.map((g) => {
             const region = layout.groups.get(g.id);
             if (!region) return null;
             return (
               <g key={g.id} className={cx(styles.group, styles[g.tone], groupDimmed.get(g.id) && styles.dimmed)}>
-                <circle cx={region.x} cy={region.y} r={region.r} className={styles.region} />
                 <text x={region.x} y={region.y} className={styles.groupLabel}>
                   {g.label}
                 </text>
@@ -197,42 +202,35 @@ export function GraphMap({ groups, nodes, edges, dimmed, "aria-label": label, la
               </g>
             );
           })}
-          <g className={styles.edges}>
+          <g>
             {edges.map((e) => {
               const a = layout.nodes.get(e.from);
               const b = layout.nodes.get(e.to);
               if (!a || !b) return null;
-              const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-              // Stop at the dot's edge, so the arrow head stays visible.
-              const end = e.directed ? (d - DOT_RADIUS - 2) / d : 1;
+              const crossing = groupOf.get(e.from) !== groupOf.get(e.to);
+              const faded = isDimmed(e.from) || isDimmed(e.to);
+              // The direction of a prerequisite: a small head halfway, clear of both stars.
+              const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
               return (
-                <line
-                  key={`${e.from}→${e.to}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={a.x + (b.x - a.x) * end}
-                  y2={a.y + (b.y - a.y) * end}
-                  className={cx(
-                    styles.edge,
-                    !e.directed && styles.undirected,
-                    groupOf.get(e.from) !== groupOf.get(e.to) && styles.crossing,
-                    (isDimmed(e.from) || isDimmed(e.to)) && styles.dimmed,
+                <g key={`${e.from}→${e.to}`} className={cx(styles.edge, crossing && styles.crossing, faded && styles.dimmed)}>
+                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={cx(styles.line, !e.directed && styles.undirected)} />
+                  {e.directed && (
+                    <g transform={`translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${angle})`}>
+                      <path d="M-4,-3 L4,0 L-4,3 z" className={styles.head} />
+                    </g>
                   )}
-                  {...(e.directed ? { markerEnd: `url(#${CSS.escape(arrowId)})` } : {})}
-                />
+                </g>
               );
             })}
           </g>
           {nodes.map((n) => {
             const p = layout.nodes.get(n.id);
             if (!p) return null;
+            const links = degree.get(n.id) ?? 0;
             return (
-              <g
-                key={n.id}
-                transform={`translate(${p.x} ${p.y})`}
-                className={cx(styles.node, styles[toneOf.get(n.group) ?? "neutral"], isDimmed(n.id) && styles.dimmed)}
-              >
-                <circle r={DOT_RADIUS} className={styles.dot} />
+              <g key={n.id} transform={`translate(${p.x} ${p.y})`} className={cx(styles.node, isDimmed(n.id) && styles.dimmed)}>
+                {links >= BRIGHT_STAR && <circle r={starRadius(links) * 2.4} className={styles.halo} />}
+                <circle r={starRadius(links)} className={styles.star} />
                 <text className={styles.nodeLabel}>
                   {wrapLabel(n.label).map((line, i) => (
                     <tspan key={i} x="0" dy={i === 0 ? "1.9em" : "1.25em"}>

@@ -44,7 +44,7 @@ const edges: GraphMapEdge[] = [
   { from: "spaces", to: "expectation", directed: true },
 ];
 
-/** Opens on the regions; zoom in (wheel, pinch, + or the buttons) to read the nodes and edges. */
+/** Opens on the constellations; zoom in (wheel, pinch, + or the buttons) to read the stars and edges. */
 export const Default = meta.story({
   name: "Carte",
   args: { groups, nodes, edges, "aria-label": "Carte des notions" },

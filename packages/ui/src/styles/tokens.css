@@ -49,6 +49,7 @@
   --color-lemon-shine: #fff6cf; /* the highlight of the animated logo */
   --opacity-decor: 0.6; /* a decoration behind text (the hero's animated logo) */
   --opacity-dimmed: 0.18; /* what a filter set aside, kept in place (the notion map) */
+  --opacity-halo: 0.12; /* the glow around a bright star (the notion map) */
 
   /* Banners */
   --color-warn-bg: #f7ead3;
