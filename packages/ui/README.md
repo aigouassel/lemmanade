@@ -157,7 +157,7 @@ Pour des options qui se combinent (des filtres). `Checkbox` est une case native,
 
 ### Sélection (`SelectMenu`)
 
-Un choix parmi une liste, présenté comme un champ de formulaire : un libellé au-dessus, un bouton de 44 px qui montre le choix courant (avec un chevron), et sous lui un `Dropdown` aussi large que le bouton (`placement="stretch"`), qui défile au-delà de huit lignes environ. Les options peuvent contenir un `Tag` et un compteur, ce qu'un `<select>` natif ne permet pas ; le choix courant porte la coche. Le bouton est nommé par le libellé suivi de la valeur (« Domaine, Tous les domaines »). Avec `multiple`, chaque ligne se coche ou se décoche et le panneau reste ouvert pendant les choix ; le bouton affiche `placeholder`, et les choix se montrent hors du menu, en `Tag` retirables par exemple. Exemple : le filtre par domaine de la bibliothèque.
+Un choix parmi une liste, présenté comme un champ de formulaire : un libellé au-dessus, un bouton de 44 px qui montre le choix courant (avec un chevron), et sous lui un `Dropdown` aussi large que le bouton (`placement="stretch"`), qui défile au-delà de cinq lignes environ. Les options peuvent contenir un `Tag` et un compteur, ce qu'un `<select>` natif ne permet pas ; le choix courant porte la coche. Le bouton est nommé par le libellé suivi de la valeur (« Domaine, Tous les domaines »). Avec `multiple`, chaque ligne se coche ou se décoche et le panneau reste ouvert pendant les choix ; le bouton affiche `placeholder`, et les choix se montrent hors du menu, en `Tag` retirables par exemple. Exemple : le filtre par domaine de la bibliothèque.
 
 ### Tableau (`DataTable`)
 

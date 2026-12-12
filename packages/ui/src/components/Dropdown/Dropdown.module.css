@@ -24,9 +24,9 @@
   display: none;
 }
 
-/* As wide as the trigger, scrolling past about eight rows. */
+/* As wide as the trigger, scrolling past about five rows. */
 .stretch {
-  --menu-max-height: 360px;
+  --menu-max-height: 260px;
 
   right: 0;
   left: 0;
