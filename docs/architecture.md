@@ -69,8 +69,11 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
   (`UPDATE … WHERE content = <lu> AND grading_status = <lu>`). Si rien n'est mis à jour, une autre requête
   est passée avant : `answerQuestion` redécide sur le nouvel état (trois essais au plus), `startGrading`
   répond « correction en cours ». Pas de colonne `version`, donc pas de migration.
-- **Les transitions d'une génération restent dans le `GenerationRepository`** (`complete`, `fail`, sous la
-  condition `status = 'generating'`) : la tâche de fond ne charge pas l'agrégat, elle n'a que l'id du quiz.
+- **Les transitions d'une génération restent dans le `GenerationRepository`** : la tâche de fond ne charge
+  pas l'agrégat, elle n'a que l'id du quiz. Une génération qui aboutit passe le quiz à `ready` (`complete`),
+  une génération qui échoue le passe à `failed` (`fail`, et `markInterrupted` au démarrage) : un quiz terminé
+  ou échoué n'est jamais `generating`. `fail` et `markInterrupted` n'écrivent que sur un quiz encore en
+  préparation ; `complete` n'a pas cette garde.
 - **Des repositories partout.** Toute lecture et toute écriture passent par un repository du domaine. Pour
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
