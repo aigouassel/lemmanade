@@ -34,6 +34,40 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   series: "séries",
 };
 
+/** One or two sentences per domain, at the top of its page (/domaines/:domain). */
+export const DOMAIN_DESCRIPTIONS: Record<Domain, string> = {
+  "real-analysis":
+    "Les nombres réels, les suites et les fonctions d'une variable : limites, continuité, dérivation et intégration. Le socle de toute l'analyse.",
+  "linear-algebra":
+    "Espaces vectoriels, applications linéaires et matrices : bases, dimension, déterminant, puis réduction des endomorphismes et espaces euclidiens.",
+  groups:
+    "La structure de groupe et ses symétries : sous-groupes, morphismes, quotients, actions de groupe, jusqu'aux théorèmes de Sylow.",
+  "rings-and-fields":
+    "Anneaux, idéaux et corps : polynômes, anneaux principaux et factoriels, extensions de corps, et les premiers pas vers la théorie de Galois.",
+  "number-theory":
+    "Les entiers et leurs propriétés : divisibilité, nombres premiers, congruences et équations diophantiennes.",
+  topology:
+    "Ouverts, fermés, voisinages : ce qu'il faut pour parler de limite et de continuité en général. Espaces métriques, compacité, connexité, complétude.",
+  "differential-calculus":
+    "La dérivation des fonctions de plusieurs variables : différentielle, accroissements finis, inversion locale et fonctions implicites, extrema.",
+  "complex-analysis":
+    "Les fonctions d'une variable complexe dérivables : séries entières, intégrales sur des chemins, formule de Cauchy et théorème des résidus.",
+  "measure-and-integration":
+    "Mesurer des ensembles pour intégrer plus de fonctions : tribus, mesures, intégrale de Lebesgue et ses théorèmes de convergence, espaces Lᵖ.",
+  "functional-analysis":
+    "L'algèbre linéaire en dimension infinie : espaces de Banach et de Hilbert, opérateurs, dualité, et les grands théorèmes qui les gouvernent.",
+  probability:
+    "Modéliser le hasard : espaces probabilisés, variables aléatoires, espérance, indépendance, puis lois des grands nombres et théorème central limite.",
+  combinatorics:
+    "Compter et dénombrer : ensembles finis, coefficients binomiaux, principe des tiroirs, récurrences et séries génératrices.",
+  geometry:
+    "Les figures et leurs transformations : géométrie affine et euclidienne, isométries, coniques, et premiers pas vers les courbes et surfaces.",
+  odes:
+    "Les équations différentielles ordinaires : équations linéaires, existence et unicité des solutions (Cauchy-Lipschitz), étude qualitative.",
+  series:
+    "Les sommes infinies : séries numériques et critères de convergence, suites et séries de fonctions, séries entières et de Fourier.",
+};
+
 export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };
 
 export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Fiche de cours", method: "Fiche méthode" };

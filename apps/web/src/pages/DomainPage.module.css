@@ -1,0 +1,23 @@
+.status {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
+
+/* Numbered: the order is the point. */
+.programme {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-6);
+}
+
+.step {
+  padding-left: var(--space-1);
+}
+
+/* The notion, then its sheets on the same line when they fit. */
+.step > * + * {
+  margin-left: var(--space-3);
+}
