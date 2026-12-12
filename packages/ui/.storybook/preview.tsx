@@ -25,7 +25,7 @@ export default definePreview({
       test: "error",
     },
     options: {
-      storySort: { order: ["Fondations", "Composants", "Composites", "Mise en page", "Exemples"] },
+      storySort: { order: ["Introduction", "Fondations", "Composants", "Composites", "Mise en page", "Exemples"] },
     },
   },
   tags: ["autodocs"],

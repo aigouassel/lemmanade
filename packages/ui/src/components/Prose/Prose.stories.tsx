@@ -36,3 +36,19 @@ export const Verdict = meta.story({
   name: "Stylo (verdict)",
   args: { tone: "verdict", children: <p>La bonne méthode, mais un facteur 2 s’est perdu.</p> },
 });
+
+export const Code = meta.story({
+  name: "Code",
+  args: {
+    children: (
+      <>
+        <p>
+          Une réponse peut citer du code en ligne, comme <code>sum(range(n))</code>, ou un bloc :
+        </p>
+        <pre>
+          <code>{"def harmonique(n):\n    return sum(1 / k for k in range(1, n + 1))"}</code>
+        </pre>
+      </>
+    ),
+  },
+});

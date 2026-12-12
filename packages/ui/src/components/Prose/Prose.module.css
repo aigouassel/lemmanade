@@ -41,6 +41,23 @@
   font-size: 0.85em;
 }
 
+/* A code block (fenced code in the Markdown): on the sunk paper, scrolls rather than wraps. */
+.prose pre {
+  margin: 0 0 0.75em;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--color-sunk);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
 .prose a {
   color: inherit;
   text-underline-offset: 3px;
