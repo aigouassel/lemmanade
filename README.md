@@ -221,7 +221,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | ---------- | -------------------------------------------------- | ------------------------------- |
 | `domain`   | règles métier pures : graphe de notions, lecture des fiches, politique de vérification d'une question, choix des domaines et des questions de la banque, tâches de génération et de correction (repositories en mémoire), cumul de la consommation | aucun |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
-| `ui`       | logique pure du DS : disposition de la carte (déterminisme, grille de cases égales), niveaux de zoom et dévoilement de la brume, coupure des libellés | aucun |
+| `ui`       | logique pure du DS : disposition de la carte (déterminisme, grille de cases égales), niveaux de zoom et dévoilement de la brume, choix des nœuds montrés de loin, coupure des libellés | aucun |
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
 | `claude`   | les adaptateurs Claude : rédaction, vérification à l'aveugle, références (filtre des URL vues), correction, vérification des clés, tarification | aucun — réponses d'Anthropic simulées |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches et des questions écrites à la main, du graphe réel | aucun — clés générées en test |

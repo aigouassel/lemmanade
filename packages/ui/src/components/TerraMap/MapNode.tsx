@@ -9,6 +9,8 @@ type MapNodeProps = {
   label: string;
   /** Set back under the fog: a ring and a "?" in place of the ink dot. */
   veiled: boolean;
+  /** Not drawn at the Continent level (the group has more connected nodes): it appears as the fog lifts. */
+  detail: boolean;
   dimmed: boolean;
   selected: boolean;
   /** Given when nodes can be chosen (the map then opens their sheet). */
@@ -22,11 +24,11 @@ type MapNodeProps = {
  * A node: an ink dot, or when veiled a dashed ring around a "?" and an italic label. Told apart by
  * their shape, never by colour alone.
  */
-export function MapNode({ id, at, label, veiled, dimmed, selected, onSelect, onHover, onLeave }: MapNodeProps) {
+export function MapNode({ id, at, label, veiled, detail, dimmed, selected, onSelect, onHover, onLeave }: MapNodeProps) {
   return (
     <g
       transform={`translate(${at.x} ${at.y})`}
-      className={cx(styles.node, onSelect && styles.selectable, selected && styles.selected, dimmed && styles.dimmed)}
+      className={cx(styles.node, detail && styles.detail, onSelect && styles.selectable, selected && styles.selected, dimmed && styles.dimmed)}
       data-node={id}
       onClick={onSelect && (() => onSelect(id))}
       onPointerEnter={onHover && (() => onHover(id))}

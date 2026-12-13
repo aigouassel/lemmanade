@@ -20,6 +20,7 @@ import { GroupLabel } from "./GroupLabel.tsx";
 import { layoutMap, type Bounds } from "./layout.ts";
 import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
+import { overviewNodes } from "./overview.ts";
 import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
 import { REVEAL, SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts";
 import styles from "./TerraMap.module.css";
@@ -44,6 +45,11 @@ export type TerraMapProps = {
   edges: ReadonlyArray<TerraMapEdge>;
   /** Nodes filtered out: drawn faded, at their place (the map keeps its geography). */
   dimmed?: ReadonlySet<string>;
+  /**
+   * How many nodes of each group the Continent shows, at most: its most connected ones. The others
+   * appear as the reader zooms in to the Région. 8 by default.
+   */
+  overviewLimit?: number;
   /**
    * A group to open on, at the Région level, instead of the whole map. Read once, when the map is
    * laid out; the "overview" button still frames the whole map.
@@ -100,6 +106,8 @@ const PAN_STEP = 80;
 /** Where the camera sets a chosen node, as a share of the map's size: left of centre, its sheet beside it. */
 const DETAIL_FOCUS = { x: 0.3, y: 0.42 };
 const NO_DIMMED: ReadonlySet<string> = new Set();
+/** Nodes of a group drawn at the Continent level, at most. */
+const OVERVIEW_LIMIT = 8;
 
 /** The transform that frames `bounds` in a `width` × `height` viewport, with a margin. */
 function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransform {
@@ -152,6 +160,7 @@ export function TerraMap({
   nodes,
   edges,
   dimmed = NO_DIMMED,
+  overviewLimit = OVERVIEW_LIMIT,
   initialFocus,
   initialLevel,
   frozen = false,
@@ -172,6 +181,7 @@ export function TerraMap({
    * At MIN_ZOOM_SHARE the screen spans about 1 / (0.92 × 0.5) ≈ 2.2 maps: half a map more each side.
    */
   const fogArea = useMemo(() => grow(layout.bounds, 1), [layout]);
+  const inOverview = useMemo(() => overviewNodes(nodes, edges, overviewLimit), [nodes, edges, overviewLimit]);
   const veiled = useMemo(() => new Set(nodes.filter((n) => n.veiled).map((n) => n.id)), [nodes]);
   const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
@@ -345,7 +355,7 @@ export function TerraMap({
   const holes: FogHole[] = [];
   for (const n of nodes) {
     const p = layout.nodes.get(n.id);
-    if (p) holes.push({ id: n.id, x: p.x, y: p.y, faint: veiled.has(n.id) });
+    if (p) holes.push({ id: n.id, x: p.x, y: p.y, faint: veiled.has(n.id), detail: !inOverview.has(n.id) });
   }
   const groupState = new Map(
     groups.map((g) => {
@@ -412,6 +422,7 @@ export function TerraMap({
                 at={p}
                 label={n.label}
                 veiled={veiled.has(n.id)}
+                detail={!inOverview.has(n.id)}
                 dimmed={dimmed.has(n.id)}
                 selected={n.id === selected}
                 onSelect={onSelect}

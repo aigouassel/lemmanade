@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { overviewNodes } from "./overview.ts";
 import { wrapLabel } from "./label.ts";
 import { GROUP_GAP, GROUP_PADDING, layoutMap, NODE_SPACING, type LayoutInput } from "./layout.ts";
 import { levelAt, revealAt } from "./zoom.ts";
@@ -107,6 +108,28 @@ describe("zoom", () => {
   it("with reduced motion, jumps to the final state at the threshold", () => {
     expect(revealAt(0.9, true)).toBe(0);
     expect(revealAt(0.95, true)).toBe(1);
+  });
+});
+
+describe("overviewNodes", () => {
+  const nodes = [
+    { id: "a", group: "g" },
+    { id: "b", group: "g" },
+    { id: "c", group: "g" },
+    { id: "d", group: "h" },
+  ];
+  const edges = [
+    { from: "a", to: "c" },
+    { from: "b", to: "c" },
+    { from: "c", to: "d" },
+  ];
+
+  it("keeps each group's most connected nodes, ties in the given order", () => {
+    expect(overviewNodes(nodes, edges, 2)).toEqual(new Set(["c", "a", "d"]));
+  });
+
+  it("keeps every node of a group within the limit", () => {
+    expect(overviewNodes(nodes, edges, 8)).toEqual(new Set(["a", "b", "c", "d"]));
   });
 });
 

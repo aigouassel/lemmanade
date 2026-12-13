@@ -55,7 +55,7 @@ const LEVELS: Level[] = [
     zoom: `moins de ${z(REVEAL.from)}`,
     shows: "Les domaines",
     gesture: "À l’ouverture, ou en dézoomant",
-    text: "Les domaines, en capitales au centre de leur case, chacun avec sa légende (« 6 / 8 à ton niveau »). La brume se troue déjà autour des notions nettes ; un domaine sans aucune notion au niveau de la personne a son nom en gris. Ni libellé ni lien n’est dessiné.",
+    text: "Les domaines, en capitales au centre de leur case, chacun avec sa légende (« 6 / 8 à ton niveau »). Pour rester lisible de loin, chaque domaine n’y montre que ses 8 notions les plus reliées, la brume trouée autour d’elles ; les autres apparaissent en zoomant. Un domaine sans aucune notion au niveau de la personne a son nom en gris. Ni libellé ni lien n’est dessiné.",
   },
   {
     name: "Région",

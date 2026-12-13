@@ -86,6 +86,11 @@
   r: calc(var(--hole-r) * (0.6 + 0.4 * var(--reveal)));
 }
 
+/* A node the Continent does not show: its clearing opens with the fog. */
+.detailHole {
+  opacity: var(--reveal);
+}
+
 /* A veiled node: a smaller, fainter clearing. */
 .faintHole {
   r: calc(var(--faint-r) * (0.6 + 0.4 * var(--reveal)));
@@ -130,6 +135,15 @@
 
 .selectable {
   cursor: pointer;
+}
+
+/* Beyond the Continent's few nodes per group: absent from afar, fading in as the fog lifts. */
+.detail .mark {
+  opacity: var(--reveal);
+}
+
+.root[data-level="groups"] .detail {
+  display: none;
 }
 
 .mark {

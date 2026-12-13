@@ -1,8 +1,10 @@
 import type { Ref } from "react";
+import { cx } from "../../utils/cx.ts";
 import type { Bounds, Point } from "./layout.ts";
 import styles from "./TerraMap.module.css";
 
-export type FogHole = Point & { id: string; faint: boolean };
+/** `detail`: the clearing of a node the Continent does not show; it opens as the fog lifts. */
+export type FogHole = Point & { id: string; faint: boolean; detail: boolean };
 
 type FogProps = {
   /** Prefix of the ids of the pattern, gradients and mask: unique per map. */
@@ -50,7 +52,7 @@ export function Fog({ id, area, holes, hatchRef }: FogProps) {
               cx={h.x}
               cy={h.y}
               fill={`url(#${id}-${h.faint ? "faint" : "clear"})`}
-              className={h.faint ? styles.faintHole : styles.hole}
+              className={cx(h.faint ? styles.faintHole : styles.hole, h.detail && styles.detailHole)}
             />
           ))}
         </mask>
