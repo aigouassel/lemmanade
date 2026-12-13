@@ -49,6 +49,9 @@
   --color-lemon-shine: #fff6cf; /* the highlight of the animated logo */
   --opacity-decor: 0.6; /* a decoration behind text (the hero's animated logo) */
   --opacity-dimmed: 0.18; /* what a filter set aside, kept in place (the notion map) */
+  --opacity-fog: 0.9; /* the notion map's fog, over what is not explored yet */
+  --opacity-hatch: 0.16; /* the hatching drawn on that fog */
+  --opacity-veil: 0.08; /* the map veiled behind an open sheet */
 
   /* Banners */
   --color-warn-bg: #f7ead3;
@@ -155,6 +158,13 @@
   --duration-fast: 150ms;
   --duration: 200ms;
   --ease: ease-out;
+  /* The notion map's effects (Terra incognita): a conquered notion, its new paths, its sheet. */
+  --duration-wave: 700ms;
+  --duration-trace: 400ms;
+  --duration-trace-stagger: 80ms;
+  --duration-sheet: 260ms;
+  /* What replaces them under reduced motion: a short fade, never zeroed. */
+  --duration-fade: 150ms;
 }
 
 [data-theme="dark"] {
@@ -290,11 +300,19 @@
 [data-motion="reduce"] {
   --duration-fast: 0ms;
   --duration: 0ms;
+  --duration-wave: 0ms;
+  --duration-trace: 0ms;
+  --duration-trace-stagger: 0ms;
+  --duration-sheet: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
     --duration: 0ms;
+    --duration-wave: 0ms;
+    --duration-trace: 0ms;
+    --duration-trace-stagger: 0ms;
+    --duration-sheet: 0ms;
   }
 }
