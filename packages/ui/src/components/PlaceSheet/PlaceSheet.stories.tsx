@@ -115,7 +115,7 @@ export const Lieu = meta.story({
 
       <Section
         title="Dans la carte"
-        intro="Survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
+        intro="Dès la vue Région, survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
       >
         <div className={styles.map}>
           <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />

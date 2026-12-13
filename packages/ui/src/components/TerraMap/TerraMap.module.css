@@ -198,6 +198,12 @@
   transform: scale(calc(1 / var(--zoom)));
 }
 
+/* Drawn with nothing, yet it catches the pointer. */
+.hit {
+  fill: none;
+  pointer-events: all;
+}
+
 .dot {
   fill: var(--color-ink);
   transition: fill var(--duration) var(--ease);

@@ -208,7 +208,13 @@ export function TerraMap({
     hideTimer.current = setTimeout(() => setHovered(null), HIDE_DELAY_MS);
   };
   useEffect(() => keepSheet, []);
-  const shown = hovered ?? selected;
+  // From the Région level on: on the Continent the nodes are bare marks, not yet places to visit.
+  const hoverable = placeOf !== undefined && level !== "groups";
+  const shown = (hoverable ? hovered : null) ?? selected;
+  // Back on the Continent, the hover is forgotten: zooming in again must not bring a sheet back.
+  useEffect(() => {
+    if (level === "groups") setHovered(null);
+  }, [level]);
   const shownPoint = shown ? layout.nodes.get(shown) : undefined;
   const selectedPointRef = useRef(shownPoint);
   selectedPointRef.current = shownPoint;
@@ -439,8 +445,8 @@ export function TerraMap({
                 selected={n.id === selected}
                 won={won.has(n.id)}
                 onSelect={onSelect}
-                onHover={placeOf && hover}
-                onLeave={placeOf && leave}
+                onHover={hoverable ? hover : undefined}
+                onLeave={hoverable ? leave : undefined}
               />
             );
           })}

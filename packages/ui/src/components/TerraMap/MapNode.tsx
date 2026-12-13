@@ -38,6 +38,8 @@ export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect,
       onPointerLeave={onLeave}
     >
       <g className={styles.mark}>
+        {/* A comfortable target around the mark (44 px on screen), for the pointer and the finger. */}
+        {(onSelect || onHover) && <circle r="22" className={styles.hit} />}
         {/* Within reach or under the fog: the same mark for now; the states stay apart in the code. */}
         {(frontier || fog) && (
           <>

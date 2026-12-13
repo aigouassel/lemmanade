@@ -63,15 +63,15 @@ const LEVELS: Level[] = [
     zoom: `de ${z(REVEAL.from)} à ${z(SHEET_ZOOM)}`,
     shows: "Les notions d’un ou plusieurs domaines",
     gesture: "Si je zoome, je vois les notions",
-    text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions en lisière portent un « ? ».",
+    text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions en lisière portent un « ? ». Dès ce niveau, survoler une notion ouvre sa fiche.",
   },
   {
     name: "Lieu",
     code: "sheet",
     zoom: `${z(SHEET_ZOOM)} et plus`,
     shows: "Une notion et sa fiche",
-    gesture: "Si je survole une notion, sa fiche s’ouvre ; si je la choisis, la caméra s’y pose",
-    text: "La fiche s’ouvre à côté de la notion : son nom, son niveau, et un lien vers sa page, dans un nouvel onglet pour que la carte reste où on l’a laissée. Pas de bouton de fermeture : elle reste tant qu’on pointe la notion ou la fiche. Au clic, la caméra se pose à côté de la notion et la fiche reste ouverte.",
+    gesture: "Si je choisis une notion, la caméra s’y pose",
+    text: "Au clic, la caméra se pose à côté de la notion et sa fiche reste ouverte : son nom, son niveau, et un lien vers sa page, dans un nouvel onglet pour que la carte reste où on l’a laissée. Pas de bouton de fermeture : Échap ou un clic sur la carte relâchent la notion.",
   },
 ];
 
@@ -83,7 +83,7 @@ function LevelView({ code }: { code: string }) {
   const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
   const label = "Carte des notions, un domaine";
   if (code === "groups") return <TerraMap {...one} initialLevel="groups" frozen aria-label={label} />;
-  if (code === "nodes") return <TerraMap {...one} initialLevel="nodes" frozen aria-label={label} />;
+  if (code === "nodes") return <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label={label} />;
   return (
     <TerraMap
       {...one}
@@ -115,7 +115,7 @@ const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; r
   {
     title: "Le carnet s’ouvre",
     when: "Région → Lieu",
-    text: "Au survol d’une notion, sa fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau.",
+    text: "Dès la Région, au survol d’une notion, sa fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau. Sur le Continent, rien ne s’ouvre.",
     rhythm: "La fiche part de 0,6 d’échelle et 0 d’opacité, en 260 ms ; quand la notion est choisie (clic), la carte derrière se voile de 8 %.",
     reduced: "La fiche apparaît en fondu, sans échelle.",
   },
