@@ -47,6 +47,7 @@ contexte il parle.
 | `graph.ts` | la classe `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `NotionLink`, `NotionSource` (une notion telle qu'on la définit), `edgesOf`, `findCycle` |
 | `sheet.ts` | la classe `Sheet` (`isInBank`, `isReadableBy`, `unclosedFormulas`), son contenu, la projection `SheetSummary`, `libraryOrder`, `closesFormulas` |
 | `repositories.ts` | les ports `NotionRepository` (`graph`, `neighbourhood`) et `SheetRepository` (`findById`, `listBank`) |
+| `student.ts` | `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun) et le port `StudentRepository` (`enroll`, `find`, `declareLevel`) |
 | `reading.ts` | les cas d'usage `readSheet` (applique `isReadableBy`) et `listLibrary` (applique l'ordre de la bibliothèque) |
 
 Leurs implémentations Drizzle sont dans `apps/api/src/infrastructure/study/`. La règle « une fiche privée

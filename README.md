@@ -62,6 +62,7 @@ Les hooks (`useQuiz`, `useRegistry`, `useNotion`…) gardent leur forme `{ kind:
 - il envoie à l'API le JWT de session (`Authorization: Bearer`, valable 15 min) ;
 - l'API vérifie la signature avec le JWKS de la branche (`jose`, EdDSA) — sans appel réseau par requête ;
 - `user_profile.id` = `neon_auth.user.id` : le profil applicatif est créé à la première requête.
+- **L'étudiant** (`student`, une ligne par profil, créée avec lui) porte le **niveau auquel l'utilisateur s'identifie** (L1–L2, L3, M1), vide tant qu'il n'en a déclaré aucun. C'est une déclaration, pas une mesure tirée des quiz. `GET /api/student` renvoie `{ level }` ; `PUT /api/student/level` avec `{ level }` le déclare ou le change, `{ level: null }` le retire (`400 invalid_level` sinon). Sans niveau, l'app n'est pas personnalisée.
 
 Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env` (`DEV_TEST_PASSWORD`).
 
@@ -225,7 +226,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
 | `claude`   | les adaptateurs Claude : rédaction, vérification à l'aveugle, références (filtre des URL vues), correction, vérification des clés, tarification | aucun — réponses d'Anthropic simulées |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches et des questions écrites à la main, du graphe réel | aucun — clés générées en test |
-| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
+| `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/student` (inscription à la première requête, niveau déclaré, changé, retiré), `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |
 
 Les tests d'intégration s'exécutent chacun dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.

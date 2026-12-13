@@ -1,0 +1,21 @@
+import { z } from "zod";
+import { Level } from "./quiz.ts";
+
+/*
+ * The student's contract: the level a user identifies with (L1–L2, L3, M1), declared by them.
+ * `null` when they declared none: the app is then not tailored to a level.
+ */
+
+/** Response of `GET /api/student` and `PUT /api/student/level`. */
+export const StudentOut = z.object({ level: Level.nullable() });
+export type StudentOut = z.infer<typeof StudentOut>;
+
+/** Body of `PUT /api/student/level`: a level, or `null` to withdraw it. */
+export const StudentLevelInput = z.object({ level: Level.nullable() });
+export type StudentLevelInput = z.infer<typeof StudentLevelInput>;
+
+/** Error codes of the student routes, in `{ error }` bodies. */
+export const STUDENT_ERRORS = {
+  /** 400: not a level, nor `null`. */
+  invalidLevel: "invalid_level",
+} as const;

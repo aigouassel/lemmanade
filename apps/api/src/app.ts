@@ -18,6 +18,9 @@ import {
   type QuizBySlug,
   type QuizSummary,
   type SheetDetail,
+  STUDENT_ERRORS,
+  StudentLevelInput,
+  type StudentOut,
   USAGE_ERRORS,
   UsagePeriod,
 } from "@lemmanade/shared";
@@ -53,6 +56,7 @@ import { DrizzleGradingRepository } from "./infrastructure/quiz/grading-reposito
 import { DrizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
 import { DrizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
 import { DrizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
+import { DrizzleStudentRepository } from "./infrastructure/study/student-repository.ts";
 
 export type AppDeps = {
   db: Db;
@@ -77,6 +81,7 @@ export function createApp(deps: AppDeps) {
   // The study context's repositories, on the app's database.
   const notions = new DrizzleNotionRepository(deps.db);
   const sheets = new DrizzleSheetRepository(deps.db);
+  const students = new DrizzleStudentRepository(deps.db);
   // The quiz context's.
   const quizzes = new DrizzleQuizRepository(deps.db);
   const bank = new DrizzleBankRepository(deps.db);
@@ -150,7 +155,10 @@ export function createApp(deps: AppDeps) {
     return c.json(sheetOut(found));
   });
 
-  const authenticated = authenticate(deps.verifyToken, (id) => profiles.ensure(id));
+  // A user's first authenticated request creates their profile, and enrolls them as a student.
+  const authenticated = authenticate(deps.verifyToken, async (id) => {
+    if (await profiles.ensure(id)) await students.enroll(id);
+  });
 
   app.get("/quizzes", authenticated, async (c) => c.json(await quizzes.listRegistry(c.get("identity").userId)));
 
@@ -285,6 +293,15 @@ export function createApp(deps: AppDeps) {
   app.delete("/anthropic-key", authenticated, async (c) => {
     await keys.remove(c.get("identity").userId);
     return c.body(null, 204);
+  });
+
+  // The student: the level the user identifies with, `null` until they declare one.
+  app.get("/student", authenticated, async (c) => c.json(await students.find(c.get("identity").userId) satisfies StudentOut));
+
+  app.put("/student/level", authenticated, async (c) => {
+    const parsed = StudentLevelInput.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: STUDENT_ERRORS.invalidLevel }, 400);
+    return c.json((await students.declareLevel(c.get("identity").userId, parsed.data.level)) satisfies StudentOut);
   });
 
   // Claude usage, per day / week / month in the caller's time zone, plus the all-time total.
