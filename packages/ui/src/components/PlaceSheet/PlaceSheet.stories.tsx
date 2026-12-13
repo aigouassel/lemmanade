@@ -1,45 +1,126 @@
+import { useState, type ReactNode } from "react";
 import preview from "../../../.storybook/preview.tsx";
+import { Button } from "../Button/Button.tsx";
+import { DataTable } from "../DataTable/DataTable.tsx";
+import { Page, PageTitle } from "../Page/Page.tsx";
+import { Prose } from "../Prose/Prose.tsx";
+import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
+import { Tag } from "../Tag/Tag.tsx";
 import { one, placeOf } from "../TerraMap/TerraMap.fixtures.ts";
 import { TerraMap } from "../TerraMap/TerraMap.tsx";
 import { PlaceSheet } from "./PlaceSheet.tsx";
+import styles from "./PlaceSheet.stories.module.css";
 
 /*
- * The Lieu level: a place's sheet on its own (PlaceSheet), then the same sheet in the map, a
- * notion chosen on a single domain, the map frozen.
+ * The "Lieu" page of the Carte section: one page, like the guide, built with the design system.
+ * A place's sheet (PlaceSheet) on its own, its two openings, then in the map.
  */
 const meta = preview.meta({
   title: "Carte/Lieu",
-  component: PlaceSheet,
+  tags: ["!autodocs"],
+  parameters: { layout: "fullscreen" },
 });
 
-/** A notion of the single-domain sample (Algèbre linéaire), as its sheet would show it. */
-function sheetOf(id: string) {
-  const place = placeOf(id)!;
-  return { title: one.nodes.find((n) => n.id === id)!.label, level: place.level, href: place.href };
+/** A notion of the single-domain sample (Algèbre linéaire), as its sheet shows it. */
+const PLACE = "characteristic-polynomial";
+const sheet = {
+  title: one.nodes.find((n) => n.id === PLACE)!.label,
+  level: placeOf(PLACE)!.level,
+  href: placeOf(PLACE)!.href,
+};
+
+const PROPS: { name: string; role: string }[] = [
+  { name: "title", role: "Le nom du lieu : le titre de la fiche, et son nom pour les lecteurs d’écran." },
+  { name: "level", role: "Son niveau, affiché en tag à côté du nom." },
+  { name: "href", role: "Sa page, ouverte dans un nouvel onglet : la carte reste où on l’a laissée." },
+  { name: "origin", role: "D’où la fiche se déplie (un transform-origin) : le point du lieu sur la carte." },
+  { name: "reducedMotion", role: "Force l’ouverture en fondu ; sinon le réglage du lecteur décide." },
+  { name: "labels", role: "Les textes du lien (open, newTab), en français par défaut." },
+];
+
+function Section({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <SectionTitle>{title}</SectionTitle>
+      <Prose>
+        <p>{intro}</p>
+      </Prose>
+      {children}
+    </section>
+  );
 }
 
-/** The sheet: the notion's name, its level, a link to its page in a new tab. No close button. */
-export const Default = meta.story({
-  name: "Fiche",
-  args: sheetOf("characteristic-polynomial"),
-});
+/** The sheet's two openings side by side; "Rejouer" mounts them again, so they open again. */
+function Openings() {
+  const [run, setRun] = useState(0);
+  return (
+    <>
+      <div className={styles.openings}>
+        <figure className={styles.opening}>
+          <PlaceSheet key={`unfold-${run}`} {...sheet} reducedMotion={false} />
+          <figcaption className={styles.caption}>Elle se déplie depuis son point, en 260 ms.</figcaption>
+        </figure>
+        <figure className={styles.opening}>
+          <PlaceSheet key={`fade-${run}`} {...sheet} reducedMotion />
+          <figcaption className={styles.caption}>Moins d’animations : un fondu de 150 ms, sans échelle.</figcaption>
+        </figure>
+      </div>
+      <div>
+        <Button variant="secondary" onClick={() => setRun((n) => n + 1)}>
+          Rejouer l’ouverture
+        </Button>
+      </div>
+    </>
+  );
+}
 
-/** Reduced motion: the sheet fades in, without unfolding. Replay with the story's reload button. */
-export const ReducedMotion = meta.story({
-  name: "Fiche · moins d'animations",
-  args: { ...sheetOf("characteristic-polynomial"), reducedMotion: true },
-});
-
-/**
- * The Lieu in the map: point at a notion, its sheet unfolds beside it from its dot, and stays
- * while the pointer moves onto it (to follow its link). The map is frozen; no notion is chosen.
- */
-export const InMap = meta.story({
-  name: "Dans la carte",
-  parameters: { layout: "fullscreen", controls: { disable: true } },
+export const Lieu = meta.story({
   render: () => (
-    <div style={{ height: "100vh" }}>
-      <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />
-    </div>
+    <Page width="wide">
+      <header className={styles.header}>
+        <Tag>Niveau « Lieu »</Tag>
+        <PageTitle size="hero">Le lieu</PageTitle>
+        <Prose>
+          <p>
+            Au plus près de la carte, une notion a sa fiche (<code>PlaceSheet</code>) : son nom, son niveau, et un
+            lien vers sa page. Rien d’autre : pour en savoir plus, on ouvre la page, dans un nouvel onglet.
+          </p>
+        </Prose>
+      </header>
+
+      <Section
+        title="La fiche"
+        intro="Une carte compacte, de la taille d’une infobulle : le nom et le niveau sur une ligne, le lien dessous. Elle n’a pas de bouton de fermeture et ne prend pas le focus."
+      >
+        <div className={styles.frame}>
+          <PlaceSheet {...sheet} />
+        </div>
+        <DataTable
+          caption="Les props de PlaceSheet"
+          rowKey={(prop) => prop.name}
+          rows={PROPS}
+          columns={[
+            { key: "name", header: "Prop", cell: (prop) => <code>{prop.name}</code>, rowHeader: true, width: "25%" },
+            { key: "role", header: "Rôle", cell: (prop) => prop.role, width: "75%" },
+          ]}
+        />
+      </Section>
+
+      <Section
+        title="Son ouverture"
+        intro="La fiche se déplie comme une page de carnet (effet 3 du guide). Sous « moins d’animations », elle apparaît en fondu."
+      >
+        <Openings />
+      </Section>
+
+      <Section
+        title="Dans la carte"
+        intro="Survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
+      >
+        <div className={styles.map}>
+          <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />
+        </div>
+      </Section>
+    </Page>
   ),
 });
