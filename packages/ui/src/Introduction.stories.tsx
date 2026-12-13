@@ -79,6 +79,11 @@ const SECTIONS: { title: string; text: string; path: string }[] = [
     path: "/docs/composites-questioncard--docs",
   },
   {
+    title: "Carte",
+    text: "La carte des notions : ses niveaux d’affichage, ses effets, et le composant GraphMap qui la dessine.",
+    path: "/story/carte-guide--guide",
+  },
+  {
     title: "Mise en page",
     text: "La structure d’un écran : la page et son titre, l’en-tête de l’app, les sections et leurs intertitres, le sommaire.",
     path: "/docs/mise-en-page-page--docs",

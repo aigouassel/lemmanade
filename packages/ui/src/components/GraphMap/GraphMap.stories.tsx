@@ -4,7 +4,7 @@ import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
 import { GraphMap, type GraphMapEdge, type GraphMapGroup, type GraphMapNode, type GroupOffsets } from "./GraphMap.tsx";
 
 const meta = preview.meta({
-  title: "Composites/GraphMap",
+  title: "Carte/GraphMap",
   component: GraphMap,
   parameters: { layout: "fullscreen" },
   // The map fills its container: the container gives the height.
