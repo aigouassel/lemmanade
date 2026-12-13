@@ -30,7 +30,7 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [ ] Fiches en favori : un bouton sur la fiche, un filtre « Mes favoris » dans la bibliothèque ([#32](https://github.com/aigouassel/lemmanade/issues/32))
 - [x] Carte « Terra incognita » : domaines en grille, trois niveaux de vue (Continent, Région, Lieu), fiche d'une notion au survol, brume sur les notions voilées ([#34](https://github.com/aigouassel/lemmanade/issues/34))
 - [x] Niveau de l'utilisateur : déclaré dans une modale d'accueil ou les paramètres, stocké par étudiant, la carte voile les notions des autres niveaux ([#25](https://github.com/aigouassel/lemmanade/issues/25))
-- [ ] Filtres de la carte : niveau et domaine à repenser, option « inclure les niveaux inférieurs », légende ([#51](https://github.com/aigouassel/lemmanade/issues/51))
+- [x] Filtres de la carte : panneau sur la carte, plusieurs niveaux et domaines, voiler ou masquer, focus sur une notion ; la vue liste et la barre d'outils retirées ([#51](https://github.com/aigouassel/lemmanade/issues/51))
 - [ ] Se servir du niveau ailleurs que sur la carte : nouveau quiz, programme d'un domaine, bibliothèque ([#52](https://github.com/aigouassel/lemmanade/issues/52))
 - [x] Paramètres en sections (Profil, Compte, Consommation), menu du compte allégé, la carte dans la barre ([#53](https://github.com/aigouassel/lemmanade/issues/53))
 

@@ -6,13 +6,12 @@ import type { Level } from "@lemmanade/shared";
  */
 
 /**
- * The notions outside a student's level: the map veils them. Only the level itself counts, not
- * the ones below it. Without a level (a visitor, or a student who declared none), nothing is
- * set apart.
+ * The levels the map's filter starts on: the student's own, alone (not the ones below it; the
+ * reader ticks them on the map to widen it). Without a level (a visitor, or a student who
+ * declared none), no filter: everything shows.
  */
-export function outsideLevel(notions: ReadonlyArray<{ slug: string; level: Level }>, level: Level | null): Set<string> {
-  if (level === null) return new Set();
-  return new Set(notions.filter((n) => n.level !== level).map((n) => n.slug));
+export function startingLevels(level: Level | null): Level[] {
+  return level === null ? [] : [level];
 }
 
 /** Where this browser remembers that the welcome dialog was closed. */

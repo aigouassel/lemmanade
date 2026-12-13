@@ -34,7 +34,7 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | --- | --- | --- |
 | `/` | tous | Visiteur : la présentation de l'app (explorer, étudier, s'entraîner) et l'inscription. Connecté : un accueil provisoire, qui mène aux quiz. |
 | `/connexion` | visiteur | Connexion ou inscription, par code reçu par email ou par Google. |
-| `/carte` | tous | La carte des notions, et sa vue Liste. |
+| `/carte` | tous | La carte des notions, avec ses filtres. |
 | `/domaines`, `/domaines/:domain` | tous | L'index des quinze domaines, puis le programme d'un domaine par niveau. |
 | `/notions/:slug` | tous | Une notion : ses prérequis, ce à quoi elle mène, ses fiches. |
 | `/bibliotheque` | tous | La recherche dans les fiches, une ligne par notion. |
@@ -125,8 +125,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   `localStorage`), et s'ouvre sur le niveau déjà déclaré s'il y en a un. Ensuite, la section **Profil** des Paramètres
   (`/parametres/profil`) permet de le choisir ou de le changer.
 - **Il se change, il ne se retire pas.** Tant qu'aucun niveau n'est déclaré, rien n'est personnalisé.
-- **Ce qu'il change** : sur `/carte`, les notions des autres niveaux sont voilées, et chaque domaine affiche
-  « x / y à ton niveau ». Les autres pages ne s'en servent pas encore
+- **Ce qu'il change** : sur `/carte`, le filtre par niveau part de ce niveau, donc les notions des autres
+  niveaux sont écartées à l'arrivée ; on l'élargit sur la carte. Les autres pages ne s'en servent pas encore
   ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
 - **API** : `GET /api/student` renvoie `{ level }` (`null` sans niveau) ; `PUT /api/student/level` avec
   `{ level }` le déclare ou le change (`400 invalid_level` sinon).
@@ -177,15 +177,21 @@ Détails, règles des slugs et validation : [Notions](docs/notions.md).
   notions les plus reliées. Plus près, la *Région* : les notions, leurs titres et leurs liens (une dépendance
   porte une pointe à mi-chemin). Enfin le *Lieu* : la fiche d'une notion.
 - **La fiche d'une notion** s'ouvre au survol, à partir de la Région, ou au clic (le seul moyen au doigt) : son
-  nom, son niveau et un lien vers sa page, dans un nouvel onglet.
-- **La brume** voile les notions qui ne sont pas du niveau de l'étudiant. Sans niveau déclaré, et pour un
-  visiteur, toute la carte est nette.
+  nom, son niveau, un lien vers sa page dans un nouvel onglet, et « Voir ses chemins ».
+- **Filtres**, dans un panneau posé sur la carte (repliable) : un ou plusieurs **niveaux**, un ou plusieurs
+  **domaines** (la caméra vient sur le domaine choisi). Aucun choix veut dire « tout ». Le niveau part de
+  celui de l'étudiant ; sans niveau déclaré, et pour un visiteur, rien n'est filtré. Chaque domaine affiche
+  ce qu'il garde (« 6 / 8 notions »).
+- **Ce qui est écarté** est au choix **voilé** (sous la brume, un anneau « ? ») ou **masqué** (retiré de la
+  carte avec ses chemins). Rien ne se déplace.
+- **Focus sur une notion** : « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou en
+  partent, ses voisins directs ou toute la chaîne. Le panneau se retourne sur les réglages du focus, les
+  filtres sont suspendus tant qu'il dure, et le reste de la carte est voilé ou masqué.
 - **Navigation** : glisser, molette, pincement, clavier.
-- **Filtres** par niveau et par domaine : ils voilent ce qu'ils écartent, sans rien déplacer. Leur refonte
-  (panneau sur la carte, voiler ou masquer, focus sur une notion : déjà dans le design system) est
-  suivie dans [#51](https://github.com/aigouassel/lemmanade/issues/51).
-- **Vue Liste** : la même chose en texte (domaines, notions, prérequis), avec les mêmes filtres, qui y masquent.
-- **Téléphone à la verticale** : la carte laisse place à une invitation à le tourner, avec un accès à la liste.
+- **En texte** : la carte est un dessin, qu'un lecteur d'écran ne lit pas. La page renvoie vers la
+  bibliothèque, qui liste les mêmes notions.
+- **Téléphone à la verticale** : la carte laisse place à une invitation à le tourner, avec un lien vers la
+  bibliothèque.
 
 Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook.
 

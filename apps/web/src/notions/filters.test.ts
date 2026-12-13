@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { capitalized, filteredOut, listNotions, NO_FILTERS } from "./filters.ts";
+import { capitalized, filteredOut, NO_FILTERS } from "./filters.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -21,29 +21,15 @@ describe("filteredOut", () => {
   });
 
   it("sets aside what does not match the level and the domain", () => {
-    expect(filteredOut(graph.notions, { level: "L3", domain: "linear-algebra" })).toEqual(
+    expect(filteredOut(graph.notions, { levels: ["L3"], domains: ["linear-algebra"] })).toEqual(
       new Set(["diagonalization", "eigenvalues", "compactness"]),
     );
   });
-});
 
-describe("listNotions", () => {
-  it("lists domains in French order, notions by level then title, with their links", () => {
-    expect(listNotions(graph, NO_FILTERS)).toEqual([
-      {
-        domain: "linear-algebra",
-        notions: [
-          { ...graph.notions[0], prerequisites: ["Valeurs propres"], related: ["Réduction de Jordan"] },
-          { ...graph.notions[1], prerequisites: [], related: [] },
-          { ...graph.notions[2], prerequisites: [], related: ["Diagonalisation"] },
-        ],
-      },
-      { domain: "topology", notions: [{ ...graph.notions[3], prerequisites: [], related: [] }] },
-    ]);
-  });
-
-  it("hides what the filters set aside, and the domains left empty", () => {
-    expect(listNotions(graph, { level: "L3", domain: "topology" }).map((d) => d.domain)).toEqual(["topology"]);
+  it("keeps every chosen level and domain", () => {
+    expect(filteredOut(graph.notions, { levels: ["L1-L2", "L3"], domains: [] })).toEqual(new Set());
+    expect(filteredOut(graph.notions, { levels: [], domains: ["linear-algebra", "topology"] })).toEqual(new Set());
+    expect(filteredOut(graph.notions, { levels: ["L1-L2"], domains: [] })).toEqual(new Set(["jordan-reduction", "compactness"]));
   });
 });
 

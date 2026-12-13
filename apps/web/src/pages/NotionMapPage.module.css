@@ -1,113 +1,9 @@
-/* The map fills the window under the header; the list scrolls in the same frame. */
+/* The map fills the window under the header. */
 .page {
   position: relative;
   display: flex;
   flex-direction: column;
   height: calc(100dvh - var(--header-height));
-}
-
-/* Over the map, the controls float in a corner; above the list, they sit in the flow. */
-.toolbar {
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.page[data-view="map"] .toolbar {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  max-width: calc(100% - 2 * var(--space-4));
-}
-
-.page[data-view="list"] .toolbar {
-  margin: var(--space-4) var(--space-4) 0;
-}
-
-.legend {
-  display: flex;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-text-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1-5);
-}
-
-.legendLine {
-  --legend-width: 24px;
-  --legend-height: 8px;
-  width: var(--legend-width);
-  height: var(--legend-height);
-}
-
-.legendStroke {
-  stroke: var(--color-text-muted);
-  stroke-width: 1.5px;
-}
-
-.legendDashed {
-  stroke-dasharray: 1 4;
-  stroke-linecap: round;
-}
-
-.legendArrow {
-  fill: var(--color-text-muted);
-}
-
-.listScroll {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.empty {
-  color: var(--color-text-muted);
-  font-family: var(--font-serif);
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
-}
-
-.notions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.notion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
-}
-
-.notionTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
-  font-family: var(--font-serif);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.links {
-  color: var(--color-text-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  line-height: var(--leading-meta);
 }
 
 .status {
@@ -117,7 +13,7 @@
   color: var(--color-text-muted);
 }
 
-/* Upright phone: the invitation to turn it fills the frame below the toolbar. */
+/* Upright phone: the invitation to turn it fills the frame. */
 .turn {
   flex: 1;
 }

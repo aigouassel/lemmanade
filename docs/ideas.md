@@ -34,10 +34,9 @@ avant ce qui est de son niveau, le reste restant visible, en retrait. Sans nivea
 de la même façon.
 
 **En place** : le niveau se déclare dans une modale d'accueil à la première connexion ou dans les
-paramètres, il est stocké par étudiant (table `student`), et la carte des notions voile ce qui est hors
-de ce niveau. **À venir** : s'en servir ailleurs (bibliothèque, programme d'un domaine, niveau proposé
-à la création d'un quiz ; [#52](https://github.com/aigouassel/lemmanade/issues/52)), et l'option « inclure les niveaux inférieurs » des filtres de la carte
-([#51](https://github.com/aigouassel/lemmanade/issues/51)).
+paramètres, il est stocké par étudiant (table `student`), et le filtre par niveau de la carte des notions part de ce niveau
+(on y coche d'autres niveaux pour l'élargir). **À venir** : s'en servir ailleurs (bibliothèque, programme d'un domaine, niveau proposé
+à la création d'un quiz ; [#52](https://github.com/aigouassel/lemmanade/issues/52)).
 
 Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
 disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.

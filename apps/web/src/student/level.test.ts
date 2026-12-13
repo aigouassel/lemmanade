@@ -1,20 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { outsideLevel, shouldWelcome } from "./level.ts";
+import { shouldWelcome, startingLevels } from "./level.ts";
 
-const notions = [
-  { slug: "a", level: "L1-L2" },
-  { slug: "b", level: "L3" },
-  { slug: "c", level: "M1" },
-] as const;
-
-describe("outsideLevel", () => {
-  it("sets nothing apart without a level", () => {
-    expect(outsideLevel(notions, null)).toEqual(new Set());
+describe("startingLevels", () => {
+  it("starts the map's filter on the student's level alone", () => {
+    expect(startingLevels("L3")).toEqual(["L3"]);
   });
 
-  it("sets apart every notion of another level, the lower ones too", () => {
-    expect(outsideLevel(notions, "L3")).toEqual(new Set(["a", "c"]));
-    expect(outsideLevel(notions, "L1-L2")).toEqual(new Set(["b", "c"]));
+  it("starts without a filter when no level is declared", () => {
+    expect(startingLevels(null)).toEqual([]);
   });
 });
 
