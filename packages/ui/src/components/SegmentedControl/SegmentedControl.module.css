@@ -18,6 +18,7 @@
   color: var(--color-text-muted);
   font: inherit;
   font-weight: var(--weight-medium);
+  white-space: nowrap; /* a choice reads on one line: the control widens instead */
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease),

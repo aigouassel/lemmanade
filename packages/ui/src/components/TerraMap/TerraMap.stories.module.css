@@ -1,0 +1,21 @@
+/* Layout only: the title, then the map in all the height left. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The map fills its container: this one takes what the title leaves. */
+.map {
+  flex: 1;
+  min-height: 0;
+}
