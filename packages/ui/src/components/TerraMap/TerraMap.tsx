@@ -66,6 +66,11 @@ const DEFAULT_LABELS: TerraMapLabels = {
 };
 
 const MAX_ZOOM = 3;
+/**
+ * How far the reader can zoom out, as a share of the zoom that frames the whole map: at 0.5 the
+ * map takes half the screen at most, the page around it.
+ */
+const MIN_ZOOM_SHARE = 0.5;
 /** Keyboard pan step, in screen pixels. */
 const PAN_STEP = 80;
 /** Where the camera sets a chosen node, as a share of the map's size: left of centre, its sheet beside it. */
@@ -124,8 +129,13 @@ export function TerraMap({
   const text = { ...DEFAULT_LABELS, ...labels };
   const uid = useId().replace(/:/g, "");
   const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [groups, nodes, edges]);
-  /** Where the reader can pan to, and what the fog covers. */
+  /** Where the reader can pan to. */
   const area = useMemo(() => grow(layout.bounds, 0.25), [layout]);
+  /**
+   * What the fog covers: wider than the map seen at the smallest zoom, so its edge never shows.
+   * At MIN_ZOOM_SHARE the screen spans about 1 / (0.92 × 0.5) ≈ 2.2 maps: half a map more each side.
+   */
+  const fogArea = useMemo(() => grow(layout.bounds, 1), [layout]);
   const states = useMemo(() => new Map<string, NodeState>(nodes.map((n) => [n.id, n.state ?? "explored"])), [nodes]);
   const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
@@ -173,7 +183,7 @@ export function TerraMap({
     behaviorRef.current = behavior;
     const { width, height } = svg.getBoundingClientRect();
     const fit = fitTransform(layout.bounds, width, height);
-    behavior.scaleExtent([fit.k * 0.8, Math.max(MAX_ZOOM, fit.k)]).translateExtent([
+    behavior.scaleExtent([fit.k * MIN_ZOOM_SHARE, Math.max(MAX_ZOOM, fit.k)]).translateExtent([
       [area.x0, area.y0],
       [area.x1, area.y1],
     ]);
@@ -314,7 +324,7 @@ export function TerraMap({
             const cell = layout.groups.get(g.id);
             return cell && <rect key={g.id} x={cell.x - cell.w / 2} y={cell.y - cell.h / 2} width={cell.w} height={cell.h} className={styles.cell} />;
           })}
-          <Fog id={uid} area={area} holes={holes} opening={won} reducedMotion={reducedMotion} hatchRef={hatchRef} />
+          <Fog id={uid} area={fogArea} holes={holes} opening={won} reducedMotion={reducedMotion} hatchRef={hatchRef} />
           <g className={styles.edges}>
             {edges.map((e) => {
               const kind = edgeKind(states.get(e.from) ?? "fog", states.get(e.to) ?? "fog");
