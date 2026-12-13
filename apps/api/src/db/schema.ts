@@ -65,13 +65,17 @@ export const userProfile = pgTable("user_profile", {
 /*
  * A user as someone who studies: one row per profile, created with it (and for every earlier
  * profile by migration 0015). `level` is the level they identify with, `null` until they declare
- * one. Their favourite domains will hang from here.
+ * one; `favourite_domains` the domains they prefer, none by default.
  */
 export const student = pgTable("student", {
   id: uuid("id")
     .primaryKey()
     .references(() => userProfile.id, { onDelete: "cascade" }),
   level: levelEnum("level"),
+  favouriteDomains: domainEnum("favourite_domains")
+    .array()
+    .notNull()
+    .default(sql`'{}'::domain[]`),
   createdAt: timestampNow("created_at"),
   updatedAt: timestampNow("updated_at"),
 });

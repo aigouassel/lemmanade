@@ -1,0 +1,1 @@
+ALTER TABLE "student" ADD COLUMN "favourite_domains" "domain"[] DEFAULT '{}'::domain[] NOT NULL;

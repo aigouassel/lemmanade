@@ -70,6 +70,28 @@
   flex-direction: column;
 }
 
+/* In columns, filled from top to bottom; one column on a phone. */
+@media (width >= 544px) {
+  .twoColumns .options,
+  .threeColumns .options {
+    display: block;
+    column-gap: var(--space-6);
+  }
+
+  .twoColumns .options {
+    column-count: 2;
+  }
+
+  .threeColumns .options {
+    column-count: 3;
+  }
+
+  .twoColumns .options > *,
+  .threeColumns .options > * {
+    break-inside: avoid;
+  }
+}
+
 /* Side by side: each option as wide as its label. */
 .inline .options {
   flex-direction: row;

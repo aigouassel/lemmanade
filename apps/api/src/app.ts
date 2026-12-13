@@ -19,6 +19,7 @@ import {
   type QuizSummary,
   type SheetDetail,
   STUDENT_ERRORS,
+  StudentDomainsInput,
   StudentLevelInput,
   type StudentOut,
   USAGE_ERRORS,
@@ -295,14 +296,20 @@ export function createApp(deps: AppDeps) {
     return c.body(null, 204);
   });
 
-  // The student: the level the user identifies with, `null` until they declare one. Once
-  // declared it can be changed, not withdrawn.
+  // The student: the level the user identifies with, `null` until they declare one (once
+  // declared it can be changed, not withdrawn), and the domains they prefer, none by default.
   app.get("/student", authenticated, async (c) => c.json(await students.find(c.get("identity").userId) satisfies StudentOut));
 
   app.put("/student/level", authenticated, async (c) => {
     const parsed = StudentLevelInput.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: STUDENT_ERRORS.invalidLevel }, 400);
     return c.json((await students.declareLevel(c.get("identity").userId, parsed.data.level)) satisfies StudentOut);
+  });
+
+  app.put("/student/domains", authenticated, async (c) => {
+    const parsed = StudentDomainsInput.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: STUDENT_ERRORS.invalidDomains }, 400);
+    return c.json((await students.chooseFavouriteDomains(c.get("identity").userId, parsed.data.domains)) satisfies StudentOut);
   });
 
   // Claude usage, per day / week / month in the caller's time zone, plus the all-time total.

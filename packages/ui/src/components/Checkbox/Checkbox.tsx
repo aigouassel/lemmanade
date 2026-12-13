@@ -49,13 +49,27 @@ export type CheckboxGroupProps = {
   density?: "comfortable" | "compact";
   /** The options side by side, wrapping, instead of one per line: for a few short ones ("L1–L2", "L3"). */
   inline?: boolean;
+  /**
+   * A long list in two or three columns, filled from top to bottom (an alphabetical list reads
+   * down each column). One column on a phone.
+   */
+  columns?: 2 | 3;
   className?: string;
 };
 
 /** Checkboxes under a title, as one <fieldset>: a screen reader announces the title with each option. */
-export function CheckboxGroup({ legend, children, density = "comfortable", inline = false, className }: CheckboxGroupProps) {
+export function CheckboxGroup({ legend, children, density = "comfortable", inline = false, columns, className }: CheckboxGroupProps) {
   return (
-    <fieldset className={cx(styles.group, density === "compact" && styles.compact, inline && styles.inline, className)}>
+    <fieldset
+      className={cx(
+        styles.group,
+        density === "compact" && styles.compact,
+        inline && styles.inline,
+        columns === 2 && styles.twoColumns,
+        columns === 3 && styles.threeColumns,
+        className,
+      )}
+    >
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.options}>{children}</div>
     </fieldset>

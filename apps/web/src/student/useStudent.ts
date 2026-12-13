@@ -1,9 +1,11 @@
-import { StudentOut, type Level } from "@lemmanade/shared";
+import { StudentOut, type Domain, type Level } from "@lemmanade/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { authClient } from "../auth/client.ts";
 import { keys } from "../data/keys.ts";
 import { queryState } from "../data/queryState.ts";
+
+const NO_DOMAINS: Domain[] = [];
 
 export type StudentState =
   /** Nobody is signed in: no student, nothing tailored. */
@@ -13,9 +15,10 @@ export type StudentState =
   | { kind: "ready"; student: StudentOut };
 
 /**
- * The signed-in user as a student: the level they identify with, and the action that declares
- * it. Shared through the cache by the settings, the welcome dialog and the map. Asks nothing
- * for a visitor. `declareLevel` throws on failure, so the form can show the error.
+ * The signed-in user as a student: the level they identify with, the domains they prefer, and
+ * the actions that declare them. Shared through the cache by the settings, the welcome dialog
+ * and the map. Asks nothing for a visitor. The actions throw on failure, so the form can show
+ * the error.
  */
 export function useStudent() {
   const client = useQueryClient();
@@ -41,8 +44,17 @@ export function useStudent() {
     client.setQueryData(keys.student(), student);
   };
 
+  /** Replaces the favourite domains; an empty choice withdraws them all. */
+  const chooseFavouriteDomains = async (domains: Domain[]) => {
+    const student = StudentOut.parse(await apiRequest("PUT", "/student/domains", { body: { domains } }));
+    client.setQueryData(keys.student(), student);
+  };
+
   /** The declared level, `null` for a visitor, a student without one, or while it loads. */
   const level = state.kind === "ready" ? state.student.level : null;
 
-  return { state, level, declareLevel };
+  /** The favourite domains, none for a visitor, a student without any, or while they load. */
+  const favouriteDomains = state.kind === "ready" ? state.student.favouriteDomains : NO_DOMAINS;
+
+  return { state, level, favouriteDomains, declareLevel, chooseFavouriteDomains };
 }

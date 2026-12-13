@@ -24,20 +24,25 @@ afterAll(async () => {
   await sqlClient.end();
 });
 
-async function call(tx: Db, method: "GET" | "PUT", body?: unknown, sub = testUserId) {
+async function call(tx: Db, method: "GET" | "PUT", body?: unknown, sub = testUserId, path = "/api/student/level") {
   const app = createTestApp(tx, issuer);
   const token = await issuer.sign(sub, { email: TEST_EMAIL });
-  return app.request(method === "GET" ? "/api/student" : "/api/student/level", {
+  return app.request(method === "GET" ? "/api/student" : path, {
     method,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     ...(body !== undefined && { body: typeof body === "string" ? body : JSON.stringify(body) }),
   });
 }
 
+const chooseDomains = (tx: Db, body: unknown, sub = testUserId) => call(tx, "PUT", body, sub, "/api/student/domains");
+
+/** A student's answer: what they declared, nothing by default. */
+const studentOf = (level: string | null, favouriteDomains: string[] = []) => ({ level, favouriteDomains });
+
 /** Starts the test account as a student who declared nothing. */
 async function resetTestAccount(tx: Db) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
-  await tx.insert(student).values({ id: testUserId }).onConflictDoUpdate({ target: student.id, set: { level: null } });
+  await tx.insert(student).values({ id: testUserId }).onConflictDoUpdate({ target: student.id, set: { level: null, favouriteDomains: [] } });
 }
 
 describe("/api/student", () => {
@@ -48,7 +53,7 @@ describe("/api/student", () => {
       const res = await call(tx, "GET", undefined, newcomer);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ level: null });
+      expect(await res.json()).toEqual(studentOf(null));
       expect(await tx.select({ level: student.level }).from(student).where(eq(student.id, newcomer))).toEqual([{ level: null }]);
     });
   });
@@ -59,11 +64,11 @@ describe("/api/student", () => {
 
       const declared = await call(tx, "PUT", { level: "L3" });
       expect(declared.status).toBe(200);
-      expect(await declared.json()).toEqual({ level: "L3" });
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: "L3" });
+      expect(await declared.json()).toEqual(studentOf("L3"));
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf("L3"));
 
-      expect(await (await call(tx, "PUT", { level: "M1" })).json()).toEqual({ level: "M1" });
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: "M1" });
+      expect(await (await call(tx, "PUT", { level: "M1" })).json()).toEqual(studentOf("M1"));
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf("M1"));
     });
   });
 
@@ -72,8 +77,8 @@ describe("/api/student", () => {
       await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
       await tx.delete(student).where(eq(student.id, testUserId));
 
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: null });
-      expect(await (await call(tx, "PUT", { level: "L1-L2" })).json()).toEqual({ level: "L1-L2" });
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
+      expect(await (await call(tx, "PUT", { level: "L1-L2" })).json()).toEqual(studentOf("L1-L2"));
       expect(await tx.select({ level: student.level }).from(student).where(eq(student.id, testUserId))).toEqual([{ level: "L1-L2" }]);
     });
   });
@@ -87,7 +92,36 @@ describe("/api/student", () => {
         expect(res.status).toBe(400);
         expect(await res.json()).toEqual({ error: STUDENT_ERRORS.invalidLevel });
       }
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: null });
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
+    });
+  });
+
+  it("chooses favourite domains, kept once each in the curriculum's order, then withdraws them", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await call(tx, "PUT", { level: "L3" });
+
+      const chosen = await chooseDomains(tx, { domains: ["topology", "linear-algebra", "topology"] });
+      expect(chosen.status).toBe(200);
+      expect(await chosen.json()).toEqual(studentOf("L3", ["linear-algebra", "topology"]));
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf("L3", ["linear-algebra", "topology"]));
+
+      // Declaring a level leaves the domains alone, and an empty choice withdraws them.
+      expect(await (await call(tx, "PUT", { level: "M1" })).json()).toEqual(studentOf("M1", ["linear-algebra", "topology"]));
+      expect(await (await chooseDomains(tx, { domains: [] })).json()).toEqual(studentOf("M1"));
+    });
+  });
+
+  it("refuses what is not a list of domains", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+
+      for (const body of [{ domains: ["cooking"] }, { domains: "topology" }, { domains: null }, {}, "not json"]) {
+        const res = await chooseDomains(tx, body);
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: STUDENT_ERRORS.invalidDomains });
+      }
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
     });
   });
 
@@ -105,8 +139,8 @@ describe("/api/student", () => {
 
       await call(tx, "PUT", { level: "M1" }, other);
 
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: null });
-      expect(await (await call(tx, "GET", undefined, other)).json()).toEqual({ level: "M1" });
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
+      expect(await (await call(tx, "GET", undefined, other)).json()).toEqual(studentOf("M1"));
     });
   });
 });

@@ -38,3 +38,24 @@ export const Group = meta.story({
     );
   },
 });
+
+/** A long list in three columns, read down each column; one column on a phone. */
+export const Columns = meta.story({
+  name: "En colonnes",
+  render: function Render() {
+    const [chosen, setChosen] = useState<string[]>(["Topologie"]);
+    const options = ["Algèbre linéaire", "Analyse réelle", "Arithmétique", "Combinatoire", "Géométrie", "Groupes", "Probabilités", "Séries", "Topologie"];
+    return (
+      <CheckboxGroup legend="Domaines préférés" density="compact" columns={3}>
+        {options.map((label) => (
+          <Checkbox
+            key={label}
+            label={label}
+            checked={chosen.includes(label)}
+            onChange={(on) => setChosen((list) => (on ? [...list, label] : list.filter((l) => l !== label)))}
+          />
+        ))}
+      </CheckboxGroup>
+    );
+  },
+});

@@ -41,7 +41,7 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | `/quiz` | connecté | La liste de ses quiz, par jour, et le bouton « Nouveau quiz ». |
 | `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres n'en voient que les énoncés. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
-| `/parametres/profil`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
+| `/parametres/profil`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie, les domaines préférés), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
 | `/citron` | tous | Le citron comme objet mathématique. |
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
@@ -114,7 +114,7 @@ Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `
 > `neon_auth.user`). `db:migrate` le vérifie d'abord (`src/db/check-neon-auth.ts`) et s'arrête avec un message
 > explicite sinon.
 
-### Le niveau de l'étudiant
+### L'étudiant : son niveau, ses domaines préférés
 
 Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par profil, créée avec lui), qui porte le
 **niveau auquel il s'identifie** : L1–L2, L3 ou M1. C'est une déclaration, pas une mesure tirée des quiz.
@@ -127,8 +127,13 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
 - **Ce qu'il change** : sur `/carte`, le filtre par niveau part de ce niveau, donc les notions des autres
   niveaux sont écartées à l'arrivée ; on l'élargit sur la carte. Les autres pages ne s'en servent pas encore
   ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
-- **API** : `GET /api/student` renvoie `{ level }` (`null` sans niveau) ; `PUT /api/student/level` avec
-  `{ level }` le déclare ou le change (`400 invalid_level` sinon).
+- **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
+  défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et serviront de valeur de départ au filtre
+  « Domaines » de la carte ([#56](https://github.com/aigouassel/lemmanade/issues/56)).
+- **API** : `GET /api/student` renvoie `{ level, favouriteDomains }` (`null` sans niveau, liste vide sans
+  domaine) ; `PUT /api/student/level` avec `{ level }` déclare ou change le niveau (`400 invalid_level`
+  sinon) ; `PUT /api/student/domains` avec `{ domains }` remplace les domaines préférés, une liste vide les
+  retire (`400 invalid_domains` sinon).
 
 ### Clé API Anthropic (BYOK)
 

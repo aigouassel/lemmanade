@@ -6,6 +6,7 @@ import { authClient } from "../auth/client.ts";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
+import { FavouriteDomainsField } from "../student/FavouriteDomainsField.tsx";
 import { LevelField } from "../student/LevelField.tsx";
 import { useStudent } from "../student/useStudent.ts";
 import { UsageSection } from "../usage/UsageSection.tsx";
@@ -53,48 +54,67 @@ export function SettingsPage({ onOpenDisplay }: SectionProps) {
   );
 }
 
-/** The student: the level they identify with, chosen or changed in place, saved at once. */
+/**
+ * The student: the level they identify with and the domains they prefer, chosen or changed in
+ * place, saved at once.
+ */
 function ProfileSection() {
-  const { state, declareLevel } = useStudent();
+  const { state, declareLevel, chooseFavouriteDomains } = useStudent();
   const [error, setError] = useState<string | null>(null);
 
-  async function declare(level: Parameters<typeof declareLevel>[0]) {
+  async function save(action: () => Promise<void>) {
     setError(null);
     try {
-      await declareLevel(level);
+      await action();
     } catch (err) {
       setError(errorMessage(err));
     }
   }
 
   return (
-    <section aria-labelledby="profile-title" className={styles.section}>
-      <SectionTitle id="profile-title">Profil</SectionTitle>
-      <p className={styles.text}>
-        Le niveau auquel tu t’identifies. L’app met en avant ce qui est de ton niveau, sur la carte des notions
-        par exemple, sans rien te cacher du reste. Tant que tu n’en as pas choisi, rien n’est personnalisé.
-      </p>
-      {state.kind === "loading" && (
-        <p className={styles.text} role="status">
-          <Spinner size={14} /> Chargement…
+    <div className={styles.blocks}>
+      <section aria-labelledby="profile-title" className={styles.section}>
+        <SectionTitle id="profile-title">Profil</SectionTitle>
+        <p className={styles.text}>
+          Le niveau auquel tu t’identifies. L’app met en avant ce qui est de ton niveau, sur la carte des notions
+          par exemple, sans rien te cacher du reste. Tant que tu n’en as pas choisi, rien n’est personnalisé.
         </p>
-      )}
-      {state.kind === "error" && (
-        <Banner variant="critical" title="Impossible de charger ton niveau.">
-          {state.message}
-        </Banner>
-      )}
+        {state.kind === "loading" && (
+          <p className={styles.text} role="status">
+            <Spinner size={14} /> Chargement…
+          </p>
+        )}
+        {state.kind === "error" && (
+          <Banner variant="critical" title="Impossible de charger ton profil.">
+            {state.message}
+          </Banner>
+        )}
+        {state.kind === "ready" && (
+          <>
+            {error && <Banner variant="critical">{error}</Banner>}
+            <LevelField
+              value={state.student.level}
+              onChange={(level) => void save(() => declareLevel(level))}
+              hint={state.student.level ? `Tu t’identifies au niveau ${LEVEL_LABELS[state.student.level]}.` : "Tu n’as pas encore choisi de niveau."}
+            />
+          </>
+        )}
+      </section>
+
       {state.kind === "ready" && (
-        <>
-          {error && <Banner variant="critical">{error}</Banner>}
-          <LevelField
-            value={state.student.level}
-            onChange={(level) => void declare(level)}
-            hint={state.student.level ? `Tu t’identifies au niveau ${LEVEL_LABELS[state.student.level]}.` : "Tu n’as pas encore choisi de niveau."}
+        <section aria-labelledby="favourite-domains-title" className={styles.section}>
+          <SectionTitle id="favourite-domains-title">Domaines préférés</SectionTitle>
+          <p className={styles.text}>
+            Les domaines que tu préfères. La carte des notions s’ouvre sur eux ; tu peux toujours en choisir d’autres
+            sur place. Sans aucun domaine coché, elle les montre tous.
+          </p>
+          <FavouriteDomainsField
+            value={state.student.favouriteDomains}
+            onChange={(domains) => void save(() => chooseFavouriteDomains(domains))}
           />
-        </>
+        </section>
       )}
-    </section>
+    </div>
   );
 }
 
