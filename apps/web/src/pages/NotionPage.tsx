@@ -140,8 +140,7 @@ function onTheMap(notion: NotionNode): URLSearchParams {
       filters: { levels: [], domains: [notion.domain] },
       setAside: 'veiled',
       focus: { slug: notion.slug, reach: 'neighbours', setAside: 'veiled' },
-    },
-    []
+    }
   );
 }
 

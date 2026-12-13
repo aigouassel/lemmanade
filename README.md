@@ -41,7 +41,7 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | `/quiz` | connecté | La liste de ses quiz, par jour, et le bouton « Nouveau quiz ». |
 | `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres n'en voient que les énoncés. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
-| `/parametres/profil`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie, les domaines préférés), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
+| `/parametres/profil`, `/parametres/carte`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie, les domaines préférés), la **Carte** (comment la carte des notions s'ouvre : voilé ou masqué, portée d'un focus), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
 | `/citron` | tous | Le citron comme objet mathématique. |
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
@@ -128,8 +128,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   niveaux sont écartées à l'arrivée ; on l'élargit sur la carte. Les autres pages ne s'en servent pas encore
   ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
 - **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
-  défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et serviront de valeur de départ au filtre
-  « Domaines » de la carte ([#56](https://github.com/aigouassel/lemmanade/issues/56)).
+  défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
+  « Domaines » de la carte, qu'on élargit sur place.
 - **API** : `GET /api/student` renvoie `{ level, favouriteDomains }` (`null` sans niveau, liste vide sans
   domaine) ; `PUT /api/student/level` avec `{ level }` déclare ou change le niveau (`400 invalid_level`
   sinon) ; `PUT /api/student/domains` avec `{ domains }` remplace les domaines préférés, une liste vide les
@@ -184,18 +184,23 @@ Détails, règles des slugs et validation : [Notions](docs/notions.md).
   nom, son niveau, un lien vers sa page dans un nouvel onglet, et « Voir ses chemins ».
 - **Filtres**, dans un panneau posé sur la carte (repliable) : un ou plusieurs **niveaux**, un ou plusieurs
   **domaines** (la caméra vient sur le domaine choisi). Aucun choix veut dire « tout ». Le niveau part de
-  celui de l'étudiant ; sans niveau déclaré, et pour un visiteur, rien n'est filtré. Chaque domaine affiche
-  ce qu'il garde (« 6 / 8 notions »).
+  celui de l'étudiant et les domaines de ses domaines préférés ; sans rien de déclaré, et pour un visiteur,
+  rien n'est filtré. « Effacer » retire tous les filtres. Chaque domaine affiche ce qu'il garde
+  (« 6 / 8 notions »).
 - **Ce qui est écarté** est au choix **voilé** (sous la brume, un anneau « ? ») ou **masqué** (retiré de la
-  carte avec ses chemins). Rien ne se déplace.
+  carte avec ses chemins). Rien ne se déplace. La valeur de départ de ce réglage, comme la portée d'un focus et
+  ce qui reste hors de ses chemins, se choisit dans Paramètres › Carte ; elle est gardée dans le navigateur
+  (`localStorage`, clé `lemmanade:map`), pas sur le compte.
 - **Focus sur une notion** : « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou en
   partent, ses voisins directs ou toute la chaîne. Le panneau se retourne sur les réglages du focus, les
   filtres sont suspendus tant qu'il dure, et le reste de la carte est voilé ou masqué.
 - **Dans l'adresse** : les filtres et le focus sont gardés dans l'adresse
   (`?niveau=…&domaine=…&ecarte=hidden&focus=…&portee=chain&hors-chemins=hidden`), pour partager une vue ou la
   retrouver après un rechargement. L'adresse est la seule source de vérité et montre la même carte à tous :
-  les niveaux cochés y sont toujours écrits (`niveau=all` pour « tous »). Seule une adresse sans `niveau`
-  dépend de qui l'ouvre : un étudiant y voit son niveau, aussitôt inscrit dans l'adresse ; un visiteur, tout. Une adresse avec un seul domaine ouvre la carte sur lui.
+  ce qu'elle porte se lit pareil pour chacun (`all` pour « tous les niveaux » ou « tous les domaines »). Ce
+  qu'elle ne porte pas prend la valeur de départ de qui l'ouvre : son niveau, ses domaines préférés, ses
+  réglages de Paramètres › Carte. La page inscrit aussitôt ces valeurs dans l'adresse, pour que partager
+  l'adresse partage ce qu'on a à l'écran ; pour un visiteur, une adresse nue veut dire « tout ». Une adresse avec un seul domaine ouvre la carte sur lui.
 - **Navigation** : glisser, molette, pincement, clavier.
 - **En texte** : la carte est un dessin, qu'un lecteur d'écran ne lit pas. La page renvoie vers la
   bibliothèque, qui liste les mêmes notions.

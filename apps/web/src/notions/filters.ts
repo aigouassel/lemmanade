@@ -28,21 +28,44 @@ export function capitalized(label: string): string {
 
 /** What becomes of the notions set aside: under the fog, or off the map. */
 export type SetAside = "veiled" | "hidden";
+/** How far a focus keeps a notion's paths: its direct neighbours, or its whole chain. */
+export type Reach = "neighbours" | "chain";
+
+const SET_ASIDES: readonly SetAside[] = ["veiled", "hidden"];
+const REACHES: readonly Reach[] = ["neighbours", "chain"];
 
 /** Everything the map's panel sets: the filters, and the focus on a notion when there is one. */
 export type MapView = {
   filters: NotionFilters;
   setAside: SetAside;
-  focus: { slug: string; reach: "neighbours" | "chain"; setAside: SetAside } | null;
+  focus: { slug: string; reach: Reach; setAside: SetAside } | null;
 };
+
+/**
+ * What a reader's map starts from when the address does not say: their level and favourite
+ * domains (the student's, on their account), and what they set in the settings for the rest
+ * (kept in their browser).
+ */
+export type MapDefaults = {
+  levels: ReadonlyArray<Level>;
+  domains: ReadonlyArray<Domain>;
+  setAside: SetAside;
+  reach: Reach;
+  focusSetAside: SetAside;
+};
+
+/** A visitor's map, and anyone's who set nothing: every level and domain, the rest veiled, a focus on the neighbours. */
+export const FACTORY_DEFAULTS: MapDefaults = { levels: [], domains: [], setAside: "veiled", reach: "neighbours", focusSetAside: "veiled" };
 
 /*
  * The map's view lives in the address (?niveau=…&domaine=…&ecarte=…&focus=…), so it can be shared
  * and survives a reload. Parameter names are French like the route; values are the stable keys.
- * The address is the only source of truth, and says the same to whoever opens it: the chosen
- * levels are always written. Only an address without `niveau` depends on its reader: it starts on
- * the student's own level, and the page then writes that level in (`niveau=all` says every level,
- * on purpose). A visitor has no level: for them no `niveau` is every level.
+ *
+ * The address is the only source of truth, and says the same to whoever opens it. A parameter it
+ * does not carry is left to its reader: it takes their default. So that a reader's address always
+ * describes what is on their screen, whatever differs from the factory default is written in:
+ * their own defaults at once when they arrive (`leavesOpen`), then every choice they make. `all`
+ * says "every level" or "every domain" on purpose, for a reader whose default is narrower.
  */
 const PARAM = { levels: "niveau", domains: "domaine", setAside: "ecarte", focus: "focus", reach: "portee", focusSetAside: "hors-chemins" } as const;
 const ALL = "all";
@@ -52,44 +75,71 @@ function listParam<T extends string>(params: URLSearchParams, name: string, allo
   return allowed.filter((a) => values.includes(a));
 }
 
-/** The view an address asks for; unknown values are ignored. `startingLevels`: the student's. */
-export function mapViewFromParams(params: URLSearchParams, startingLevels: ReadonlyArray<Level>): MapView {
-  const asked = params.get(PARAM.levels);
-  const levels = asked === null ? startingLevels : asked === ALL ? [] : listParam(params, PARAM.levels, LEVELS);
+/** A list the address may leave to its reader: absent, their default; `all`, none chosen. */
+function readList<T extends string>(params: URLSearchParams, name: string, allowed: readonly T[], fallback: ReadonlyArray<T>): T[] {
+  const asked = params.get(name);
+  if (asked === null) return allowed.filter((a) => fallback.includes(a));
+  return asked === ALL ? [] : listParam(params, name, allowed);
+}
+
+function readChoice<T extends string>(params: URLSearchParams, name: string, allowed: readonly T[], fallback: T): T {
+  const asked = params.get(name);
+  return allowed.includes(asked as T) ? (asked as T) : fallback;
+}
+
+/** The view an address asks for, completed by its reader's defaults; unknown values are ignored. */
+export function mapViewFromParams(params: URLSearchParams, defaults: MapDefaults = FACTORY_DEFAULTS): MapView {
   const slug = params.get(PARAM.focus);
   return {
-    filters: { levels, domains: listParam(params, PARAM.domains, DOMAINS) },
-    setAside: params.get(PARAM.setAside) === "hidden" ? "hidden" : "veiled",
+    filters: {
+      levels: readList(params, PARAM.levels, LEVELS, defaults.levels),
+      domains: readList(params, PARAM.domains, DOMAINS, defaults.domains),
+    },
+    setAside: readChoice(params, PARAM.setAside, SET_ASIDES, defaults.setAside),
     focus: slug
       ? {
           slug,
-          reach: params.get(PARAM.reach) === "chain" ? "chain" : "neighbours",
-          setAside: params.get(PARAM.focusSetAside) === "hidden" ? "hidden" : "veiled",
+          reach: readChoice(params, PARAM.reach, REACHES, defaults.reach),
+          setAside: readChoice(params, PARAM.focusSetAside, SET_ASIDES, defaults.focusSetAside),
         }
       : null,
   };
 }
 
-/** Whether an address leaves the levels to its reader: the page settles it for a student. */
-export function leavesLevelsOpen(params: URLSearchParams): boolean {
-  return !params.has(PARAM.levels);
+/** Whether an address leaves to its reader something their defaults set: the page then writes it in. */
+export function leavesOpen(params: URLSearchParams, defaults: MapDefaults): boolean {
+  const open = (name: string, set: boolean) => set && !params.has(name);
+  return (
+    open(PARAM.levels, defaults.levels.length > 0) ||
+    open(PARAM.domains, defaults.domains.length > 0) ||
+    open(PARAM.setAside, defaults.setAside !== FACTORY_DEFAULTS.setAside) ||
+    (params.has(PARAM.focus) &&
+      (open(PARAM.reach, defaults.reach !== FACTORY_DEFAULTS.reach) ||
+        open(PARAM.focusSetAside, defaults.focusSetAside !== FACTORY_DEFAULTS.focusSetAside)))
+  );
 }
 
 /**
- * The address of a view, in a stable order. The chosen levels are always written; no level at all
- * is written `all` for a reader who has a starting level (else it would start on it again).
+ * The address of a view for a reader with these defaults, in a stable order. A parameter is left
+ * out only when both the view and the reader's default are the factory's: read by anyone else,
+ * what is written means the same.
  */
-export function mapViewToParams(view: MapView, startingLevels: ReadonlyArray<Level>): URLSearchParams {
+export function mapViewToParams(view: MapView, defaults: MapDefaults = FACTORY_DEFAULTS): URLSearchParams {
   const params = new URLSearchParams();
-  const { levels, domains } = view.filters;
-  if (levels.length > 0) params.set(PARAM.levels, LEVELS.filter((l) => levels.includes(l)).join(","));
-  else if (startingLevels.length > 0) params.set(PARAM.levels, ALL);
-  if (domains.length > 0) params.set(PARAM.domains, DOMAINS.filter((d) => domains.includes(d)).join(","));
-  if (view.setAside === "hidden") params.set(PARAM.setAside, "hidden");
+  const list = <T extends string>(name: string, chosen: ReadonlyArray<T>, allowed: readonly T[], fallback: ReadonlyArray<T>) => {
+    if (chosen.length > 0) params.set(name, allowed.filter((a) => chosen.includes(a)).join(","));
+    else if (fallback.length > 0) params.set(name, ALL);
+  };
+  const choice = <T extends string>(name: string, value: T, factory: T, fallback: T) => {
+    if (value !== factory || fallback !== factory) params.set(name, value);
+  };
+  list(PARAM.levels, view.filters.levels, LEVELS, defaults.levels);
+  list(PARAM.domains, view.filters.domains, DOMAINS, defaults.domains);
+  choice(PARAM.setAside, view.setAside, FACTORY_DEFAULTS.setAside, defaults.setAside);
   if (view.focus) {
     params.set(PARAM.focus, view.focus.slug);
-    if (view.focus.reach === "chain") params.set(PARAM.reach, "chain");
-    if (view.focus.setAside === "hidden") params.set(PARAM.focusSetAside, "hidden");
+    choice(PARAM.reach, view.focus.reach, FACTORY_DEFAULTS.reach, defaults.reach);
+    choice(PARAM.focusSetAside, view.focus.setAside, FACTORY_DEFAULTS.focusSetAside, defaults.focusSetAside);
   }
   return params;
 }

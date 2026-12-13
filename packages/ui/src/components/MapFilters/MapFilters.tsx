@@ -87,7 +87,7 @@ const DEFAULT_LABELS: MapFiltersLabels = {
   chain: "Chaîne",
   focusSetAside: "Hors de ses chemins",
   clearFocus: "Quitter le focus",
-  reset: "Réinitialiser",
+  reset: "Effacer",
 };
 
 /**

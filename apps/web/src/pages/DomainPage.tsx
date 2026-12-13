@@ -73,7 +73,7 @@ function DomainProgramme({ domain }: { domain: Domain }) {
         <LinkButton
           size="sm"
           variant="primary"
-          href={`/carte?${mapViewToParams({ filters: { levels: [], domains: [domain] }, setAside: 'veiled', focus: null }, [])}`}
+          href={`/carte?${mapViewToParams({ filters: { levels: [], domains: [domain] }, setAside: 'veiled', focus: null })}`}
         >
           Voir ce domaine sur la carte
         </LinkButton>

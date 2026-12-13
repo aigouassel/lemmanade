@@ -35,7 +35,7 @@ const PROPS: { name: string; role: string }[] = [
   { name: "facets, onFacetChange", role: "Les filtres propres à l’app (« Niveau ») : un titre et des cases à cocher. Le panneau ne sait pas ce qu’ils veulent dire." },
   { name: "setAside, onSetAsideChange", role: "Ce que devient ce qui est écarté : voilé sous la brume, ou masqué." },
   { name: "focus", role: "Le focus en cours, s’il y en a un : le panneau se retourne sur sa face arrière. Le nom de la notion, la portée de ses chemins, ce que devient ce qui est hors de ces chemins, et la sortie." },
-  { name: "onReset, pristine", role: "« Réinitialiser », désactivé tant que rien n’est filtré." },
+  { name: "onReset, pristine", role: "« Effacer », désactivé tant que rien n’est filtré." },
   { name: "defaultOpen", role: "Ouvert ou replié à l’arrivée. Ouvert par défaut." },
   { name: "labels", role: "Tous les textes du panneau, en français par défaut." },
 ];
@@ -105,7 +105,7 @@ export const Filtres = meta.story({
       await expect(map.querySelector('[data-node="diagonalization"]')).toHaveAttribute("data-veiled");
       await userEvent.click(within(map).getByRole("button", { name: "Masqué" }));
       await expect(map.querySelector('[data-node="diagonalization"]')).toBeNull();
-      await userEvent.click(within(map).getByRole("button", { name: "Réinitialiser" }));
+      await userEvent.click(within(map).getByRole("button", { name: "Effacer" }));
       await expect(map.querySelectorAll("[data-veiled]")).toHaveLength(0);
     });
 
@@ -140,9 +140,9 @@ export const Filtres = meta.story({
     });
 
     await step("A change makes the reset available", async () => {
-      await expect(alone.getByRole("button", { name: "Réinitialiser" })).toBeDisabled();
+      await expect(alone.getByRole("button", { name: "Effacer" })).toBeDisabled();
       await userEvent.click(alone.getByRole("checkbox", { name: "M1" }));
-      await userEvent.click(alone.getByRole("button", { name: "Réinitialiser" }));
+      await userEvent.click(alone.getByRole("button", { name: "Effacer" }));
       await expect(alone.getByRole("checkbox", { name: "M1" })).not.toBeChecked();
     });
   },

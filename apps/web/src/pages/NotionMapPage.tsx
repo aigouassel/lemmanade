@@ -22,12 +22,14 @@ import {
   capitalized,
   filteredOut,
   isFiltering,
-  leavesLevelsOpen,
+  leavesOpen,
   mapViewFromParams,
   mapViewToParams,
   NO_FILTERS,
+  type MapDefaults,
   type MapView,
 } from "../notions/filters.ts";
+import { useMapPreferences } from "../notions/useMapPreferences.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import { startingLevels } from "../student/level.ts";
@@ -81,26 +83,33 @@ function toMap(graph: NotionGraph, filtered: ReadonlySet<string>) {
  * /carte, open to everyone: the notions and their links as a map to explore. It opens on the
  * domains; zooming in shows each notion's title and the links, and pointing at a notion (or
  * choosing it) opens its sheet, with a link to its page and a focus on its paths. The filters
- * (levels, domains) live in a panel on the map and start on the student's level; what they set
+ * (levels, domains) live in a panel on the map and start on the student's level and favourite
+ * domains; what they set
  * aside is veiled or hidden. The whole view (filters, focus) is kept in the address. A drawing is not read by a screen reader: the page points to the
  * library, which lists the same notions in text.
  */
 export function NotionMapPage() {
   const state = useNotionGraph();
-  const { level } = useStudent();
-  // The view lives in the address: it can be shared, and survives a reload. Without a `niveau`
-  // parameter the level filter follows the student's level (known once loaded).
+  const { level, favouriteDomains } = useStudent();
+  const { preferences } = useMapPreferences();
+  // What this reader's map starts from: the student's level and favourite domains (known once
+  // loaded), and what they set for the rest in the settings.
+  const defaults = useMemo<MapDefaults>(
+    () => ({ levels: startingLevels(level), domains: favouriteDomains, ...preferences }),
+    [level, favouriteDomains, preferences],
+  );
+  // The view lives in the address: it can be shared, and survives a reload. What the address
+  // does not say takes the reader's default.
   const [params, setParams] = useSearchParams();
-  const starting = useMemo(() => startingLevels(level), [level]);
-  const view = useMemo(() => mapViewFromParams(params, starting), [params, starting]);
+  const view = useMemo(() => mapViewFromParams(params, defaults), [params, defaults]);
   // `replace`: ticking a filter does not stack history entries; "back" leaves the map.
-  const setView = (next: MapView) => setParams(mapViewToParams(next, starting), { replace: true });
-  // The address is the only source of truth, the same for whoever opens it. One that says nothing
-  // of levels started on this student's own: written in at once, so that sharing it shares what
-  // is on screen. (A visitor has no level: their plain address already means every level.)
-  const open = leavesLevelsOpen(params) && starting.length > 0;
+  const setView = (next: MapView) => setParams(mapViewToParams(next, defaults), { replace: true });
+  // The address is the only source of truth, the same for whoever opens it. One that left
+  // something to this reader's defaults gets them written in at once, so that sharing it shares
+  // what is on screen. (With the factory defaults, a plain address already says it all.)
+  const open = leavesOpen(params, defaults);
   useEffect(() => {
-    if (open) setParams(mapViewToParams(mapViewFromParams(params, starting), starting), { replace: true });
+    if (open) setParams(mapViewToParams(mapViewFromParams(params, defaults), defaults), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per open address
   }, [open]);
   const portraitPhone = useMediaQuery(PORTRAIT_PHONE);
@@ -127,7 +136,7 @@ export function NotionMapPage() {
         // Not mounted upright: the map frames itself on the size it gets when it mounts.
         <TurnYourPhone />
       ) : (
-        <MapView graph={state.graph} view={view} onViewChange={setView} />
+        <MapView graph={state.graph} view={view} onViewChange={setView} defaults={defaults} />
       )}
     </div>
   );
@@ -151,7 +160,17 @@ function TurnYourPhone() {
   );
 }
 
-function MapView({ graph, view, onViewChange }: { graph: NotionGraph; view: MapView; onViewChange: (view: MapView) => void }) {
+function MapView({
+  graph,
+  view,
+  onViewChange,
+  defaults,
+}: {
+  graph: NotionGraph;
+  view: MapView;
+  onViewChange: (view: MapView) => void;
+  defaults: MapDefaults;
+}) {
   const { filters, setAside } = view;
   // A filter change veils nodes without laying the map out again: the map keeps its layout while
   // the graph's shape is the same.
@@ -187,7 +206,8 @@ function MapView({ graph, view, onViewChange }: { graph: NotionGraph; view: MapV
         focused={focus?.slug ?? null}
         focusReach={focus?.reach ?? "neighbours"}
         focusSetAside={focus?.setAside ?? "veiled"}
-        onFocus={(slug) => setFocus(slug ? { slug, reach: "neighbours", setAside: "veiled" } : null)}
+        // A new focus starts as the reader set it: its reach, and what becomes of the rest.
+        onFocus={(slug) => setFocus(slug ? { slug, reach: defaults.reach, setAside: defaults.focusSetAside } : null)}
         framed={filters.domains}
         {...(openOn && { initialFocus: openOn })}
         selected={selected}
@@ -215,8 +235,10 @@ function MapView({ graph, view, onViewChange }: { graph: NotionGraph; view: MapV
                   }
                 : undefined
             }
-            onReset={() => onViewChange({ ...view, filters: NO_FILTERS, setAside: "veiled" })}
-            pristine={!isFiltering(filters) && setAside === "veiled"}
+            // "Effacer" removes every filter (it does not go back to the reader's favourites); what
+            // becomes of the notions set aside is a setting, not a filter: it stays.
+            onReset={() => onViewChange({ ...view, filters: NO_FILTERS })}
+            pristine={!isFiltering(filters)}
             defaultOpen={!lowScreen}
           />
         }

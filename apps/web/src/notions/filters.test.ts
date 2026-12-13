@@ -1,6 +1,16 @@
 import type { NotionGraph } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { capitalized, filteredOut, leavesLevelsOpen, mapViewFromParams, mapViewToParams, NO_FILTERS, type MapView } from "./filters.ts";
+import {
+  capitalized,
+  FACTORY_DEFAULTS,
+  filteredOut,
+  leavesOpen,
+  mapViewFromParams,
+  mapViewToParams,
+  NO_FILTERS,
+  type MapDefaults,
+  type MapView,
+} from "./filters.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -39,19 +49,23 @@ it("capitalizes a domain label", () => {
 
 describe("the map's view in the address", () => {
   const plain: MapView = { filters: NO_FILTERS, setAside: "veiled", focus: null };
-  const address = (view: MapView, starting: ("L1-L2" | "L3" | "M1")[] = []) => mapViewToParams(view, starting).toString();
+  const reader = (defaults: Partial<MapDefaults> = {}): MapDefaults => ({ ...FACTORY_DEFAULTS, ...defaults });
+  const address = (view: MapView, defaults?: Partial<MapDefaults>) => mapViewToParams(view, reader(defaults)).toString();
+  const read = (query: string, defaults?: Partial<MapDefaults>) => mapViewFromParams(new URLSearchParams(query), reader(defaults));
 
-  it("writes nothing for a visitor's plain map", () => {
+  it("writes nothing for a plain map read with the factory defaults", () => {
     expect(address(plain)).toBe("");
   });
 
-  it("always writes the chosen levels, the student's own too: the address reads the same for everyone", () => {
-    expect(address({ ...plain, filters: { levels: ["L3"], domains: [] } }, ["L3"])).toBe("niveau=L3");
-    expect(mapViewFromParams(new URLSearchParams("niveau=L3"), ["M1"]).filters.levels).toEqual(["L3"]);
-    expect(mapViewFromParams(new URLSearchParams("niveau=L3"), []).filters.levels).toEqual(["L3"]);
+  it("always writes the chosen levels and domains, the reader's own too: the address reads the same for everyone", () => {
+    expect(address({ ...plain, filters: { levels: ["L3"], domains: ["topology"] } }, { levels: ["L3"], domains: ["topology"] })).toBe(
+      "niveau=L3&domaine=topology",
+    );
+    expect(read("niveau=L3&domaine=topology", { levels: ["M1"], domains: ["groups"] }).filters).toEqual({ levels: ["L3"], domains: ["topology"] });
+    expect(read("niveau=L3&domaine=topology").filters).toEqual({ levels: ["L3"], domains: ["topology"] });
   });
 
-  it("writes the rest when it differs from the default, values in a stable order", () => {
+  it("writes the rest when it differs from the factory default, values in a stable order", () => {
     const view: MapView = {
       filters: { levels: ["L3", "L1-L2"], domains: ["topology", "linear-algebra"] },
       setAside: "hidden",
@@ -62,31 +76,52 @@ describe("the map's view in the address", () => {
     );
   });
 
-  it("says every level on purpose when the student's level is unticked", () => {
-    expect(address(plain, ["L3"])).toBe("niveau=all");
-    expect(mapViewFromParams(new URLSearchParams("niveau=all"), ["L3"]).filters.levels).toEqual([]);
+  it("says every level or domain on purpose for a reader whose default is narrower", () => {
+    expect(address(plain, { levels: ["L3"], domains: ["topology"] })).toBe("niveau=all&domaine=all");
+    expect(read("niveau=all&domaine=all", { levels: ["L3"], domains: ["topology"] }).filters).toEqual(NO_FILTERS);
   });
 
-  it("tells an address that leaves the levels to its reader", () => {
-    expect(leavesLevelsOpen(new URLSearchParams("domaine=topology"))).toBe(true);
-    expect(leavesLevelsOpen(new URLSearchParams("niveau=all"))).toBe(false);
+  it("writes a factory choice too when the reader's own default differs", () => {
+    const view: MapView = { ...plain, focus: { slug: "a", reach: "neighbours", setAside: "veiled" } };
+    expect(address(view, { setAside: "hidden", reach: "chain", focusSetAside: "hidden" })).toBe(
+      "ecarte=veiled&focus=a&portee=neighbours&hors-chemins=veiled",
+    );
   });
 
-  it("starts on the student's level when the address says nothing of levels", () => {
-    expect(mapViewFromParams(new URLSearchParams("domaine=topology"), ["L3"]).filters).toEqual({ levels: ["L3"], domains: ["topology"] });
+  it("completes an address with its reader's defaults", () => {
+    expect(read("domaine=topology", { levels: ["L3"] }).filters).toEqual({ levels: ["L3"], domains: ["topology"] });
+    expect(read("focus=a", { domains: ["groups"], setAside: "hidden", reach: "chain", focusSetAside: "hidden" })).toEqual({
+      filters: { levels: [], domains: ["groups"] },
+      setAside: "hidden",
+      focus: { slug: "a", reach: "chain", setAside: "hidden" },
+    });
+  });
+
+  it("tells an address that leaves to its reader something their defaults set", () => {
+    const open = (query: string, defaults?: Partial<MapDefaults>) => leavesOpen(new URLSearchParams(query), reader(defaults));
+    expect(open("")).toBe(false);
+    expect(open("domaine=topology", { levels: ["L3"] })).toBe(true);
+    expect(open("niveau=all", { levels: ["L3"] })).toBe(false);
+    expect(open("niveau=L3", { levels: ["L3"], domains: ["groups"] })).toBe(true);
+    expect(open("", { setAside: "hidden" })).toBe(true);
+    // The focus settings only matter to an address that has a focus.
+    expect(open("", { reach: "chain" })).toBe(false);
+    expect(open("focus=a", { reach: "chain" })).toBe(true);
+    expect(open("focus=a&portee=chain", { reach: "chain" })).toBe(false);
   });
 
   it("reads a view back, ignoring unknown values", () => {
-    const view = mapViewFromParams(new URLSearchParams("niveau=L3,L9&domaine=nope&ecarte=x&focus=eigenvalues&portee=chain"), []);
-    expect(view).toEqual({
+    expect(read("niveau=L3,L9&domaine=nope&ecarte=x&focus=eigenvalues&portee=chain")).toEqual({
       filters: { levels: ["L3"], domains: [] },
       setAside: "veiled",
       focus: { slug: "eigenvalues", reach: "chain", setAside: "veiled" },
     });
   });
 
-  it("round-trips", () => {
-    const view: MapView = { filters: { levels: ["M1"], domains: ["topology"] }, setAside: "hidden", focus: { slug: "a", reach: "neighbours", setAside: "veiled" } };
-    expect(mapViewFromParams(mapViewToParams(view, ["L3"]), ["L3"])).toEqual(view);
+  it("round-trips, whatever the reader's defaults", () => {
+    const view: MapView = { filters: { levels: ["M1"], domains: [] }, setAside: "veiled", focus: { slug: "a", reach: "neighbours", setAside: "hidden" } };
+    for (const defaults of [{}, { levels: ["L3" as const], domains: ["topology" as const], setAside: "hidden" as const, reach: "chain" as const }]) {
+      expect(mapViewFromParams(mapViewToParams(view, reader(defaults)), reader(defaults))).toEqual(view);
+    }
   });
 });

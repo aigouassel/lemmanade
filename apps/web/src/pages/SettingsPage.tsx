@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SideNav, Spinner, TextField } from "@lemmanade/ui";
+import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SegmentedControl, SideNav, Spinner, TextField } from "@lemmanade/ui";
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router";
@@ -6,6 +6,7 @@ import { authClient } from "../auth/client.ts";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
+import { useMapPreferences } from "../notions/useMapPreferences.ts";
 import { FavouriteDomainsField } from "../student/FavouriteDomainsField.tsx";
 import { LevelField } from "../student/LevelField.tsx";
 import { useStudent } from "../student/useStudent.ts";
@@ -15,8 +16,9 @@ import styles from "./SettingsPage.module.css";
 const verifiedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
 /*
- * The sections of the settings: the student (who studies, at what level), the account (who
- * signs in, with which Anthropic key), and what that key was charged. Each has its own address,
+ * The sections of the settings: the student (who studies, at what level, which domains), how
+ * their map of notions starts, the account (who signs in, with which Anthropic key), and what
+ * that key was charged. Each has its own address,
  * `/parametres/<slug>`.
  */
 type SectionProps = {
@@ -26,6 +28,7 @@ type SectionProps = {
 
 const SECTIONS: ReadonlyArray<{ slug: string; label: string; Content: (props: SectionProps) => ReactNode }> = [
   { slug: "profil", label: "Profil", Content: ProfileSection },
+  { slug: "carte", label: "Carte", Content: MapSection },
   { slug: "compte", label: "Compte", Content: AccountSection },
   { slug: "consommation", label: "Consommation", Content: UsageSection },
 ];
@@ -115,6 +118,56 @@ function ProfileSection() {
         </section>
       )}
     </div>
+  );
+}
+
+const SET_ASIDE_OPTIONS = [
+  { value: "veiled", label: "Voilé" },
+  { value: "hidden", label: "Masqué" },
+] as const;
+
+const REACH_OPTIONS = [
+  { value: "neighbours", label: "Voisins" },
+  { value: "chain", label: "Chaîne" },
+] as const;
+
+/**
+ * How the map of notions starts, for what is not the student's (level, favourite domains: in
+ * the profile). Kept on this device, saved at once; the map's panel still changes each of them
+ * for the visit.
+ */
+function MapSection() {
+  const { preferences, update } = useMapPreferences();
+  return (
+    <section aria-labelledby="map-title" className={styles.section}>
+      <SectionTitle id="map-title">Carte</SectionTitle>
+      <p className={styles.text}>
+        Comment la carte des notions s’ouvre. Ces réglages sont gardés sur cet appareil, pas sur ton compte ; tu peux
+        toujours les changer sur la carte, le temps d’une visite. Ton niveau et tes domaines préférés se choisissent
+        dans le <Link href="/parametres/profil">Profil</Link>.
+      </p>
+      <SegmentedControl
+        label="Ce qui est écarté"
+        hint="Les notions hors de tes filtres : voilées sous la brume, ou retirées de la carte."
+        options={SET_ASIDE_OPTIONS}
+        value={preferences.setAside}
+        onChange={(setAside) => update({ setAside })}
+      />
+      <SegmentedControl
+        label="Portée d’un focus"
+        hint="Ce que garde « Voir ses chemins » : les voisins directs d’une notion, ou toute sa chaîne."
+        options={REACH_OPTIONS}
+        value={preferences.reach}
+        onChange={(reach) => update({ reach })}
+      />
+      <SegmentedControl
+        label="Hors des chemins d’un focus"
+        hint="Le reste de la carte pendant un focus : voilé, ou masqué."
+        options={SET_ASIDE_OPTIONS}
+        value={preferences.focusSetAside}
+        onChange={(focusSetAside) => update({ focusSetAside })}
+      />
+    </section>
   );
 }
 
