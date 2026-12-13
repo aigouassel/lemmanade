@@ -209,8 +209,9 @@ Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook
   page. Il est calculé dans le navigateur à partir du graphe
   ([détails](docs/notions.md#le-programme-dun-domaine)). Un bouton « Voir ce domaine sur la carte », en face du titre, ouvre
   `/carte?domaine=…`, cadrée sur le domaine.
-- **`/notions/:slug`** montre une notion : ses prérequis, ce à quoi elle mène, ses notions à explorer, ses
-  fiches, et le nombre de questions de la banque qui la touchent.
+- **`/notions/:slug`** montre une notion : ses fiches d'abord (« Étudier »), puis en trois colonnes ses
+  prérequis, ce à quoi elle mène et ses notions à explorer, et le nombre de questions de la banque qui la
+  touchent. Un bouton en face du titre ouvre la carte sur elle (`/carte?domaine=…&focus=…`).
 - **Fil d'Ariane** : les pages d'un domaine, d'une notion et d'une fiche commencent par le même fil, toujours
   enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation › Fiche de cours).
 

@@ -126,7 +126,7 @@ Il est idempotent : relancé, il ne change rien.
 
 `/notions/:slug` est publique, comme la carte. Elle lit `GET /api/notions/:slug` (sans compte, même cache de 5 minutes ; `404 { "error": "notion_not_found" }` pour un slug inconnu ou mal formé) : la notion, ses **prérequis**, ce à quoi elle **mène**, ses notions **à explorer**, chaque liste triée par titre, et le **nombre** de questions de la banque qui la touchent. Les questions elles-mêmes restent cachées : elles servent aux quiz.
 
-La page affiche ces listes en liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), la liste de ses fiches en banque (cours, puis méthode), chacune liée à sa page `/fiches/:id`, et le nombre de questions. On y arrive depuis la fiche d'une notion sur la carte, la bibliothèque ou le programme d'un domaine.
+La page affiche d'abord ses fiches en banque (cours, puis méthode), chacune en bouton vers sa page `/fiches/:id`, puis ces listes en trois colonnes de liens vers les pages des autres notions (avec leur niveau, et leur domaine quand ce n'est pas celui de la notion), et le nombre de questions en une ligne. Son en-tête est celui d'un domaine : le titre et ses tags, et en face un bouton qui ouvre la carte cadrée sur son domaine, avec le focus sur elle. On y arrive depuis la fiche d'une notion sur la carte, la bibliothèque ou le programme d'un domaine.
 
 ## Le programme d'un domaine
 

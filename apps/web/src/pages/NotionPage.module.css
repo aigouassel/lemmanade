@@ -4,11 +4,72 @@
   padding: var(--space-12) 0;
 }
 
-.meta {
-  display: inline-flex;
+/*
+ * The title on the left, its action on the right, on the title's first line. A long title wraps
+ * in its own room and never pushes the action down; on a phone the action goes under it.
+ */
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  /* Room under the title, the same on a domain's page and a notion's. */
+  margin-bottom: var(--space-4);
+}
+
+.heading > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.heading > :last-child {
+  flex: none;
+}
+
+@media (width < 544px) {
+  .heading {
+    flex-wrap: wrap;
+  }
+
+  .heading > :first-child {
+    flex-basis: 100%;
+  }
+}
+
+/* The tags right after the title, on its line. */
+.title {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The sheets, side by side. */
+.sheets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* One column per kind of link from 840 px; stacked below. */
+.graph {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (width >= 840px) {
+  .graph {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* How many questions touch the notion: a quiet line, not a section. */
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
 }
 
 .list {
