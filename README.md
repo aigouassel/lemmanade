@@ -63,6 +63,8 @@ Les hooks (`useQuiz`, `useRegistry`, `useNotion`…) gardent leur forme `{ kind:
 - l'API vérifie la signature avec le JWKS de la branche (`jose`, EdDSA) — sans appel réseau par requête ;
 - `user_profile.id` = `neon_auth.user.id` : le profil applicatif est créé à la première requête.
 - **L'étudiant** (`student`, une ligne par profil, créée avec lui) porte le **niveau auquel l'utilisateur s'identifie** (L1–L2, L3, M1), vide tant qu'il n'en a déclaré aucun. C'est une déclaration, pas une mesure tirée des quiz. `GET /api/student` renvoie `{ level }` ; `PUT /api/student/level` avec `{ level }` le déclare ou le change, `{ level: null }` le retire (`400 invalid_level` sinon). Sans niveau, l'app n'est pas personnalisée.
+- **Où il se déclare** : une **modale d'accueil** le demande à la première connexion, sans obliger à répondre (« Plus tard ») ; elle ne s'affiche que si aucun niveau n'est enregistré et qu'elle n'a jamais été fermée dans ce navigateur (clé `lemmanade:student-welcome` du `localStorage`). Ensuite, la page **Paramètres** (`/parametres`, section « Niveau ») permet de le choisir, de le changer ou de le retirer.
+- **Ce qu'il change** : sur `/carte`, les notions des autres niveaux sont voilées par la brume, et chaque domaine affiche « x / y à ton niveau ».
 
 Compte de test sur la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env` (`DEV_TEST_PASSWORD`).
 
@@ -223,7 +225,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 | `domain`   | règles métier pures : graphe de notions, lecture des fiches, politique de vérification d'une question, choix des domaines et des questions de la banque, tâches de génération et de correction (repositories en mémoire), cumul de la consommation | aucun |
 | `shared`   | contrat de données (schémas Zod, score)            | aucun                           |
 | `ui`       | logique pure du DS : disposition de la carte (déterminisme, grille de cases égales), niveaux de zoom et dévoilement de la brume, choix des nœuds montrés de loin, coupure des libellés | aucun |
-| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
+| `web`      | utilitaires purs du front (normalisation du LaTeX, échelle et libellés du graphique de consommation, lecture et résolution des préférences d'affichage, filtres et vue liste de la carte, notions hors du niveau de l'étudiant et condition d'affichage de la modale d'accueil, recherche et filtres de la bibliothèque, états et politique de nouvel essai du cache) | aucun |
 | `claude`   | les adaptateurs Claude : rédaction, vérification à l'aveugle, références (filtre des URL vues), correction, vérification des clés, tarification | aucun — réponses d'Anthropic simulées |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches et des questions écrites à la main, du graphe réel | aucun — clés générées en test |
 | `api:int`  | `/api/quizzes` (registre, génération, retrait, page d'un quiz, réponses), `/api/usage` (découpage par fuseau), `/api/anthropic-key`, `/api/student` (inscription à la première requête, niveau déclaré, changé, retiré), `/api/notions`, `/api/notions/:slug`, `/api/sheets` et `/api/sheets/:id` contre la vraie base | `apps/api/.env` (branche `dev`) + compte `dev@lemmanade.local` |

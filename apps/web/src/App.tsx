@@ -18,6 +18,7 @@ import {
 } from 'react-router';
 import styles from './App.module.css';
 import { authClient } from './auth/client.ts';
+import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
 import { useAccountCache } from './data/useAccountCache.ts';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
@@ -171,6 +172,8 @@ export function App() {
         onChange={display.update}
         onReset={display.reset}
       />
+      {/* A student's first sign-in: asks their level, once per browser. */}
+      {signedIn && <WelcomeDialog />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/connexion" element={<SignInPage />} />

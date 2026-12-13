@@ -31,7 +31,13 @@ Suivi : [#24](https://github.com/aigouassel/lemmanade/issues/24)
 
 Demander à l'utilisateur à quel **niveau** il s'identifie (L1–L2, L3, M1), et s'en servir pour mettre en
 avant ce qui est de son niveau, le reste restant visible, en retrait. Sans niveau connu, tout est montré
-de la même façon. La carte des notions sait déjà le dessiner (notions nettes ou voilées).
+de la même façon.
+
+**En place** : le niveau se déclare dans une modale d'accueil à la première connexion ou dans les
+paramètres, il est stocké par étudiant (table `student`), et la carte des notions voile ce qui est hors
+de ce niveau. **À venir** : s'en servir ailleurs (bibliothèque, programme d'un domaine, niveau proposé
+à la création d'un quiz), et l'option « inclure les niveaux inférieurs » des filtres de la carte
+([#51](https://github.com/aigouassel/lemmanade/issues/51)).
 
 Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
 disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.

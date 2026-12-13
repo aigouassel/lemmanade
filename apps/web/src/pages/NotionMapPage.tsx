@@ -26,6 +26,8 @@ import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized, filteredOut, listNotions, NO_FILTERS, type NotionFilters } from "../notions/filters.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
+import { outsideLevel } from "../student/level.ts";
+import { useStudent } from "../student/useStudent.ts";
 import { useMediaQuery } from "../useMediaQuery.ts";
 import styles from "./NotionMapPage.module.css";
 
@@ -50,18 +52,30 @@ const LEVEL_OPTIONS = [
 /** Domains in French alphabetical order, for the filter. */
 const SORTED_DOMAINS = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
 
-/** The graph as the design system's map takes it: domains → regions, notions → nodes. */
-function toMap(graph: NotionGraph) {
+/**
+ * The graph as the design system's map takes it: domains → regions, notions → nodes. With the
+ * student's level, the notions of the other levels are veiled; without one, nothing is.
+ */
+function toMap(graph: NotionGraph, level: Level | null) {
+  const veiled = outsideLevel(graph.notions, level);
   const present = new Set(graph.notions.map((n) => n.domain));
   // Sorted by key, like the notions by slug: the same graph always lays out the same map.
   const groups: TerraMapGroup[] = [...DOMAINS]
     .sort()
     .filter((d) => present.has(d))
     .map((d) => {
-      const count = graph.notions.filter((n) => n.domain === d).length;
-      return { id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d), caption: `${count} notion${count > 1 ? "s" : ""}` };
+      const members = graph.notions.filter((n) => n.domain === d);
+      const count = members.length;
+      const own = members.filter((n) => !veiled.has(n.slug)).length;
+      const caption = level ? `${own} / ${count} à ton niveau` : `${count} notion${count > 1 ? "s" : ""}`;
+      return { id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d), caption };
     });
-  const nodes: TerraMapNode[] = graph.notions.map((n) => ({ id: n.slug, group: n.domain, label: n.title }));
+  const nodes: TerraMapNode[] = graph.notions.map((n) => ({
+    id: n.slug,
+    group: n.domain,
+    label: n.title,
+    ...(veiled.has(n.slug) && { veiled: true }),
+  }));
   const edges: TerraMapEdge[] = graph.links.map((l) => ({ from: l.from, to: l.to, directed: l.kind === "prerequisite" }));
   return { groups, nodes, edges };
 }
@@ -203,8 +217,10 @@ function TurnYourPhone({ onShowList }: { onShowList: () => void }) {
 }
 
 function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilters }) {
-  // Memoized on the graph alone: a filter change fades nodes without laying the map out again.
-  const map = useMemo(() => toMap(graph), [graph]);
+  const { level } = useStudent();
+  // Memoized on the graph and the student's level: a filter change fades nodes without laying
+  // the map out again.
+  const map = useMemo(() => toMap(graph, level), [graph, level]);
   const dimmed = useMemo(() => filteredOut(graph.notions, filters), [graph, filters]);
   // A notion's sheet: its level, and its page. Hovering opens it; choosing (a click, the only
   // way on a touch screen) keeps it open.

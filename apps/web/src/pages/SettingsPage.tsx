@@ -1,20 +1,79 @@
 import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, Spinner, TextField } from "@lemmanade/ui";
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { LevelField } from "../student/LevelField.tsx";
+import { useStudent } from "../student/useStudent.ts";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
-import { errorMessage } from "../i18n/labels.ts";
+import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
 import styles from "./SettingsPage.module.css";
 
 const verifiedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
-/** Account settings. For now: the user's own Anthropic API key (BYOK). */
+/** Account settings: the level the user identifies with, and their own Anthropic API key (BYOK). */
 export function SettingsPage() {
   return (
     <Page>
       <PageTitle>Paramètres</PageTitle>
+      <LevelSection />
       <AnthropicKeySection />
     </Page>
+  );
+}
+
+/** The level the student identifies with: chosen, changed or withdrawn in place, saved at once. */
+function LevelSection() {
+  const { state, declareLevel } = useStudent();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function declare(level: Parameters<typeof declareLevel>[0]) {
+    setPending(true);
+    setError(null);
+    try {
+      await declareLevel(level);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="level-title" className={styles.section}>
+      <SectionTitle id="level-title">Niveau</SectionTitle>
+      <p className={styles.text}>
+        Le niveau auquel tu t’identifies. L’app met en avant ce qui est de ton niveau, sur la carte des notions
+        par exemple, sans rien te cacher du reste. Sans niveau, rien n’est personnalisé.
+      </p>
+      {state.kind === "loading" && (
+        <p className={styles.text} role="status">
+          <Spinner size={14} /> Chargement…
+        </p>
+      )}
+      {state.kind === "error" && (
+        <Banner variant="critical" title="Impossible de charger ton niveau.">
+          {state.message}
+        </Banner>
+      )}
+      {state.kind === "ready" && (
+        <>
+          {error && <Banner variant="critical">{error}</Banner>}
+          <LevelField
+            value={state.student.level}
+            onChange={(level) => void declare(level)}
+            hint={state.student.level ? `Tu t’identifies au niveau ${LEVEL_LABELS[state.student.level]}.` : "Tu n’as pas encore choisi de niveau."}
+          />
+          {state.student.level && (
+            <div className={styles.actions}>
+              <Button variant="invisible" onClick={() => void declare(null)} disabled={pending}>
+                Retirer mon niveau
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

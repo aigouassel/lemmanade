@@ -23,4 +23,5 @@ export const keys = {
   quiz: (slug: string) => ["account", "quizzes", slug] as const,
   usage: (period: UsagePeriod, timeZone: string) => ["account", "usage", period, timeZone] as const,
   anthropicKey: () => ["account", "anthropic-key"] as const,
+  student: () => ["account", "student"] as const,
 };

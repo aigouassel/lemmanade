@@ -1,6 +1,7 @@
 import { ApiError } from "../api.ts";
 import {
   ANTHROPIC_KEY_ERRORS,
+  STUDENT_ERRORS,
   DISCOVERY_ERRORS,
   NOTION_ERRORS,
   QUIZ_ERRORS,
@@ -112,6 +113,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Anthropic a refusé cette clé : vérifie qu'elle est active et complète.";
     case ANTHROPIC_KEY_ERRORS.unavailable:
       return "Impossible de vérifier la clé auprès d'Anthropic pour l'instant. Rien n'a été enregistré : réessaie dans un moment.";
+    case STUDENT_ERRORS.invalidLevel:
+      return "Ce niveau n'existe pas.";
     case QUIZ_ERRORS.keyRequired:
       return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
     case QUIZ_ERRORS.generationInProgress:
