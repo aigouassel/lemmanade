@@ -31,4 +31,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm check:css-vars
       # Integration tests need the Neon dev branch: they stay local.
-      - run: pnpm exec vitest run --project shared --project web --project api:unit
+      # Web modules load the Neon Auth client, which requires its URL (public: it ships in the bundle).
+      - env:
+          VITE_NEON_AUTH_URL: ${{ vars.VITE_NEON_AUTH_URL }}
+        run: pnpm exec vitest run --project domain --project claude --project shared --project ui --project web --project api:unit
