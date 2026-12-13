@@ -13,6 +13,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test:storybook": "vitest run --config vitest.storybook.config.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@storybook/addon-a11y": "^11.0.4",
     "@storybook/addon-docs": "^11.0.4",
     "@storybook/addon-themes": "^11.0.4",
+    "@storybook/addon-vitest": "11.0.4",
     "@storybook/react-vite": "^11.0.4",
     "@types/d3-force": "^3.0.10",
     "@types/d3-selection": "^3.0.14",
@@ -38,11 +40,15 @@
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
     "katex": "^0.16.47",
+    "playwright": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^11.0.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "5.1.2"
   }
 }

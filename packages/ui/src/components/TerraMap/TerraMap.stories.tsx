@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { PageTitle } from "../Page/Page.tsx";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
@@ -12,7 +13,8 @@ import styles from "./TerraMap.stories.module.css";
  */
 const meta = preview.meta({
   title: "Carte/TerraMap",
-  tags: ["!autodocs"],
+  // `map`: run by the Storybook tests (vitest.storybook.config.ts).
+  tags: ["!autodocs", "map"],
   parameters: { layout: "fullscreen", controls: { disable: true } },
 });
 
@@ -24,6 +26,43 @@ const meta = preview.meta({
  */
 export const Playground = meta.story({
   name: "TerraMap",
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const node = (id: string) => canvasElement.querySelector(`[data-node="${id}"]`)!;
+    const sheet = () => canvas.queryByRole("region", { name: "Valeurs propres et vecteurs propres" });
+
+    await step("Without a level, no notion is veiled", async () => {
+      await expect(canvasElement.querySelectorAll("[data-veiled]")).toHaveLength(0);
+      await expect(canvasElement).toHaveTextContent("8 notions");
+    });
+
+    await step("On the Continent, pointing at a notion opens nothing", async () => {
+      await userEvent.hover(node("eigenvalues"));
+      await expect(sheet()).toBeNull();
+      await userEvent.unhover(node("eigenvalues"));
+    });
+
+    await step("With a level, the notions of the other levels are veiled", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Niveau L1–L2" }));
+      await expect(node("diagonalization")).toHaveAttribute("data-veiled");
+      await expect(node("eigenvalues")).not.toHaveAttribute("data-veiled");
+      await expect(canvasElement).toHaveTextContent("6 / 8 à ton niveau");
+    });
+
+    await step("Choosing a notion opens its sheet: its level, a link to its page in a new tab", async () => {
+      await userEvent.click(node("eigenvalues"));
+      const opened = await canvas.findByRole("region", { name: "Valeurs propres et vecteurs propres" });
+      await expect(opened).toHaveTextContent("L1–L2");
+      const link = within(opened).getByRole("link");
+      await expect(link).toHaveAttribute("href", "/notions/eigenvalues");
+      await expect(link).toHaveAttribute("target", "_blank");
+    });
+
+    await step("Escape lets go of the notion", async () => {
+      canvas.getByRole("group", { name: "Carte des notions" }).focus();
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(sheet()).toBeNull());
+    });
+  },
   render: function Render() {
     const [selected, setSelected] = useState<string | null>(null);
     const [reader, setReader] = useState<"none" | "level">("none");

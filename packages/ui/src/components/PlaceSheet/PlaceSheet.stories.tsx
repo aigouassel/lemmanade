@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { Button } from "../Button/Button.tsx";
 import { DataTable } from "../DataTable/DataTable.tsx";
@@ -17,17 +18,18 @@ import styles from "./PlaceSheet.stories.module.css";
  */
 const meta = preview.meta({
   title: "Carte/Lieu",
-  tags: ["!autodocs"],
+  // `map`: run by the Storybook tests (vitest.storybook.config.ts).
+  tags: ["!autodocs", "map"],
   parameters: { layout: "fullscreen" },
 });
 
-/** A notion of the single-domain sample (Algèbre linéaire), as its sheet shows it. */
-const PLACE = "characteristic-polynomial";
-const sheet = {
-  title: one.nodes.find((n) => n.id === PLACE)!.label,
-  level: placeOf(PLACE)!.level,
-  href: placeOf(PLACE)!.href,
-};
+/**
+ * A notion of the single-domain sample (Algèbre linéaire), as its sheet shows it. Each sheet of
+ * the page shows another notion: two landmarks with the same name could not be told apart.
+ */
+function sheetOf(id: string) {
+  return { title: one.nodes.find((n) => n.id === id)!.label, level: placeOf(id)!.level, href: placeOf(id)!.href };
+}
 
 const PROPS: { name: string; role: string }[] = [
   { name: "title", role: "Le nom du lieu : le titre de la fiche, et son nom pour les lecteurs d’écran." },
@@ -57,11 +59,11 @@ function Openings() {
     <>
       <div className={styles.openings}>
         <figure className={styles.opening}>
-          <PlaceSheet key={`unfold-${run}`} {...sheet} reducedMotion={false} />
+          <PlaceSheet key={`unfold-${run}`} {...sheetOf("determinant")} reducedMotion={false} />
           <figcaption className={styles.caption}>Elle se déplie depuis son point, en 260 ms.</figcaption>
         </figure>
         <figure className={styles.opening}>
-          <PlaceSheet key={`fade-${run}`} {...sheet} reducedMotion />
+          <PlaceSheet key={`fade-${run}`} {...sheetOf("linear-maps")} reducedMotion />
           <figcaption className={styles.caption}>Moins d’animations : un fondu de 150 ms, sans échelle.</figcaption>
         </figure>
       </div>
@@ -75,6 +77,40 @@ function Openings() {
 }
 
 export const Lieu = meta.story({
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const map = canvasElement.querySelector("[data-level]")!;
+    const node = map.querySelector('[data-node="diagonalization"]')!;
+    const sheet = () => canvas.queryByRole("region", { name: "Diagonalisation" });
+
+    await step("The map opens at the Région level", async () => {
+      await waitFor(() => expect(map).toHaveAttribute("data-level", "nodes"));
+    });
+
+    await step("Pointing at a notion opens its sheet, with a link to its page in a new tab", async () => {
+      await userEvent.hover(node);
+      const opened = await canvas.findByRole("region", { name: "Diagonalisation" });
+      const link = within(opened).getByRole("link");
+      await expect(link).toHaveAttribute("href", "/notions/diagonalization");
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(within(opened).queryByRole("button")).toBeNull();
+    });
+
+    await step("The sheet stays while it is pointed at, then closes", async () => {
+      const opened = sheet()!;
+      await userEvent.unhover(node);
+      await userEvent.hover(opened);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await expect(sheet()).not.toBeNull();
+      await userEvent.unhover(opened);
+      await waitFor(() => expect(sheet()).toBeNull());
+    });
+
+    await step("Replaying the opening keeps both sheets", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Rejouer l’ouverture" }));
+      await expect(canvas.getByRole("region", { name: "Déterminant" })).toBeInTheDocument();
+      await expect(canvas.getByRole("region", { name: "Applications linéaires" })).toBeInTheDocument();
+    });
+  },
   render: () => (
     <Page width="wide">
       <header className={styles.header}>
@@ -109,7 +145,7 @@ export const Lieu = meta.story({
         intro="Une carte compacte, de la taille d’une infobulle : le nom et le niveau sur une ligne, le lien dessous. Elle n’a pas de bouton de fermeture et ne prend pas le focus."
       >
         <div className={styles.frame}>
-          <PlaceSheet {...sheet} />
+          <PlaceSheet {...sheetOf("characteristic-polynomial")} />
         </div>
         <DataTable
           caption="Les props de PlaceSheet"

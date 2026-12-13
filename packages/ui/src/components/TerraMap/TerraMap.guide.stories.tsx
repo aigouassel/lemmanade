@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { Card } from "../Card/Card.tsx";
 import { DataTable } from "../DataTable/DataTable.tsx";
@@ -19,7 +20,8 @@ import styles from "./TerraMap.guide.module.css";
  */
 const meta = preview.meta({
   title: "Carte/Guide",
-  tags: ["!autodocs"],
+  // `map`: run by the Storybook tests (vitest.storybook.config.ts).
+  tags: ["!autodocs", "map"],
   parameters: { layout: "fullscreen" },
 });
 
@@ -127,6 +129,30 @@ function Section({ title, intro, children }: { title: string; intro: ReactNode; 
 }
 
 export const Guide = meta.story({
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const [continent, region, place] = [...canvasElement.querySelectorAll<HTMLElement>("[data-level]")];
+
+    await step("Each level's view is held at its level", async () => {
+      await expect(canvas.getAllByRole("group", { name: "Carte des notions, un domaine" })).toHaveLength(3);
+      await waitFor(() => expect(region).toHaveAttribute("data-level", "nodes"));
+      await expect(continent).toHaveAttribute("data-level", "groups");
+    });
+
+    await step("The Continent names its domain and what the app says of it", async () => {
+      await expect(continent).toHaveTextContent("ALGÈBRE LINÉAIRE");
+      await expect(continent).toHaveTextContent("6 / 8 à ton niveau");
+    });
+
+    await step("In the Région, pointing at a notion opens its sheet", async () => {
+      await userEvent.hover(region!.querySelector('[data-node="eigenvalues"]')!);
+      await expect(await within(region!).findByRole("region", { name: "Valeurs propres et vecteurs propres" })).toBeInTheDocument();
+      await userEvent.unhover(region!.querySelector('[data-node="eigenvalues"]')!);
+    });
+
+    await step("The Lieu shows the sheet of its chosen notion", async () => {
+      await expect(await within(place!).findByRole("region", { name: "Polynôme caractéristique" })).toBeInTheDocument();
+    });
+  },
   render: () => (
     <Page width="wide">
       <header className={styles.header}>

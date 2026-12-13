@@ -30,6 +30,7 @@ export function MapNode({ id, at, label, veiled, detail, dimmed, selected, onSel
       transform={`translate(${at.x} ${at.y})`}
       className={cx(styles.node, detail && styles.detail, onSelect && styles.selectable, selected && styles.selected, dimmed && styles.dimmed)}
       data-node={id}
+      data-veiled={veiled || undefined}
       onClick={onSelect && (() => onSelect(id))}
       onPointerEnter={onHover && (() => onHover(id))}
       onPointerLeave={onLeave}

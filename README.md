@@ -231,6 +231,8 @@ Les tests d'intégration s'exécutent chacun dans une **transaction annulée** :
 Aucun test n'appelle Anthropic ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont remplacés par des faux, et la clé maîtresse par une clé jetable.
 Filtrer un projet : `pnpm test --project api:unit`.
 
+À part, **`pnpm test:storybook`** lance les stories de la rubrique *Carte* du design system dans un vrai navigateur (Chromium sans fenêtre, via Playwright) : chaque page doit s'afficher, réussir ses interactions (survol d'une notion, fiche, niveau du lecteur) et passer les règles d'accessibilité axe. Il n'est pas dans `pnpm test`, qui reste sans navigateur. Première fois sur une machine : `pnpm --filter @lemmanade/ui exec playwright install chromium --only-shell`.
+
 ## Scripts
 
 | Commande                                      | Effet                                       |
@@ -240,6 +242,7 @@ Filtrer un projet : `pnpm test --project api:unit`.
 | `pnpm check:css-vars`                        | vérifie que chaque `var(--…)` du front et du DS est définie (`scripts/check-css-vars.ts`) |
 | `pnpm sample-titles` | affiche 20 titres faker adjectif + nom (sans la liste noire) et 20 titres de chansons, pour juger les listes de mots (`scripts/sample-titles.ts`) |
 | `pnpm test` / `pnpm test:watch`               | tests Vitest (une fois / en continu)        |
+| `pnpm test:storybook`                         | stories de la Carte, dans un navigateur     |
 | `pnpm build`                                  | build de production du front                |
 | `pnpm --filter @lemmanade/api start`          | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
 | `pnpm --filter @lemmanade/api db:generate`    | génère une migration SQL depuis le schéma   |
