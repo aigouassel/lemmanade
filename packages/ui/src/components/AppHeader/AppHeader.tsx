@@ -17,7 +17,7 @@ export type AppHeaderProps = {
 
 /**
  * The 56 px bar on top of every screen, with a hairline under it. Its width and spacing never
- * change from one page to another (the widest column, `--measure-wide`), whatever the column
+ * change from one page to another (the widest column, `--measure-wider`), whatever the column
  * of the page under it: the logo and the buttons stay put while navigating.
  */
 export function AppHeader({ start, center, end, className }: AppHeaderProps) {
