@@ -1,7 +1,4 @@
-import { DOMAINS, LEVELS, programmeOf, type Domain, type Level, type NotionGraph, type NotionNode, type SheetKind, type SheetListItem } from "@lemmanade/shared";
-
-/** A step of a domain's programme: a notion, and the id of each kind of sheet it has in the bank. */
-export type ProgrammeStep = { notion: NotionNode; sheets: Partial<Record<SheetKind, string>> };
+import { DOMAINS, type Domain, type Level, type NotionGraph } from "@lemmanade/shared";
 
 /** The domain named by an address segment, or null: the key is the stable English one. */
 export function parseDomain(segment: string): Domain | null {
@@ -15,21 +12,8 @@ export function countsByLevel(graph: NotionGraph, domain: Domain): Record<Level,
   return counts;
 }
 
-/**
- * The level to show: the one in the address when it is valid, else the first level where the
- * domain has notions (L1–L2 if it has none at all).
- */
-export function chosenLevel(param: string | null, counts: Record<Level, number>): Level {
-  if (param && (LEVELS as readonly string[]).includes(param)) return param as Level;
-  return LEVELS.find((l) => counts[l] > 0) ?? LEVELS[0];
-}
-
-/** The programme of a domain at a level, each notion with its sheets (none while they load). */
-export function programmeSteps(graph: NotionGraph, sheets: SheetListItem[], domain: Domain, level: Level): ProgrammeStep[] {
-  const bySlug = new Map<string, ProgrammeStep["sheets"]>();
-  for (const { id, kind, notion } of sheets) bySlug.set(notion.slug, { ...bySlug.get(notion.slug), [kind]: id });
-  return programmeOf(graph.notions, graph.links, domain, level).map((notion) => ({ notion, sheets: bySlug.get(notion.slug) ?? {} }));
-}
+/** The anchor of a level's programme on a domain's page (/domaines/:domain#L3). */
+export const levelAnchor = (level: Level) => level;
 
 /** A row of the domains index: a domain and its notions per level. */
 export type DomainRow = { domain: Domain; counts: Record<Level, number>; total: number };

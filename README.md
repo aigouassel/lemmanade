@@ -205,10 +205,10 @@ Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook
 - **`/domaines`** liste les quinze domaines en trois colonnes de cinq, par ordre alphabétique, chacun avec son
   nombre de notions par niveau. La page n'a pas d'en-tête visible.
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
-  par niveau** (choisi dans l'adresse avec `?niveau=`) : ses notions dans l'ordre des prérequis, chacune liée à sa
-  page et à ses fiches. Il est calculé dans le navigateur à partir du graphe
-  ([détails](docs/notions.md#le-programme-dun-domaine)). Un lien « Voir ce domaine sur la carte » ouvre
-  `/carte?niveau=…&domaine=…`, cadrée sur le domaine et filtrée au niveau affiché.
+  à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des prérequis, chacune liée à sa
+  page. Il est calculé dans le navigateur à partir du graphe
+  ([détails](docs/notions.md#le-programme-dun-domaine)). Un bouton « Voir ce domaine sur la carte », en face du titre, ouvre
+  `/carte?domaine=…`, cadrée sur le domaine.
 - **`/notions/:slug`** montre une notion : ses prérequis, ce à quoi elle mène, ses notions à explorer, ses
   fiches, et le nombre de questions de la banque qui la touchent.
 - **Fil d'Ariane** : les pages d'un domaine, d'une notion et d'une fiche commencent par le même fil, toujours

@@ -22,6 +22,11 @@ export const Secondary = meta.story({ name: "Secondaire", args: { variant: "seco
 
 export const Invisible = meta.story({ name: "Discret", args: { variant: "invisible", children: "Annuler" } });
 
+export const Small = meta.story({
+  name: "Petit",
+  args: { variant: "secondary", size: "sm", children: "Voir sur la carte" },
+});
+
 export const Disabled = meta.story({
   name: "Désactivé",
   args: { variant: "primary", disabled: true, children: "Nouveau quiz", leadingIcon: <Plus size={18} strokeWidth={1.75} /> },

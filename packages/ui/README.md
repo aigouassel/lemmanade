@@ -82,6 +82,7 @@ Trois rôles, une prop `variant` de `Link` (décrits dans *Composants/Link*) :
 - Une adresse externe (http, https) ajoute la flèche ↗, `target="_blank"` et `rel="noopener"`, quel que soit le rôle ; `external` ne sert qu'à forcer l'un ou l'autre.
 - **Pourquoi la référence ne va jamais dans une phrase.** Un lien distingué par la seule couleur doit contraster à 3:1 avec le texte autour (WCAG 1.4.1). En clair, `--color-link` y parvient ; en sombre, aucun bleu ne tient à la fois 4,5:1 sur le fond et 3:1 avec le texte clair. Au fil d'une phrase, on prend donc `inline`.
 - Un bouton qui ressemble à un lien et agit sur place est un `TextButton` ; un lien qui ressemble à un bouton, un `LinkButton`.
+- `Button` et `LinkButton` ont deux tailles : `md` par défaut, et `sm` (`size="sm"`), plus bas et moins large, pour une action posée à côté d'un titre ou dans une ligne dense. Seul le dessin rétrécit : la cible tactile reste haute de 44 px.
 
 ### Liens et routeur
 
@@ -164,7 +165,7 @@ La fiche du niveau Lieu de `TerraMap`, utilisable seule. Elle ne montre que troi
 
 ### État vide (`EmptyState`)
 
-Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas sur cet écran. Une icône Lucide décorative, un titre (`as` : `h2` par défaut, `h1` quand l'état tient lieu de page), une ou deux phrases, et une action (un `Button` ou un `LinkButton`). Il se centre dans l'espace que lui donne son parent. Exemple : la carte des notions sur un téléphone tenu à la verticale (« Tourne ton téléphone pour explorer la carte. », avec « Voir la liste »).
+Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas sur cet écran. Une icône Lucide décorative, un titre (`as` : `h2` par défaut, `h1` quand l'état tient lieu de page), une ou deux phrases, et une action (un `Button` ou un `LinkButton`). Il se centre dans l'espace que lui donne son parent. Exemple : la carte des notions sur un téléphone tenu à la verticale (« Tourne ton téléphone pour explorer la carte. », avec « Ouvrir la bibliothèque »).
 
 ### Tag retirable
 

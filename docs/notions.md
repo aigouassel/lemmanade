@@ -138,7 +138,7 @@ Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule
 
 Le front le calcule à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
 
-La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : `/carte?niveau=<niveau affiché>&domaine=<clé>`. La carte s'ouvre cadrée sur ce domaine, les autres domaines et les autres niveaux écartés ; le panneau de filtres permet d'élargir.
+La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : `/carte?domaine=<clé>`. La carte s'ouvre cadrée sur ce domaine, les autres domaines écartés (et, pour un étudiant, les autres niveaux que le sien) ; le panneau de filtres permet d'élargir.
 
 ## État actuel
 

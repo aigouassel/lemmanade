@@ -35,38 +35,41 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   series: "séries",
 };
 
-/** One or two sentences per domain, at the top of its page (/domaines/:domain). */
+/**
+ * Two sentences per domain, at the top of its page (/domaines/:domain): the question the domain
+ * asks and what it gives, not a list of its chapters (its programme is right below).
+ */
 export const DOMAIN_DESCRIPTIONS: Record<Domain, string> = {
   "real-analysis":
-    "Les nombres réels, les suites et les fonctions d'une variable : limites, continuité, dérivation et intégration. Le socle de toute l'analyse.",
+    "Ce qui se passe quand on s'approche d'un point sans jamais l'atteindre. On y apprend à dire précisément « tendre vers », et tout le reste de l'analyse s'appuie dessus.",
   "linear-algebra":
-    "Espaces vectoriels, applications linéaires et matrices : bases, dimension, déterminant, puis réduction des endomorphismes et espaces euclidiens.",
+    "Tout ce qui s'additionne et se multiplie par un nombre se ressemble : vecteurs, fonctions, suites. On apprend à y choisir le bon point de vue, celui où un problème compliqué devient simple.",
   groups:
-    "La structure de groupe et ses symétries : sous-groupes, morphismes, quotients, actions de groupe, jusqu'aux théorèmes de Sylow.",
+    "L'étude de la symétrie. Retourner un carré, permuter des objets, ajouter des entiers : la même structure revient partout, et la comprendre une fois sert dans tous ces cas.",
   "rings-and-fields":
-    "Anneaux, idéaux et corps : polynômes, anneaux principaux et factoriels, extensions de corps, et les premiers pas vers la théorie de Galois.",
+    "Jusqu'où peut-on calculer comme avec les entiers ou les polynômes ? On y découvre ce qui rend la division et la factorisation possibles, et pourquoi certaines équations n'ont pas de formule.",
   "number-theory":
-    "Les entiers et leurs propriétés : divisibilité, nombres premiers, congruences et équations diophantiennes.",
+    "Les entiers, que l'on croit connaître, et leurs questions faciles à poser et difficiles à résoudre. Les nombres premiers en sont les briques.",
   topology:
-    "Ouverts, fermés, voisinages : ce qu'il faut pour parler de limite et de continuité en général. Espaces métriques, compacité, connexité, complétude.",
+    "Que veut dire « proche » quand on n'a plus de distance sous la main ? La topologie garde l'essentiel de la continuité et s'applique bien au-delà des nombres réels.",
   "differential-calculus":
-    "La dérivation des fonctions de plusieurs variables : différentielle, accroissements finis, inversion locale et fonctions implicites, extrema.",
+    "Près d'un point, une fonction de plusieurs variables ressemble à une application linéaire. On s'en sert pour l'approcher, l'inverser localement, et trouver où elle est la plus grande ou la plus petite.",
   "complex-analysis":
-    "Les fonctions d'une variable complexe dérivables : séries entières, intégrales sur des chemins, formule de Cauchy et théorème des résidus.",
+    "Être dérivable au sens complexe est une exigence étonnamment forte : la fonction est alors déterminée par très peu de choses. De cette rigidité sortent des calculs d'intégrales inaccessibles autrement.",
   "measure-and-integration":
-    "Mesurer des ensembles pour intégrer plus de fonctions : tribus, mesures, intégrale de Lebesgue et ses théorèmes de convergence, espaces Lᵖ.",
+    "L'intégrale du lycée ne suffit plus quand les fonctions deviennent irrégulières. On reprend tout par le commencement : mesurer des ensembles, pour pouvoir passer à la limite sous l'intégrale sans crainte.",
   "functional-analysis":
-    "L'algèbre linéaire en dimension infinie : espaces de Banach et de Hilbert, opérateurs, dualité, et les grands théorèmes qui les gouvernent.",
+    "Les fonctions deviennent des points d'un espace, et l'on fait de la géométrie avec elles. C'est l'algèbre linéaire en dimension infinie, là où l'intuition demande à être réapprise.",
   probability:
-    "Modéliser le hasard : espaces probabilisés, variables aléatoires, espérance, indépendance, puis lois des grands nombres et théorème central limite.",
+    "Donner un sens précis au hasard, puis comprendre pourquoi il devient prévisible quand on répète l'expérience un grand nombre de fois.",
   combinatorics:
-    "Compter et dénombrer : ensembles finis, coefficients binomiaux, principe des tiroirs, récurrences et séries génératrices.",
+    "L'art de compter sans énumérer. Combien de façons, combien de chemins, combien de cas : de bonnes idées remplacent de longs calculs.",
   geometry:
-    "Les figures et leurs transformations : géométrie affine et euclidienne, isométries, coniques, et premiers pas vers les courbes et surfaces.",
+    "Les figures, vues à travers les transformations qui les conservent. On y relie le dessin et le calcul, du plan aux courbes et aux surfaces.",
   odes:
-    "Les équations différentielles ordinaires : équations linéaires, existence et unicité des solutions (Cauchy-Lipschitz), étude qualitative.",
+    "Une équation qui lie une fonction à sa vitesse de variation décrit presque tout ce qui évolue. On la résout rarement par une formule ; on apprend à savoir qu'une solution existe et à quoi elle ressemble.",
   series:
-    "Les sommes infinies : séries numériques et critères de convergence, suites et séries de fonctions, séries entières et de Fourier.",
+    "Additionner une infinité de termes et obtenir malgré tout un nombre, ou une fonction. La question est toujours la même : est-ce que cela converge, et vers quoi ?",
 };
 
 export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };

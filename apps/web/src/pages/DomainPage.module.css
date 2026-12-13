@@ -4,6 +4,24 @@
   padding: var(--space-12) 0;
 }
 
+/* The domain's description, with room above and below. */
+.intro {
+  margin-block: var(--space-4);
+}
+
+/* One column per level from 840 px; stacked below. */
+.levels {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (width >= 840px) {
+  .levels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Numbered: the order is the point. */
 .programme {
   display: flex;
@@ -17,13 +35,12 @@
   padding-left: var(--space-1);
 }
 
-/* The notion, then its sheets on the same line when they fit. */
-.step > * + * {
-  margin-left: var(--space-3);
-}
-
-.footer {
+/* The title on the left, its action on the right; the action wraps under it when short of room. */
+.heading {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
 }
+

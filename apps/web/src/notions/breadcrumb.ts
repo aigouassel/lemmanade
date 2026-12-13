@@ -1,6 +1,7 @@
 import type { Domain, Level, SheetKind } from "@lemmanade/shared";
 import type { BreadcrumbItem } from "@lemmanade/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
+import { levelAnchor } from "./domainProgramme.ts";
 import { capitalized } from "./filters.ts";
 
 /**
@@ -18,7 +19,7 @@ function notionSteps(notion: NotionRef): BreadcrumbItem[] {
   return [
     { label: "Domaines", href: "/domaines" },
     { label: capitalized(DOMAIN_LABELS[notion.domain]), href: domainHref },
-    { label: LEVEL_LABELS[notion.level], href: `${domainHref}?niveau=${encodeURIComponent(notion.level)}` },
+    { label: LEVEL_LABELS[notion.level], href: `${domainHref}#${levelAnchor(notion.level)}` },
   ];
 }
 

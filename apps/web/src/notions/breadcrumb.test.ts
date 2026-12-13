@@ -15,7 +15,7 @@ describe("breadcrumb paths", () => {
     expect(notionBreadcrumb(notion)).toEqual([
       { label: "Domaines", href: "/domaines" },
       { label: "Algèbre linéaire", href: "/domaines/linear-algebra" },
-      { label: "L1–L2", href: "/domaines/linear-algebra?niveau=L1-L2" },
+      { label: "L1–L2", href: "/domaines/linear-algebra#L1-L2" },
       { label: "Diagonalisation" },
     ]);
   });

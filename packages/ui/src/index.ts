@@ -15,7 +15,7 @@ export { AnimatedLogo, type AnimatedLogoProps } from "./components/AnimatedLogo/
 export { Banner, type BannerProps, type BannerVariant } from "./components/Banner/Banner.tsx";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./components/Breadcrumb/Breadcrumb.tsx";
 export { SideNav, type SideNavItem, type SideNavProps } from "./components/SideNav/SideNav.tsx";
-export { Button, LinkButton, type ButtonProps, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
+export { Button, LinkButton, type ButtonProps, type ButtonSize, type ButtonVariant, type LinkButtonProps } from "./components/Button/Button.tsx";
 export { Card, type CardProps } from "./components/Card/Card.tsx";
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/Checkbox/Checkbox.tsx";
 export { CheckIndicator, type CheckIndicatorProps } from "./components/CheckIndicator/CheckIndicator.tsx";

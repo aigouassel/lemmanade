@@ -5,6 +5,7 @@ import { Spinner } from "../Spinner/Spinner.tsx";
 import styles from "./Button.module.css";
 
 export type ButtonVariant = "primary" | "secondary" | "invisible";
+export type ButtonSize = "md" | "sm";
 
 type CommonProps = {
   /**
@@ -14,6 +15,11 @@ type CommonProps = {
    * A text link (navigation, reference, inside a sentence) is a `Link`, not a button.
    */
   variant?: ButtonVariant;
+  /**
+   * `sm`: a smaller button with less padding, for an action set beside a title or in a dense
+   * line. It looks smaller; its touch target stays 44 px high.
+   */
+  size?: ButtonSize;
   /** `true`: always full width. `"narrow"`: full width below 544 px only. */
   block?: boolean | "narrow";
   /** An icon before the label (a Lucide icon at 18 px). */
@@ -21,10 +27,11 @@ type CommonProps = {
   children: ReactNode;
 };
 
-function classes(variant: ButtonVariant, block: CommonProps["block"], className?: string) {
+function classes(variant: ButtonVariant, size: ButtonSize, block: CommonProps["block"], className?: string) {
   return cx(
     styles.button,
     styles[variant],
+    size === "sm" && styles.small,
     block === true && styles.block,
     block === "narrow" && styles.blockNarrow,
     className,
@@ -40,6 +47,7 @@ export type ButtonProps = CommonProps &
 
 export function Button({
   variant = "secondary",
+  size = "md",
   block = false,
   leadingIcon,
   loading = false,
@@ -52,7 +60,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={classes(variant, block, className)}
+      className={classes(variant, size, block, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
@@ -69,10 +77,18 @@ export type LinkButtonProps = CommonProps & {
 };
 
 /** A link that looks like a button ("Créer un compte"): navigates, so it is an <a>. */
-export function LinkButton({ variant = "secondary", block = false, leadingIcon, href, className, children }: LinkButtonProps) {
+export function LinkButton({
+  variant = "secondary",
+  size = "md",
+  block = false,
+  leadingIcon,
+  href,
+  className,
+  children,
+}: LinkButtonProps) {
   const Link = useLinkComponent();
   return (
-    <Link href={href} className={classes(variant, block, className)}>
+    <Link href={href} className={classes(variant, size, block, className)}>
       {leadingIcon}
       {children}
     </Link>
