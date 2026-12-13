@@ -293,9 +293,9 @@
 }
 
 /* Semantic zoom: labels and edges are not drawn at all in the overview. */
-.root[data-detail="groups"] .edges,
-.root[data-detail="groups"] .nodeLabel,
-.root[data-detail="groups"] .cornerLabel {
+.root[data-level="groups"] .edges,
+.root[data-level="groups"] .nodeLabel,
+.root[data-level="groups"] .cornerLabel {
   display: none;
 }
 

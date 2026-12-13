@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { wrapLabel } from "./label.ts";
 import { GROUP_GAP, GROUP_PADDING, layoutMap, NODE_SPACING, type LayoutInput } from "./layout.ts";
 import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
-import { detailAt, revealAt } from "./zoom.ts";
+import { levelAt, revealAt } from "./zoom.ts";
 
 /** Three groups of different sizes, linked inside and across. */
 function sample(): LayoutInput {
@@ -93,10 +93,10 @@ describe("layoutMap", () => {
 
 describe("zoom", () => {
   it("opens on the groups, then shows nodes, then room for a sheet", () => {
-    expect(detailAt(0.3)).toBe("groups");
-    expect(detailAt(0.8)).toBe("nodes");
-    expect(detailAt(1.2)).toBe("nodes");
-    expect(detailAt(2)).toBe("detail");
+    expect(levelAt(0.3)).toBe("groups");
+    expect(levelAt(0.8)).toBe("nodes");
+    expect(levelAt(1.2)).toBe("nodes");
+    expect(levelAt(2)).toBe("sheet");
   });
 
   it("lifts the fog in step with the zoom, between 0.75 and 0.95", () => {

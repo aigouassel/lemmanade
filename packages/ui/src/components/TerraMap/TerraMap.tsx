@@ -22,7 +22,7 @@ import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
 import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
 import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
-import { DETAIL_ZOOM, detailAt, revealAt, type MapDetail } from "./zoom.ts";
+import { SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts";
 import styles from "./TerraMap.module.css";
 
 export type { TerraMapEdge, TerraMapGroup, TerraMapNode, NodeState } from "./types.ts";
@@ -135,7 +135,7 @@ export function TerraMap({
   const hatchRef = useRef<SVGPatternElement>(null);
   const sheetAnchorRef = useRef<HTMLDivElement>(null);
   const behaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown>>(null);
-  const [detail, setDetail] = useState<MapDetail>("groups");
+  const [level, setLevel] = useState<MapLevel>("groups");
   const hintId = useId();
 
   /** The open sheet follows its node on screen: the anchor moves with every zoom and pan. */
@@ -160,7 +160,7 @@ export function TerraMap({
     const behavior = zoom<SVGSVGElement, unknown>()
       .filter((event: Event & { button?: number; ctrlKey?: boolean }) => (!event.ctrlKey || event.type === "wheel") && !event.button)
       .on("zoom", (event: { transform: ZoomTransform }) => {
-        // Straight to the DOM: React renders again only when the detail level changes.
+        // Straight to the DOM: React renders again only when the level changes.
         const { k } = event.transform;
         scene.setAttribute("transform", event.transform.toString());
         root.style.setProperty("--zoom", String(k));
@@ -168,7 +168,7 @@ export function TerraMap({
         // The hatching keeps its size on screen.
         hatchRef.current?.setAttribute("patternTransform", `rotate(38) scale(${1 / k})`);
         placeSheet(event.transform);
-        setDetail(detailAt(k));
+        setLevel(levelAt(k));
       });
     behaviorRef.current = behavior;
     const { width, height } = svg.getBoundingClientRect();
@@ -218,7 +218,7 @@ export function TerraMap({
     if (!selectedPoint) return;
     move((svg, current) => {
       const { width, height } = svg.getBoundingClientRect();
-      const k = Math.max(current.k, DETAIL_ZOOM);
+      const k = Math.max(current.k, SHEET_ZOOM);
       return zoomIdentity
         .translate(width * DETAIL_FOCUS.x, height * DETAIL_FOCUS.y)
         .scale(k)
@@ -294,7 +294,7 @@ export function TerraMap({
   const selectedNode = selected ? nodes.find((n) => n.id === selected) : undefined;
 
   return (
-    <div ref={rootRef} className={cx(styles.root, className)} data-detail={detail}>
+    <div ref={rootRef} className={cx(styles.root, className)} data-level={level}>
       <p id={hintId} className={styles.hint}>
         {text.hint}
       </p>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { Card } from "../Card/Card.tsx";
+import { DataTable } from "../DataTable/DataTable.tsx";
 import { Page, PageTitle } from "../Page/Page.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
@@ -34,19 +35,35 @@ const STATES: { title: string; text: string }[] = [
   },
 ];
 
-const LEVELS: { title: string; gesture: string; text: string }[] = [
+/**
+ * The three levels of view. Their names are the product's (a cartographer's, to match Terra
+ * incognita); the code keeps agnostic names (MapLevel in zoom.ts), the app speaks of domains and
+ * notions.
+ */
+type Level = { name: string; code: string; zoom: string; shows: string; gesture: string; text: string };
+
+const LEVELS: Level[] = [
   {
-    title: "Vue d’ensemble",
-    gesture: "À l’ouverture, zoom arrière",
-    text: "Les domaines, en capitales, chacun avec son avancement (« 18 / 33 explorées ») ou la mention « terra incognita ». Un encart résume l’exploration : notions explorées sur le total, et la légende explorée · en lisière · brume.",
+    name: "Continent",
+    code: "groups",
+    zoom: "moins de 0,75",
+    shows: "Les domaines",
+    gesture: "À l’ouverture, ou en dézoomant",
+    text: "Les domaines, en capitales au centre de leur case, chacun avec son avancement (« 18 / 33 explorées ») ou la mention « terra incognita ». La brume couvre ce qui n’est pas exploré ; ni notion ni lien n’est dessiné.",
   },
   {
-    title: "Notions",
+    name: "Région",
+    code: "nodes",
+    zoom: "de 0,75 à 1,6",
+    shows: "Les notions d’un ou plusieurs domaines",
     gesture: "Si je zoome, je vois les notions",
-    text: "Les titres de domaine s’effacent, les notions apparaissent avec leurs libellés et les chemins pointillés qui les relient. Les notions en lisière portent un « ? ».",
+    text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions en lisière portent un « ? ».",
   },
   {
-    title: "Détail",
+    name: "Lieu",
+    code: "sheet",
+    zoom: "1,6 et plus",
+    shows: "Une notion et sa fiche",
     gesture: "Si je choisis une notion, sa fiche s’ouvre",
     text: "La caméra se pose à côté de la notion et sa fiche s’ouvre : son état et son domaine, pourquoi elle est accessible (« Tu connais déjà ses trois prérequis »), des ressources (cours, méthode) et « Explorer : 3 questions ».",
   },
@@ -55,7 +72,7 @@ const LEVELS: { title: string; gesture: string; text: string }[] = [
 const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; reduced: string }[] = [
   {
     title: "La brume se lève",
-    when: "Vue d’ensemble → notions",
+    when: "Continent → Région",
     text: "En zoomant, la brume se troue autour des notions et les titres de domaine s’estompent.",
     rhythm: "Lié au zoom, pas au temps : rayon des trouées et opacité des titres interpolés entre 0,75 et 0,95.",
     reduced: "Aucun mouvement propre : l’état final s’affiche dès le seuil franchi.",
@@ -69,7 +86,7 @@ const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; r
   },
   {
     title: "Le carnet s’ouvre",
-    when: "Notions → détail",
+    when: "Région → Lieu",
     text: "La fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau de lisière.",
     rhythm: "La fiche part de 0,6 d’échelle et 0 d’opacité, en 260 ms ; la carte derrière se voile de 8 %.",
     reduced: "La fiche apparaît en fondu, sans échelle.",
@@ -116,12 +133,15 @@ export const Guide = meta.story({
         </div>
       </Section>
 
-      <Section title="Trois niveaux d’affichage" intro="Ce que la personne voit selon le zoom, et ce qui l’y amène.">
+      <Section
+        title="Trois niveaux de vue"
+        intro="Continent, Région, Lieu : ce que la personne voit selon le zoom, et ce qui l’y amène. Ces noms servent dans la doc, les maquettes et les échanges ; le code garde des noms agnostiques."
+      >
         <ol className={styles.steps}>
-          {LEVELS.map(({ title, gesture, text }) => (
-            <li key={title}>
+          {LEVELS.map(({ name, gesture, text }) => (
+            <li key={name}>
               <Card as="article">
-                <SectionTitle as="h3">{title}</SectionTitle>
+                <SectionTitle as="h3">{name}</SectionTitle>
                 <Prose>
                   <p>
                     <em>{gesture}.</em> {text}
@@ -131,6 +151,17 @@ export const Guide = meta.story({
             </li>
           ))}
         </ol>
+        <DataTable
+          caption="Les niveaux de vue : nom, contenu, seuil de zoom et nom dans le code"
+          rowKey={(level) => level.code}
+          rows={LEVELS}
+          columns={[
+            { key: "name", header: "Niveau", cell: (level) => level.name, rowHeader: true, width: "20%" },
+            { key: "shows", header: "Ce qu’il montre", cell: (level) => level.shows, width: "35%" },
+            { key: "zoom", header: "Zoom", cell: (level) => level.zoom, width: "20%" },
+            { key: "code", header: "Dans le code", cell: (level) => <code>{level.code}</code>, width: "25%" },
+          ]}
+        />
       </Section>
 
       <Section
