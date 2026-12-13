@@ -15,7 +15,7 @@ Premier jalon : deux pistes, retenues parmi cinq (les autres sont dans [Idées](
 1. **Diagnostic, puis remédiation** : après une erreur, comprendre pourquoi et retravailler le point.
 2. **Fiches** : des fiches de cours et de méthode, reliées aux questions.
 
-**Pour qui.** Pas de personas formels pour l'instant. La première utilisatrice est une personne qui
+**Pour qui.** Pas de personas : un niveau déclaré par l'utilisateur suffira ([#25](https://github.com/aigouassel/lemmanade/issues/25)). La première utilisatrice est une personne qui
 **reprend les maths** après ses études. On construit pour cet usage, et on verra ensuite ce qui doit
 s'adapter au niveau.
 

@@ -27,10 +27,14 @@ concentrée sur un ensemble de notions, sur une période courte.
 
 Suivi : [#24](https://github.com/aigouassel/lemmanade/issues/24)
 
-## Personas
+## Niveau de l'utilisateur
 
-Distinguer les profils : étudiant (et à quel niveau) ou personne en reprise après ses études de maths.
-Ce n'est pas encore jugé pertinent : on construit d'abord pour la reprise, et on verra ce qui doit s'adapter.
+Demander à l'utilisateur à quel **niveau** il s'identifie (L1–L2, L3, M1), et s'en servir pour mettre en
+avant ce qui est de son niveau, le reste restant visible, en retrait. Sans niveau connu, tout est montré
+de la même façon. La carte des notions sait déjà le dessiner (notions nettes ou voilées).
+
+Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
+disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.
 
 Suivi : [#25](https://github.com/aigouassel/lemmanade/issues/25)
 

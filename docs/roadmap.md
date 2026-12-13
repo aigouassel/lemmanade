@@ -37,7 +37,7 @@ Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une �
 - Parcours par notion ([#22](https://github.com/aigouassel/lemmanade/issues/22))
 - Tuteur conversationnel ([#23](https://github.com/aigouassel/lemmanade/issues/23))
 - Session intense ([#24](https://github.com/aigouassel/lemmanade/issues/24))
-- Personas ([#25](https://github.com/aigouassel/lemmanade/issues/25))
+- Niveau de l'utilisateur ([#25](https://github.com/aigouassel/lemmanade/issues/25))
 - Fiches publiques et auteurs ([#26](https://github.com/aigouassel/lemmanade/issues/26))
 
 La mise en place du domaine (DDD) et de `@lemmanade/claude` est suivie dans [#20](https://github.com/aigouassel/lemmanade/issues/20) ([architecture](architecture.md)), les entités et repositories en classes dans [#27](https://github.com/aigouassel/lemmanade/issues/27).
