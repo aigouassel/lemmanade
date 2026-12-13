@@ -32,7 +32,7 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [x] Niveau de l'utilisateur : déclaré dans une modale d'accueil ou les paramètres, stocké par étudiant, la carte voile les notions des autres niveaux ([#25](https://github.com/aigouassel/lemmanade/issues/25))
 - [ ] Filtres de la carte : niveau et domaine à repenser, option « inclure les niveaux inférieurs », légende ([#51](https://github.com/aigouassel/lemmanade/issues/51))
 - [ ] Se servir du niveau ailleurs que sur la carte : nouveau quiz, programme d'un domaine, bibliothèque ([#52](https://github.com/aigouassel/lemmanade/issues/52))
-- [ ] Revoir la page Paramètres, le menu du compte et la barre de navigation ([#53](https://github.com/aigouassel/lemmanade/issues/53))
+- [x] Paramètres en sections (Profil, Compte, Consommation), menu du compte allégé, la carte dans la barre ([#53](https://github.com/aigouassel/lemmanade/issues/53))
 
 ## Épopées à investiguer
 
