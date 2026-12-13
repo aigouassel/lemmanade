@@ -31,7 +31,6 @@ export {
   type TerraMapLabels,
   type TerraMapNode,
   type TerraMapProps,
-  type NodeState,
 } from "./components/TerraMap/TerraMap.tsx";
 export { PlaceSheet, type PlaceSheetLabels, type PlaceSheetProps } from "./components/PlaceSheet/PlaceSheet.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";

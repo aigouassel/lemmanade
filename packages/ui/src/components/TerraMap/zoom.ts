@@ -1,15 +1,15 @@
 /*
  * The map's three levels of view, by how close the reader is. Names in the code stay agnostic;
  * the product calls them Continent, Région and Lieu (Storybook: Carte/Guide).
- *   groups  Continent: each group's name and progress, the fog (the view the map opens on)
+ *   groups  Continent: each group's name and caption, the fog (the view the map opens on)
  *   nodes   Région: each node with its label, and the edges
  *   sheet   Lieu: close enough to open a node's sheet beside it
  */
 export type MapLevel = "groups" | "nodes" | "sheet";
 
 /**
- * Where "the fog lifts" (Terra incognita, effect 1): between these two zoom factors the holes
- * around explored nodes widen and the groups' names fade, in step with the zoom, not with time.
+ * Where "the fog lifts" (Terra incognita): between these two zoom factors the holes
+ * around the nodes widen and the groups' names fade, in step with the zoom, not with time.
  * At 0.75 two neighbours are ~105 px apart, a label's width.
  */
 export const REVEAL = { from: 0.75, to: 0.95 } as const;

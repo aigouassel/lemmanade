@@ -158,12 +158,9 @@
   --duration-fast: 150ms;
   --duration: 200ms;
   --ease: ease-out;
-  /* The notion map's effects (Terra incognita): a conquered notion, its new paths, its sheet. */
-  --duration-wave: 700ms;
-  --duration-trace: 400ms;
-  --duration-trace-stagger: 80ms;
+  /* The notion map (Terra incognita): a place's sheet unfolding. */
   --duration-sheet: 260ms;
-  /* What replaces them under reduced motion: a short fade, never zeroed. */
+  /* What replaces it under reduced motion: a short fade, never zeroed. */
   --duration-fade: 150ms;
 }
 
@@ -300,9 +297,6 @@
 [data-motion="reduce"] {
   --duration-fast: 0ms;
   --duration: 0ms;
-  --duration-wave: 0ms;
-  --duration-trace: 0ms;
-  --duration-trace-stagger: 0ms;
   --duration-sheet: 0ms;
 }
 
@@ -310,9 +304,6 @@
   :root {
     --duration-fast: 0ms;
     --duration: 0ms;
-    --duration-wave: 0ms;
-    --duration-trace: 0ms;
-    --duration-trace-stagger: 0ms;
     --duration-sheet: 0ms;
   }
 }

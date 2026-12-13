@@ -99,7 +99,7 @@ export const Lieu = meta.story({
 
       <Section
         title="Son ouverture"
-        intro="La fiche se déplie comme une page de carnet (effet 3 du guide). Sous « moins d’animations », elle apparaît en fondu."
+        intro="La fiche se déplie comme une page de carnet (« Le carnet s’ouvre », dans le guide). Sous « moins d’animations », elle apparaît en fondu."
       >
         <Openings />
       </Section>

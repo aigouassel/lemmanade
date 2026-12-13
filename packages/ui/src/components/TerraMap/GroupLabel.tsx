@@ -6,21 +6,21 @@ type GroupLabelProps = {
   cell: Region;
   label: string;
   caption?: string | undefined;
-  /** Every node of the group under the fog: "terra incognita", its name greyed. */
-  fogged: boolean;
+  /** Every node of the group veiled: its name greyed. */
+  veiled: boolean;
   dimmed: boolean;
 };
 
 /**
- * A group's name, twice. In the overview, centred in its cell in small capitals, its progress
+ * A group's name, twice. In the overview, centred in its cell in small capitals, its caption
  * under it; as the fog lifts (--reveal) it fades and the same name settles in the cell's top left
  * corner, out of the nodes' way. Both keep their size on screen at every zoom.
  */
-export function GroupLabel({ cell, label, caption, fogged, dimmed }: GroupLabelProps) {
+export function GroupLabel({ cell, label, caption, veiled, dimmed }: GroupLabelProps) {
   // Capitals in the script rather than in CSS: SVG text-transform is not supported everywhere.
   const name = label.toLocaleUpperCase("fr");
   return (
-    <g className={cx(styles.group, fogged && styles.fogged, dimmed && styles.dimmed)}>
+    <g className={cx(styles.group, veiled && styles.veiledGroup, dimmed && styles.dimmed)}>
       <g transform={`translate(${cell.x} ${cell.y})`}>
         <g className={styles.overviewLabel}>
           <text className={styles.groupName}>{name}</text>

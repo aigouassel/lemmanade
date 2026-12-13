@@ -42,7 +42,7 @@ const DEFAULT_LABELS: PlaceSheetLabels = {
 };
 
 /**
- * The sheet of a place, Terra incognita's "notebook opens" (effect 3): its name, its level, and a
+ * The sheet of a place, Terra incognita's "notebook opens": its name, its level, and a
  * link to its page in a new tab, nothing more. It unfolds from its point like a notebook page. It
  * has no close button: it shows while its place is pointed at (TerraMap), and never takes focus.
  */

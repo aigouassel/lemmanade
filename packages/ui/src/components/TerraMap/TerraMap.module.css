@@ -1,10 +1,10 @@
 /*
- * Terra incognita: a grid of dashed cells on the page, a hatched fog over what is not explored,
- * ink dots for explored nodes, dashed rings for those within reach. Every text in the sans.
+ * Terra incognita: a grid of dashed cells on the page, a hatched fog cleared around the nodes,
+ * ink dots for sharp nodes, dashed rings for veiled ones. Every text in the sans.
  *
  * The component sets two variables on every zoom:
  *   --zoom    the scale: what keeps its size on screen (text, dots, heads) divides by it
- *   --reveal  how far the fog has lifted, 0 in the overview, 1 among the nodes (effect 1)
+ *   --reveal  how far the fog has lifted, 0 in the overview, 1 among the nodes
  * Sizes inside the scene are world units (at zoom 1, one CSS pixel); strokes do not scale.
  */
 .root {
@@ -12,7 +12,7 @@
   --reveal: 0;
   /* Fog clearings, in world units: about a node spacing (NODE_SPACING in layout.ts). */
   --hole-r: 140px;
-  --reach-r: 84px;
+  --faint-r: 84px;
   /* The sheet's gap to the node it unfolds from. */
   --sheet-gap: 16px;
   position: relative;
@@ -86,33 +86,12 @@
   r: calc(var(--hole-r) * (0.6 + 0.4 * var(--reveal)));
 }
 
-.reachHole {
-  r: calc(var(--reach-r) * (0.6 + 0.4 * var(--reveal)));
+/* A veiled node: a smaller, fainter clearing. */
+.faintHole {
+  r: calc(var(--faint-r) * (0.6 + 0.4 * var(--reveal)));
 }
 
-/* Effect 2: the fog recedes in a circle from the conquered node. */
-.wave {
-  animation: wave var(--duration-wave) var(--ease);
-}
-
-@keyframes wave {
-  from {
-    r: 0;
-  }
-}
-
-/* Under reduced motion: the clearing simply fades in. */
-.fadeIn {
-  animation: fade-in var(--duration-fade) linear;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* ---- Edges: meaning carried by the stroke, never by colour. ---- */
+/* ---- Edges: dashed paths, dark between sharp nodes, greyed towards a veiled one. ---- */
 
 .edges {
   opacity: var(--reveal);
@@ -123,65 +102,24 @@
 }
 
 .line {
-  stroke-width: 1.1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.known .line {
-  stroke: var(--color-border-strong);
-}
-
-/* The way to go: a dashed path, darker, towards a node within reach. */
-.path .line {
-  stroke: var(--color-text-muted);
+  stroke: var(--color-text);
   stroke-width: 1.3px;
   stroke-dasharray: 5 4;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .head {
+  fill: var(--color-text);
   transform: scale(calc(1 / var(--zoom)));
 }
 
-.known .head {
-  fill: var(--color-border-strong);
-}
-
-.path .head {
-  fill: var(--color-text-muted);
-}
-
-/* Towards the fog: the same dashes, paler: the way exists, it is not open yet. */
-.unknown .line {
+.veiledEdge .line {
   stroke: var(--color-border-strong);
-  stroke-width: 1.1px;
-  stroke-dasharray: 5 4;
-  stroke-linecap: round;
 }
 
-.unknown .head {
+.veiledEdge .head {
   fill: var(--color-border-strong);
-}
-
-/* Effect 2: a new path unrolls from the conquered node, after the wave, one after the other. */
-.traceStroke {
-  --trace-index: 0; /* its place in line, set by MapEdge */
-  stroke: #fff; /* a mask's white: shows the path, not a colour of the page */
-  stroke-width: 12px;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1 1;
-  animation: trace var(--duration-trace) var(--ease) both;
-  animation-delay: calc(var(--duration-wave) + var(--trace-index) * var(--duration-trace-stagger));
-}
-
-@keyframes trace {
-  from {
-    stroke-dashoffset: 1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 /* ---- Nodes ---- */
@@ -209,12 +147,7 @@
   transition: fill var(--duration) var(--ease);
 }
 
-/* Effect 2: the conquered node's ink spreads in with the wave. */
-.inked {
-  animation: fade-in var(--duration-wave) var(--ease);
-}
-
-/* Within reach: a dashed ring around a question mark. */
+/* Veiled: a dashed ring around a question mark. */
 .ring {
   fill: var(--color-bg);
   stroke: var(--color-text);
@@ -255,15 +188,8 @@
   opacity: var(--reveal);
 }
 
-.reachLabel {
+.veiledLabel {
   font-style: italic;
-}
-
-/* Under the fog: greyed, its halo the fog's colour. */
-.fogLabel {
-  fill: var(--color-text-muted);
-  font-style: italic;
-  stroke: var(--color-sunk);
 }
 
 /* ---- Group names: centred in the overview, in the corner among the nodes. ---- */
@@ -313,12 +239,12 @@
 }
 
 /* Terra incognita: a group whose every node is under the fog greys out, its halo the fog's. */
-.fogged .groupName {
+.veiledGroup .groupName {
   fill: var(--color-text-muted);
 }
 
-.fogged .groupName,
-.fogged .caption {
+.veiledGroup .groupName,
+.veiledGroup .caption {
   stroke: var(--color-sunk);
 }
 
@@ -333,7 +259,7 @@
   opacity: var(--opacity-dimmed);
 }
 
-/* ---- Effect 3: the place's sheet (PlaceSheet), and the map veiled behind it. ---- */
+/* ---- The place's sheet (PlaceSheet), and the map veiled behind it. ---- */
 
 .veil {
   position: absolute;

@@ -12,9 +12,9 @@ import { REVEAL, SHEET_ZOOM } from "./zoom.ts";
 import styles from "./TerraMap.guide.module.css";
 
 /*
- * The "Carte" section's guide: what the map shows and what the reader lives through, as the
- * "Terra incognita" direction (Claude Design canvas, issue #34) describes it; the TerraMap
- * stories show each state and effect. Built with the design system itself, like the
+ * The "Carte" section's guide: what the map shows and what the reader lives through. Its look
+ * comes from the "Terra incognita" direction (Claude Design canvas, issue #34); its meaning is
+ * ours: the fog is not about progress, it sets apart what is outside the reader's level. Built with the design system itself, like the
  * Introduction, so it follows the theme toolbar and goes through axe.
  */
 const meta = preview.meta({
@@ -23,18 +23,18 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
 });
 
-const STATES: { title: string; text: string }[] = [
+const STATES: { title: string; code: string; text: string; paths: string }[] = [
   {
-    title: "Explorée",
-    text: "Une notion travaillée dans les quiz : nette, à l’encre bleue.",
+    title: "À ton niveau",
+    code: "par défaut",
+    text: "Une notion du niveau auquel la personne s’identifie : nette. Un point d’encre bleue dans une trouée de la brume, son nom en lettres droites. Sans niveau connu, toutes les notions sont dans cet état.",
+    paths: "Entre deux notions nettes, un chemin en pointillés foncés. Une petite pointe à mi-chemin indique le sens d’une dépendance, du prérequis vers la suite.",
   },
   {
-    title: "En lisière",
-    text: "À portée : ses prérequis sont connus. Elle porte un anneau en tirets autour d’un « ? », son nom en italique, et un chemin en tirets y mène.",
-  },
-  {
-    title: "Brume",
-    text: "Pas encore à portée : il lui manque un prérequis. Elle dort sous la brume hachurée, visible mais effacée : le même anneau et le même « ? » qu’en lisière, son nom en gris, des chemins pâles. Un domaine tout entier dans la brume s’annonce « terra incognita ».",
+    title: "Hors de ton niveau",
+    code: "veiled",
+    text: "Une notion d’un autre niveau : voilée, mais toujours là. Un anneau en tirets autour d’un « ? », son nom en italique, une trouée plus faible dans la brume. Elle se survole et se choisit comme les autres.",
+    paths: "Le même chemin en pointillés, en gris, dès qu’une de ses deux notions est voilée.",
   },
 ];
 
@@ -55,7 +55,7 @@ const LEVELS: Level[] = [
     zoom: `moins de ${z(REVEAL.from)}`,
     shows: "Les domaines",
     gesture: "À l’ouverture, ou en dézoomant",
-    text: "Les domaines, en capitales au centre de leur case, chacun avec son avancement (« 18 / 33 explorées ») ou la mention « terra incognita ». La brume couvre ce qui n’est pas exploré ; ni notion ni lien n’est dessiné.",
+    text: "Les domaines, en capitales au centre de leur case, chacun avec sa légende (« 6 / 8 à ton niveau »). La brume se troue déjà autour des notions nettes ; un domaine sans aucune notion au niveau de la personne a son nom en gris. Ni libellé ni lien n’est dessiné.",
   },
   {
     name: "Région",
@@ -63,7 +63,7 @@ const LEVELS: Level[] = [
     zoom: `de ${z(REVEAL.from)} à ${z(SHEET_ZOOM)}`,
     shows: "Les notions d’un ou plusieurs domaines",
     gesture: "Si je zoome, je vois les notions",
-    text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions en lisière portent un « ? ». Dès ce niveau, survoler une notion ouvre sa fiche.",
+    text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions voilées portent un « ? ». Dès ce niveau, survoler une notion ouvre sa fiche.",
   },
   {
     name: "Lieu",
@@ -101,21 +101,14 @@ const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; r
   {
     title: "La brume se lève",
     when: "Continent → Région",
-    text: "En zoomant, la brume se troue autour des notions et les titres de domaine s’estompent.",
+    text: "En zoomant, les trouées de la brume s’élargissent autour des notions, leurs libellés et leurs chemins apparaissent, et les titres de domaine glissent dans leur coin.",
     rhythm: `Lié au zoom, pas au temps : rayon des trouées et opacité des titres interpolés entre ${z(REVEAL.from)} et ${z(REVEAL.to)}.`,
     reduced: "Aucun mouvement propre : l’état final s’affiche dès le seuil franchi.",
   },
   {
-    title: "Une notion conquise",
-    when: "Après une bonne réponse, au retour sur la carte",
-    text: "La notion passe de la lisière aux terres explorées. Une onde part d’elle : la brume recule en cercle, son point passe au bleu de l’encre, et des chemins pointillés se tracent vers ce qu’elle débloque, qui reçoit à son tour l’anneau de lisière. C’est la récompense visible du travail fait dans les quiz.",
-    rhythm: "Onde de 700 ms en ease-out, puis tracé des chemins (stroke-dashoffset) en 400 ms, décalés de 80 ms l’un après l’autre.",
-    reduced: "La brume disparaît d’un coup : un court fondu de 150 ms suffit.",
-  },
-  {
     title: "Le carnet s’ouvre",
     when: "Région → Lieu",
-    text: "Dès la Région, au survol d’une notion, sa fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau. Sur le Continent, rien ne s’ouvre.",
+    text: "Dès la Région, au survol d’une notion, sa fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir du signe de la notion. Sur le Continent, rien ne s’ouvre.",
     rhythm: "La fiche part de 0,6 d’échelle et 0 d’opacité, en 260 ms ; quand la notion est choisie (clic), la carte derrière se voile de 8 %.",
     reduced: "La fiche apparaît en fondu, sans échelle.",
   },
@@ -141,20 +134,31 @@ export const Guide = meta.story({
         <PageTitle size="hero">La carte des notions</PageTitle>
         <Prose>
           <p>
-            La carte se découvre au fil du travail. Ce qui a été exploré est net, ce qui est à portée se tient en
-            lisière, le reste dort sous la brume. Les stories <code>TerraMap</code> montrent chaque état et chaque
-            effet décrits ici.
+            La carte montre toutes les notions et ce qui les relie. Celles du niveau auquel la personne
+            s’identifie sont nettes ; les autres restent visibles, en retrait sous la brume. Sans niveau connu
+            (un visiteur non connecté), tout est net. La carte ne dit rien des quiz ni de ce qui a été travaillé.
+            Les stories <code>TerraMap</code> montrent la carte entière ; cette page décrit ses états, ses
+            niveaux de vue et ses effets.
           </p>
         </Prose>
       </header>
 
-      <Section title="Trois états" intro="Chaque notion est dans l’un de ces états, porté par la forme et pas seulement par la couleur.">
-        <div className={styles.grid}>
-          {STATES.map(({ title, text }) => (
+      <Section
+        title="Deux états"
+        intro="Une notion est nette, ou voilée. C’est l’app qui en décide, d’après le niveau de la personne ; la carte ne fait que le dessiner, par la forme et pas seulement par la couleur."
+      >
+        <div className={styles.stack}>
+          {STATES.map(({ title, code, text, paths }) => (
             <Card key={title} as="article">
               <SectionTitle as="h3">{title}</SectionTitle>
               <Prose>
                 <p>{text}</p>
+                <p>
+                  <strong>Ses chemins.</strong> {paths}
+                </p>
+                <p>
+                  <strong>Dans le code.</strong> <code>{code}</code>
+                </p>
               </Prose>
             </Card>
           ))}
@@ -200,8 +204,8 @@ export const Guide = meta.story({
       </Section>
 
       <Section
-        title="Trois effets"
-        intro="Les effets racontent le passage d’un niveau à l’autre. Chacun a sa version « moins d’animations » (prefers-reduced-motion)."
+        title="Deux effets"
+        intro="Les effets racontent le passage d’un niveau de vue à l’autre. Chacun a sa version « moins d’animations » (prefers-reduced-motion)."
       >
         <div className={styles.stack}>
           {EFFECTS.map(({ title, when, text, rhythm, reduced }) => (

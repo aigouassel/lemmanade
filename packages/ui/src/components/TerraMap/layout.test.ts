@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { wrapLabel } from "./label.ts";
 import { GROUP_GAP, GROUP_PADDING, layoutMap, NODE_SPACING, type LayoutInput } from "./layout.ts";
-import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
 import { levelAt, revealAt } from "./zoom.ts";
 
 /** Three groups of different sizes, linked inside and across. */
@@ -108,45 +107,6 @@ describe("zoom", () => {
   it("with reduced motion, jumps to the final state at the threshold", () => {
     expect(revealAt(0.9, true)).toBe(0);
     expect(revealAt(0.95, true)).toBe(1);
-  });
-});
-
-describe("progress", () => {
-  it("draws an edge from the states of its ends", () => {
-    expect(edgeKind("explored", "explored")).toBe("known");
-    expect(edgeKind("explored", "frontier")).toBe("path");
-    expect(edgeKind("frontier", "fog")).toBe("unknown");
-  });
-
-  it("finds the nodes conquered since the last render, not the new ones", () => {
-    const before = new Map<string, NodeState>([
-      ["a", "frontier"],
-      ["b", "explored"],
-      ["c", "fog"],
-    ]);
-    const after = new Map<string, NodeState>([
-      ["a", "explored"],
-      ["b", "explored"],
-      ["c", "frontier"],
-      ["d", "explored"],
-    ]);
-    expect(conquered(before, after)).toEqual(new Set(["a"]));
-  });
-
-  it("traces the paths from a conquered node to what it brings within reach", () => {
-    const state = new Map<string, NodeState>([
-      ["a", "explored"],
-      ["b", "frontier"],
-      ["c", "explored"],
-      ["d", "fog"],
-    ]);
-    const edges = [
-      { from: "a", to: "b" },
-      { from: "a", to: "c" },
-      { from: "d", to: "a" },
-      { from: "c", to: "b" },
-    ];
-    expect(openedPaths(edges, new Set(["a"]), state)).toEqual([{ from: "a", to: "b" }]);
   });
 });
 

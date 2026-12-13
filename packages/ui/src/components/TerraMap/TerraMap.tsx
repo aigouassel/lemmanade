@@ -20,12 +20,11 @@ import { GroupLabel } from "./GroupLabel.tsx";
 import { layoutMap, type Bounds } from "./layout.ts";
 import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
-import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
 import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
 import { REVEAL, SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts";
 import styles from "./TerraMap.module.css";
 
-export type { TerraMapEdge, TerraMapGroup, TerraMapNode, NodeState } from "./types.ts";
+export type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
 
 export type TerraMapLabels = {
   zoomIn: string;
@@ -100,8 +99,6 @@ const MIN_ZOOM_SHARE = 0.5;
 const PAN_STEP = 80;
 /** Where the camera sets a chosen node, as a share of the map's size: left of centre, its sheet beside it. */
 const DETAIL_FOCUS = { x: 0.3, y: 0.42 };
-/** How long a conquest stays marked: the wave, then every path traced (ms). */
-const CONQUEST_MS = 2000;
 const NO_DIMMED: ReadonlySet<string> = new Set();
 
 /** The transform that frames `bounds` in a `width` × `height` viewport, with a margin. */
@@ -139,17 +136,14 @@ function grow(bounds: Bounds, share: number): Bounds {
   return { x0: bounds.x0 - m, y0: bounds.y0 - m, x1: bounds.x1 + m, y1: bounds.y1 + m };
 }
 
-type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<TerraMapEdge> };
-
 /**
  * The map of a grouped graph, drawn as Terra incognita: each group a cell of a grid, its nodes
- * inside; what the reader explored is sharp, in ink; what is within reach is ringed with a "?";
- * the rest sleeps under a hatched fog, the same mark for now. Drag to move, wheel or pinch to zoom, or the buttons; on keyboard
- * focus, arrows move and + / − / 0 zoom.
+ * inside. A node is sharp, an ink dot in a clearing, or `veiled`: ringed with a "?" under a
+ * hatched fog. Every edge is a dashed path, greyed when it reaches a veiled node. Drag to move,
+ * wheel or pinch to zoom, or the buttons; on keyboard focus, arrows move and + / − / 0 zoom.
  *
- * Three effects tell the passage from one level to the next: the fog lifts as the reader zooms
- * in, a conquered node clears its fog and traces its new paths, a chosen node's sheet unfolds
- * beside it. Each has its reduced-motion version.
+ * Two effects tell the passage from one level to the next: the fog lifts as the reader zooms in,
+ * a node's sheet unfolds beside it. Each has its reduced-motion version.
  *
  * Not readable by a screen reader (a drawing): pair it with a text view of the same data.
  */
@@ -178,7 +172,7 @@ export function TerraMap({
    * At MIN_ZOOM_SHARE the screen spans about 1 / (0.92 × 0.5) ≈ 2.2 maps: half a map more each side.
    */
   const fogArea = useMemo(() => grow(layout.bounds, 1), [layout]);
-  const states = useMemo(() => new Map<string, NodeState>(nodes.map((n) => [n.id, n.state ?? "explored"])), [nodes]);
+  const veiled = useMemo(() => new Set(nodes.filter((n) => n.veiled).map((n) => n.id)), [nodes]);
   const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -320,19 +314,6 @@ export function TerraMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
 
-  // "A notion conquered": a node that became explored clears its fog and traces its new paths.
-  const [conquest, setConquest] = useState<Conquest | null>(null);
-  const previousStates = useRef(states);
-  const conquestTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => {
-    const won = conquered(previousStates.current, states);
-    previousStates.current = states;
-    if (won.size === 0) return;
-    setConquest({ won, paths: openedPaths(edges, won, states) });
-    clearTimeout(conquestTimer.current);
-    conquestTimer.current = setTimeout(() => setConquest(null), CONQUEST_MS);
-  }, [states, edges]);
-  useEffect(() => () => clearTimeout(conquestTimer.current), []);
 
   const close = () => onSelect?.(null);
 
@@ -363,19 +344,16 @@ export function TerraMap({
 
   const holes: FogHole[] = [];
   for (const n of nodes) {
-    const state = states.get(n.id);
     const p = layout.nodes.get(n.id);
-    if (p && state !== "fog") holes.push({ id: n.id, x: p.x, y: p.y, reach: state === "frontier" });
+    if (p) holes.push({ id: n.id, x: p.x, y: p.y, faint: veiled.has(n.id) });
   }
-  const won = conquest?.won ?? NO_DIMMED;
-  const traced = new Map((conquest?.paths ?? []).map((e, i) => [`${e.from}→${e.to}`, i]));
   const groupState = new Map(
     groups.map((g) => {
       const members = nodes.filter((n) => n.group === g.id);
       return [
         g.id,
         {
-          fogged: members.length > 0 && members.every((n) => states.get(n.id) === "fog"),
+          veiled: members.length > 0 && members.every((n) => veiled.has(n.id)),
           dimmed: members.length > 0 && members.every((n) => dimmed.has(n.id)),
         },
       ];
@@ -406,44 +384,36 @@ export function TerraMap({
             const cell = layout.groups.get(g.id);
             return cell && <rect key={g.id} x={cell.x - cell.w / 2} y={cell.y - cell.h / 2} width={cell.w} height={cell.h} className={styles.cell} />;
           })}
-          <Fog id={uid} area={fogArea} holes={holes} opening={won} reducedMotion={reducedMotion} hatchRef={hatchRef} />
+          <Fog id={uid} area={fogArea} holes={holes} hatchRef={hatchRef} />
           <g className={styles.edges}>
             {edges.map((e) => {
-              const kind = edgeKind(states.get(e.from) ?? "fog", states.get(e.to) ?? "fog");
               const a = layout.nodes.get(e.from);
               const b = layout.nodes.get(e.to);
               if (!a || !b) return null;
-              const key = `${e.from}→${e.to}`;
-              const index = traced.get(key);
-              // A traced path unrolls from the conquered node.
-              const fromWon = won.has(e.from);
               return (
                 <MapEdge
-                  key={key}
-                  from={fromWon || index === undefined ? a : b}
-                  to={fromWon || index === undefined ? b : a}
-                  kind={kind}
-                  directed={e.directed && (fromWon || index === undefined)}
+                  key={`${e.from}→${e.to}`}
+                  from={a}
+                  to={b}
+                  veiled={veiled.has(e.from) || veiled.has(e.to)}
+                  directed={e.directed}
                   dimmed={dimmed.has(e.from) || dimmed.has(e.to)}
-                  trace={index !== undefined && !reducedMotion ? { index, maskId: `${uid}-trace-${index}`, area } : undefined}
                 />
               );
             })}
           </g>
           {nodes.map((n) => {
-            const state = states.get(n.id);
             const p = layout.nodes.get(n.id);
-            if (!p || state === undefined) return null;
+            if (!p) return null;
             return (
               <MapNode
                 key={n.id}
                 id={n.id}
                 at={p}
                 label={n.label}
-                state={state}
+                veiled={veiled.has(n.id)}
                 dimmed={dimmed.has(n.id)}
                 selected={n.id === selected}
-                won={won.has(n.id)}
                 onSelect={onSelect}
                 onHover={hoverable ? hover : undefined}
                 onLeave={hoverable ? leave : undefined}
@@ -455,7 +425,7 @@ export function TerraMap({
             const state = groupState.get(g.id);
             return (
               cell &&
-              state && <GroupLabel key={g.id} cell={cell} label={g.label} caption={g.caption} fogged={state.fogged} dimmed={state.dimmed} />
+              state && <GroupLabel key={g.id} cell={cell} label={g.label} caption={g.caption} veiled={state.veiled} dimmed={state.dimmed} />
             );
           })}
         </g>

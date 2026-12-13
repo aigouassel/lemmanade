@@ -1,14 +1,10 @@
 import type { TagTone } from "../Tag/Tag.tsx";
-import type { NodeState } from "./progress.ts";
-
-export type { NodeState } from "./progress.ts";
-
 export type TerraMapGroup = {
   id: string;
   label: string;
   /** Kept for later: the map draws every group alike. */
   tone: TagTone;
-  /** Under the name in the overview: the group's progress ("18 / 33 explorées", "terra incognita"). */
+  /** Under the name in the overview: what the app has to say of the group ("5 / 8 à ton niveau"). */
   caption?: string;
 };
 
@@ -16,8 +12,12 @@ export type TerraMapNode = {
   id: string;
   group: string;
   label: string;
-  /** Where the reader stands: `explored` by default, so a map without progress shows everything. */
-  state?: NodeState;
+  /**
+   * Set back under the fog: ringed with a "?", its label in italics. The app decides what it means
+   * (a notion outside the level the reader identifies with). Off by default: a map that knows
+   * nothing of its reader shows every node sharp.
+   */
+  veiled?: boolean;
 };
 
 /** `directed`: a head halfway, towards `to` (a dependency). */

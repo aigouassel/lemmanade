@@ -1,30 +1,14 @@
-import type { NodeState, TerraMapEdge, TerraMapGroup, TerraMapNode } from "./TerraMap.tsx";
+import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./TerraMap.tsx";
 
 /*
- * Sample data for the TerraMap stories and its guide: three domains of notions, with the states
- * the app would compute. Not part of the design system's API.
+ * Sample data for the TerraMap stories and its guide: three domains of notions, each notion with
+ * its level, and a reader who identifies with one level. Not part of the design system's API.
  */
 
-/** What the app computes: each notion's state, from the reader's answers and the prerequisites. */
-export const STATES: Record<string, NodeState> = {
-  "vector-spaces": "explored",
-  dimension: "explored",
-  "linear-maps": "explored",
-  determinant: "explored",
-  eigenvalues: "explored",
-  "characteristic-polynomial": "frontier",
-  diagonalization: "fog",
-  "cayley-hamilton": "fog",
-  sequences: "explored",
-  continuity: "explored",
-  ivt: "frontier",
-  series: "frontier",
-  integrals: "fog",
-  spaces: "fog",
-  expectation: "fog",
-};
+/** The level the sample reader identifies with: what the app will read from their settings. */
+export const READER_LEVEL = "L1–L2";
 
-export const NOTIONS: Omit<TerraMapNode, "state">[] = [
+export const NOTIONS: TerraMapNode[] = [
   { id: "vector-spaces", group: "algebra", label: "Espaces vectoriels et sous-espaces" },
   { id: "dimension", group: "algebra", label: "Bases et dimension" },
   { id: "linear-maps", group: "algebra", label: "Applications linéaires" },
@@ -59,8 +43,35 @@ export const edges: TerraMapEdge[] = [
   { from: "series", to: "expectation", directed: false },
 ];
 
-/** The captions the app writes from the states: progress, or "terra incognita". */
-export function groupsFor(nodes: TerraMapNode[]): TerraMapGroup[] {
+/** Each notion's level, as the app shows it (its stable key translated). */
+export const LEVELS: Record<string, string> = {
+  "vector-spaces": "L1–L2",
+  dimension: "L1–L2",
+  "linear-maps": "L1–L2",
+  determinant: "L1–L2",
+  eigenvalues: "L1–L2",
+  "characteristic-polynomial": "L1–L2",
+  diagonalization: "L3",
+  "cayley-hamilton": "L3",
+  sequences: "L1–L2",
+  continuity: "L1–L2",
+  ivt: "L1–L2",
+  series: "L1–L2",
+  integrals: "L3",
+  spaces: "L3",
+  expectation: "L3",
+};
+
+/**
+ * What the app computes: a notion outside the reader's level is veiled. Without a level (a visitor
+ * who is not signed in), nothing is.
+ */
+export function nodesFor(level?: string): TerraMapNode[] {
+  return NOTIONS.map((n) => (level && LEVELS[n.id] !== level ? { ...n, veiled: true } : n));
+}
+
+/** The captions the app writes: how much of each domain is at the reader's level, if it is known. */
+export function groupsFor(nodes: TerraMapNode[], level?: string): TerraMapGroup[] {
   const base: Omit<TerraMapGroup, "caption">[] = [
     { id: "algebra", label: "Algèbre linéaire", tone: "algebra" },
     { id: "analysis", label: "Analyse réelle", tone: "analysis" },
@@ -68,17 +79,13 @@ export function groupsFor(nodes: TerraMapNode[]): TerraMapGroup[] {
   ];
   return base.map((g) => {
     const members = nodes.filter((n) => n.group === g.id);
-    const explored = members.filter((n) => n.state === "explored").length;
-    return { ...g, caption: explored === 0 ? "terra incognita" : `${explored} / ${members.length} explorées` };
+    const sharp = members.filter((n) => !n.veiled).length;
+    return { ...g, caption: level ? `${sharp} / ${members.length} à ton niveau` : `${members.length} notions` };
   });
 }
 
-export function nodesWith(states: Record<string, NodeState>): TerraMapNode[] {
-  return NOTIONS.map((n) => (states[n.id] ? { ...n, state: states[n.id]! } : n));
-}
-
-export const nodes = nodesWith(STATES);
-export const groups = groupsFor(nodes);
+export const nodes = nodesFor(READER_LEVEL);
+export const groups = groupsFor(nodes, READER_LEVEL);
 
 /**
  * One domain alone, Algèbre linéaire, with its notions and the links between them: the level
@@ -88,25 +95,6 @@ export const one = {
   groups: groups.filter((g) => g.id === "algebra"),
   nodes: nodes.filter((n) => n.group === "algebra"),
   edges: edges.filter((e) => nodes.find((n) => n.id === e.from)?.group === "algebra" && nodes.find((n) => n.id === e.to)?.group === "algebra"),
-};
-
-/** Each notion's level, as the app shows it (its stable key translated). */
-export const LEVELS: Record<string, string> = {
-  "vector-spaces": "L1–L2",
-  dimension: "L1–L2",
-  "linear-maps": "L1–L2",
-  determinant: "L1–L2",
-  eigenvalues: "L1–L2",
-  "characteristic-polynomial": "L1–L2",
-  diagonalization: "L1–L2",
-  "cayley-hamilton": "L3",
-  sequences: "L1–L2",
-  continuity: "L1–L2",
-  ivt: "L1–L2",
-  series: "L1–L2",
-  integrals: "L1–L2",
-  spaces: "L3",
-  expectation: "L3",
 };
 
 /** What a notion's sheet shows besides its name: its level and its page, as the app gives them. */
