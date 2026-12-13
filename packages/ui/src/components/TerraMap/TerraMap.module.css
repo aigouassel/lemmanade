@@ -46,6 +46,12 @@
   cursor: grabbing;
 }
 
+/* A still picture: nothing to grab. */
+.frozen,
+.frozen:active {
+  cursor: default;
+}
+
 .svg:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;

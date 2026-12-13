@@ -17,12 +17,12 @@ import { IconButton } from "../IconButton/IconButton.tsx";
 import { DetailSheet } from "./DetailSheet.tsx";
 import { Fog, type FogHole } from "./Fog.tsx";
 import { GroupLabel } from "./GroupLabel.tsx";
-import { layoutMap, type Bounds } from "./layout.ts";
+import { layoutMap, type Bounds, type Region } from "./layout.ts";
 import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
 import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
 import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
-import { SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts";
+import { REVEAL, SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts";
 import styles from "./TerraMap.module.css";
 
 export type { TerraMapEdge, TerraMapGroup, TerraMapNode, NodeState } from "./types.ts";
@@ -43,6 +43,17 @@ export type TerraMapProps = {
   edges: ReadonlyArray<TerraMapEdge>;
   /** Nodes filtered out: drawn faded, at their place (the map keeps its geography). */
   dimmed?: ReadonlySet<string>;
+  /**
+   * A group to open on, at the Région level, instead of the whole map. Read once, when the map is
+   * laid out; the "overview" button still frames the whole map.
+   */
+  initialFocus?: string;
+  /**
+   * A still picture of one level of view: no gesture, key or button moves or zooms the camera;
+   * only the map itself does (opening on `initialFocus`, settling beside a chosen node). For
+   * documenting a level, as the Storybook stories do.
+   */
+  frozen?: boolean;
   /** The node whose sheet is open, if any. */
   selected?: string | null;
   /** Makes nodes choosable: called with a node's id, or `null` to close its sheet. */
@@ -90,6 +101,20 @@ function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransf
     .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
 }
 
+/**
+ * The transform that opens on one group at the Région level: its cell framed, the zoom kept
+ * between the fog fully lifted and the Lieu level.
+ */
+function focusTransform(cell: Region, width: number, height: number): ZoomTransform {
+  const fit = fitTransform(
+    { x0: cell.x - cell.w / 2, y0: cell.y - cell.h / 2, x1: cell.x + cell.w / 2, y1: cell.y + cell.h / 2 },
+    width,
+    height,
+  );
+  const k = Math.min(Math.max(fit.k, REVEAL.to), SHEET_ZOOM * 0.95);
+  return zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-cell.x, -cell.y);
+}
+
 /** `bounds` grown by a share of its larger side on every edge. */
 function grow(bounds: Bounds, share: number): Bounds {
   const m = Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0) * share;
@@ -119,6 +144,8 @@ export function TerraMap({
   nodes,
   edges,
   dimmed = NO_DIMMED,
+  initialFocus,
+  frozen = false,
   selected = null,
   onSelect,
   renderDetail,
@@ -168,7 +195,11 @@ export function TerraMap({
     const root = rootRef.current;
     if (!svg || !scene || !root) return;
     const behavior = zoom<SVGSVGElement, unknown>()
-      .filter((event: Event & { button?: number; ctrlKey?: boolean }) => (!event.ctrlKey || event.type === "wheel") && !event.button)
+      // Frozen: every gesture refused; the camera still moves when the map itself asks.
+      .filter(
+        (event: Event & { button?: number; ctrlKey?: boolean }) =>
+          !frozen && (!event.ctrlKey || event.type === "wheel") && !event.button,
+      )
       .on("zoom", (event: { transform: ZoomTransform }) => {
         // Straight to the DOM: React renders again only when the level changes.
         const { k } = event.transform;
@@ -187,13 +218,14 @@ export function TerraMap({
       [area.x0, area.y0],
       [area.x1, area.y1],
     ]);
+    const focus = initialFocus !== undefined ? layout.groups.get(initialFocus) : undefined;
     const selection = select(svg);
-    selection.call(behavior).call(behavior.transform, fit);
+    selection.call(behavior).call(behavior.transform, focus ? focusTransform(focus, width, height) : fit);
     return () => {
       selection.on(".zoom", null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placeSheet reads refs only
-  }, [layout, area]);
+  }, [layout, area, frozen]);
 
   /** Runs a camera move, animated unless the reader asked for reduced motion. */
   const move = (to: (svg: SVGSVGElement, current: ZoomTransform) => ZoomTransform) => {
@@ -258,7 +290,8 @@ export function TerraMap({
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const actions: Record<string, () => void> = {
+    // Frozen: only Escape, to close a sheet.
+    const moves: Record<string, () => void> = {
       "+": () => zoomBy(1.5),
       "=": () => zoomBy(1.5),
       "-": () => zoomBy(1 / 1.5),
@@ -267,8 +300,8 @@ export function TerraMap({
       ArrowRight: () => pan(-PAN_STEP, 0),
       ArrowUp: () => pan(0, PAN_STEP),
       ArrowDown: () => pan(0, -PAN_STEP),
-      ...(selected && { Escape: close }),
     };
+    const actions: Record<string, () => void> = { ...(!frozen && moves), ...(selected && { Escape: close }) };
     const action = actions[event.key];
     if (!action) return;
     event.preventDefault();
@@ -310,12 +343,12 @@ export function TerraMap({
       </p>
       <svg
         ref={svgRef}
-        className={styles.svg}
+        className={cx(styles.svg, frozen && styles.frozen)}
         tabIndex={0}
         role="group"
         aria-roledescription="carte"
         aria-label={label}
-        aria-describedby={hintId}
+        aria-describedby={frozen ? undefined : hintId}
         onKeyDown={onKeyDown}
         onClick={onBackgroundClick}
       >
@@ -391,11 +424,13 @@ export function TerraMap({
           {renderDetail(selectedNode.id)}
         </DetailSheet>
       )}
-      <div className={styles.controls}>
-        <IconButton aria-label={text.zoomIn} icon={<Plus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1.5)} />
-        <IconButton aria-label={text.zoomOut} icon={<Minus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1 / 1.5)} />
-        <IconButton aria-label={text.reset} icon={<LocateFixed size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={reset} />
-      </div>
+      {!frozen && (
+        <div className={styles.controls}>
+          <IconButton aria-label={text.zoomIn} icon={<Plus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1.5)} />
+          <IconButton aria-label={text.zoomOut} icon={<Minus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1 / 1.5)} />
+          <IconButton aria-label={text.reset} icon={<LocateFixed size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={reset} />
+        </div>
+      )}
     </div>
   );
 }

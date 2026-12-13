@@ -90,12 +90,62 @@ const nodes = nodesWith(STATES);
 const groups = groupsFor(nodes);
 
 /**
- * Opens on the overview: each domain's name and progress, the fog over what is not explored.
- * Zoom in (wheel, pinch, + or the buttons): the fog lifts and the notions appear (effect 1).
+ * Continent: the map opens on the domains, each with its name and progress, the fog over what is
+ * not explored. Frozen (`frozen`), like the next two: a still picture of the level.
  */
-export const Default = meta.story({
-  name: "Terra incognita",
-  args: { groups, nodes, edges, "aria-label": "Carte des notions" },
+export const Continent = meta.story({
+  name: "Continent",
+  args: { groups, nodes, edges, frozen: true, "aria-label": "Carte des notions" },
+});
+
+/**
+ * Région: the map opens on a single domain (`initialFocus`), its notions, labels and paths.
+ * Frozen: a still picture of the level.
+ */
+export const Region = meta.story({
+  name: "Région",
+  args: { groups, nodes, edges, initialFocus: "algebra", frozen: true, "aria-label": "Carte des notions" },
+});
+
+/**
+ * Lieu: a notion chosen, the camera settles beside it and its sheet unfolds from its dot
+ * (effect 3). Frozen: only choosing a notion moves the camera. Escape, the close button or a click
+ * on the map closes the sheet; another notion opens its own.
+ */
+export const Lieu = meta.story({
+  name: "Lieu",
+  render: function Render() {
+    const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
+    return (
+      <TerraMap
+        groups={groups}
+        nodes={nodes}
+        edges={edges}
+        initialFocus="algebra"
+        frozen
+        selected={selected}
+        onSelect={setSelected}
+        renderDetail={(id) => {
+          const notion = nodes.find((n) => n.id === id)!;
+          const text = {
+            explored: "Explorée : tu y as répondu juste.",
+            frontier: "Tu connais déjà ses prérequis : elle est à ta portée.",
+            fog: "Il te manque encore un prérequis pour l’explorer.",
+          }[notion.state ?? "explored"];
+          return (
+            <>
+              <SectionTitle as="h2">{notion.label}</SectionTitle>
+              <Prose>
+                <p>{text}</p>
+              </Prose>
+              {notion.state === "frontier" && <Button variant="primary">Explorer : 3 questions</Button>}
+            </>
+          );
+        }}
+        aria-label="Carte des notions"
+      />
+    );
+  },
 });
 
 /** Without states, every node counts as explored: the whole map is clear. */
@@ -153,44 +203,6 @@ export const Conquest = meta.story({
           </Button>
         </div>
       </div>
-    );
-  },
-});
-
-/**
- * Effect 3, the notebook opens: choose a notion, the camera settles beside it and its sheet
- * unfolds from its dot. Escape, the close button or a click on the map closes it.
- */
-export const Detail = meta.story({
-  name: "Fiche d'une notion",
-  render: function Render() {
-    const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
-    return (
-      <TerraMap
-        groups={groups}
-        nodes={nodes}
-        edges={edges}
-        selected={selected}
-        onSelect={setSelected}
-        renderDetail={(id) => {
-          const notion = nodes.find((n) => n.id === id)!;
-          const frontier = notion.state === "frontier";
-          return (
-            <>
-              <SectionTitle as="h2">{notion.label}</SectionTitle>
-              <Prose>
-                <p>
-                  {frontier
-                    ? "Tu connais déjà ses prérequis : elle est à ta portée."
-                    : "Explorée : tu y as répondu juste."}
-                </p>
-              </Prose>
-              {frontier && <Button variant="primary">Explorer : 3 questions</Button>}
-            </>
-          );
-        }}
-        aria-label="Carte des notions"
-      />
     );
   },
 });
