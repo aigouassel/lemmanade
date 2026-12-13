@@ -42,7 +42,7 @@ de ce niveau. **À venir** : s'en servir ailleurs (bibliothèque, programme d'un
 Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
 disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.
 
-Suivi : [#25](https://github.com/aigouassel/lemmanade/issues/25)
+Suivi : [#25](https://github.com/aigouassel/lemmanade/issues/25) (fermée : le niveau est en place), puis [#52](https://github.com/aigouassel/lemmanade/issues/52) pour la suite.
 
 ## Fiches publiques et auteurs
 

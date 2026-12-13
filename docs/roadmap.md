@@ -28,6 +28,11 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [x] Accueil visiteur : pitch « étudier les maths » (explorer, étudier, s'entraîner) ; le registre devient « Les quiz » sur `/quiz` ([#38](https://github.com/aigouassel/lemmanade/issues/38))
 - [x] Page des quiz : regroupés par jour, chaque quiz avec un titre faker ([#39](https://github.com/aigouassel/lemmanade/issues/39))
 - [ ] Fiches en favori : un bouton sur la fiche, un filtre « Mes favoris » dans la bibliothèque ([#32](https://github.com/aigouassel/lemmanade/issues/32))
+- [x] Carte « Terra incognita » : domaines en grille, trois niveaux de vue (Continent, Région, Lieu), fiche d'une notion au survol, brume sur les notions voilées ([#34](https://github.com/aigouassel/lemmanade/issues/34))
+- [x] Niveau de l'utilisateur : déclaré dans une modale d'accueil ou les paramètres, stocké par étudiant, la carte voile les notions des autres niveaux ([#25](https://github.com/aigouassel/lemmanade/issues/25))
+- [ ] Filtres de la carte : niveau et domaine à repenser, option « inclure les niveaux inférieurs », légende ([#51](https://github.com/aigouassel/lemmanade/issues/51))
+- [ ] Se servir du niveau ailleurs que sur la carte : nouveau quiz, programme d'un domaine, bibliothèque ([#52](https://github.com/aigouassel/lemmanade/issues/52))
+- [ ] Revoir la page Paramètres, le menu du compte et la barre de navigation ([#53](https://github.com/aigouassel/lemmanade/issues/53))
 
 ## Épopées à investiguer
 
@@ -37,7 +42,6 @@ Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une �
 - Parcours par notion ([#22](https://github.com/aigouassel/lemmanade/issues/22))
 - Tuteur conversationnel ([#23](https://github.com/aigouassel/lemmanade/issues/23))
 - Session intense ([#24](https://github.com/aigouassel/lemmanade/issues/24))
-- Niveau de l'utilisateur ([#25](https://github.com/aigouassel/lemmanade/issues/25))
 - Fiches publiques et auteurs ([#26](https://github.com/aigouassel/lemmanade/issues/26))
 
 La mise en place du domaine (DDD) et de `@lemmanade/claude` est suivie dans [#20](https://github.com/aigouassel/lemmanade/issues/20) ([architecture](architecture.md)), les entités et repositories en classes dans [#27](https://github.com/aigouassel/lemmanade/issues/27).
