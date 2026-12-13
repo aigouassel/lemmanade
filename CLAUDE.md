@@ -1,18 +1,18 @@
 # CLAUDE.md
 
-lemmanade : des quiz de mathématiques courts (L1 → M1). L'utilisateur répond, Claude génère les questions et corrige. Chaque utilisateur fournit sa propre clé Anthropic (BYOK).
+lemmanade : étudier les maths, une notion à la fois, du L1 au M1. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
 
-Le [README](README.md) décrit le fonctionnement complet (auth, génération, correction, base, déploiement). Ce fichier ne garde que l'essentiel et les règles à respecter.
+Le [README](README.md) décrit le fonctionnement complet (pages, comptes, notions, fiches, quiz, base, tests, déploiement). Ce fichier ne garde que l'essentiel et les règles à respecter.
 
 ## Le repo
 
 Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 
 ```
-apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui
-apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories, câblage de Claude
+apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui ; lectures de l'API par TanStack Query
+apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories (src/infrastructure/), câblage de Claude
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
-packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz) : voir docs/architecture.md
+packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
 packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; réutilise le vocabulaire du domaine)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```
@@ -20,12 +20,22 @@ packages/ui      Design system « Carnet » : tokens, composants, Storybook
 `@lemmanade/domain`, `@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend de rien : ni Drizzle, ni Hono, ni SDK Anthropic.
 
 ```zsh
-pnpm dev          # web :5173 + api :8787
-pnpm typecheck    # tous les packages
+pnpm dev             # web :5173 + api :8787
+pnpm typecheck       # tous les packages
 pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une variable inconnue sans rien dire)
-pnpm test         # Vitest (projets shared, web, api:unit, api:int) ; --project <nom> pour filtrer
-pnpm storybook    # design system sur :6006
+pnpm test            # Vitest (projets domain, claude, shared, ui, web, api:unit, api:int) ; --project <nom> pour filtrer
+pnpm test:storybook  # les stories de la rubrique Carte dans Chromium (hors de pnpm test)
+pnpm storybook       # design system sur :6006
 ```
+
+## Où va quoi
+
+- **Une règle métier** (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) va dans `packages/domain`, dans son contexte, avec son test en mémoire. Pas dans une route, ni dans une clause `WHERE`.
+- **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories.ts` (ou à côté de son entité), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`.
+- **Un appel à Claude** passe par `packages/claude`. Ni `apps/api` ni le domaine n'importent le SDK Anthropic.
+- **Ce qui traverse le réseau** (corps de requête, réponse, codes d'erreur) est un schéma Zod de `packages/shared`.
+- **Une lecture de l'API côté web** est un hook sur TanStack Query, avec sa clé dans `apps/web/src/data/keys.ts` : `public` pour ce qui est le même pour tous, `account` pour ce qui dépend de l'utilisateur (vidé à la déconnexion).
+- **Une route publique ne demande pas de jeton** : carte, domaines, notions, fiches, bibliothèque, découverte, page d'un quiz. Ne pas mettre une de ces pages derrière la connexion.
 
 ## Design system : règles obligatoires
 
@@ -54,9 +64,9 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 - L'API renvoie des codes d'erreur (`{ "error": "invalid_token" }`) ; c'est le front qui les traduit.
 - La documentation (`README.md`, `docs/`, `packages/ui/README.md`, ce fichier) est en français.
 
-## Base de données : la banque de questions dev → main
+## Base de données : dev → main
 
-Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
+Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production). Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
 pnpm --filter @lemmanade/api db:migrate:main   # 1. toutes les migrations sur main
@@ -72,7 +82,16 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 - Les tests d'intégration (`api:int`) tournent chacun dans une **transaction annulée** : ils ne doivent jamais modifier la branche `dev`.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : vérificateur et étapes de génération sont remplacés par des faux, la clé maîtresse par une clé jetable.
 - Avant de considérer une tâche terminée : `pnpm typecheck`, `pnpm check:css-vars` et `pnpm test` au vert.
+- Une tâche qui touche `TerraMap`, `PlaceSheet` ou leurs stories lance aussi `pnpm test:storybook`.
 
 ## Documentation à jour
 
-Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, scripts), `docs/` pour les détails (la feuille de route vit dans `docs/roadmap.md`, l'avancement est suivi en issues dans le projet GitHub lemmanade), `packages/ui/README.md` et la story pour le design system.
+Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, pages, scripts), `docs/` pour les détails, `packages/ui/README.md` et la story pour le design system. Ce fichier se met à jour quand une règle ou la structure du repo change.
+
+## Suivi
+
+La feuille de route vit dans `docs/roadmap.md`, les idées mises de côté dans `docs/ideas.md`. L'avancement est suivi en issues dans le projet GitHub lemmanade : une issue par tâche, les idées à investiguer en `[EPIC]`. Un commit cite son issue (`Refs #n`).
+
+## Déploiement
+
+On ne déploie que par un tag git `v*` (Render, branche Neon `main`) : pousser sur `main` ne déploie rien. Voir [docs/deployment.md](docs/deployment.md).
