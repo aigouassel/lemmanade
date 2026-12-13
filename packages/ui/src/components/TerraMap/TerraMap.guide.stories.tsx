@@ -6,7 +6,7 @@ import { Page, PageTitle } from "../Page/Page.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { Tag } from "../Tag/Tag.tsx";
-import { NotionSheet, one } from "./TerraMap.fixtures.tsx";
+import { placeOf, one } from "./TerraMap.fixtures.ts";
 import { TerraMap } from "./TerraMap.tsx";
 import { REVEAL, SHEET_ZOOM } from "./zoom.ts";
 import styles from "./TerraMap.guide.module.css";
@@ -70,8 +70,8 @@ const LEVELS: Level[] = [
     code: "sheet",
     zoom: `${z(SHEET_ZOOM)} et plus`,
     shows: "Une notion et sa fiche",
-    gesture: "Si je choisis une notion, sa fiche s’ouvre",
-    text: "La caméra se pose à côté de la notion et sa fiche s’ouvre : son état et son domaine, pourquoi elle est accessible (« Tu connais déjà ses trois prérequis »), des ressources (cours, méthode) et « Explorer : 3 questions ».",
+    gesture: "Si je survole une notion, sa fiche s’ouvre ; si je la choisis, la caméra s’y pose",
+    text: "La fiche s’ouvre à côté de la notion : son nom, son niveau, et un lien vers sa page, dans un nouvel onglet pour que la carte reste où on l’a laissée. Pas de bouton de fermeture : elle reste tant qu’on pointe la notion ou la fiche. Au clic, la caméra se pose à côté de la notion et la fiche reste ouverte.",
   },
 ];
 
@@ -91,7 +91,7 @@ function LevelView({ code }: { code: string }) {
       frozen
       selected={selected}
       onSelect={setSelected}
-      renderDetail={NotionSheet}
+      placeOf={placeOf}
       aria-label={label}
     />
   );
@@ -115,8 +115,8 @@ const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; r
   {
     title: "Le carnet s’ouvre",
     when: "Région → Lieu",
-    text: "La fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau de lisière.",
-    rhythm: "La fiche part de 0,6 d’échelle et 0 d’opacité, en 260 ms ; la carte derrière se voile de 8 %.",
+    text: "Au survol d’une notion, sa fiche s’ouvre depuis le point, comme une page de carnet qu’on déplie : elle glisse et grandit à partir de l’anneau.",
+    rhythm: "La fiche part de 0,6 d’échelle et 0 d’opacité, en 260 ms ; quand la notion est choisie (clic), la carte derrière se voile de 8 %.",
     reduced: "La fiche apparaît en fondu, sans échelle.",
   },
 ];

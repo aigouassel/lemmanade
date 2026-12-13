@@ -33,6 +33,7 @@ export {
   type TerraMapProps,
   type NodeState,
 } from "./components/TerraMap/TerraMap.tsx";
+export { PlaceSheet, type PlaceSheetLabels, type PlaceSheetProps } from "./components/PlaceSheet/PlaceSheet.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";

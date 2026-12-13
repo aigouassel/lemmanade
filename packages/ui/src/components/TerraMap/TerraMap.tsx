@@ -10,11 +10,11 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-  type ReactNode,
 } from "react";
 import { cx } from "../../utils/cx.ts";
 import { IconButton } from "../IconButton/IconButton.tsx";
-import { DetailSheet } from "./DetailSheet.tsx";
+import { PlaceSheet } from "../PlaceSheet/PlaceSheet.tsx";
+import { prefersReducedMotion } from "../../utils/motion.ts";
 import { Fog, type FogHole } from "./Fog.tsx";
 import { GroupLabel } from "./GroupLabel.tsx";
 import { layoutMap, type Bounds } from "./layout.ts";
@@ -31,7 +31,9 @@ export type TerraMapLabels = {
   zoomIn: string;
   zoomOut: string;
   reset: string;
-  closeDetail: string;
+  /** The place's sheet: its link to the page, and what is read after it. */
+  openPlace: string;
+  newTab: string;
   /** How to move around, read with the map when it takes focus. */
   hint: string;
 };
@@ -64,8 +66,11 @@ export type TerraMapProps = {
   selected?: string | null;
   /** Makes nodes choosable: called with a node's id, or `null` to close its sheet. */
   onSelect?: (id: string | null) => void;
-  /** The content of the open node's sheet, rendered by the app. */
-  renderDetail?: (id: string) => ReactNode;
+  /**
+   * What the chosen node's sheet shows besides its name: its level and its page (opened in a new
+   * tab). No sheet for a node it returns nothing for.
+   */
+  placeOf?: (id: string) => { level: string; href: string } | undefined;
   /** Names the map for screen readers ("Carte des notions"). */
   "aria-label": string;
   /** Accessibility texts: French by default. */
@@ -77,12 +82,15 @@ const DEFAULT_LABELS: TerraMapLabels = {
   zoomIn: "Zoomer",
   zoomOut: "Dézoomer",
   reset: "Vue d'ensemble",
-  closeDetail: "Fermer la fiche",
+  openPlace: "Ouvrir la page",
+  newTab: "(nouvel onglet)",
   hint:
     "Faire glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, + et − pour zoomer, 0 pour revenir à la vue d'ensemble.",
 };
 
 const MAX_ZOOM = 3;
+/** How long a hover-shown sheet waits before hiding: time to move the pointer onto it (ms). */
+const HIDE_DELAY_MS = 250;
 /**
  * How far the reader can zoom out, as a share of the zoom that frames the whole map: at 0.5 the
  * map takes half the screen at most, the page around it.
@@ -131,10 +139,6 @@ function grow(bounds: Bounds, share: number): Bounds {
   return { x0: bounds.x0 - m, y0: bounds.y0 - m, x1: bounds.x1 + m, y1: bounds.y1 + m };
 }
 
-function prefersReducedMotion(): boolean {
-  return document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<TerraMapEdge> };
 
 /**
@@ -159,7 +163,7 @@ export function TerraMap({
   frozen = false,
   selected = null,
   onSelect,
-  renderDetail,
+  placeOf,
   "aria-label": label,
   labels,
   className,
@@ -188,8 +192,26 @@ export function TerraMap({
 
   /** The open sheet follows its node on screen: the anchor moves with every zoom and pan. */
   const selectedPoint = selected ? layout.nodes.get(selected) : undefined;
-  const selectedPointRef = useRef(selectedPoint);
-  selectedPointRef.current = selectedPoint;
+
+  // The sheet shows on hover: the node pointed at, or failing that the chosen one. It stays while
+  // the pointer moves from the node to the sheet (a short delay before hiding), so its link can be
+  // reached.
+  const [hovered, setHovered] = useState<string | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const keepSheet = () => clearTimeout(hideTimer.current);
+  const hover = (id: string) => {
+    keepSheet();
+    setHovered(id);
+  };
+  const leave = () => {
+    keepSheet();
+    hideTimer.current = setTimeout(() => setHovered(null), HIDE_DELAY_MS);
+  };
+  useEffect(() => keepSheet, []);
+  const shown = hovered ?? selected;
+  const shownPoint = shown ? layout.nodes.get(shown) : undefined;
+  const selectedPointRef = useRef(shownPoint);
+  selectedPointRef.current = shownPoint;
   const placeSheet = (transform: ZoomTransform) => {
     const anchor = sheetAnchorRef.current;
     const point = selectedPointRef.current;
@@ -306,13 +328,10 @@ export function TerraMap({
   }, [states, edges]);
   useEffect(() => () => clearTimeout(conquestTimer.current), []);
 
-  const close = () => {
-    onSelect?.(null);
-    svgRef.current?.focus({ preventScroll: true });
-  };
+  const close = () => onSelect?.(null);
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    // Frozen: only Escape, to close a sheet.
+    // Frozen: only Escape, to let go of the chosen node.
     const moves: Record<string, () => void> = {
       "+": () => zoomBy(1.5),
       "=": () => zoomBy(1.5),
@@ -357,6 +376,8 @@ export function TerraMap({
     }),
   );
   const selectedNode = selected ? nodes.find((n) => n.id === selected) : undefined;
+  const shownNode = shown ? nodes.find((n) => n.id === shown) : undefined;
+  const shownPlace = shownNode ? placeOf?.(shownNode.id) : undefined;
 
   return (
     <div ref={rootRef} className={cx(styles.root, className)} data-level={level}>
@@ -418,6 +439,8 @@ export function TerraMap({
                 selected={n.id === selected}
                 won={won.has(n.id)}
                 onSelect={onSelect}
+                onHover={placeOf && hover}
+                onLeave={placeOf && leave}
               />
             );
           })}
@@ -432,19 +455,28 @@ export function TerraMap({
         </g>
       </svg>
       <div className={cx(styles.veil, selectedNode && styles.veiled)} aria-hidden="true" />
-      {selectedNode && renderDetail && (
-        <DetailSheet
-          label={selectedNode.label}
-          closeLabel={text.closeDetail}
-          onClose={close}
-          reducedMotion={reducedMotion}
-          anchorRef={(element) => {
+      {shownNode && shownPlace && (
+        // The anchor follows the node on screen; the sheet stands just right of it and unfolds from it.
+        <div
+          ref={(element) => {
             sheetAnchorRef.current = element;
             if (element && svgRef.current) placeSheet(zoomTransform(svgRef.current));
           }}
+          className={styles.sheetAnchor}
         >
-          {renderDetail(selectedNode.id)}
-        </DetailSheet>
+          <PlaceSheet
+            key={shownNode.id}
+            title={shownNode.label}
+            level={shownPlace.level}
+            href={shownPlace.href}
+            labels={{ open: text.openPlace, newTab: text.newTab }}
+            onPointerEnter={keepSheet}
+            onPointerLeave={leave}
+            reducedMotion={reducedMotion}
+            origin="calc(-1 * var(--sheet-gap)) var(--space-6)"
+            className={styles.sheetPlacement}
+          />
+        </div>
       )}
       {!frozen && (
         <div className={styles.controls}>

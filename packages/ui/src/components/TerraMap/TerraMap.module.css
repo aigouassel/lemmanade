@@ -13,8 +13,7 @@
   /* Fog clearings, in world units: about a node spacing (NODE_SPACING in layout.ts). */
   --hole-r: 140px;
   --reach-r: 84px;
-  /* The sheet: its width, and its gap to the node it unfolds from. */
-  --sheet-width: 352px;
+  /* The sheet's gap to the node it unfolds from. */
   --sheet-gap: 24px;
   position: relative;
   width: 100%;
@@ -328,7 +327,7 @@
   opacity: var(--opacity-dimmed);
 }
 
-/* ---- Effect 3: the sheet, and the map veiled behind it. ---- */
+/* ---- Effect 3: the place's sheet (PlaceSheet), and the map veiled behind it. ---- */
 
 .veil {
   position: absolute;
@@ -350,47 +349,11 @@
   top: 0;
 }
 
-.sheet {
+/* Where the place's sheet stands: just right of the node, its top a little above it. */
+.sheetPlacement {
   position: absolute;
   left: var(--sheet-gap);
   top: calc(-1 * var(--space-6));
-  width: var(--sheet-width);
-  max-width: calc(100vw - 2 * var(--space-4));
-  box-sizing: border-box;
-  padding: var(--space-4);
-  padding-right: var(--space-12); /* room for the close button */
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-popover);
-  /* It unfolds from the node's ring, left of its top. */
-  transform-origin: calc(-1 * var(--sheet-gap)) var(--space-6);
-}
-
-.sheet:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.sheetClose {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
-}
-
-.sheetUnfold {
-  animation: unfold var(--duration-sheet) var(--ease);
-}
-
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-.sheetFade {
-  animation: fade-in var(--duration-fade) linear;
 }
 
 /* ---- Controls ---- */

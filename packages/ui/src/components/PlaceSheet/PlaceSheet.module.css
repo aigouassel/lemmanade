@@ -1,0 +1,46 @@
+/* A small card: the place's name, its level, a link. Its look is its own; where it stands is up to its parent. */
+.sheet {
+  --place-sheet-width: 352px;
+  position: relative;
+  width: var(--place-sheet-width);
+  max-width: calc(100vw - 2 * var(--space-4));
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* The level under the title, the link under it. */
+.level {
+  display: flex;
+}
+
+/* Unfolds like a notebook page, from its origin. */
+.unfold {
+  animation: unfold var(--duration-sheet) var(--ease);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Reduced motion: a short fade, no scale. */
+.fade {
+  animation: fade var(--duration-fade) linear;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

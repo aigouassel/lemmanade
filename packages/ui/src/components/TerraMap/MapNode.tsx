@@ -15,6 +15,9 @@ type MapNodeProps = {
   won: boolean;
   /** Given when nodes can be chosen (the map then opens their sheet). */
   onSelect?: ((id: string) => void) | undefined;
+  /** The pointer enters or leaves the node: the map shows its sheet meanwhile. */
+  onHover?: ((id: string) => void) | undefined;
+  onLeave?: (() => void) | undefined;
 };
 
 /**
@@ -22,7 +25,7 @@ type MapNodeProps = {
  * under the fog, the same ring and "?" (for now), and a greyed italic label. Told apart by their shape, never
  * by colour alone.
  */
-export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect }: MapNodeProps) {
+export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect, onHover, onLeave }: MapNodeProps) {
   const frontier = state === "frontier";
   const fog = state === "fog";
   return (
@@ -31,6 +34,8 @@ export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect 
       className={cx(styles.node, onSelect && styles.selectable, selected && styles.selected, dimmed && styles.dimmed)}
       data-node={id}
       onClick={onSelect && (() => onSelect(id))}
+      onPointerEnter={onHover && (() => onHover(id))}
+      onPointerLeave={onLeave}
     >
       <g className={styles.mark}>
         {/* Within reach or under the fog: the same mark for now; the states stay apart in the code. */}

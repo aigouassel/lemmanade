@@ -1,6 +1,3 @@
-import { Button } from "../Button/Button.tsx";
-import { Prose } from "../Prose/Prose.tsx";
-import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import type { NodeState, TerraMapEdge, TerraMapGroup, TerraMapNode } from "./TerraMap.tsx";
 
 /*
@@ -93,21 +90,27 @@ export const one = {
   edges: edges.filter((e) => nodes.find((n) => n.id === e.from)?.group === "algebra" && nodes.find((n) => n.id === e.to)?.group === "algebra"),
 };
 
-/** A notion's sheet, as the app would write it: its name, why it stands where it does, what to do. */
-export function NotionSheet(id: string) {
-  const notion = nodes.find((n) => n.id === id)!;
-  const text = {
-    explored: "Explorée : tu y as répondu juste.",
-    frontier: "Tu connais déjà ses prérequis : elle est à ta portée.",
-    fog: "Il te manque encore un prérequis pour l’explorer.",
-  }[notion.state ?? "explored"];
-  return (
-    <>
-      <SectionTitle as="h2">{notion.label}</SectionTitle>
-      <Prose>
-        <p>{text}</p>
-      </Prose>
-      {notion.state === "frontier" && <Button variant="primary">Explorer : 3 questions</Button>}
-    </>
-  );
+/** Each notion's level, as the app shows it (its stable key translated). */
+export const LEVELS: Record<string, string> = {
+  "vector-spaces": "L1–L2",
+  dimension: "L1–L2",
+  "linear-maps": "L1–L2",
+  determinant: "L1–L2",
+  eigenvalues: "L1–L2",
+  "characteristic-polynomial": "L1–L2",
+  diagonalization: "L1–L2",
+  "cayley-hamilton": "L3",
+  sequences: "L1–L2",
+  continuity: "L1–L2",
+  ivt: "L1–L2",
+  series: "L1–L2",
+  integrals: "L1–L2",
+  spaces: "L3",
+  expectation: "L3",
+};
+
+/** What a notion's sheet shows besides its name: its level and its page, as the app gives them. */
+export function placeOf(id: string): { level: string; href: string } | undefined {
+  const level = LEVELS[id];
+  return level ? { level, href: `/notions/${id}` } : undefined;
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { Button } from "../Button/Button.tsx";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
-import { edges, groups, groupsFor, NOTIONS, nodes, nodesWith, NotionSheet, STATES } from "./TerraMap.fixtures.tsx";
+import { edges, groups, groupsFor, NOTIONS, nodes, nodesWith, placeOf, STATES } from "./TerraMap.fixtures.ts";
 import { TerraMap } from "./TerraMap.tsx";
 
 const meta = preview.meta({
@@ -31,7 +31,7 @@ export const FullMap = meta.story({
         edges={edges}
         selected={selected}
         onSelect={setSelected}
-        renderDetail={NotionSheet}
+        placeOf={placeOf}
         aria-label="Carte des notions"
       />
     );
