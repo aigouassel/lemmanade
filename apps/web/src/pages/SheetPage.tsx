@@ -1,10 +1,11 @@
 import type { CourseSheetContent, MethodSheetContent } from "@lemmanade/shared";
-import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Proof, Section, Spinner, Statement, Tag } from "@lemmanade/ui";
+import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Proof, Section, Spinner, Statement, Tag } from "@lemmanade/ui";
 import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
+import { sheetBreadcrumb } from "../notions/breadcrumb.ts";
 import { useSheet } from "../notions/useSheet.ts";
 import styles from "./SheetPage.module.css";
 
@@ -46,6 +47,7 @@ export function SheetPage() {
   const { notion } = sheet;
   return (
     <Page>
+      <Breadcrumb items={sheetBreadcrumb(notion, sheet.kind)} />
       <PageTitle
         meta={
           <span className={styles.meta}>

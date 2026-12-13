@@ -1,8 +1,10 @@
 import { LEVELS, type Domain, type Level } from "@lemmanade/shared";
-import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, SegmentedControl, Spinner, Tag } from "@lemmanade/ui";
+import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, SegmentedControl, Spinner, Tag } from "@lemmanade/ui";
 import { SearchX } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
 import { DOMAIN_DESCRIPTIONS, DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
+import { domainBreadcrumb } from "../notions/breadcrumb.ts";
+import { capitalized } from "../notions/filters.ts";
 import { chosenLevel, countsByLevel, parseDomain, programmeSteps, type ProgrammeStep } from "../notions/domainProgramme.ts";
 import { useLibrary } from "../notions/useLibrary.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
@@ -34,7 +36,10 @@ function DomainProgramme({ domain }: { domain: Domain }) {
   const label = DOMAIN_LABELS[domain];
 
   const title = (
-    <PageTitle meta={<Tag tone={domainTone(domain)}>Domaine</Tag>}>{label.charAt(0).toLocaleUpperCase("fr") + label.slice(1)}</PageTitle>
+    <>
+      <Breadcrumb items={domainBreadcrumb(domain)} />
+      <PageTitle meta={<Tag tone={domainTone(domain)}>Domaine</Tag>}>{capitalized(label)}</PageTitle>
+    </>
   );
 
   if (graph.kind === "loading") {

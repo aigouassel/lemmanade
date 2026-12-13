@@ -1,0 +1,74 @@
+.breadcrumb {
+  min-width: 0;
+}
+
+/* One line, always: the items shrink (with an ellipsis) rather than wrap. */
+.list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  white-space: nowrap;
+}
+
+.item {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  color: var(--color-text-muted);
+}
+
+/* The current page gives way last: the earlier steps are truncated before it. */
+.currentItem {
+  flex-shrink: 0.2;
+}
+
+.separator {
+  flex-shrink: 0;
+  margin: 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.current {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.link {
+  position: relative;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+/* A 44 px high target, invisible, centred on the link: the line keeps its height. */
+.link::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--target-min);
+  content: "";
+  transform: translateY(-50%);
+}
+
+/* Underlined, not only recoloured: the colour alone would not say "link". */
+.link:hover,
+.link:focus-visible {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

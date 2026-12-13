@@ -1,9 +1,10 @@
 import type { Domain, NotionNode } from "@lemmanade/shared";
-import { Banner, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, Spinner, Tag } from "@lemmanade/ui";
+import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Prose, Section, Spinner, Tag } from "@lemmanade/ui";
 import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
+import { notionBreadcrumb } from "../notions/breadcrumb.ts";
 import { useNotion } from "../notions/useNotion.ts";
 import styles from "./NotionPage.module.css";
 
@@ -44,6 +45,7 @@ export function NotionPage() {
   const { notion, prerequisites, leadsTo, related, questionCount, sheets } = state.data;
   return (
     <Page>
+      <Breadcrumb items={notionBreadcrumb(notion)} />
       <PageTitle
         meta={
           <span className={styles.meta}>

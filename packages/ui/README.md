@@ -155,6 +155,12 @@ Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas s
 
 `Tag` prend `href` pour mener quelque part (le tag d'un domaine mène à la page du domaine) : tout le tag devient un lien, rendu par le composant de `LinkProvider`. Sa zone cliquable atteint 44 px de haut sans changer la taille du tag ; il se souligne au survol et au focus (la couleur seule ne dirait pas « lien »), avec un contour de focus visible. `href` et `onRemove` s'excluent (le typage le refuse). Pas de tag lien dans une ligne déjà cliquable (`DataTable` avec `rowHref`, `RegistryRow`) : deux liens imbriqués.
 
+### Fil d'Ariane (`Breadcrumb`)
+
+`Breadcrumb` reçoit `items`, une liste `{ label, href? }` de la racine à la page courante, et se place au-dessus du `PageTitle` (qui reste le `<h1>`). Chaque élément est un lien rendu par le composant de `LinkProvider`, sauf le dernier, la page courante, marqué `aria-current="page"`. Le tout est un `<nav aria-label="Fil d'Ariane">` contenant un `<ol>` ; les chevrons qui séparent les éléments sont décoratifs (`aria-hidden`). Rôle typographique `meta` ; chaque lien a une zone cliquable de 44 px de haut sans grandir la ligne, se souligne au survol et au focus, avec un contour de focus visible.
+
+Sur un écran étroit, la ligne ne passe jamais à la ligne : les éléments **se tronquent** avec des points de suspension, les premiers d'abord, la page courante en dernier. On a préféré la troncature au défilement horizontal : un fil qui défile cache ses éléments sans le signaler (aucune barre de défilement visible sur mobile) et rend le dernier élément, le plus utile, hors de vue ; tronqué, tout le chemin reste visible d'un coup d'œil, et le libellé complet reste dans l'arbre d'accessibilité et dans l'infobulle (`title`).
+
 ### Cases à cocher (`Checkbox`, `CheckboxGroup`)
 
 Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>`, titré comme un champ de formulaire) : un lecteur d'écran annonce le titre avec chaque option. `density="compact"` ramène les lignes à 32 px avec une souris ; un écran tactile garde ses cibles de 44 px. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.
