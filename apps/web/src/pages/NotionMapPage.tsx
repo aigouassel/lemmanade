@@ -57,7 +57,10 @@ function toMap(graph: NotionGraph) {
   const groups: TerraMapGroup[] = [...DOMAINS]
     .sort()
     .filter((d) => present.has(d))
-    .map((d) => ({ id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d) }));
+    .map((d) => {
+      const count = graph.notions.filter((n) => n.domain === d).length;
+      return { id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d), caption: `${count} notion${count > 1 ? "s" : ""}` };
+    });
   const nodes: TerraMapNode[] = graph.notions.map((n) => ({ id: n.slug, group: n.domain, label: n.title }));
   const edges: TerraMapEdge[] = graph.links.map((l) => ({ from: l.from, to: l.to, directed: l.kind === "prerequisite" }));
   return { groups, nodes, edges };
@@ -65,7 +68,8 @@ function toMap(graph: NotionGraph) {
 
 /**
  * /carte, open to everyone: the notions and their links as a map to explore. It opens on the
- * domains; zooming in shows each notion's title and the links. Filters by level and domain fade
+ * domains; zooming in shows each notion's title and the links, and pointing at a notion (or
+ * choosing it) opens its sheet, with a link to its page. Filters by level and domain fade
  * what they set aside. The list view says the same in text, for keyboards and screen readers.
  */
 export function NotionMapPage() {
@@ -202,6 +206,13 @@ function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilter
   // Memoized on the graph alone: a filter change fades nodes without laying the map out again.
   const map = useMemo(() => toMap(graph), [graph]);
   const dimmed = useMemo(() => filteredOut(graph.notions, filters), [graph, filters]);
+  // A notion's sheet: its level, and its page. Hovering opens it; choosing (a click, the only
+  // way on a touch screen) keeps it open.
+  const places = useMemo(
+    () => new Map(graph.notions.map((n) => [n.slug, { level: LEVEL_LABELS[n.level], href: `/notions/${n.slug}` }])),
+    [graph],
+  );
+  const [selected, setSelected] = useState<string | null>(null);
   return (
     <>
       <VisuallyHidden>
@@ -211,6 +222,9 @@ function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilter
       <TerraMap
         {...map}
         dimmed={dimmed}
+        selected={selected}
+        onSelect={setSelected}
+        placeOf={(slug) => places.get(slug)}
         aria-label={`Carte des notions : ${graph.notions.length} notions en ${map.groups.length} domaines`} />
     </>
   );
