@@ -2,7 +2,7 @@ import type { Level } from "@lemmanade/shared";
 
 /*
  * The student's level in the app: the level a user identifies with, declared by them (settings,
- * or the welcome dialog). Pure helpers; the data comes from useStudent.
+ * or the welcome dialog). Once declared it can be changed, not withdrawn. Pure helpers; the data comes from useStudent.
  */
 
 /**
@@ -19,9 +19,10 @@ export function outsideLevel(notions: ReadonlyArray<{ slug: string; level: Level
 export const WELCOME_STORAGE_KEY = "lemmanade:student-welcome";
 
 /**
- * Whether to greet a signed-in student with the welcome dialog: they declared no level (on any
- * device: the level comes from the server), and never closed the dialog in this browser.
+ * Whether to greet a signed-in student with the welcome dialog: if and only if they never closed
+ * it in this browser. A level already declared (elsewhere, or in the settings) does not hide it:
+ * the dialog then opens on that level.
  */
-export function shouldWelcome(student: { level: Level | null }, dismissed: boolean): boolean {
-  return student.level === null && !dismissed;
+export function shouldWelcome(dismissed: boolean): boolean {
+  return !dismissed;
 }

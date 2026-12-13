@@ -24,18 +24,21 @@ function rememberDismissal() {
 }
 
 /**
- * Greets a student on their first sign-in and asks the level they identify with. Answering is
- * optional: closing it any way leaves them without a level, and the app untailored. Shown only
- * to a signed-in student without a level who never closed it in this browser.
+ * Greets a student on their first sign-in in this browser and asks the level they identify
+ * with. Answering is optional: closing it any way changes nothing. Shown if and only if it was
+ * never closed in this browser; a level already declared is selected when it opens.
  */
 export function WelcomeDialog() {
   const { state, declareLevel } = useStudent();
   const [dismissed, setDismissed] = useState(wasDismissed);
-  const [level, setLevel] = useState<Level | null>(null);
+  // What the student picks here; until then, the level they already declared, if any.
+  const [picked, setPicked] = useState<Level | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const open = state.kind === "ready" && shouldWelcome(state.student, dismissed);
+  const declared = state.kind === "ready" ? state.student.level : null;
+  const level = picked ?? declared;
+  const open = state.kind === "ready" && shouldWelcome(dismissed);
 
   const close = () => {
     rememberDismissal();
@@ -47,7 +50,8 @@ export function WelcomeDialog() {
     setPending(true);
     setError(null);
     try {
-      await declareLevel(level);
+      // Nothing to save when they keep the level they already had.
+      if (level !== declared) await declareLevel(level);
       close();
     } catch (err) {
       setError(errorMessage(err));
@@ -74,7 +78,7 @@ export function WelcomeDialog() {
       }
     >
       {error && <Banner variant="critical">{error}</Banner>}
-      <LevelField value={level} onChange={setLevel} hint="Facultatif. Tu pourras le choisir ou le changer dans les paramètres." />
+      <LevelField value={level} onChange={setPicked} hint="Facultatif. Tu pourras le choisir ou le changer dans les paramètres." />
     </Dialog>
   );
 }

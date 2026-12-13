@@ -10,12 +10,12 @@ import { Level } from "./quiz.ts";
 export const StudentOut = z.object({ level: Level.nullable() });
 export type StudentOut = z.infer<typeof StudentOut>;
 
-/** Body of `PUT /api/student/level`: a level, or `null` to withdraw it. */
-export const StudentLevelInput = z.object({ level: Level.nullable() });
+/** Body of `PUT /api/student/level`: the level to declare. A declared level is changed, never withdrawn. */
+export const StudentLevelInput = z.object({ level: Level });
 export type StudentLevelInput = z.infer<typeof StudentLevelInput>;
 
 /** Error codes of the student routes, in `{ error }` bodies. */
 export const STUDENT_ERRORS = {
-  /** 400: not a level, nor `null`. */
+  /** 400: not a level (`null` included: a level cannot be withdrawn). */
   invalidLevel: "invalid_level",
 } as const;

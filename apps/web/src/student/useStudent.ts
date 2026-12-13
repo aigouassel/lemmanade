@@ -35,8 +35,8 @@ export function useStudent() {
     state = read.kind === "ok" ? { kind: "ready", student: read.data } : read.kind === "missing" ? { kind: "error", message: "Profil d’étudiant introuvable." } : read;
   }
 
-  /** Declares the level, or withdraws it with `null`. */
-  const declareLevel = async (level: Level | null) => {
+  /** Declares the level, or changes it. A declared level cannot be withdrawn. */
+  const declareLevel = async (level: Level) => {
     const student = StudentOut.parse(await apiRequest("PUT", "/student/level", { body: { level } }));
     client.setQueryData(keys.student(), student);
   };

@@ -19,15 +19,11 @@ describe("outsideLevel", () => {
 });
 
 describe("shouldWelcome", () => {
-  it("greets a student without a level who never closed the dialog here", () => {
-    expect(shouldWelcome({ level: null }, false)).toBe(true);
+  it("greets a student who never closed the dialog in this browser", () => {
+    expect(shouldWelcome(false)).toBe(true);
   });
 
-  it("does not greet again once the dialog was closed in this browser", () => {
-    expect(shouldWelcome({ level: null }, true)).toBe(false);
-  });
-
-  it("never greets a student who declared a level, even on a new browser", () => {
-    expect(shouldWelcome({ level: "L3" }, false)).toBe(false);
+  it("does not greet again once the dialog was closed here", () => {
+    expect(shouldWelcome(true)).toBe(false);
   });
 });

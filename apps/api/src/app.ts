@@ -295,7 +295,8 @@ export function createApp(deps: AppDeps) {
     return c.body(null, 204);
   });
 
-  // The student: the level the user identifies with, `null` until they declare one.
+  // The student: the level the user identifies with, `null` until they declare one. Once
+  // declared it can be changed, not withdrawn.
   app.get("/student", authenticated, async (c) => c.json(await students.find(c.get("identity").userId) satisfies StudentOut));
 
   app.put("/student/level", authenticated, async (c) => {

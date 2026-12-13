@@ -53,7 +53,7 @@ describe("/api/student", () => {
     });
   });
 
-  it("declares a level, changes it, then withdraws it", async () => {
+  it("declares a level, then changes it", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
 
@@ -63,9 +63,7 @@ describe("/api/student", () => {
       expect(await (await call(tx, "GET")).json()).toEqual({ level: "L3" });
 
       expect(await (await call(tx, "PUT", { level: "M1" })).json()).toEqual({ level: "M1" });
-
-      expect(await (await call(tx, "PUT", { level: null })).json()).toEqual({ level: null });
-      expect(await (await call(tx, "GET")).json()).toEqual({ level: null });
+      expect(await (await call(tx, "GET")).json()).toEqual({ level: "M1" });
     });
   });
 
@@ -80,11 +78,11 @@ describe("/api/student", () => {
     });
   });
 
-  it("refuses what is not a level", async () => {
+  it("refuses what is not a level, and to withdraw one", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
 
-      for (const body of [{ level: "L4" }, { level: "" }, {}, "not json"]) {
+      for (const body of [{ level: "L4" }, { level: "" }, { level: null }, {}, "not json"]) {
         const res = await call(tx, "PUT", body);
         expect(res.status).toBe(400);
         expect(await res.json()).toEqual({ error: STUDENT_ERRORS.invalidLevel });

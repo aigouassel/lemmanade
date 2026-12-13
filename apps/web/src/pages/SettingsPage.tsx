@@ -21,21 +21,17 @@ export function SettingsPage() {
   );
 }
 
-/** The level the student identifies with: chosen, changed or withdrawn in place, saved at once. */
+/** The level the student identifies with: chosen or changed in place, saved at once. */
 function LevelSection() {
   const { state, declareLevel } = useStudent();
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function declare(level: Parameters<typeof declareLevel>[0]) {
-    setPending(true);
     setError(null);
     try {
       await declareLevel(level);
     } catch (err) {
       setError(errorMessage(err));
-    } finally {
-      setPending(false);
     }
   }
 
@@ -44,7 +40,7 @@ function LevelSection() {
       <SectionTitle id="level-title">Niveau</SectionTitle>
       <p className={styles.text}>
         Le niveau auquel tu t’identifies. L’app met en avant ce qui est de ton niveau, sur la carte des notions
-        par exemple, sans rien te cacher du reste. Sans niveau, rien n’est personnalisé.
+        par exemple, sans rien te cacher du reste. Tant que tu n’en as pas choisi, rien n’est personnalisé.
       </p>
       {state.kind === "loading" && (
         <p className={styles.text} role="status">
@@ -64,13 +60,6 @@ function LevelSection() {
             onChange={(level) => void declare(level)}
             hint={state.student.level ? `Tu t’identifies au niveau ${LEVEL_LABELS[state.student.level]}.` : "Tu n’as pas encore choisi de niveau."}
           />
-          {state.student.level && (
-            <div className={styles.actions}>
-              <Button variant="invisible" onClick={() => void declare(null)} disabled={pending}>
-                Retirer mon niveau
-              </Button>
-            </div>
-          )}
         </>
       )}
     </section>

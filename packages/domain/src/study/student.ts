@@ -13,6 +13,6 @@ export interface StudentRepository {
   enroll(userId: string): Promise<void>;
   /** The user's student. One who was never enrolled reads as a student without a level. */
   find(userId: string): Promise<Student>;
-  /** Sets the level the student identifies with, or withdraws it (`null`); enrolls them if needed. */
-  declareLevel(userId: string, level: Level | null): Promise<Student>;
+  /** Sets the level the student identifies with (it can change, not be withdrawn); enrolls them if needed. */
+  declareLevel(userId: string, level: Level): Promise<Student>;
 }

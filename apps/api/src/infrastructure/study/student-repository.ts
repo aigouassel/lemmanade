@@ -17,7 +17,7 @@ export class DrizzleStudentRepository implements StudentRepository {
     return { level: row?.level ?? null };
   }
 
-  async declareLevel(userId: string, level: Level | null): Promise<Student> {
+  async declareLevel(userId: string, level: Level): Promise<Student> {
     // An upsert: a profile older than the table, or whose enrolment failed, gets its row here.
     await this.db
       .insert(student)
