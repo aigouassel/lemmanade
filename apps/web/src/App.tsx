@@ -33,7 +33,6 @@ import { DomainsPage } from './pages/DomainsPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
 import { RegistryPage } from './pages/RegistryPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
-import { SheetPage } from './pages/SheetPage.tsx';
 import { SignInPage } from './pages/SignInPage.tsx';
 import { RouterAnchor } from './routing/RouterAnchor.tsx';
 import { DisplayDialog } from './theme/DisplayDialog.tsx';
@@ -82,8 +81,7 @@ export function App() {
   const publicPage =
     ['/', '/citron', '/carte', '/bibliotheque'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
-    pathname.startsWith('/notions/') ||
-    pathname.startsWith('/fiches/');
+    pathname.startsWith('/notions/');
   const showVisitorNav = visitor && publicPage;
 
   // Home shows the logo; every other page leads back to it.
@@ -199,7 +197,6 @@ export function App() {
         <Route path="/notions/:slug" element={<NotionPage />} />
         <Route path="/domaines" element={<DomainsPage />} />
         <Route path="/domaines/:domain" element={<DomainPage />} />
-        <Route path="/fiches/:id" element={<SheetPage />} />
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
         <Route path="/quiz/:slug" element={<QuizPage />} />
         {/* The usage page moved into the settings. */}

@@ -1,7 +1,7 @@
 # Fiches et notions (conception)
 
 > **Statut : en partie implémenté.** Les notions, leur graphe, la page notion et les fiches en banque
-> (table `sheet`, pages `/fiches/:id`, premières fiches écrites à la main) existent ; la génération, la
+> (table `sheet`, lues sur la page de leur notion, premières fiches écrites à la main) existent ; la génération, la
 > relecture et les fiches privées pas encore. Ce document consigne les décisions prises et les
 > questions encore ouvertes.
 

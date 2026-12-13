@@ -44,24 +44,77 @@
   gap: var(--space-2) var(--space-3);
 }
 
-/* The sheets, side by side. */
-.sheets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+/*
+ * With a sheet: the sheet, and from 1024 px the notion's place in the graph in a column on its
+ * right, which stays in view while the sheet scrolls. Below 1024 px the panel goes under it.
+ */
+.layout {
+  --panel-width: 260px;
+
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
 }
 
-/* One column per kind of link from 840 px; stacked below. */
-.graph {
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) var(--panel-width);
+  }
+
+  .panel {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+    max-height: calc(100dvh - var(--header-height) - var(--space-12));
+    overflow-y: auto;
+  }
+}
+
+/* Without a sheet: the same three lists, side by side from 840 px. */
+.columns {
   display: grid;
   gap: var(--space-8);
   align-items: start;
 }
 
 @media (width >= 840px) {
-  .graph {
+  .columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* The question count, under the three columns. */
+  .columns > .note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* In the card: a label, then its links, close together. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A linked notion's level or domain, when it is not this notion's. */
+.aside {
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
 }
 
 /* How many questions touch the notion: a quiet line, not a section. */

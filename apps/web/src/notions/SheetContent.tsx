@@ -1,19 +1,15 @@
 import type { CourseSheetContent, MethodSheetContent } from "@lemmanade/shared";
-import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Proof, Section, Spinner, Statement, Tag } from "@lemmanade/ui";
-import { SearchX } from "lucide-react";
-import { useParams } from "react-router";
-import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
+import { Banner, Proof, Section, Spinner, Statement } from "@lemmanade/ui";
 import { Md } from "../math/Md.tsx";
-import { domainTone } from "../quiz/domainColors.ts";
-import { sheetBreadcrumb } from "../notions/breadcrumb.ts";
-import { useSheet } from "../notions/useSheet.ts";
-import styles from "./SheetPage.module.css";
+import { useSheet } from "./useSheet.ts";
+import styles from "./SheetContent.module.css";
 
-/** A sheet of the bank (/fiches/:id), open to everyone: a course or a method for one notion. */
-export function SheetPage() {
-  const { id = "" } = useParams();
+/**
+ * A sheet of the bank, read on its notion's page: a course or a method. It loads on its own,
+ * so the page around it (title, links in the graph) shows at once.
+ */
+export function SheetContent({ id }: { id: string }) {
   const state = useSheet(id);
-
   if (state.kind === "loading") {
     return (
       <div className={styles.status} role="status" aria-label="Chargement de la fiche">
@@ -21,50 +17,15 @@ export function SheetPage() {
       </div>
     );
   }
-  if (state.kind === "missing") {
+  if (state.kind !== "ok") {
     return (
-      <EmptyState
-        as="h1"
-        icon={<SearchX size={32} strokeWidth={1.5} aria-hidden="true" />}
-        title="Cette fiche n'existe pas."
-        action={<LinkButton href="/carte">Voir la carte des notions</LinkButton>}
-      >
-        Le lien est peut-être incomplet. Les fiches se trouvent sur la page de leur notion.
-      </EmptyState>
+      <Banner variant="critical" title="La fiche n'a pas pu être chargée.">
+        {state.kind === "error" ? state.message : "Elle n'existe plus."}
+      </Banner>
     );
   }
-  if (state.kind === "error") {
-    return (
-      <Page>
-        <Banner variant="critical" title="La fiche n'a pas pu être chargée.">
-          {state.message}
-        </Banner>
-      </Page>
-    );
-  }
-
   const sheet = state.data;
-  const { notion } = sheet;
-  return (
-    <Page>
-      <Breadcrumb items={sheetBreadcrumb(notion, sheet.kind)} />
-      <PageTitle
-        meta={
-          <span className={styles.meta}>
-            {SHEET_KIND_LABELS[sheet.kind]}
-            <Tag tone={domainTone(notion.domain)}>{DOMAIN_LABELS[notion.domain]}</Tag>
-            <Tag>{LEVEL_LABELS[notion.level]}</Tag>
-          </span>
-        }
-      >
-        {notion.title}
-      </PageTitle>
-      {sheet.kind === "course" ? <Course content={sheet.content} /> : <Method content={sheet.content} />}
-      <p>
-        <Link href={`/notions/${notion.slug}`}>Retour à la notion : {notion.title}</Link>
-      </p>
-    </Page>
-  );
+  return sheet.kind === "course" ? <Course content={sheet.content} /> : <Method content={sheet.content} />;
 }
 
 function Course({ content }: { content: CourseSheetContent }) {
@@ -118,7 +79,7 @@ function Method({ content }: { content: MethodSheetContent }) {
       <Section title="Les étapes">
         <ol className={styles.steps}>
           {content.steps.map((s, i) => (
-            <li key={s.title} >
+            <li key={s.title}>
               <Md>{`**${i + 1}. ${s.title}.** ${s.detail}`}</Md>
             </li>
           ))}

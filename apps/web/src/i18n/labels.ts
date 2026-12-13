@@ -74,7 +74,8 @@ export const DOMAIN_DESCRIPTIONS: Record<Domain, string> = {
 
 export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };
 
-export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Fiche de cours", method: "Fiche méthode" };
+/** The two sheets of a notion, as the tabs of its page. */
+export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Cours", method: "Méthode" };
 
 export const BADGE_LABELS: Record<Badge, string> = {
   correct: "juste",

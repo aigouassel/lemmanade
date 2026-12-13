@@ -36,9 +36,8 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | `/connexion` | visiteur | Connexion ou inscription, par code reçu par email ou par Google. |
 | `/carte` | tous | La carte des notions, avec ses filtres. |
 | `/domaines`, `/domaines/:domain` | tous | L'index des quinze domaines, puis le programme d'un domaine par niveau. |
-| `/notions/:slug` | tous | Une notion : ses prérequis, ce à quoi elle mène, ses fiches. |
+| `/notions/:slug` | tous | Une notion : sa fiche de cours et sa fiche méthode, ses prérequis, ce à quoi elle mène. |
 | `/bibliotheque` | tous | La recherche dans les fiches, une ligne par notion. |
-| `/fiches/:id` | tous | Une fiche de cours ou de méthode. |
 | `/quiz` | connecté | La liste de ses quiz, par jour, et le bouton « Nouveau quiz ». |
 | `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres n'en voient que les énoncés. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
@@ -209,11 +208,13 @@ Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook
   page. Il est calculé dans le navigateur à partir du graphe
   ([détails](docs/notions.md#le-programme-dun-domaine)). Un bouton « Voir ce domaine sur la carte », en face du titre, ouvre
   `/carte?domaine=…`, cadrée sur le domaine.
-- **`/notions/:slug`** montre une notion : ses fiches d'abord (« Étudier »), puis en trois colonnes ses
-  prérequis, ce à quoi elle mène et ses notions à explorer, et le nombre de questions de la banque qui la
-  touchent. Un bouton en face du titre ouvre la carte sur elle (`/carte?domaine=…&focus=…`).
-- **Fil d'Ariane** : les pages d'un domaine, d'une notion et d'une fiche commencent par le même fil, toujours
-  enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation › Fiche de cours).
+- **`/notions/:slug`** est la seule page d'une notion, et c'est là qu'on lit ses fiches : la fiche de cours,
+  et la fiche méthode dans un second onglet (`?fiche=methode`). Un panneau à droite de la fiche (dessous sur
+  un petit écran) donne sa place dans le graphe : prérequis, ce à quoi elle mène, notions à explorer, nombre
+  de questions de la banque. Une notion sans fiche affiche ces listes en pleine page, en trois colonnes. Un
+  bouton en face du titre ouvre la carte sur elle (`/carte?domaine=…&focus=…`).
+- **Fil d'Ariane** : les pages d'un domaine et d'une notion commencent par le même fil, toujours
+  enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation).
 
 ### Les fiches
 
@@ -224,8 +225,8 @@ l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, é
 - La banque en garde **une par notion et par type**. Elles sont écrites à la main dans
   `apps/api/src/db/sheets/`, un fichier par notion, et synchronisées par `db:seed-sheets` (validées : schéma du
   type, notion connue, une par type, formules fermées).
-- Chacune a sa page, `/fiches/:id` (`GET /api/sheets/:id`). Une fiche privée d'un autre répond comme une fiche
-  absente, `404`.
+- Une fiche se lit sur la page de sa notion (`/notions/:slug`), qui la charge par `GET /api/sheets/:id` ; elle
+  n'a pas de page à elle. Une fiche privée d'un autre répond comme une fiche absente, `404`.
 - **À venir** : génération et relecture critique par Claude, fiches privées sur mesure.
 
 Conception : [Fiches](docs/study-sheets.md).

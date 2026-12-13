@@ -1,19 +1,22 @@
-import type { Domain, NotionNode } from '@lemmanade/shared';
+import type { Domain, NotionDetail, NotionNode } from '@lemmanade/shared';
 import {
   Banner,
   Breadcrumb,
+  Card,
   EmptyState,
+  Eyebrow,
   Link,
   LinkButton,
   Page,
   PageTitle,
   Prose,
   Section,
+  SegmentedControl,
   Spinner,
   Tag,
 } from '@lemmanade/ui';
 import { SearchX } from 'lucide-react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import {
   DOMAIN_LABELS,
   LEVEL_LABELS,
@@ -21,14 +24,20 @@ import {
 } from '../i18n/labels.ts';
 import { notionBreadcrumb } from '../notions/breadcrumb.ts';
 import { mapViewToParams } from '../notions/filters.ts';
+import { SheetContent } from '../notions/SheetContent.tsx';
 import { useNotion } from '../notions/useNotion.ts';
 import { domainTone } from '../quiz/domainColors.ts';
 import styles from './NotionPage.module.css';
 
-/** The page of a notion (/notions/:slug), open to everyone: where it sits in the graph, and its sheets. */
+/**
+ * The page of a notion (/notions/:slug), open to everyone, and the only page about it: its course
+ * sheet (the method in a second tab), with its place in the graph in a panel beside it. A notion
+ * without a sheet shows that place as the whole page.
+ */
 export function NotionPage() {
   const { slug = '' } = useParams();
   const state = useNotion(slug);
+  const [params, setParams] = useSearchParams();
 
   if (state.kind === 'loading') {
     return (
@@ -65,8 +74,10 @@ export function NotionPage() {
     );
   }
 
-  const { notion, prerequisites, leadsTo, related, questionCount, sheets } =
-    state.data;
+  const { notion, sheets } = state.data;
+  // The course sheet by default; ?fiche=methode shows the method. A notion with one sheet shows it.
+  const wanted = params.get('fiche') === METHOD_PARAM ? 'method' : 'course';
+  const sheet = sheets.find((s) => s.kind === wanted) ?? sheets[0];
   return (
     <Page width="wider">
       <Breadcrumb items={notionBreadcrumb(notion)} />
@@ -88,55 +99,39 @@ export function NotionPage() {
         </LinkButton>
       </div>
 
-      <Section title="Étudier">
-        {sheets.length > 0 ? (
-          <div className={styles.sheets}>
-            {sheets.map((s) => (
-              <LinkButton key={s.id} href={`/fiches/${s.id}`}>
-                {SHEET_KIND_LABELS[s.kind]}
-              </LinkButton>
-            ))}
+      {sheet ? (
+        // With a sheet: the sheet is the page, and the notion's place in the graph stays beside it.
+        <div className={styles.layout}>
+          <div className={styles.sheet}>
+            {sheets.length > 1 && (
+              <SegmentedControl
+                aria-label="Fiche"
+                options={sheets.map((s) => ({ value: s.kind, label: SHEET_KIND_LABELS[s.kind] }))}
+                value={sheet.kind}
+                onChange={(kind) => setParams(kind === 'method' ? { fiche: METHOD_PARAM } : {}, { replace: true })}
+              />
+            )}
+            <SheetContent key={sheet.id} id={sheet.id} />
           </div>
-        ) : (
+          <InTheGraphCard data={state.data} />
+        </div>
+      ) : (
+        // Without one (most notions, for now): its place in the graph is the page.
+        <>
           <Prose>
             <p>Pas encore de fiche pour cette notion.</p>
           </Prose>
-        )}
-      </Section>
-
-      {/* Its place in the graph, side by side: where it comes from, where it leads, what is nearby. */}
-      <div className={styles.graph}>
-        <Section title="Prérequis">
-          <NotionList
-            notions={prerequisites}
-            home={notion.domain}
-            empty="Aucun prérequis : c'est un point de départ."
-          />
-        </Section>
-        <Section title="Mène à">
-          <NotionList
-            notions={leadsTo}
-            home={notion.domain}
-            empty="Aucune notion de la carte ne s'appuie encore sur elle."
-          />
-        </Section>
-        <Section title="À explorer">
-          <NotionList
-            notions={related}
-            home={notion.domain}
-            empty="Rien d'autre à explorer autour d'elle pour l'instant."
-          />
-        </Section>
-      </div>
-
-      <p className={styles.note}>
-        {questionCount === 0
-          ? 'Aucune question de la banque ne porte encore sur cette notion.'
-          : `${questionCount} question${questionCount > 1 ? 's' : ''} de la banque ${questionCount > 1 ? 'portent' : 'porte'} sur cette notion.`}
-      </p>
+          <div className={styles.columns}>
+            <InTheGraph data={state.data} />
+          </div>
+        </>
+      )}
     </Page>
   );
 }
+
+/** `?fiche=methode`: the method sheet; without it, the course. */
+const METHOD_PARAM = 'methode';
 
 /** The map opened on the notion's domain, with the focus on the notion (its neighbours). */
 function onTheMap(notion: NotionNode): URLSearchParams {
@@ -147,6 +142,85 @@ function onTheMap(notion: NotionNode): URLSearchParams {
       focus: { slug: notion.slug, reach: 'neighbours', setAside: 'veiled' },
     },
     []
+  );
+}
+
+/**
+ * Where the notion sits in the graph: what it needs, what it leads to, what is nearby, and how
+ * many questions touch it. A column beside a sheet; three columns when it is the whole page.
+ */
+function InTheGraph({ data }: { data: NotionDetail }) {
+  const { notion, prerequisites, leadsTo, related, questionCount } = data;
+  return (
+    <>
+      <Section title="Prérequis">
+        <NotionList
+          notions={prerequisites}
+          home={notion.domain}
+          empty="Aucun prérequis : c'est un point de départ."
+        />
+      </Section>
+      <Section title="Mène à">
+        <NotionList
+          notions={leadsTo}
+          home={notion.domain}
+          empty="Aucune notion de la carte ne s'appuie encore sur elle."
+        />
+      </Section>
+      <Section title="À explorer">
+        <NotionList
+          notions={related}
+          home={notion.domain}
+          empty="Rien d'autre à explorer autour d'elle pour l'instant."
+        />
+      </Section>
+      <p className={styles.note}>
+        {questionCount === 0
+          ? 'Aucune question de la banque ne porte encore sur cette notion.'
+          : `${questionCount} question${questionCount > 1 ? 's' : ''} de la banque ${questionCount > 1 ? 'portent' : 'porte'} sur cette notion.`}
+      </p>
+    </>
+  );
+}
+
+/**
+ * The same, beside a sheet: one compact card. Each group is a small label over plain links; an
+ * empty group is left out, and a notion's level or domain shows only when it is not this one's.
+ */
+function InTheGraphCard({ data }: { data: NotionDetail }) {
+  const { notion, prerequisites, leadsTo, related, questionCount } = data;
+  const groups = [
+    { label: 'Prérequis', notions: prerequisites },
+    { label: 'Mène à', notions: leadsTo },
+    { label: 'À explorer', notions: related },
+  ].filter((g) => g.notions.length > 0);
+  return (
+    <Card as="section" tone="sunk" className={styles.panel} aria-label="La notion dans la carte">
+      {groups.map((g) => (
+        <div key={g.label} className={styles.group}>
+          <Eyebrow as="h2">{g.label}</Eyebrow>
+          <ul className={styles.links}>
+            {g.notions.map((n) => {
+              const aside = [
+                n.level !== notion.level && LEVEL_LABELS[n.level],
+                n.domain !== notion.domain && DOMAIN_LABELS[n.domain],
+              ].filter(Boolean);
+              return (
+                <li key={n.slug}>
+                  <Link href={`/notions/${n.slug}`}>{n.title}</Link>
+                  {aside.length > 0 && <span className={styles.aside}> {aside.join(' · ')}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <p className={styles.note}>
+        {questionCount === 0
+          ? 'Aucune question de la banque pour l\'instant.'
+          : `${questionCount} question${questionCount > 1 ? 's' : ''} dans la banque.`}
+      </p>
+    </Card>
   );
 }
 

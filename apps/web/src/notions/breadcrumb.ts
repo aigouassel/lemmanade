@@ -1,12 +1,12 @@
-import type { Domain, Level, SheetKind } from "@lemmanade/shared";
+import type { Domain, Level } from "@lemmanade/shared";
 import type { BreadcrumbItem } from "@lemmanade/ui";
-import { DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
+import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { levelAnchor } from "./domainProgramme.ts";
 import { capitalized } from "./filters.ts";
 
 /**
  * The paths of the breadcrumb, always from the domains index (never from where the user came):
- * Domaines › domain › level › notion › sheet. The last item is the current page, without a link.
+ * Domaines › domain › level › notion. The last item is the current page, without a link.
  */
 export function domainBreadcrumb(domain: Domain): BreadcrumbItem[] {
   return [{ label: "Domaines", href: "/domaines" }, { label: capitalized(DOMAIN_LABELS[domain]) }];
@@ -14,19 +14,13 @@ export function domainBreadcrumb(domain: Domain): BreadcrumbItem[] {
 
 type NotionRef = { slug: string; title: string; domain: Domain; level: Level };
 
-function notionSteps(notion: NotionRef): BreadcrumbItem[] {
+/** A notion's page, which is also where its sheets are read. */
+export function notionBreadcrumb(notion: NotionRef): BreadcrumbItem[] {
   const domainHref = `/domaines/${notion.domain}`;
   return [
     { label: "Domaines", href: "/domaines" },
     { label: capitalized(DOMAIN_LABELS[notion.domain]), href: domainHref },
     { label: LEVEL_LABELS[notion.level], href: `${domainHref}#${levelAnchor(notion.level)}` },
+    { label: notion.title },
   ];
-}
-
-export function notionBreadcrumb(notion: NotionRef): BreadcrumbItem[] {
-  return [...notionSteps(notion), { label: notion.title }];
-}
-
-export function sheetBreadcrumb(notion: NotionRef, kind: SheetKind): BreadcrumbItem[] {
-  return [...notionSteps(notion), { label: notion.title, href: `/notions/${notion.slug}` }, { label: SHEET_KIND_LABELS[kind] }];
 }
