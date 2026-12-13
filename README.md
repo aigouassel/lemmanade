@@ -187,6 +187,10 @@ Détails, règles des slugs et validation : [Notions](docs/notions.md).
 - **Focus sur une notion** : « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou en
   partent, ses voisins directs ou toute la chaîne. Le panneau se retourne sur les réglages du focus, les
   filtres sont suspendus tant qu'il dure, et le reste de la carte est voilé ou masqué.
+- **Dans l'adresse** : les filtres et le focus sont gardés dans l'adresse
+  (`?niveau=…&domaine=…&ecarte=hidden&focus=…&portee=chain&hors-chemins=hidden`), pour partager une vue ou la
+  retrouver après un rechargement. Seul ce qui diffère du défaut est écrit ; `niveau=all` dit « tous les
+  niveaux » pour un étudiant qui a décoché le sien. Une adresse avec un seul domaine ouvre la carte sur lui.
 - **Navigation** : glisser, molette, pincement, clavier.
 - **En texte** : la carte est un dessin, qu'un lecteur d'écran ne lit pas. La page renvoie vers la
   bibliothèque, qui liste les mêmes notions.

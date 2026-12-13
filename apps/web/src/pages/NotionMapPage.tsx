@@ -10,15 +10,23 @@ import {
   Spinner,
   TerraMap,
   VisuallyHidden,
-  type FocusReach,
   type TerraMapEdge,
   type TerraMapGroup,
   type TerraMapNode,
 } from "@lemmanade/ui";
 import { RotateCw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
-import { capitalized, filteredOut, isFiltering, NO_FILTERS, type NotionFilters } from "../notions/filters.ts";
+import {
+  capitalized,
+  filteredOut,
+  isFiltering,
+  mapViewFromParams,
+  mapViewToParams,
+  NO_FILTERS,
+  type MapView,
+} from "../notions/filters.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import { startingLevels } from "../student/level.ts";
@@ -73,15 +81,19 @@ function toMap(graph: NotionGraph, filtered: ReadonlySet<string>) {
  * domains; zooming in shows each notion's title and the links, and pointing at a notion (or
  * choosing it) opens its sheet, with a link to its page and a focus on its paths. The filters
  * (levels, domains) live in a panel on the map and start on the student's level; what they set
- * aside is veiled or hidden. A drawing is not read by a screen reader: the page points to the
+ * aside is veiled or hidden. The whole view (filters, focus) is kept in the address. A drawing is not read by a screen reader: the page points to the
  * library, which lists the same notions in text.
  */
 export function NotionMapPage() {
   const state = useNotionGraph();
   const { level } = useStudent();
-  // Until the reader touches the filters, they follow the student's level (known once loaded).
-  const [chosen, setFilters] = useState<NotionFilters | null>(null);
-  const filters = useMemo(() => chosen ?? { ...NO_FILTERS, levels: startingLevels(level) }, [chosen, level]);
+  // The view lives in the address: it can be shared, and survives a reload. Without a `niveau`
+  // parameter the level filter follows the student's level (known once loaded).
+  const [params, setParams] = useSearchParams();
+  const starting = useMemo(() => startingLevels(level), [level]);
+  const view = useMemo(() => mapViewFromParams(params, starting), [params, starting]);
+  // `replace`: ticking a filter does not stack history entries; "back" leaves the map.
+  const setView = (next: MapView) => setParams(mapViewToParams(next, starting), { replace: true });
   const portraitPhone = useMediaQuery(PORTRAIT_PHONE);
 
   if (state.kind === "loading") {
@@ -106,7 +118,7 @@ export function NotionMapPage() {
         // Not mounted upright: the map frames itself on the size it gets when it mounts.
         <TurnYourPhone />
       ) : (
-        <MapView graph={state.graph} filters={filters} onFiltersChange={setFilters} />
+        <MapView graph={state.graph} view={view} onViewChange={setView} />
       )}
     </div>
   );
@@ -130,15 +142,8 @@ function TurnYourPhone() {
   );
 }
 
-function MapView({
-  graph,
-  filters,
-  onFiltersChange,
-}: {
-  graph: NotionGraph;
-  filters: NotionFilters;
-  onFiltersChange: (filters: NotionFilters) => void;
-}) {
+function MapView({ graph, view, onViewChange }: { graph: NotionGraph; view: MapView; onViewChange: (view: MapView) => void }) {
+  const { filters, setAside } = view;
   // A filter change veils nodes without laying the map out again: the map keeps its layout while
   // the graph's shape is the same.
   const map = useMemo(() => toMap(graph, filteredOut(graph.notions, filters)), [graph, filters]);
@@ -151,11 +156,12 @@ function MapView({
     [graph],
   );
   const [selected, setSelected] = useState<string | null>(null);
-  const [setAside, setSetAside] = useState<"veiled" | "hidden">("veiled");
-  const [focused, setFocused] = useState<string | null>(null);
-  const [reach, setReach] = useState<FocusReach>("neighbours");
-  const [focusSetAside, setFocusSetAside] = useState<"veiled" | "hidden">("veiled");
-  const focusedTitle = focused ? graph.notions.find((n) => n.slug === focused)?.title : undefined;
+  // An address may name a notion that does not exist (any more): then there is no focus.
+  const focusedTitle = view.focus ? graph.notions.find((n) => n.slug === view.focus?.slug)?.title : undefined;
+  const focus = view.focus && focusedTitle !== undefined ? view.focus : null;
+  const setFocus = (next: MapView["focus"]) => onViewChange({ ...view, focus: next });
+  // An address that names one domain opens on it; later choices move the camera (`framed`).
+  const [openOn] = useState(() => (filters.domains.length === 1 ? filters.domains[0] : undefined));
   const lowScreen = useMediaQuery(LOW_SCREEN);
   return (
     <>
@@ -169,11 +175,12 @@ function MapView({
       <TerraMap
         {...map}
         setAside={setAside}
-        focused={focused}
-        focusReach={reach}
-        focusSetAside={focusSetAside}
-        onFocus={setFocused}
+        focused={focus?.slug ?? null}
+        focusReach={focus?.reach ?? "neighbours"}
+        focusSetAside={focus?.setAside ?? "veiled"}
+        onFocus={(slug) => setFocus(slug ? { slug, reach: "neighbours", setAside: "veiled" } : null)}
         framed={filters.domains}
+        {...(openOn && { initialFocus: openOn })}
         selected={selected}
         onSelect={setSelected}
         placeOf={(slug) => places.get(slug)}
@@ -182,27 +189,24 @@ function MapView({
           <MapFilters
             groups={panelGroups}
             selectedGroups={filters.domains}
-            onGroupsChange={(domains) => onFiltersChange({ ...filters, domains: domains as Domain[] })}
+            onGroupsChange={(domains) => onViewChange({ ...view, filters: { ...filters, domains: domains as Domain[] } })}
             facets={[{ id: "level", label: "Niveau", options: LEVEL_OPTIONS, selected: filters.levels }]}
-            onFacetChange={(_, levels) => onFiltersChange({ ...filters, levels: levels as Level[] })}
+            onFacetChange={(_, levels) => onViewChange({ ...view, filters: { ...filters, levels: levels as Level[] } })}
             setAside={setAside}
-            onSetAsideChange={setSetAside}
+            onSetAsideChange={(value) => onViewChange({ ...view, setAside: value })}
             focus={
-              focused && focusedTitle
+              focus && focusedTitle !== undefined
                 ? {
                     label: focusedTitle,
-                    reach,
-                    onReachChange: setReach,
-                    setAside: focusSetAside,
-                    onSetAsideChange: setFocusSetAside,
-                    onClear: () => setFocused(null),
+                    reach: focus.reach,
+                    onReachChange: (reach) => setFocus({ ...focus, reach }),
+                    setAside: focus.setAside,
+                    onSetAsideChange: (value) => setFocus({ ...focus, setAside: value }),
+                    onClear: () => setFocus(null),
                   }
                 : undefined
             }
-            onReset={() => {
-              onFiltersChange(NO_FILTERS);
-              setSetAside("veiled");
-            }}
+            onReset={() => onViewChange({ ...view, filters: NO_FILTERS, setAside: "veiled" })}
             pristine={!isFiltering(filters) && setAside === "veiled"}
             defaultOpen={!lowScreen}
           />
