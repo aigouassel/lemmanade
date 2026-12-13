@@ -107,15 +107,15 @@
 }
 
 .line {
-  stroke: var(--color-text);
-  stroke-width: 1.3px;
+  stroke: var(--color-map-path);
+  stroke-width: 0.8px;
   stroke-dasharray: 5 4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
 .head {
-  fill: var(--color-text);
+  fill: var(--color-map-path);
   transform: scale(calc(1 / var(--zoom)));
 }
 
@@ -196,7 +196,7 @@
   text-anchor: middle;
   paint-order: stroke;
   stroke: var(--color-bg);
-  stroke-width: 3.4px;
+  stroke-width: 4px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   opacity: var(--reveal);

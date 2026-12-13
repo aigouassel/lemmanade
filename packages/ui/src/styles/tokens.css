@@ -27,6 +27,8 @@
   /* Text */
   --color-text: #26231f;
   --color-text-muted: #655f56;
+  /* A path between two notions on the map: the text's colour on paper, softer on the dark ground. */
+  --color-map-path: var(--color-text);
 
   /* The two school inks */
   --color-ink: #1d4db3; /* blue ink: the student's answer, a framed statement */
@@ -175,6 +177,7 @@
 
   --color-text: #eae6dd;
   --color-text-muted: #a8a296;
+  --color-map-path: var(--color-text-muted);
 
   --color-ink: #8fb3ff;
   --color-pen: #f08b76;

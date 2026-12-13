@@ -92,6 +92,7 @@ export const Palette = meta.story({
             { name: "--color-border-strong", role: "Bords de champs" },
             { name: "--color-text", role: "Texte courant" },
             { name: "--color-text-muted", role: "Métadonnées, aides" },
+            { name: "--color-map-path", role: "Chemin entre deux notions sur la carte" },
           ]}
         />
       </Section>
