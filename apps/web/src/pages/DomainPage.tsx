@@ -4,14 +4,17 @@ import { SearchX } from "lucide-react";
 import { useParams, useSearchParams } from "react-router";
 import { DOMAIN_DESCRIPTIONS, DOMAIN_LABELS, LEVEL_LABELS, SHEET_KIND_LABELS } from "../i18n/labels.ts";
 import { domainBreadcrumb } from "../notions/breadcrumb.ts";
-import { capitalized } from "../notions/filters.ts";
+import { capitalized, mapViewToParams } from "../notions/filters.ts";
 import { chosenLevel, countsByLevel, parseDomain, programmeSteps, type ProgrammeStep } from "../notions/domainProgramme.ts";
 import { useLibrary } from "../notions/useLibrary.ts";
 import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import styles from "./DomainPage.module.css";
 
-/** The page of a domain (/domaines/:domain), open to everyone: what it is, and its programme per level. */
+/**
+ * The page of a domain (/domaines/:domain), open to everyone: what it is, and its programme per
+ * level. It leads to the map framed on the domain, at the level the programme shows.
+ */
 export function DomainPage() {
   const domain = parseDomain(useParams().domain ?? "");
   if (!domain) {
@@ -104,7 +107,9 @@ function DomainProgramme({ domain }: { domain: Domain }) {
 
       <p className={styles.footer}>
         <Link href="/domaines">Tous les domaines</Link>
-        <Link href="/carte">La carte des notions</Link>
+        <Link href={`/carte?${mapViewToParams({ filters: { levels: [level], domains: [domain] }, setAside: "veiled", focus: null }, [])}`}>
+          Voir ce domaine sur la carte
+        </Link>
       </p>
     </Page>
   );

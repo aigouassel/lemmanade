@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { capitalized, filteredOut, mapViewFromParams, mapViewToParams, NO_FILTERS, type MapView } from "./filters.ts";
+import { capitalized, filteredOut, leavesLevelsOpen, mapViewFromParams, mapViewToParams, NO_FILTERS, type MapView } from "./filters.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -41,12 +41,17 @@ describe("the map's view in the address", () => {
   const plain: MapView = { filters: NO_FILTERS, setAside: "veiled", focus: null };
   const address = (view: MapView, starting: ("L1-L2" | "L3" | "M1")[] = []) => mapViewToParams(view, starting).toString();
 
-  it("writes nothing for the default view", () => {
+  it("writes nothing for a visitor's plain map", () => {
     expect(address(plain)).toBe("");
-    expect(address({ ...plain, filters: { levels: ["L3"], domains: [] } }, ["L3"])).toBe("");
   });
 
-  it("writes what differs, values in a stable order", () => {
+  it("always writes the chosen levels, the student's own too: the address reads the same for everyone", () => {
+    expect(address({ ...plain, filters: { levels: ["L3"], domains: [] } }, ["L3"])).toBe("niveau=L3");
+    expect(mapViewFromParams(new URLSearchParams("niveau=L3"), ["M1"]).filters.levels).toEqual(["L3"]);
+    expect(mapViewFromParams(new URLSearchParams("niveau=L3"), []).filters.levels).toEqual(["L3"]);
+  });
+
+  it("writes the rest when it differs from the default, values in a stable order", () => {
     const view: MapView = {
       filters: { levels: ["L3", "L1-L2"], domains: ["topology", "linear-algebra"] },
       setAside: "hidden",
@@ -60,6 +65,11 @@ describe("the map's view in the address", () => {
   it("says every level on purpose when the student's level is unticked", () => {
     expect(address(plain, ["L3"])).toBe("niveau=all");
     expect(mapViewFromParams(new URLSearchParams("niveau=all"), ["L3"]).filters.levels).toEqual([]);
+  });
+
+  it("tells an address that leaves the levels to its reader", () => {
+    expect(leavesLevelsOpen(new URLSearchParams("domaine=topology"))).toBe(true);
+    expect(leavesLevelsOpen(new URLSearchParams("niveau=all"))).toBe(false);
   });
 
   it("starts on the student's level when the address says nothing of levels", () => {

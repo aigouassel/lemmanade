@@ -189,8 +189,9 @@ Détails, règles des slugs et validation : [Notions](docs/notions.md).
   filtres sont suspendus tant qu'il dure, et le reste de la carte est voilé ou masqué.
 - **Dans l'adresse** : les filtres et le focus sont gardés dans l'adresse
   (`?niveau=…&domaine=…&ecarte=hidden&focus=…&portee=chain&hors-chemins=hidden`), pour partager une vue ou la
-  retrouver après un rechargement. Seul ce qui diffère du défaut est écrit ; `niveau=all` dit « tous les
-  niveaux » pour un étudiant qui a décoché le sien. Une adresse avec un seul domaine ouvre la carte sur lui.
+  retrouver après un rechargement. L'adresse est la seule source de vérité et montre la même carte à tous :
+  les niveaux cochés y sont toujours écrits (`niveau=all` pour « tous »). Seule une adresse sans `niveau`
+  dépend de qui l'ouvre : un étudiant y voit son niveau, aussitôt inscrit dans l'adresse ; un visiteur, tout. Une adresse avec un seul domaine ouvre la carte sur lui.
 - **Navigation** : glisser, molette, pincement, clavier.
 - **En texte** : la carte est un dessin, qu'un lecteur d'écran ne lit pas. La page renvoie vers la
   bibliothèque, qui liste les mêmes notions.
@@ -205,7 +206,8 @@ Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
   par niveau** (choisi dans l'adresse avec `?niveau=`) : ses notions dans l'ordre des prérequis, chacune liée à sa
   page et à ses fiches. Il est calculé dans le navigateur à partir du graphe
-  ([détails](docs/notions.md#le-programme-dun-domaine)).
+  ([détails](docs/notions.md#le-programme-dun-domaine)). Un lien « Voir ce domaine sur la carte » ouvre
+  `/carte?niveau=…&domaine=…`, cadrée sur le domaine et filtrée au niveau affiché.
 - **`/notions/:slug`** montre une notion : ses prérequis, ce à quoi elle mène, ses notions à explorer, ses
   fiches, et le nombre de questions de la banque qui la touchent.
 - **Fil d'Ariane** : les pages d'un domaine, d'une notion et d'une fiche commencent par le même fil, toujours

@@ -39,8 +39,10 @@ export type MapView = {
 /*
  * The map's view lives in the address (?niveau=…&domaine=…&ecarte=…&focus=…), so it can be shared
  * and survives a reload. Parameter names are French like the route; values are the stable keys.
- * Only what differs from the default is written. The level filter's default is the student's own
- * level: no `niveau` means that level, and `niveau=all` says every level, on purpose.
+ * The address is the only source of truth, and says the same to whoever opens it: the chosen
+ * levels are always written. Only an address without `niveau` depends on its reader: it starts on
+ * the student's own level, and the page then writes that level in (`niveau=all` says every level,
+ * on purpose). A visitor has no level: for them no `niveau` is every level.
  */
 const PARAM = { levels: "niveau", domains: "domaine", setAside: "ecarte", focus: "focus", reach: "portee", focusSetAside: "hors-chemins" } as const;
 const ALL = "all";
@@ -49,8 +51,6 @@ function listParam<T extends string>(params: URLSearchParams, name: string, allo
   const values = params.getAll(name).flatMap((v) => v.split(","));
   return allowed.filter((a) => values.includes(a));
 }
-
-const sameLevels = (a: ReadonlyArray<Level>, b: ReadonlyArray<Level>) => a.length === b.length && a.every((level) => b.includes(level));
 
 /** The view an address asks for; unknown values are ignored. `startingLevels`: the student's. */
 export function mapViewFromParams(params: URLSearchParams, startingLevels: ReadonlyArray<Level>): MapView {
@@ -70,11 +70,20 @@ export function mapViewFromParams(params: URLSearchParams, startingLevels: Reado
   };
 }
 
-/** The address of a view: only what differs from the default, in a stable order. */
+/** Whether an address leaves the levels to its reader: the page settles it for a student. */
+export function leavesLevelsOpen(params: URLSearchParams): boolean {
+  return !params.has(PARAM.levels);
+}
+
+/**
+ * The address of a view, in a stable order. The chosen levels are always written; no level at all
+ * is written `all` for a reader who has a starting level (else it would start on it again).
+ */
 export function mapViewToParams(view: MapView, startingLevels: ReadonlyArray<Level>): URLSearchParams {
   const params = new URLSearchParams();
   const { levels, domains } = view.filters;
-  if (!sameLevels(levels, startingLevels)) params.set(PARAM.levels, levels.length > 0 ? LEVELS.filter((l) => levels.includes(l)).join(",") : ALL);
+  if (levels.length > 0) params.set(PARAM.levels, LEVELS.filter((l) => levels.includes(l)).join(","));
+  else if (startingLevels.length > 0) params.set(PARAM.levels, ALL);
   if (domains.length > 0) params.set(PARAM.domains, DOMAINS.filter((d) => domains.includes(d)).join(","));
   if (view.setAside === "hidden") params.set(PARAM.setAside, "hidden");
   if (view.focus) {

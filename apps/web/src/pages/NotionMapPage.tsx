@@ -15,13 +15,14 @@ import {
   type TerraMapNode,
 } from "@lemmanade/ui";
 import { RotateCw } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import {
   capitalized,
   filteredOut,
   isFiltering,
+  leavesLevelsOpen,
   mapViewFromParams,
   mapViewToParams,
   NO_FILTERS,
@@ -94,6 +95,14 @@ export function NotionMapPage() {
   const view = useMemo(() => mapViewFromParams(params, starting), [params, starting]);
   // `replace`: ticking a filter does not stack history entries; "back" leaves the map.
   const setView = (next: MapView) => setParams(mapViewToParams(next, starting), { replace: true });
+  // The address is the only source of truth, the same for whoever opens it. One that says nothing
+  // of levels started on this student's own: written in at once, so that sharing it shares what
+  // is on screen. (A visitor has no level: their plain address already means every level.)
+  const open = leavesLevelsOpen(params) && starting.length > 0;
+  useEffect(() => {
+    if (open) setParams(mapViewToParams(mapViewFromParams(params, starting), starting), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per open address
+  }, [open]);
   const portraitPhone = useMediaQuery(PORTRAIT_PHONE);
 
   if (state.kind === "loading") {
