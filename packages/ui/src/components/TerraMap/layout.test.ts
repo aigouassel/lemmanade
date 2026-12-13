@@ -115,7 +115,7 @@ describe("progress", () => {
   it("draws an edge from the states of its ends", () => {
     expect(edgeKind("explored", "explored")).toBe("known");
     expect(edgeKind("explored", "frontier")).toBe("path");
-    expect(edgeKind("frontier", "fog")).toBe("hidden");
+    expect(edgeKind("frontier", "fog")).toBe("unknown");
   });
 
   it("finds the nodes conquered since the last render, not the new ones", () => {

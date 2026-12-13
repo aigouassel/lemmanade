@@ -7,7 +7,7 @@ import styles from "./TerraMap.module.css";
 type MapEdgeProps = {
   from: Point;
   to: Point;
-  kind: Exclude<EdgeKind, "hidden">;
+  kind: EdgeKind;
   directed: boolean;
   dimmed: boolean;
   /**
@@ -18,14 +18,15 @@ type MapEdgeProps = {
 };
 
 /**
- * An edge: a thin line between two explored nodes, a dashed path towards a node within reach.
+ * An edge: a thin line between two explored nodes, a dashed path towards a node within reach,
+ * a paler one towards a node under the fog.
  * Meaning carried by the stroke, never by colour; a dependency has a small head halfway.
  */
 export function MapEdge({ from: a, to: b, kind, directed, dimmed, trace }: MapEdgeProps) {
   const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
   return (
     <g
-      className={cx(styles.edge, kind === "path" ? styles.path : styles.known, dimmed && styles.dimmed)}
+      className={cx(styles.edge, styles[kind], dimmed && styles.dimmed)}
       mask={trace ? `url(#${trace.maskId})` : undefined}
     >
       {trace && (

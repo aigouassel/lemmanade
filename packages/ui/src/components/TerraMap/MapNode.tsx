@@ -1,13 +1,14 @@
 import { cx } from "../../utils/cx.ts";
 import { wrapLabel } from "./label.ts";
 import type { Point } from "./layout.ts";
+import type { NodeState } from "./progress.ts";
 import styles from "./TerraMap.module.css";
 
 type MapNodeProps = {
   id: string;
   at: Point;
   label: string;
-  state: "explored" | "frontier";
+  state: NodeState;
   dimmed: boolean;
   selected: boolean;
   /** Just conquered: its ink spreads in. */
@@ -17,11 +18,13 @@ type MapNodeProps = {
 };
 
 /**
- * A node: an ink dot when explored; within reach, a dashed ring around a "?" and an italic label.
- * Fog nodes are not drawn at all.
+ * A node: an ink dot when explored; within reach, a dashed ring around a "?" and an italic label;
+ * under the fog, the same ring and "?" (for now), and a greyed italic label. Told apart by their shape, never
+ * by colour alone.
  */
 export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect }: MapNodeProps) {
   const frontier = state === "frontier";
+  const fog = state === "fog";
   return (
     <g
       transform={`translate(${at.x} ${at.y})`}
@@ -30,16 +33,16 @@ export function MapNode({ id, at, label, state, dimmed, selected, won, onSelect 
       onClick={onSelect && (() => onSelect(id))}
     >
       <g className={styles.mark}>
-        {frontier ? (
+        {/* Within reach or under the fog: the same mark for now; the states stay apart in the code. */}
+        {(frontier || fog) && (
           <>
             <circle r="6.5" className={styles.ring} />
-            <text className={styles.unknown}>?</text>
+            <text className={styles.question}>?</text>
           </>
-        ) : (
-          <circle r="4.5" className={cx(styles.dot, won && styles.inked)} />
         )}
+        {state === "explored" && <circle r="4.5" className={cx(styles.dot, won && styles.inked)} />}
       </g>
-      <text className={cx(styles.nodeLabel, frontier && styles.reachLabel)}>
+      <text className={cx(styles.nodeLabel, frontier && styles.reachLabel, fog && styles.fogLabel)}>
         {wrapLabel(label).map((line, i) => (
           <tspan key={i} x="0" dy={i === 0 ? "1.7em" : "1.25em"}>
             {line}

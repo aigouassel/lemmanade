@@ -27,11 +27,11 @@ const STATES: { title: string; text: string }[] = [
   },
   {
     title: "En lisière",
-    text: "À portée : ses prérequis sont connus. Elle porte un anneau et attend d’être explorée.",
+    text: "À portée : ses prérequis sont connus. Elle porte un anneau en tirets autour d’un « ? », son nom en italique, et un chemin en tirets y mène.",
   },
   {
     title: "Brume",
-    text: "Le reste dort sous une brume hachurée. Un domaine sans aucune notion explorée s’annonce « terra incognita ».",
+    text: "Pas encore à portée : il lui manque un prérequis. Elle dort sous la brume hachurée, visible mais effacée : le même anneau et le même « ? » qu’en lisière, son nom en gris, des chemins pâles. Un domaine tout entier dans la brume s’annonce « terra incognita ».",
   },
 ];
 

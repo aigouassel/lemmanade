@@ -2,7 +2,7 @@
  * The reader's progress on the map (Terra incognita): every node is in one of three states.
  *   explored  worked on: sharp, in ink
  *   frontier  within reach (the app decides: its prerequisites are known), ringed, waiting
- *   fog       the rest, asleep under the hatched fog: not drawn
+ *   fog       the rest, asleep under the hatched fog: the frontier's ring and "?" for now, its label greyed
  * The design system only draws these states; the app computes them.
  */
 export type NodeState = "explored" | "frontier" | "fog";
@@ -13,11 +13,11 @@ export type EdgeKind =
   | "known"
   /** One end within reach: a dashed path, the way to go. */
   | "path"
-  /** An end under the fog: not drawn. */
-  | "hidden";
+  /** An end under the fog: a paler dashed path, the way not open yet. */
+  | "unknown";
 
 export function edgeKind(from: NodeState, to: NodeState): EdgeKind {
-  if (from === "fog" || to === "fog") return "hidden";
+  if (from === "fog" || to === "fog") return "unknown";
   if (from === "frontier" || to === "frontier") return "path";
   return "known";
 }

@@ -146,6 +146,18 @@
   fill: var(--color-text-muted);
 }
 
+/* Towards the fog: the same dashes, paler: the way exists, it is not open yet. */
+.unknown .line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.1px;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.unknown .head {
+  fill: var(--color-border-strong);
+}
+
 /* Effect 2: a new path unrolls from the conquered node, after the wave, one after the other. */
 .traceStroke {
   --trace-index: 0; /* its place in line, set by MapEdge */
@@ -199,7 +211,7 @@
   stroke-dasharray: 2.4 2;
 }
 
-.unknown {
+.question {
   fill: var(--color-text);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
@@ -234,6 +246,13 @@
 
 .reachLabel {
   font-style: italic;
+}
+
+/* Under the fog: greyed, its halo the fog's colour. */
+.fogLabel {
+  fill: var(--color-text-muted);
+  font-style: italic;
+  stroke: var(--color-sunk);
 }
 
 /* ---- Group names: centred in the overview, in the corner among the nodes. ---- */

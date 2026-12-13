@@ -104,8 +104,8 @@ type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<TerraMapEdge> }
 
 /**
  * The map of a grouped graph, drawn as Terra incognita: each group a cell of a grid, its nodes
- * inside; what the reader explored is sharp, in ink; what is within reach is ringed; the rest
- * sleeps under a hatched fog. Drag to move, wheel or pinch to zoom, or the buttons; on keyboard
+ * inside; what the reader explored is sharp, in ink; what is within reach is ringed with a "?";
+ * the rest sleeps under a hatched fog, the same mark for now. Drag to move, wheel or pinch to zoom, or the buttons; on keyboard
  * focus, arrows move and + / − / 0 zoom.
  *
  * Three effects tell the passage from one level to the next: the fog lifts as the reader zooms
@@ -330,7 +330,7 @@ export function TerraMap({
               const kind = edgeKind(states.get(e.from) ?? "fog", states.get(e.to) ?? "fog");
               const a = layout.nodes.get(e.from);
               const b = layout.nodes.get(e.to);
-              if (kind === "hidden" || !a || !b) return null;
+              if (!a || !b) return null;
               const key = `${e.from}→${e.to}`;
               const index = traced.get(key);
               // A traced path unrolls from the conquered node.
@@ -351,7 +351,7 @@ export function TerraMap({
           {nodes.map((n) => {
             const state = states.get(n.id);
             const p = layout.nodes.get(n.id);
-            if (!p || state === undefined || state === "fog") return null;
+            if (!p || state === undefined) return null;
             return (
               <MapNode
                 key={n.id}
