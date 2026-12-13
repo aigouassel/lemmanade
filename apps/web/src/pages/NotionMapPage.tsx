@@ -7,7 +7,7 @@ import {
   Dropdown,
   DropdownItem,
   EmptyState,
-  GraphMap,
+  TerraMap,
   Link,
   Page,
   PageTitle,
@@ -16,9 +16,9 @@ import {
   Spinner,
   Tag,
   VisuallyHidden,
-  type GraphMapEdge,
-  type GraphMapGroup,
-  type GraphMapNode,
+  type TerraMapEdge,
+  type TerraMapGroup,
+  type TerraMapNode,
 } from "@lemmanade/ui";
 import { RotateCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -54,12 +54,12 @@ const SORTED_DOMAINS = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompar
 function toMap(graph: NotionGraph) {
   const present = new Set(graph.notions.map((n) => n.domain));
   // Sorted by key, like the notions by slug: the same graph always lays out the same map.
-  const groups: GraphMapGroup[] = [...DOMAINS]
+  const groups: TerraMapGroup[] = [...DOMAINS]
     .sort()
     .filter((d) => present.has(d))
     .map((d) => ({ id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d) }));
-  const nodes: GraphMapNode[] = graph.notions.map((n) => ({ id: n.slug, group: n.domain, label: n.title }));
-  const edges: GraphMapEdge[] = graph.links.map((l) => ({ from: l.from, to: l.to, directed: l.kind === "prerequisite" }));
+  const nodes: TerraMapNode[] = graph.notions.map((n) => ({ id: n.slug, group: n.domain, label: n.title }));
+  const edges: TerraMapEdge[] = graph.links.map((l) => ({ from: l.from, to: l.to, directed: l.kind === "prerequisite" }));
   return { groups, nodes, edges };
 }
 
@@ -208,7 +208,7 @@ function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilter
         <h1>Carte des notions</h1>
         <p>La vue Liste présente les mêmes notions et leurs liens sous forme de texte.</p>
       </VisuallyHidden>
-      <GraphMap
+      <TerraMap
         {...map}
         dimmed={dimmed}
         aria-label={`Carte des notions : ${graph.notions.length} notions en ${map.groups.length} domaines`} />

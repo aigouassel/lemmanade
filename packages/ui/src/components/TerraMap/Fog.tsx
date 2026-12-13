@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import { cx } from "../../utils/cx.ts";
 import type { Bounds, Point } from "./layout.ts";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
 export type FogHole = Point & { id: string; reach: boolean };
 

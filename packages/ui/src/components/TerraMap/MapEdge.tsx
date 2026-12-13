@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cx } from "../../utils/cx.ts";
 import type { Bounds, Point } from "./layout.ts";
 import type { EdgeKind } from "./progress.ts";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
 type MapEdgeProps = {
   from: Point;

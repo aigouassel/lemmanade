@@ -1,7 +1,7 @@
 import { cx } from "../../utils/cx.ts";
 import { wrapLabel } from "./label.ts";
 import type { Point } from "./layout.ts";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
 type MapNodeProps = {
   id: string;

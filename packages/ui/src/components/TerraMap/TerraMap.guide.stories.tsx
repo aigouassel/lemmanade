@@ -5,11 +5,11 @@ import { Page, PageTitle } from "../Page/Page.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { Tag } from "../Tag/Tag.tsx";
-import styles from "./GraphMap.guide.module.css";
+import styles from "./TerraMap.guide.module.css";
 
 /*
  * The "Carte" section's guide: what the map shows and what the reader lives through, as the
- * "Terra incognita" direction (Claude Design canvas, issue #34) describes it; the GraphMap
+ * "Terra incognita" direction (Claude Design canvas, issue #34) describes it; the TerraMap
  * stories show each state and effect. Built with the design system itself, like the
  * Introduction, so it follows the theme toolbar and goes through axe.
  */
@@ -97,7 +97,7 @@ export const Guide = meta.story({
         <Prose>
           <p>
             La carte se découvre au fil du travail. Ce qui a été exploré est net, ce qui est à portée se tient en
-            lisière, le reste dort sous la brume. Les stories <code>GraphMap</code> montrent chaque état et chaque
+            lisière, le reste dort sous la brume. Les stories <code>TerraMap</code> montrent chaque état et chaque
             effet décrits ici.
           </p>
         </Prose>

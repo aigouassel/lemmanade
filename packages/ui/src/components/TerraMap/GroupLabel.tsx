@@ -1,6 +1,6 @@
 import { cx } from "../../utils/cx.ts";
 import type { Region } from "./layout.ts";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
 type GroupLabelProps = {
   cell: Region;

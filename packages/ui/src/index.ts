@@ -25,14 +25,14 @@ export { Divider } from "./components/Divider/Divider.tsx";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState/EmptyState.tsx";
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export {
-  GraphMap,
-  type GraphMapEdge,
-  type GraphMapGroup,
-  type GraphMapLabels,
-  type GraphMapNode,
-  type GraphMapProps,
+  TerraMap,
+  type TerraMapEdge,
+  type TerraMapGroup,
+  type TerraMapLabels,
+  type TerraMapNode,
+  type TerraMapProps,
   type NodeState,
-} from "./components/GraphMap/GraphMap.tsx";
+} from "./components/TerraMap/TerraMap.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";

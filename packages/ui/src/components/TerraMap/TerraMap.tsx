@@ -21,13 +21,13 @@ import { layoutMap, type Bounds } from "./layout.ts";
 import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
 import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
-import type { GraphMapEdge, GraphMapGroup, GraphMapNode } from "./types.ts";
+import type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
 import { DETAIL_ZOOM, detailAt, revealAt, type MapDetail } from "./zoom.ts";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
-export type { GraphMapEdge, GraphMapGroup, GraphMapNode, NodeState } from "./types.ts";
+export type { TerraMapEdge, TerraMapGroup, TerraMapNode, NodeState } from "./types.ts";
 
-export type GraphMapLabels = {
+export type TerraMapLabels = {
   zoomIn: string;
   zoomOut: string;
   reset: string;
@@ -36,11 +36,11 @@ export type GraphMapLabels = {
   hint: string;
 };
 
-export type GraphMapProps = {
-  groups: ReadonlyArray<GraphMapGroup>;
+export type TerraMapProps = {
+  groups: ReadonlyArray<TerraMapGroup>;
   /** Give them in a stable order: the same input always lays out the same map. */
-  nodes: ReadonlyArray<GraphMapNode>;
-  edges: ReadonlyArray<GraphMapEdge>;
+  nodes: ReadonlyArray<TerraMapNode>;
+  edges: ReadonlyArray<TerraMapEdge>;
   /** Nodes filtered out: drawn faded, at their place (the map keeps its geography). */
   dimmed?: ReadonlySet<string>;
   /** The node whose sheet is open, if any. */
@@ -52,11 +52,11 @@ export type GraphMapProps = {
   /** Names the map for screen readers ("Carte des notions"). */
   "aria-label": string;
   /** Accessibility texts: French by default. */
-  labels?: Partial<GraphMapLabels>;
+  labels?: Partial<TerraMapLabels>;
   className?: string;
 };
 
-const DEFAULT_LABELS: GraphMapLabels = {
+const DEFAULT_LABELS: TerraMapLabels = {
   zoomIn: "Zoomer",
   zoomOut: "Dézoomer",
   reset: "Vue d'ensemble",
@@ -95,7 +95,7 @@ function prefersReducedMotion(): boolean {
   return document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<GraphMapEdge> };
+type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<TerraMapEdge> };
 
 /**
  * The map of a grouped graph, drawn as Terra incognita: each group a cell of a grid, its nodes
@@ -109,7 +109,7 @@ type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<GraphMapEdge> }
  *
  * Not readable by a screen reader (a drawing): pair it with a text view of the same data.
  */
-export function GraphMap({
+export function TerraMap({
   groups,
   nodes,
   edges,
@@ -120,7 +120,7 @@ export function GraphMap({
   "aria-label": label,
   labels,
   className,
-}: GraphMapProps) {
+}: TerraMapProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const uid = useId().replace(/:/g, "");
   const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [groups, nodes, edges]);

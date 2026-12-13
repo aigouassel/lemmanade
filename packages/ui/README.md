@@ -16,7 +16,7 @@ pnpm build-storybook    # build statique dans packages/ui/storybook-static
 - **Thème** : le bouton de thème de la barre d'outils (Clair / Sombre) pose `data-theme` sur `<html>`, comme l'app.
 - **Accessibilité** : l'onglet *Accessibility* lance axe sur chaque story ; une violation compte comme une erreur.
 - **Introduction** : la page d'accueil (`src/Introduction.stories.tsx`), construite avec le DS lui-même : aperçu, principes, rubriques et utilisation. Storybook ouvre la première entrée de la barre latérale ; `storySorts` (`.storybook/main.ts`) la place en tête et fixe l'ordre des rubriques.
-- **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs de contenu assemblés, pour le quiz et la lecture), *Carte* (la carte des notions : un guide des niveaux d’affichage et des effets, puis `GraphMap`), *Mise en page* (la structure d'un écran : page, en-tête, sections, sommaire), *Exemples* (un écran entier assemblé avec le DS seul).
+- **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs de contenu assemblés, pour le quiz et la lecture), *Carte* (la carte des notions : un guide des niveaux d’affichage et des effets, puis `TerraMap`), *Mise en page* (la structure d'un écran : page, en-tête, sections, sommaire), *Exemples* (un écran entier assemblé avec le DS seul).
 - **Barre latérale** : seules *Fondations*, *Carte* et *Exemples* sont ouvertes au chargement, les autres rubriques sont repliées (`sidebar.collapsedRoots` dans `.storybook/manager.ts`). Storybook ne connaît que la liste des rubriques repliées : une nouvelle rubrique doit y être ajoutée pour démarrer fermée.
 
 ## Utilisation
@@ -131,9 +131,9 @@ Repliable (`expanded` et `onExpandedChange` fournis), la boîte a pour bouton **
 
 La boîte est une région nommée par son titre. Si plusieurs boîtes partagent le même titre (« Preuve »), `label` leur donne un nom distinct pour les lecteurs d'écran (« Preuve du volume »), qui nomme aussi son bouton : deux régions de même nom ne se distinguent pas (règle axe `landmark-unique`). Le `label` commence par le titre visible, pour que le nom prononcé contienne le texte affiché (WCAG 2.5.3).
 
-### Carte d'un graphe (`GraphMap`)
+### Carte d'un graphe (`TerraMap`)
 
-`GraphMap` dessine un graphe groupé dans la direction « Terra incognita » : chaque groupe est une **case en pointillés** d'une grille, ses nœuds dedans. Ce qui est exploré est net, **à l'encre bleue** ; ce qui est à portée porte un **anneau en tirets** autour d'un « ? » ; le reste dort sous une **brume hachurée** et n'est pas dessiné. La carte remplit son conteneur, qui lui donne sa hauteur. Le guide *Carte/Guide* du Storybook décrit les niveaux d'affichage et les effets.
+`TerraMap` dessine un graphe groupé dans la direction « Terra incognita » : chaque groupe est une **case en pointillés** d'une grille, ses nœuds dedans. Ce qui est exploré est net, **à l'encre bleue** ; ce qui est à portée porte un **anneau en tirets** autour d'un « ? » ; le reste dort sous une **brume hachurée** et n'est pas dessiné. La carte remplit son conteneur, qui lui donne sa hauteur. Le guide *Carte/Guide* du Storybook décrit les niveaux d'affichage et les effets.
 
 - **États.** Chaque nœud prend `state` : `explored` (par défaut, donc une carte sans progression est entièrement claire), `frontier` ou `fog`. C'est l'app qui les calcule (une notion est à portée quand ses prérequis sont connus) : le DS ne fait que dessiner. Une arête entre deux nœuds explorés est un trait fin ; vers un nœud à portée, un chemin en tirets plus foncé ; vers la brume, elle n'est pas dessinée. Un groupe dont tous les nœuds sont dans la brume grise son nom.
 - **Disposition stable.** Une grille de cases toutes de la même taille (celle du plus grand groupe), à l'italienne d'environ `MAP_ASPECT` (16:9, fixe), séparées de `GROUP_GAP`. Une simulation d3-force dit quels groupes sont voisins (les plus liés côte à côte), une autre place les nœuds dans leur case, en laissant libre sa marge. Déterministe : les mêmes nœuds, dans le même ordre, donnent toujours la même carte. Passer les données dans un ordre stable et les mémoriser (`useMemo`).

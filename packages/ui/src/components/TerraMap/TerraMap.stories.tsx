@@ -4,11 +4,11 @@ import { Button } from "../Button/Button.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
-import { GraphMap, type GraphMapEdge, type GraphMapGroup, type GraphMapNode, type NodeState } from "./GraphMap.tsx";
+import { TerraMap, type TerraMapEdge, type TerraMapGroup, type TerraMapNode, type NodeState } from "./TerraMap.tsx";
 
 const meta = preview.meta({
-  title: "Carte/GraphMap",
-  component: GraphMap,
+  title: "Carte/TerraMap",
+  component: TerraMap,
   parameters: { layout: "fullscreen" },
   // The map fills its container: the container gives the height.
   decorators: [(Story) => <div style={{ height: "100vh" }}>{Story()}</div>],
@@ -33,7 +33,7 @@ const STATES: Record<string, NodeState> = {
   expectation: "fog",
 };
 
-const NOTIONS: Omit<GraphMapNode, "state">[] = [
+const NOTIONS: Omit<TerraMapNode, "state">[] = [
   { id: "vector-spaces", group: "algebra", label: "Espaces vectoriels et sous-espaces" },
   { id: "dimension", group: "algebra", label: "Bases et dimension" },
   { id: "linear-maps", group: "algebra", label: "Applications linéaires" },
@@ -51,7 +51,7 @@ const NOTIONS: Omit<GraphMapNode, "state">[] = [
   { id: "expectation", group: "probability", label: "Espérance et variance" },
 ];
 
-const edges: GraphMapEdge[] = [
+const edges: TerraMapEdge[] = [
   { from: "vector-spaces", to: "dimension", directed: true },
   { from: "dimension", to: "linear-maps", directed: true },
   { from: "linear-maps", to: "determinant", directed: true },
@@ -69,8 +69,8 @@ const edges: GraphMapEdge[] = [
 ];
 
 /** The captions the app writes from the states: progress, or "terra incognita". */
-function groupsFor(nodes: GraphMapNode[]): GraphMapGroup[] {
-  const base: Omit<GraphMapGroup, "caption">[] = [
+function groupsFor(nodes: TerraMapNode[]): TerraMapGroup[] {
+  const base: Omit<TerraMapGroup, "caption">[] = [
     { id: "algebra", label: "Algèbre linéaire", tone: "algebra" },
     { id: "analysis", label: "Analyse réelle", tone: "analysis" },
     { id: "probability", label: "Probabilités", tone: "probability" },
@@ -82,7 +82,7 @@ function groupsFor(nodes: GraphMapNode[]): GraphMapGroup[] {
   });
 }
 
-function nodesWith(states: Record<string, NodeState>): GraphMapNode[] {
+function nodesWith(states: Record<string, NodeState>): TerraMapNode[] {
   return NOTIONS.map((n) => (states[n.id] ? { ...n, state: states[n.id]! } : n));
 }
 
@@ -112,7 +112,7 @@ export const Dimmed = meta.story({
     const dimmed = new Set(nodes.filter((n) => n.group !== group).map((n) => n.id));
     return (
       <div style={{ position: "relative", height: "100%" }}>
-        <GraphMap groups={groups} nodes={nodes} edges={edges} dimmed={dimmed} aria-label="Carte des notions" />
+        <TerraMap groups={groups} nodes={nodes} edges={edges} dimmed={dimmed} aria-label="Carte des notions" />
         <div style={{ position: "absolute", top: 16, left: 16 }}>
           <SegmentedControl
             aria-label="Domaine"
@@ -146,7 +146,7 @@ export const Conquest = meta.story({
       );
     return (
       <div style={{ position: "relative", height: "100%" }}>
-        <GraphMap groups={groupsFor(current)} nodes={current} edges={edges} aria-label="Carte des notions" />
+        <TerraMap groups={groupsFor(current)} nodes={current} edges={edges} aria-label="Carte des notions" />
         <div style={{ position: "absolute", top: 16, left: 16 }}>
           <Button variant={won ? "secondary" : "primary"} onClick={toggle}>
             {won ? "Recommencer" : "Répondre juste"}
@@ -166,7 +166,7 @@ export const Detail = meta.story({
   render: function Render() {
     const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
     return (
-      <GraphMap
+      <TerraMap
         groups={groups}
         nodes={nodes}
         edges={edges}

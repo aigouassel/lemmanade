@@ -80,7 +80,7 @@ const SECTIONS: { title: string; text: string; path: string }[] = [
   },
   {
     title: "Carte",
-    text: "La carte des notions : ses niveaux d’affichage, ses effets, et le composant GraphMap qui la dessine.",
+    text: "La carte des notions : ses niveaux d’affichage, ses effets, et le composant TerraMap qui la dessine.",
     path: "/story/carte-guide--guide",
   },
   {

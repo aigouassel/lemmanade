@@ -3,7 +3,7 @@ import type { NodeState } from "./progress.ts";
 
 export type { NodeState } from "./progress.ts";
 
-export type GraphMapGroup = {
+export type TerraMapGroup = {
   id: string;
   label: string;
   /** Kept for later: the map draws every group alike. */
@@ -12,7 +12,7 @@ export type GraphMapGroup = {
   caption?: string;
 };
 
-export type GraphMapNode = {
+export type TerraMapNode = {
   id: string;
   group: string;
   label: string;
@@ -21,4 +21,4 @@ export type GraphMapNode = {
 };
 
 /** `directed`: a head halfway, towards `to` (a dependency). */
-export type GraphMapEdge = { from: string; to: string; directed: boolean };
+export type TerraMapEdge = { from: string; to: string; directed: boolean };

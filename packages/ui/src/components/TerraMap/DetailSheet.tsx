@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { cx } from "../../utils/cx.ts";
 import { IconButton } from "../IconButton/IconButton.tsx";
-import styles from "./GraphMap.module.css";
+import styles from "./TerraMap.module.css";
 
 type DetailSheetProps = {
   /** The node's label: names the sheet for screen readers. */
