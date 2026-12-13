@@ -1,0 +1,138 @@
+/*
+ * A card laid over the map, with two faces of one height: the filters, and the focus on its back.
+ * It turns over about its vertical axis; folded, it is its title alone. Where it stands is the
+ * map's business.
+ */
+.panel {
+  --map-filters-width: 224px;
+  --map-filters-height: 312px;
+  --map-filters-turn: 420ms;
+
+  width: var(--map-filters-width);
+  max-width: 100%;
+  height: var(--target-min);
+  perspective: 900px;
+  font-family: var(--font-sans);
+}
+
+.open {
+  height: var(--map-filters-height);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--map-filters-turn) var(--ease);
+}
+
+/* The same transition runs backwards when the focus is left. */
+.flipped {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* The title is the button that folds the panel. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.header:hover {
+  background: var(--color-sunk);
+}
+
+.title {
+  flex: 1;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.chevronOpen {
+  rotate: 180deg;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.body[hidden] {
+  display: none;
+}
+
+.body > button {
+  align-self: flex-start;
+}
+
+/* The focused node's name, on the back face. */
+.focusName {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+}
+
+/* The way back: leaves the focus, and the card turns to its filters again. */
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--target-min);
+  margin-top: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+
+.backButton:hover,
+.backButton:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

@@ -36,6 +36,33 @@
   font-weight: var(--weight-semibold);
 }
 
+/* The link, and the action when there is one, each on its own line. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* The action: a text button, underlined like a link on hover and keyboard focus. */
+.action {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-align: left;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.action:hover,
+.action:focus-visible,
+:global([data-contrast="more"]) .action {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
 /* Unfolds like a notebook page, from its origin. */
 .unfold {
   animation: unfold var(--duration-sheet) var(--ease);

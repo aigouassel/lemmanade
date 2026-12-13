@@ -11,8 +11,11 @@ type MapNodeProps = {
   veiled: boolean;
   /** Not drawn at the Continent level (the group has more connected nodes): it appears as the fog lifts. */
   detail: boolean;
-  dimmed: boolean;
   selected: boolean;
+  /** The node the map is focused on: a halo pulses around its mark. */
+  focused: boolean;
+  /** Its sheet is showing (pointed at, or chosen): the same halo. */
+  shown: boolean;
   /** Given when nodes can be chosen (the map then opens their sheet). */
   onSelect?: ((id: string) => void) | undefined;
   /** The pointer enters or leaves the node: the map shows its sheet meanwhile. */
@@ -24,13 +27,14 @@ type MapNodeProps = {
  * A node: an ink dot, or when veiled a dashed ring around a "?" and an italic label. Told apart by
  * their shape, never by colour alone.
  */
-export function MapNode({ id, at, label, veiled, detail, dimmed, selected, onSelect, onHover, onLeave }: MapNodeProps) {
+export function MapNode({ id, at, label, veiled, detail, selected, focused, shown, onSelect, onHover, onLeave }: MapNodeProps) {
   return (
     <g
       transform={`translate(${at.x} ${at.y})`}
-      className={cx(styles.node, detail && styles.detail, onSelect && styles.selectable, selected && styles.selected, dimmed && styles.dimmed)}
+      className={cx(styles.node, detail && styles.detail, onSelect && styles.selectable, selected && styles.selected)}
       data-node={id}
       data-veiled={veiled || undefined}
+      data-focused={focused || undefined}
       onClick={onSelect && (() => onSelect(id))}
       onPointerEnter={onHover && (() => onHover(id))}
       onPointerLeave={onLeave}
@@ -38,6 +42,7 @@ export function MapNode({ id, at, label, veiled, detail, dimmed, selected, onSel
       <g className={styles.mark}>
         {/* A comfortable target around the mark (44 px on screen), for the pointer and the finger. */}
         {(onSelect || onHover) && <circle r="22" className={styles.hit} />}
+        {(focused || shown) && <circle r="14" className={styles.halo} />}
         {veiled ? (
           <>
             <circle r="6.5" className={styles.ring} />

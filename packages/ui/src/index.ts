@@ -27,12 +27,14 @@ export { EmptyState, type EmptyStateProps } from "./components/EmptyState/EmptyS
 export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export {
   TerraMap,
+  type FocusReach,
   type TerraMapEdge,
   type TerraMapGroup,
   type TerraMapLabels,
   type TerraMapNode,
   type TerraMapProps,
 } from "./components/TerraMap/TerraMap.tsx";
+export { MapFilters, type MapFilterFacet, type MapFiltersLabels, type MapFiltersProps } from "./components/MapFilters/MapFilters.tsx";
 export { PlaceSheet, type PlaceSheetLabels, type PlaceSheetProps } from "./components/PlaceSheet/PlaceSheet.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";

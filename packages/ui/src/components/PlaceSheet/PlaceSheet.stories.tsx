@@ -35,6 +35,7 @@ const PROPS: { name: string; role: string }[] = [
   { name: "title", role: "Le nom du lieu : le titre de la fiche, et son nom pour les lecteurs d’écran." },
   { name: "level", role: "Son niveau, affiché en tag à côté du nom." },
   { name: "href", role: "Sa page, ouverte dans un nouvel onglet : la carte reste où on l’a laissée." },
+  { name: "action", role: "Une action sur le lieu, sous le lien (un libellé et un clic) : la carte y met « Voir ses chemins »." },
   { name: "origin", role: "D’où la fiche se déplie (un transform-origin) : le point du lieu sur la carte." },
   { name: "reducedMotion", role: "Force l’ouverture en fondu ; sinon le réglage du lecteur décide." },
   { name: "labels", role: "Les textes du lien (open, newTab), en français par défaut." },
@@ -49,6 +50,22 @@ function Section({ title, intro, children }: { title: string; intro: ReactNode; 
       </Prose>
       {children}
     </section>
+  );
+}
+
+/** The single-domain map, frozen, with the focus an app would keep: the sheet then shows its action. */
+function PlaceMap() {
+  const [focused, setFocused] = useState<string | null>(null);
+  return (
+    <TerraMap
+      {...one}
+      initialLevel="nodes"
+      frozen
+      placeOf={placeOf}
+      focused={focused}
+      onFocus={setFocused}
+      aria-label="Carte des notions, un domaine"
+    />
   );
 }
 
@@ -92,7 +109,14 @@ export const Lieu = meta.story({
       const link = within(opened).getByRole("link");
       await expect(link).toHaveAttribute("href", "/notions/diagonalization");
       await expect(link).toHaveAttribute("target", "_blank");
-      await expect(within(opened).queryByRole("button")).toBeNull();
+    });
+
+    await step("From its sheet, the map focuses on the notion's paths, and leaves the focus", async () => {
+      const opened = sheet()!;
+      await userEvent.click(within(opened).getByRole("button", { name: "Voir ses chemins" }));
+      await expect(node).toHaveAttribute("data-focused");
+      await userEvent.click(within(sheet()!).getByRole("button", { name: "Quitter le focus" }));
+      await expect(node).not.toHaveAttribute("data-focused");
     });
 
     await step("The sheet stays while it is pointed at, then closes", async () => {
@@ -119,17 +143,18 @@ export const Lieu = meta.story({
         <Prose>
           <p>
             Au plus près de la carte, une notion a sa fiche (<code>PlaceSheet</code>) : son nom, son niveau, et un
-            lien vers sa page. Rien d’autre : pour en savoir plus, on ouvre la page, dans un nouvel onglet.
+            lien vers sa page, dans un nouvel onglet. Une action peut s’y ajouter : sur la carte, « Voir ses chemins »
+            ne garde que les chemins de la notion.
           </p>
         </Prose>
       </header>
 
       <Section
         title="Dans la carte"
-        intro="Dès la vue Région, survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
+        intro="Dès la vue Région, survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien ou de cliquer « Voir ses chemins », qui fait le focus sur la notion. La carte est ici figée, sur un seul domaine."
       >
         <div className={styles.map}>
-          <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />
+          <PlaceMap />
         </div>
       </Section>
 
@@ -142,10 +167,10 @@ export const Lieu = meta.story({
 
       <Section
         title="La fiche"
-        intro="Une carte compacte, de la taille d’une infobulle : le nom et le niveau sur une ligne, le lien dessous. Elle n’a pas de bouton de fermeture et ne prend pas le focus."
+        intro="Une carte compacte, de la taille d’une infobulle : le nom et le niveau sur une ligne, le lien dessous, puis son action s’il y en a une. Elle n’a pas de bouton de fermeture et ne prend pas le focus."
       >
         <div className={styles.frame}>
-          <PlaceSheet {...sheetOf("characteristic-polynomial")} />
+          <PlaceSheet {...sheetOf("characteristic-polynomial")} action={{ label: "Voir ses chemins", onClick: () => {} }} />
         </div>
         <DataTable
           caption="Les props de PlaceSheet"

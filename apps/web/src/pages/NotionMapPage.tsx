@@ -54,10 +54,12 @@ const SORTED_DOMAINS = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompar
 
 /**
  * The graph as the design system's map takes it: domains → regions, notions → nodes. With the
- * student's level, the notions of the other levels are veiled; without one, nothing is.
+ * student's level, the notions of the other levels are veiled; without one, nothing is. What the
+ * page's filters set aside (`filtered`) is veiled too.
  */
-function toMap(graph: NotionGraph, level: Level | null) {
-  const veiled = outsideLevel(graph.notions, level);
+function toMap(graph: NotionGraph, level: Level | null, filtered: ReadonlySet<string>) {
+  const outside = outsideLevel(graph.notions, level);
+  const veiled = new Set([...outside, ...filtered]);
   const present = new Set(graph.notions.map((n) => n.domain));
   // Sorted by key, like the notions by slug: the same graph always lays out the same map.
   const groups: TerraMapGroup[] = [...DOMAINS]
@@ -66,7 +68,7 @@ function toMap(graph: NotionGraph, level: Level | null) {
     .map((d) => {
       const members = graph.notions.filter((n) => n.domain === d);
       const count = members.length;
-      const own = members.filter((n) => !veiled.has(n.slug)).length;
+      const own = members.filter((n) => !outside.has(n.slug)).length;
       const caption = level ? `${own} / ${count} à ton niveau` : `${count} notion${count > 1 ? "s" : ""}`;
       return { id: d, label: capitalized(DOMAIN_LABELS[d]), tone: domainTone(d), caption };
     });
@@ -218,10 +220,9 @@ function TurnYourPhone({ onShowList }: { onShowList: () => void }) {
 
 function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilters }) {
   const { level } = useStudent();
-  // Memoized on the graph and the student's level: a filter change fades nodes without laying
-  // the map out again.
-  const map = useMemo(() => toMap(graph, level), [graph, level]);
-  const dimmed = useMemo(() => filteredOut(graph.notions, filters), [graph, filters]);
+  // A filter change veils nodes without laying the map out again: the map keeps its layout while
+  // the graph's shape is the same.
+  const map = useMemo(() => toMap(graph, level, filteredOut(graph.notions, filters)), [graph, level, filters]);
   // A notion's sheet: its level, and its page. Hovering opens it; choosing (a click, the only
   // way on a touch screen) keeps it open.
   const places = useMemo(
@@ -237,7 +238,6 @@ function MapView({ graph, filters }: { graph: NotionGraph; filters: NotionFilter
       </VisuallyHidden>
       <TerraMap
         {...map}
-        dimmed={dimmed}
         selected={selected}
         onSelect={setSelected}
         placeOf={(slug) => places.get(slug)}

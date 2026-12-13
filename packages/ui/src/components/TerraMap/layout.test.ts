@@ -94,14 +94,15 @@ describe("layoutMap", () => {
 describe("zoom", () => {
   it("opens on the groups, then shows nodes, then room for a sheet", () => {
     expect(levelAt(0.3)).toBe("groups");
-    expect(levelAt(0.8)).toBe("nodes");
+    expect(levelAt(0.59)).toBe("groups");
+    expect(levelAt(0.6)).toBe("nodes");
     expect(levelAt(1.2)).toBe("nodes");
     expect(levelAt(2)).toBe("sheet");
   });
 
-  it("lifts the fog in step with the zoom, between 0.75 and 0.95", () => {
+  it("lifts the fog in step with the zoom, between 0.6 and 0.95", () => {
     expect(revealAt(0.5, false)).toBe(0);
-    expect(revealAt(0.85, false)).toBeCloseTo(0.5);
+    expect(revealAt(0.775, false)).toBeCloseTo(0.5);
     expect(revealAt(1.2, false)).toBe(1);
   });
 

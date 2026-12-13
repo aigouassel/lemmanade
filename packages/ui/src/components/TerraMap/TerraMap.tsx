@@ -10,11 +10,13 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
 } from "react";
 import { cx } from "../../utils/cx.ts";
 import { IconButton } from "../IconButton/IconButton.tsx";
 import { PlaceSheet } from "../PlaceSheet/PlaceSheet.tsx";
 import { prefersReducedMotion } from "../../utils/motion.ts";
+import { focusOn, type FocusReach } from "./focus.ts";
 import { Fog, type FogHole } from "./Fog.tsx";
 import { GroupLabel } from "./GroupLabel.tsx";
 import { layoutMap, type Bounds } from "./layout.ts";
@@ -26,6 +28,7 @@ import { REVEAL, SHEET_ZOOM, levelAt, revealAt, type MapLevel } from "./zoom.ts"
 import styles from "./TerraMap.module.css";
 
 export type { TerraMapEdge, TerraMapGroup, TerraMapNode } from "./types.ts";
+export type { FocusReach } from "./focus.ts";
 
 export type TerraMapLabels = {
   zoomIn: string;
@@ -34,6 +37,9 @@ export type TerraMapLabels = {
   /** The place's sheet: its link to the page, and what is read after it. */
   openPlace: string;
   newTab: string;
+  /** The sheet's action: focus the map on the place, and leave that focus. */
+  focus: string;
+  unfocus: string;
   /** How to move around, read with the map when it takes focus. */
   hint: string;
 };
@@ -43,8 +49,31 @@ export type TerraMapProps = {
   /** Give them in a stable order: the same input always lays out the same map. */
   nodes: ReadonlyArray<TerraMapNode>;
   edges: ReadonlyArray<TerraMapEdge>;
-  /** Nodes filtered out: drawn faded, at their place (the map keeps its geography). */
-  dimmed?: ReadonlySet<string>;
+  /**
+   * What becomes of the `veiled` nodes. `veiled`: under the fog, ringed with a "?". `hidden`: not
+   * drawn, nor their edges. Either way every node keeps its place: nothing moves when this changes.
+   */
+  setAside?: "veiled" | "hidden";
+  /**
+   * The node the map is focused on: only the paths that reach it or leave from it are kept, the
+   * other edges are removed and the nodes off those paths set aside. A focus is a mode of its
+   * own: `veiled` and `setAside` are suspended meanwhile, so the nodes on its paths are all
+   * sharp, wherever they are (a path may cross from one group to another).
+   */
+  focused?: string | null;
+  /** What becomes of the nodes off the focus's paths: under the fog (default), or not drawn. */
+  focusSetAside?: "veiled" | "hidden";
+  /** How far the kept paths go: the node's own edges (default), or the whole chain. */
+  focusReach?: FocusReach;
+  /** Lets the reader focus on a node from its sheet, and leave the focus: an id, or `null`. */
+  onFocus?: (id: string | null) => void;
+  /**
+   * Groups to frame: when the list changes, the camera settles on them at the Région level (on the
+   * whole map when it empties). Where a filter by group sends the reader.
+   */
+  framed?: ReadonlyArray<string>;
+  /** Controls laid over the map's top left corner (a `MapFilters`). */
+  panel?: ReactNode;
   /**
    * How many nodes of each group the Continent shows, at most: its most connected ones. The others
    * appear as the reader zooms in to the Région. 8 by default.
@@ -89,6 +118,8 @@ const DEFAULT_LABELS: TerraMapLabels = {
   reset: "Vue d'ensemble",
   openPlace: "Ouvrir la page",
   newTab: "(nouvel onglet)",
+  focus: "Voir ses chemins",
+  unfocus: "Quitter le focus",
   hint:
     "Faire glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, + et − pour zoomer, 0 pour revenir à la vue d'ensemble.",
 };
@@ -105,7 +136,7 @@ const MIN_ZOOM_SHARE = 0.5;
 const PAN_STEP = 80;
 /** Where the camera sets a chosen node, as a share of the map's size: left of centre, its sheet beside it. */
 const DETAIL_FOCUS = { x: 0.3, y: 0.42 };
-const NO_DIMMED: ReadonlySet<string> = new Set();
+const NO_GROUPS: ReadonlyArray<string> = [];
 /** Nodes of a group drawn at the Continent level, at most. */
 const OVERVIEW_LIMIT = 8;
 
@@ -147,7 +178,9 @@ function grow(bounds: Bounds, share: number): Bounds {
 /**
  * The map of a grouped graph, drawn as Terra incognita: each group a cell of a grid, its nodes
  * inside. A node is sharp, an ink dot in a clearing, or `veiled`: ringed with a "?" under a
- * hatched fog. Every edge is a dashed path, greyed when it reaches a veiled node. Drag to move,
+ * hatched fog. Every edge is a dashed path, greyed when it reaches a veiled node. The nodes set
+ * aside can be hidden instead of veiled (`setAside`), and a focus on a node keeps only the paths
+ * through it (`focused`), the rest veiled or hidden in its own way (`focusSetAside`). Drag to move,
  * wheel or pinch to zoom, or the buttons; on keyboard focus, arrows move and + / − / 0 zoom.
  *
  * Two effects tell the passage from one level to the next: the fog lifts as the reader zooms in,
@@ -159,7 +192,13 @@ export function TerraMap({
   groups,
   nodes,
   edges,
-  dimmed = NO_DIMMED,
+  setAside = "veiled",
+  focused = null,
+  focusSetAside = "veiled",
+  focusReach = "neighbours",
+  onFocus,
+  framed = NO_GROUPS,
+  panel,
   overviewLimit = OVERVIEW_LIMIT,
   initialFocus,
   initialLevel,
@@ -173,7 +212,14 @@ export function TerraMap({
 }: TerraMapProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const uid = useId().replace(/:/g, "");
-  const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [groups, nodes, edges]);
+  // Laid out again only when the graph's shape changes: a node veiled or a caption rewritten
+  // (a filter) keeps the layout, and with it the camera where the reader left it.
+  const shape = useMemo(
+    () => JSON.stringify([groups.map((g) => g.id), nodes.map((n) => [n.id, n.group]), edges.map((e) => [e.from, e.to, e.directed])]),
+    [groups, nodes, edges],
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `shape` stands for the three
+  const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [shape]);
   /** Where the reader can pan to. */
   const area = useMemo(() => grow(layout.bounds, 0.25), [layout]);
   /**
@@ -182,7 +228,17 @@ export function TerraMap({
    */
   const fogArea = useMemo(() => grow(layout.bounds, 1), [layout]);
   const inOverview = useMemo(() => overviewNodes(nodes, edges, overviewLimit), [nodes, edges, overviewLimit]);
-  const veiled = useMemo(() => new Set(nodes.filter((n) => n.veiled).map((n) => n.id)), [nodes]);
+  const focus = useMemo(() => (focused ? focusOn(edges, focused, focusReach) : null), [edges, focused, focusReach]);
+  // Two modes, never mixed. Without a focus, the app's `veiled` nodes are set aside, in the way
+  // `setAside` says. During one, only the nodes off its paths are, in the way `focusSetAside`
+  // says. `aside` is how a node looks (ringed, under the fog); `gone` those not drawn at all.
+  const { aside, gone } = useMemo(() => {
+    const aside = new Set(nodes.filter((n) => (focus ? !focus.nodes.has(n.id) : n.veiled)).map((n) => n.id));
+    const hides = (focus ? focusSetAside : setAside) === "hidden";
+    return { aside, gone: hides ? aside : new Set<string>() };
+  }, [nodes, focus, setAside, focusSetAside]);
+  /** Whether a node is drawn at all. */
+  const drawn = (id: string) => !gone.has(id);
   const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -214,7 +270,9 @@ export function TerraMap({
   useEffect(() => keepSheet, []);
   // From the Région level on: on the Continent the nodes are bare marks, not yet places to visit.
   const hoverable = placeOf !== undefined && level !== "groups";
-  const shown = (hoverable ? hovered : null) ?? selected;
+  const pointed = (hoverable ? hovered : null) ?? selected;
+  // A node that is not drawn has no sheet either.
+  const shown = pointed && drawn(pointed) ? pointed : null;
   // Back on the Continent, the hover is forgotten: zooming in again must not bring a sheet back.
   useEffect(() => {
     if (level === "groups") setHovered(null);
@@ -325,6 +383,32 @@ export function TerraMap({
   }, [selected]);
 
 
+  // A filter by group sends the reader there: the camera frames the chosen groups, or the whole
+  // map again once none is. Not on mount: the map opens where its opening props say.
+  const framedKey = framed.join("\n");
+  const firstFrame = useRef(true);
+  useEffect(() => {
+    if (firstFrame.current) {
+      firstFrame.current = false;
+      return;
+    }
+    const cells = framed.flatMap((id) => layout.groups.get(id) ?? []);
+    if (cells.length === 0) return reset();
+    const bounds: Bounds = {
+      x0: Math.min(...cells.map((c) => c.x - c.w / 2)),
+      y0: Math.min(...cells.map((c) => c.y - c.h / 2)),
+      x1: Math.max(...cells.map((c) => c.x + c.w / 2)),
+      y1: Math.max(...cells.map((c) => c.y + c.h / 2)),
+    };
+    move((svg) => {
+      const { width, height } = svg.getBoundingClientRect();
+      // One group opens on its notions; several are simply framed together.
+      return openingTransform(bounds, width, height, cells.length === 1 ? "nodes" : undefined);
+    });
+    // Only when the chosen groups change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [framedKey]);
+
   const close = () => onSelect?.(null);
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
@@ -339,7 +423,9 @@ export function TerraMap({
       ArrowUp: () => pan(0, PAN_STEP),
       ArrowDown: () => pan(0, -PAN_STEP),
     };
-    const actions: Record<string, () => void> = { ...(!frozen && moves), ...(selected && { Escape: close }) };
+    // Escape lets go of the chosen node first, then of the focus.
+    const escape = selected ? close : focused && onFocus ? () => onFocus(null) : undefined;
+    const actions: Record<string, () => void> = { ...(!frozen && moves), ...(escape && { Escape: escape }) };
     const action = actions[event.key];
     if (!action) return;
     event.preventDefault();
@@ -355,16 +441,17 @@ export function TerraMap({
   const holes: FogHole[] = [];
   for (const n of nodes) {
     const p = layout.nodes.get(n.id);
-    if (p) holes.push({ id: n.id, x: p.x, y: p.y, faint: veiled.has(n.id), detail: !inOverview.has(n.id) });
+    if (p && drawn(n.id)) holes.push({ id: n.id, x: p.x, y: p.y, faint: aside.has(n.id), detail: !inOverview.has(n.id) });
   }
   const groupState = new Map(
     groups.map((g) => {
       const members = nodes.filter((n) => n.group === g.id);
+      const kept = members.filter((n) => !aside.has(n.id)).length;
       return [
         g.id,
         {
-          veiled: members.length > 0 && members.every((n) => veiled.has(n.id)),
-          dimmed: members.length > 0 && members.every((n) => dimmed.has(n.id)),
+          veiled: members.length > 0 && kept === 0,
+          caption: typeof g.caption === "function" ? g.caption({ kept, total: members.length }) : g.caption,
         },
       ];
     }),
@@ -400,31 +487,34 @@ export function TerraMap({
               const a = layout.nodes.get(e.from);
               const b = layout.nodes.get(e.to);
               if (!a || !b) return null;
+              // A focus removes the edges off its paths; hidden nodes take their edges with them.
+              if (focus && !focus.keeps(e)) return null;
+              if (!drawn(e.from) || !drawn(e.to)) return null;
               return (
                 <MapEdge
                   key={`${e.from}→${e.to}`}
                   from={a}
                   to={b}
-                  veiled={veiled.has(e.from) || veiled.has(e.to)}
+                  veiled={aside.has(e.from) || aside.has(e.to)}
                   directed={e.directed}
-                  dimmed={dimmed.has(e.from) || dimmed.has(e.to)}
                 />
               );
             })}
           </g>
           {nodes.map((n) => {
             const p = layout.nodes.get(n.id);
-            if (!p) return null;
+            if (!p || !drawn(n.id)) return null;
             return (
               <MapNode
                 key={n.id}
                 id={n.id}
                 at={p}
                 label={n.label}
-                veiled={veiled.has(n.id)}
+                veiled={aside.has(n.id)}
                 detail={!inOverview.has(n.id)}
-                dimmed={dimmed.has(n.id)}
                 selected={n.id === selected}
+                focused={n.id === focused}
+                shown={n.id === shown && shownPlace !== undefined}
                 onSelect={onSelect}
                 onHover={hoverable ? hover : undefined}
                 onLeave={hoverable ? leave : undefined}
@@ -436,7 +526,7 @@ export function TerraMap({
             const state = groupState.get(g.id);
             return (
               cell &&
-              state && <GroupLabel key={g.id} cell={cell} label={g.label} caption={g.caption} veiled={state.veiled} dimmed={state.dimmed} />
+              state && <GroupLabel key={g.id} cell={cell} label={g.label} caption={state.caption} veiled={state.veiled} />
             );
           })}
         </g>
@@ -456,6 +546,12 @@ export function TerraMap({
             title={shownNode.label}
             level={shownPlace.level}
             href={shownPlace.href}
+            action={
+              onFocus &&
+              (shownNode.id === focused
+                ? { label: text.unfocus, onClick: () => onFocus(null) }
+                : { label: text.focus, onClick: () => onFocus(shownNode.id) })
+            }
             labels={{ open: text.openPlace, newTab: text.newTab }}
             onPointerEnter={keepSheet}
             onPointerLeave={leave}
@@ -465,6 +561,7 @@ export function TerraMap({
           />
         </div>
       )}
+      {panel && <div className={styles.panel}>{panel}</div>}
       {!frozen && (
         <div className={styles.controls}>
           <IconButton aria-label={text.zoomIn} icon={<Plus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1.5)} />

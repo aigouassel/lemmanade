@@ -1,0 +1,32 @@
+/* Layout only: the components bring their own look. */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* The panel on its own, on the page's sunk ground so its card stands out. */
+.frame {
+  display: flex;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-sunk);
+}
+
+/* The map fills this frame, which gives it its height: tall enough for the open panel. */
+.map {
+  --filters-map-height: 560px;
+  height: var(--filters-map-height);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}

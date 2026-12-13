@@ -181,7 +181,8 @@ Détails, règles des slugs et validation : [Notions](docs/notions.md).
 - **La brume** voile les notions qui ne sont pas du niveau de l'étudiant. Sans niveau déclaré, et pour un
   visiteur, toute la carte est nette.
 - **Navigation** : glisser, molette, pincement, clavier.
-- **Filtres** par niveau et par domaine : ils estompent ce qu'ils écartent, sans rien déplacer. Leur refonte est
+- **Filtres** par niveau et par domaine : ils voilent ce qu'ils écartent, sans rien déplacer. Leur refonte
+  (panneau sur la carte, voiler ou masquer, focus sur une notion : déjà dans le design system) est
   suivie dans [#51](https://github.com/aigouassel/lemmanade/issues/51).
 - **Vue Liste** : la même chose en texte (domaines, notions, prérequis), avec les mêmes filtres, qui y masquent.
 - **Téléphone à la verticale** : la carte laisse place à une invitation à le tourner, avec un accès à la liste.

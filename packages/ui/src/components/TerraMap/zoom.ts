@@ -10,9 +10,9 @@ export type MapLevel = "groups" | "nodes" | "sheet";
 /**
  * Where "the fog lifts" (Terra incognita): between these two zoom factors the holes
  * around the nodes widen and the groups' names fade, in step with the zoom, not with time.
- * At 0.75 two neighbours are ~105 px apart, a label's width.
+ * At 0.6 two neighbours are ~84 px apart: their labels just clear each other.
  */
-export const REVEAL = { from: 0.75, to: 0.95 } as const;
+export const REVEAL = { from: 0.6, to: 0.95 } as const;
 /** The zoom from which the map is at the Lieu level, and where the camera settles to open a sheet. */
 export const SHEET_ZOOM = 1.6;
 

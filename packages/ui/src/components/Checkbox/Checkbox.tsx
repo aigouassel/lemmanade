@@ -47,13 +47,15 @@ export type CheckboxGroupProps = {
    * keeps 44 px targets whatever the density.
    */
   density?: "comfortable" | "compact";
+  /** The options side by side, wrapping, instead of one per line: for a few short ones ("L1–L2", "L3"). */
+  inline?: boolean;
   className?: string;
 };
 
 /** Checkboxes under a title, as one <fieldset>: a screen reader announces the title with each option. */
-export function CheckboxGroup({ legend, children, density = "comfortable", className }: CheckboxGroupProps) {
+export function CheckboxGroup({ legend, children, density = "comfortable", inline = false, className }: CheckboxGroupProps) {
   return (
-    <fieldset className={cx(styles.group, density === "compact" && styles.compact, className)}>
+    <fieldset className={cx(styles.group, density === "compact" && styles.compact, inline && styles.inline, className)}>
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.options}>{children}</div>
     </fieldset>

@@ -177,16 +177,36 @@
   dominant-baseline: central;
 }
 
-/* The chosen node: its mark firms up (the ring turns solid, the dot gets a halo). */
+/* The chosen node: its ring turns solid. */
 .selected .ring {
   stroke-dasharray: none;
   stroke-width: 2px;
 }
 
-.selected .dot {
-  stroke: var(--color-ink);
-  stroke-width: 6px;
-  stroke-opacity: var(--opacity-dimmed);
+/*
+ * The node the reader is on (its sheet showing, or the map focused on it): a halo of ink around
+ * its mark, which pulses. With reduced motion (base.css stops every animation) it stays still,
+ * at the size and strength written here.
+ */
+.halo {
+  --pulse: 1400ms;
+  fill: var(--color-ink);
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse var(--pulse) ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.42;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 0.16;
+    transform: scale(1.2);
+  }
 }
 
 /* A label stays readable over a line or the fog: a halo of the page's colour around its letters. */
@@ -269,10 +289,6 @@
   display: none;
 }
 
-.dimmed {
-  opacity: var(--opacity-dimmed);
-}
-
 /* ---- The place's sheet (PlaceSheet), and the map veiled behind it. ---- */
 
 .veil {
@@ -303,6 +319,14 @@
 }
 
 /* ---- Controls ---- */
+
+/* The app's panel (filters), over the map's top left corner. */
+.panel {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  max-width: calc(100% - 2 * var(--space-4));
+}
 
 .controls {
   position: absolute;

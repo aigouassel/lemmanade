@@ -70,6 +70,21 @@ export function nodesFor(level?: string): TerraMapNode[] {
   return NOTIONS.map((n) => (level && LEVELS[n.id] !== level ? { ...n, veiled: true } : n));
 }
 
+/** The levels a reader can filter on, in order. */
+export const LEVEL_OPTIONS = ["L1–L2", "L3"].map((level) => ({ value: level, label: level }));
+
+/**
+ * What the app computes from its filters: a notion is veiled when levels are chosen and its own is
+ * not one of them, or when groups are chosen and its own is not one of them. No choice, no veil.
+ */
+export function nodesFiltered(levels: ReadonlyArray<string>, chosenGroups: ReadonlyArray<string>): TerraMapNode[] {
+  return NOTIONS.map((n) => {
+    const offLevel = levels.length > 0 && !levels.includes(LEVELS[n.id] ?? "");
+    const offGroup = chosenGroups.length > 0 && !chosenGroups.includes(n.group);
+    return offLevel || offGroup ? { ...n, veiled: true } : n;
+  });
+}
+
 /** The captions the app writes: how much of each domain is at the reader's level, if it is known. */
 export function groupsFor(nodes: TerraMapNode[], level?: string): TerraMapGroup[] {
   const base: Omit<TerraMapGroup, "caption">[] = [

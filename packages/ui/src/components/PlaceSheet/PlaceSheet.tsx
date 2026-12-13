@@ -20,6 +20,8 @@ export type PlaceSheetProps = {
   level: string;
   /** Its page, opened in a new tab: the map stays where the reader left it. */
   href: string;
+  /** One action on the place, beside the link ("Voir ses chemins"): a text button. */
+  action?: { label: string; onClick: () => void } | undefined;
   /** The pointer enters or leaves the sheet: lets a hover-shown sheet stay while it is pointed at. */
   onPointerEnter?: PointerEventHandler<HTMLElement> | undefined;
   onPointerLeave?: PointerEventHandler<HTMLElement> | undefined;
@@ -43,13 +45,14 @@ const DEFAULT_LABELS: PlaceSheetLabels = {
 
 /**
  * The sheet of a place, Terra incognita's "notebook opens": its name, its level, and a
- * link to its page in a new tab, nothing more. It unfolds from its point like a notebook page. It
+ * link to its page in a new tab, and at most one action on the place. It unfolds from its point like a notebook page. It
  * has no close button: it shows while its place is pointed at (TerraMap), and never takes focus.
  */
 export function PlaceSheet({
   title,
   level,
   href,
+  action,
   labels,
   origin,
   reducedMotion,
@@ -72,9 +75,16 @@ export function PlaceSheet({
         <h2 className={styles.title}>{title}</h2>
         <Tag>{level}</Tag>
       </div>
-      <Link href={href} external variant="reference">
-        {text.open} <VisuallyHidden>{text.newTab}</VisuallyHidden>
-      </Link>
+      <div className={styles.actions}>
+        <Link href={href} external variant="reference">
+          {text.open} <VisuallyHidden>{text.newTab}</VisuallyHidden>
+        </Link>
+        {action && (
+          <button type="button" className={styles.action} onClick={action.onClick}>
+            {action.label}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

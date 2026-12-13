@@ -1,10 +1,7 @@
-import { useMemo, useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { PageTitle } from "../Page/Page.tsx";
-import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
-import { edges, groupsFor, nodesFor, placeOf, READER_LEVEL } from "./TerraMap.fixtures.ts";
-import { TerraMap } from "./TerraMap.tsx";
+import { FilteredMap } from "./TerraMap.demo.tsx";
 import styles from "./TerraMap.stories.module.css";
 
 /*
@@ -19,37 +16,46 @@ const meta = preview.meta({
 });
 
 /**
- * The whole map, as the app shows it: without a level (a visitor, everything sharp) or to a
- * reader who identifies with L1–L2 (the other notions veiled). Move, zoom (wheel, pinch,
- * + / − / 0 or the buttons) from Continent to Région, point at a notion to open its sheet, choose
- * it to reach its Lieu. Each level of view alone, frozen, is shown in the guide.
+ * The whole map with its filters, as the app shows it. Without a filter everything is sharp;
+ * choosing levels or domains sets the rest aside, veiled under the fog or hidden. Move, zoom
+ * (wheel, pinch, + / − / 0 or the buttons) from Continent to Région, point at a notion to open its
+ * sheet, choose it to reach its Lieu, and from its sheet focus the map on its paths. Each level of
+ * view alone, frozen, is shown in the guide.
  */
 export const Playground = meta.story({
   name: "TerraMap",
   play: async ({ canvas, canvasElement, userEvent, step }) => {
-    const node = (id: string) => canvasElement.querySelector(`[data-node="${id}"]`)!;
+    const node = (id: string) => canvasElement.querySelector(`[data-node="${id}"]`);
     const sheet = () => canvas.queryByRole("region", { name: "Valeurs propres et vecteurs propres" });
 
-    await step("Without a level, no notion is veiled", async () => {
+    await step("Without a filter, no notion is veiled", async () => {
       await expect(canvasElement.querySelectorAll("[data-veiled]")).toHaveLength(0);
       await expect(canvasElement).toHaveTextContent("8 notions");
     });
 
     await step("On the Continent, pointing at a notion opens nothing", async () => {
-      await userEvent.hover(node("eigenvalues"));
+      await userEvent.hover(node("eigenvalues")!);
       await expect(sheet()).toBeNull();
-      await userEvent.unhover(node("eigenvalues"));
+      await userEvent.unhover(node("eigenvalues")!);
     });
 
-    await step("With a level, the notions of the other levels are veiled", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: "Niveau L1–L2" }));
+    await step("Choosing a level veils the notions of the others", async () => {
+      await userEvent.click(canvas.getByRole("checkbox", { name: "L1–L2" }));
       await expect(node("diagonalization")).toHaveAttribute("data-veiled");
       await expect(node("eigenvalues")).not.toHaveAttribute("data-veiled");
-      await expect(canvasElement).toHaveTextContent("6 / 8 à ton niveau");
+      await expect(canvasElement).toHaveTextContent("6 / 8 retenues");
+    });
+
+    await step("Hidden instead of veiled, they leave the map", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Masqué" }));
+      await expect(node("diagonalization")).toBeNull();
+      await expect(node("eigenvalues")).not.toBeNull();
+      await userEvent.click(canvas.getByRole("button", { name: "Voilé" }));
+      await expect(node("diagonalization")).toHaveAttribute("data-veiled");
     });
 
     await step("Choosing a notion opens its sheet: its level, a link to its page in a new tab", async () => {
-      await userEvent.click(node("eigenvalues"));
+      await userEvent.click(node("eigenvalues")!);
       const opened = await canvas.findByRole("region", { name: "Valeurs propres et vecteurs propres" });
       await expect(opened).toHaveTextContent("L1–L2");
       const link = within(opened).getByRole("link");
@@ -57,46 +63,57 @@ export const Playground = meta.story({
       await expect(link).toHaveAttribute("target", "_blank");
     });
 
-    await step("Escape lets go of the notion", async () => {
+    await step("From its sheet, the map focuses on the notion: its neighbours first", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Voir ses chemins" }));
+      await expect(node("eigenvalues")).toHaveAttribute("data-focused");
+      await expect(node("linear-maps")).not.toHaveAttribute("data-veiled");
+      await expect(node("characteristic-polynomial")).not.toHaveAttribute("data-veiled");
+      // Not a neighbour, and another domain: set aside.
+      await expect(node("dimension")).toHaveAttribute("data-veiled");
+      await expect(node("sequences")).toHaveAttribute("data-veiled");
+      // The count under each domain follows the focus.
+      await expect(canvasElement).toHaveTextContent("3 / 8 retenues");
+      await expect(canvasElement).toHaveTextContent("0 / 5 retenues");
+    });
+
+    await step("Escape lets go of the notion; the focus stays", async () => {
       canvas.getByRole("group", { name: "Carte des notions" }).focus();
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(sheet()).toBeNull());
+      await expect(node("eigenvalues")).toHaveAttribute("data-focused");
+    });
+
+    await step("The panel has turned to the focus: the filters are out of reach, and suspended", async () => {
+      await expect(canvas.queryByRole("checkbox", { name: "L1–L2" })).toBeNull();
+      // The whole chain: Diagonalisation is on it, sharp though the level filter set it aside.
+      await userEvent.click(canvas.getByRole("button", { name: "Chaîne" }));
+      await expect(node("diagonalization")).not.toHaveAttribute("data-veiled");
+      await expect(node("dimension")).not.toHaveAttribute("data-veiled");
+    });
+
+    await step("Off its paths, the focus has its own mode: veiled, or hidden", async () => {
+      await expect(node("sequences")).toHaveAttribute("data-veiled");
+      await userEvent.click(canvas.getByRole("button", { name: "Masqué" }));
+      await expect(node("sequences")).toBeNull();
+      await expect(node("diagonalization")).not.toBeNull();
+    });
+
+    await step("Leaving the focus brings the filters back, as they were", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Quitter le focus" }));
+      await expect(node("eigenvalues")).not.toHaveAttribute("data-focused");
+      await expect(canvas.getByRole("checkbox", { name: "L1–L2" })).toBeChecked();
+      await expect(node("diagonalization")).toHaveAttribute("data-veiled");
+      await expect(node("sequences")).not.toHaveAttribute("data-veiled");
     });
   },
-  render: function Render() {
-    const [selected, setSelected] = useState<string | null>(null);
-    const [reader, setReader] = useState<"none" | "level">("none");
-    const level = reader === "level" ? READER_LEVEL : undefined;
-    // Memoized: the map lays itself out again only when its data change.
-    const nodes = useMemo(() => nodesFor(level), [level]);
-    const groups = useMemo(() => groupsFor(nodes, level), [nodes, level]);
-    return (
-      <div className={styles.page}>
-        <header className={styles.header}>
-          <PageTitle>La carte</PageTitle>
-          <SegmentedControl
-            aria-label="Niveau du lecteur"
-            size="sm"
-            value={reader}
-            onChange={setReader}
-            options={[
-              { value: "none", label: "Sans niveau" },
-              { value: "level", label: `Niveau ${READER_LEVEL}` },
-            ]}
-          />
-        </header>
-        <div className={styles.map}>
-          <TerraMap
-            groups={groups}
-            nodes={nodes}
-            edges={edges}
-            selected={selected}
-            onSelect={setSelected}
-            placeOf={placeOf}
-            aria-label="Carte des notions"
-          />
-        </div>
+  render: () => (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <PageTitle>La carte</PageTitle>
+      </header>
+      <div className={styles.map}>
+        <FilteredMap />
       </div>
-    );
-  },
+    </div>
+  ),
 });
