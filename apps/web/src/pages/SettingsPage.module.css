@@ -1,7 +1,42 @@
+/* The sections on the left, the chosen one beside them; stacked on a phone. */
+.layout {
+  --nav-width: 200px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  /* Room under the last block, on every section. */
+  margin-bottom: calc(var(--space-12) * 2);
+}
+
+@media (width >= 720px) {
+  .layout {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+
+/* A section made of several blocks (Compte): more room between them than inside one. */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.email {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
 }
 
 .text {

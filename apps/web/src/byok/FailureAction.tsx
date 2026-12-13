@@ -17,7 +17,7 @@ export function FailureAction({ failure }: { failure: GenerationFailure }) {
       );
     case "key_rejected":
       return (
-        <Link href="/parametres" tone="inherit">
+        <Link href="/parametres/compte" tone="inherit">
           Remplacer ma clé
         </Link>
       );

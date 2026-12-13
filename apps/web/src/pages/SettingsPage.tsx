@@ -1,28 +1,60 @@
-import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, Spinner, TextField } from "@lemmanade/ui";
+import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SideNav, Spinner, TextField } from "@lemmanade/ui";
 import { CircleCheck, KeyRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { LevelField } from "../student/LevelField.tsx";
-import { useStudent } from "../student/useStudent.ts";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Navigate, useParams } from "react-router";
+import { authClient } from "../auth/client.ts";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
+import { LevelField } from "../student/LevelField.tsx";
+import { useStudent } from "../student/useStudent.ts";
+import { UsageSection } from "../usage/UsageSection.tsx";
 import styles from "./SettingsPage.module.css";
 
 const verifiedAt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
-/** Account settings: the level the user identifies with, and their own Anthropic API key (BYOK). */
-export function SettingsPage() {
+/*
+ * The sections of the settings: the student (who studies, at what level), the account (who
+ * signs in, with which Anthropic key), and what that key was charged. Each has its own address,
+ * `/parametres/<slug>`.
+ */
+type SectionProps = {
+  /** Opens the "Affichage" dialog (theme, contrast, motion, text size, colours). */
+  onOpenDisplay: () => void;
+};
+
+const SECTIONS: ReadonlyArray<{ slug: string; label: string; Content: (props: SectionProps) => ReactNode }> = [
+  { slug: "profil", label: "Profil", Content: ProfileSection },
+  { slug: "compte", label: "Compte", Content: AccountSection },
+  { slug: "consommation", label: "Consommation", Content: UsageSection },
+];
+
+export const SETTINGS_HOME = "/parametres/profil";
+
+/** The settings: the sections on the left (above, on a phone), the chosen one beside them. */
+export function SettingsPage({ onOpenDisplay }: SectionProps) {
+  const { section } = useParams();
+  const shown = SECTIONS.find((s) => s.slug === section);
+  // `/parametres` alone, or a section that does not exist, leads to the first one.
+  if (!shown) return <Navigate to={SETTINGS_HOME} replace />;
+
   return (
-    <Page>
+    <Page width="wide">
       <PageTitle>Paramètres</PageTitle>
-      <LevelSection />
-      <AnthropicKeySection />
+      <div className={styles.layout}>
+        <SideNav
+          aria-label="Paramètres"
+          current={`/parametres/${shown.slug}`}
+          items={SECTIONS.map((s) => ({ label: s.label, href: `/parametres/${s.slug}` }))}
+        />
+        <shown.Content onOpenDisplay={onOpenDisplay} />
+      </div>
     </Page>
   );
 }
 
-/** The level the student identifies with: chosen or changed in place, saved at once. */
-function LevelSection() {
+/** The student: the level they identify with, chosen or changed in place, saved at once. */
+function ProfileSection() {
   const { state, declareLevel } = useStudent();
   const [error, setError] = useState<string | null>(null);
 
@@ -36,8 +68,8 @@ function LevelSection() {
   }
 
   return (
-    <section aria-labelledby="level-title" className={styles.section}>
-      <SectionTitle id="level-title">Niveau</SectionTitle>
+    <section aria-labelledby="profile-title" className={styles.section}>
+      <SectionTitle id="profile-title">Profil</SectionTitle>
       <p className={styles.text}>
         Le niveau auquel tu t’identifies. L’app met en avant ce qui est de ton niveau, sur la carte des notions
         par exemple, sans rien te cacher du reste. Tant que tu n’en as pas choisi, rien n’est personnalisé.
@@ -66,13 +98,45 @@ function LevelSection() {
   );
 }
 
+/** The account: the address the user signs in with, their Anthropic API key (BYOK), and the display. */
+function AccountSection({ onOpenDisplay }: SectionProps) {
+  const session = authClient.useSession();
+  const email = session.data?.user.email;
+
+  return (
+    <div className={styles.blocks}>
+      <section aria-labelledby="account-title" className={styles.section}>
+        <SectionTitle id="account-title">Compte</SectionTitle>
+        {email && (
+          <p className={styles.text}>
+            Tu es connecté·e avec l’adresse <span className={styles.email}>{email}</span>.
+          </p>
+        )}
+      </section>
+      <section aria-labelledby="display-title" className={styles.section}>
+        <SectionTitle as="h3" id="display-title">
+          Affichage
+        </SectionTitle>
+        <p className={styles.text}>
+          Thème, taille du texte, contraste, animations et couleurs. Ces réglages sont gardés sur cet appareil
+          seulement, pas sur ton compte.
+        </p>
+        <div className={styles.actions}>
+          <Button onClick={onOpenDisplay}>Régler l’affichage</Button>
+        </div>
+      </section>
+      <AnthropicKeySection />
+    </div>
+  );
+}
+
 function AnthropicKeySection() {
   const { state, save, remove } = useAnthropicKey();
   const [replacing, setReplacing] = useState(false);
 
   return (
     <section aria-labelledby="anthropic-key-title" className={styles.section}>
-      <SectionTitle id="anthropic-key-title">
+      <SectionTitle as="h3" id="anthropic-key-title">
         Clé API Anthropic
       </SectionTitle>
       <p className={styles.text}>

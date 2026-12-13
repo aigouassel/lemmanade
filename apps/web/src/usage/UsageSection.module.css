@@ -1,3 +1,25 @@
+/* The whole section: its blocks (total, history, note) one under the other, well apart. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+/* The title and the date under it stay together. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.since {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}
+
 .muted {
   display: flex;
   align-items: center;

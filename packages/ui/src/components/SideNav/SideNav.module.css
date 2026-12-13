@@ -1,0 +1,52 @@
+.nav {
+  min-width: 0;
+}
+
+/* A row above the content on a narrow screen: it scrolls sideways rather than wrap. */
+.list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A column beside the content. */
+@media (width >= 720px) {
+  .list {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-grade);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui-lg);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.item:hover {
+  background: var(--color-sunk);
+  color: var(--color-text);
+}
+
+/* The current section: a filled row and a heavier label, not colour alone. */
+.item[aria-current="page"] {
+  background: var(--color-sunk);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.item svg {
+  flex: none;
+}

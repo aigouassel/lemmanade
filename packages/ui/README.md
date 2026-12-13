@@ -167,6 +167,10 @@ Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas s
 
 Sur un écran étroit, la ligne ne passe jamais à la ligne : les éléments **se tronquent** avec des points de suspension, les premiers d'abord, la page courante en dernier. On a préféré la troncature au défilement horizontal : un fil qui défile cache ses éléments sans le signaler (aucune barre de défilement visible sur mobile) et rend le dernier élément, le plus utile, hors de vue ; tronqué, tout le chemin reste visible d'un coup d'œil, et le libellé complet reste dans l'arbre d'accessibilité et dans l'infobulle (`title`).
 
+### Navigation latérale (`SideNav`)
+
+Les sections d'un espace (les paramètres), un lien chacune : `items` (`label`, `href`, `icon` facultative), `current` (le `href` de la section affichée, marqué `aria-current="page"`) et un `aria-label`. En colonne à côté du contenu à partir de 720 px ; en ligne au-dessus sur un écran étroit, qui défile de côté plutôt que de revenir à la ligne. Chaque section est une vraie page, avec son adresse : ce n'est pas un jeu d'onglets. La mise en page (la grille colonne + contenu) reste à l'app.
+
 ### Cases à cocher (`Checkbox`, `CheckboxGroup`)
 
 Pour des options qui se combinent (des filtres). `Checkbox` est une case native, teintée de la couleur d'action, sur une ligne de 44 px dont tout le libellé est cliquable ; `count` affiche à droite combien de résultats l'option donnerait. `CheckboxGroup` réunit des cases sous un titre (`<fieldset>` et `<legend>`, titré comme un champ de formulaire) : un lecteur d'écran annonce le titre avec chaque option. `density="compact"` ramène les lignes à 32 px avec une souris ; un écran tactile garde ses cibles de 44 px. Pour un réglage qui s'applique tout de suite, c'est un `Switch` ; pour un choix exclusif, un `SegmentedControl`.

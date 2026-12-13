@@ -1,11 +1,11 @@
-import { Banner, Card, Page, PageTitle, SectionTitle, SegmentedControl, Spinner } from "@lemmanade/ui";
+import { Banner, Card, SectionTitle, SegmentedControl, Spinner } from "@lemmanade/ui";
 import { addUsage, type UsageAmount, type UsageBucket, type UsagePeriod } from "@lemmanade/shared";
 import { useState } from "react";
 import { formatCost } from "../quiz/formatUsage.ts";
-import { formatLongDate, longBucketLabel } from "../usage/format.ts";
-import { UsageChart } from "../usage/UsageChart.tsx";
-import { useUsageReport } from "../usage/useUsageReport.ts";
-import styles from "./UsagePage.module.css";
+import { formatLongDate, longBucketLabel } from "./format.ts";
+import { UsageChart } from "./UsageChart.tsx";
+import { useUsageReport } from "./useUsageReport.ts";
+import styles from "./UsageSection.module.css";
 
 const PERIOD_OPTIONS = [
   { value: "day", label: "Jour" },
@@ -25,18 +25,19 @@ const PERIOD_CAPTIONS: Record<UsagePeriod, string> = {
 };
 const count = new Intl.NumberFormat("fr-FR");
 
-/** What Claude cost the user: all-time total, then per day / week / month. */
-export function UsagePage() {
+/** What Claude cost the user: all-time total, then per day / week / month. A section of the settings. */
+export function UsageSection() {
   const [period, setPeriod] = useState<UsagePeriod>("day");
   const state = useUsageReport(period);
 
   return (
-    <Page>
-      <PageTitle
-        meta={state.kind === "ok" ? `Depuis la création du compte, le ${formatLongDate(state.report.since)}` : undefined}
-      >
-        Consommation
-      </PageTitle>
+    <section aria-labelledby="usage-title" className={styles.page}>
+      <header className={styles.header}>
+        <SectionTitle id="usage-title">Consommation</SectionTitle>
+        {state.kind === "ok" && (
+          <p className={styles.since}>Depuis la création du compte, le {formatLongDate(state.report.since)}</p>
+        )}
+      </header>
 
       {state.kind === "loading" && (
         <p className={styles.muted} role="status">
@@ -55,7 +56,7 @@ export function UsagePage() {
 
           <section aria-labelledby="usage-history-title" className={styles.section}>
             <SegmentedControl aria-label="Découpage" value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />
-            <SectionTitle id="usage-history-title">
+            <SectionTitle as="h3" id="usage-history-title">
               {PERIOD_TITLES[period]}
             </SectionTitle>
             <UsageChart period={state.report.period} buckets={state.report.buckets} />
@@ -68,7 +69,7 @@ export function UsagePage() {
           </p>
         </>
       )}
-    </Page>
+    </section>
   );
 }
 

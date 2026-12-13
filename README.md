@@ -42,14 +42,13 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | `/quiz` | connecté | La liste de ses quiz, par jour, et le bouton « Nouveau quiz ». |
 | `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres n'en voient que les énoncés. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
-| `/consommation` | connecté | Ce que les appels à Claude ont coûté. |
-| `/parametres` | connecté | Le niveau auquel on s'identifie, et la clé Anthropic. |
+| `/parametres/profil`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
 | `/citron` | tous | Le citron comme objet mathématique. |
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde, « Les quiz » pour un
 utilisateur connecté, et, pour un visiteur sur les pages publiques, « La carte » et « Le citron » (un utilisateur
-connecté les trouve dans le menu de son compte). Hors de l'accueil, le lien de gauche y ramène. L'ancienne adresse
-`/registre` redirige vers `/quiz`.
+connecté les trouve dans le menu de son compte). Hors de l'accueil, le lien de gauche y ramène. Deux anciennes
+adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`.
 
 ## Le dépôt
 
@@ -122,8 +121,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
 
 - **Où il se déclare** : une **modale d'accueil** le demande, sans obliger à répondre (« Plus tard »). Elle
   s'affiche si et seulement si elle n'a jamais été fermée dans ce navigateur (clé `lemmanade:student-welcome` du
-  `localStorage`), et s'ouvre sur le niveau déjà déclaré s'il y en a un. Ensuite, la page **Paramètres** permet de
-  le choisir ou de le changer.
+  `localStorage`), et s'ouvre sur le niveau déjà déclaré s'il y en a un. Ensuite, la section **Profil** des Paramètres
+  (`/parametres/profil`) permet de le choisir ou de le changer.
 - **Il se change, il ne se retire pas.** Tant qu'aucun niveau n'est déclaré, rien n'est personnalisé.
 - **Ce qu'il change** : sur `/carte`, les notions des autres niveaux sont voilées, et chaque domaine affiche
   « x / y à ton niveau ». Les autres pages ne s'en servent pas encore
@@ -133,7 +132,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
 
 ### Clé API Anthropic (BYOK)
 
-Chaque utilisateur fournit sa propre clé API Anthropic, sur la page **Paramètres**.
+Chaque utilisateur fournit sa propre clé API Anthropic, dans la section **Compte** des Paramètres
+(`/parametres/compte`).
 
 - **Vérifiée avant d'être enregistrée** : l'API appelle `GET /v1/models` avec la clé (aucun token consommé). Une
   clé refusée (401/403) ou invérifiable (réseau, 429, 5xx) n'est jamais stockée.
@@ -304,8 +304,8 @@ Routes publiques : `GET /api/discovery`, `GET /api/discovery/:slug` et
 
 ### Consommation
 
-- **`/consommation`** : en tête, le total depuis la création du compte, puis la part de la génération et celle
-  de la correction.
+- **Où** : la section **Consommation** des Paramètres (`/parametres/consommation`). En tête, le total depuis la
+  création du compte, puis la part de la génération et celle de la correction.
 - **Par période** : `GET /api/usage?period=day|week|month&tz=<fuseau IANA>` renvoie les 30 derniers jours, 12
   dernières semaines ou 12 derniers mois, périodes vides incluses. Le découpage se fait dans le **fuseau du
   navigateur** ; les semaines commencent le lundi.
@@ -318,7 +318,8 @@ Routes publiques : `GET /api/discovery`, `GET /api/discovery/:slug` et
 
 ### Affichage
 
-Le bouton œil de l'en-tête ouvre une modale de préférences, appliquées tout de suite et gardées **sur l'appareil
+Le bouton œil de l'en-tête, ou « Régler l'affichage » dans la section Compte des Paramètres, ouvre une modale de
+préférences, appliquées tout de suite et gardées **sur l'appareil
 seulement** (`localStorage`, clé `lemmanade:display`, rien en base) :
 
 - **Thème** (auto, clair, sombre) et **Taille du texte** (petite, normale, grande, très grande) ;

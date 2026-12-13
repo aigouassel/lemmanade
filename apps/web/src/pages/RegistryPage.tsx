@@ -108,7 +108,7 @@ export function RegistryPage() {
           variant="warning"
           title="Ajoute ta clé API Anthropic."
           action={
-            <Link href="/parametres" tone="inherit">
+            <Link href="/parametres/compte" tone="inherit">
               Ajouter ma clé
             </Link>
           }

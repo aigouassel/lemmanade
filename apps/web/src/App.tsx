@@ -35,7 +35,6 @@ import { RegistryPage } from './pages/RegistryPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SheetPage } from './pages/SheetPage.tsx';
 import { SignInPage } from './pages/SignInPage.tsx';
-import { UsagePage } from './pages/UsagePage.tsx';
 import { RouterAnchor } from './routing/RouterAnchor.tsx';
 import { DisplayDialog } from './theme/DisplayDialog.tsx';
 import { useDisplayPreferences } from './theme/useDisplayPreferences.ts';
@@ -159,7 +158,7 @@ export function App() {
             />
             {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
             {pathname !== '/connexion' && (
-              <UserMenu signUp={offerSignUp} onOpenDisplay={openDisplay} />
+              <UserMenu signUp={offerSignUp} />
             )}
           </>
         }
@@ -201,19 +200,15 @@ export function App() {
         <Route path="/fiches/:id" element={<SheetPage />} />
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
         <Route path="/quiz/:slug" element={<QuizPage />} />
+        {/* The usage page moved into the settings. */}
+        <Route path="/consommation" element={<Navigate to="/parametres/consommation" replace />} />
+        {/* One address per section (/parametres/profil, /parametres/compte); /parametres leads
+            to the first. */}
         <Route
-          path="/consommation"
+          path="/parametres/:section?"
           element={
             <RequireSession>
-              <UsagePage />
-            </RequireSession>
-          }
-        />
-        <Route
-          path="/parametres"
-          element={
-            <RequireSession>
-              <SettingsPage />
+              <SettingsPage onOpenDisplay={openDisplay} />
             </RequireSession>
           }
         />

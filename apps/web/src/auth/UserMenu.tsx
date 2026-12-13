@@ -6,7 +6,7 @@ import {
   IconButton,
   LinkButton,
 } from "@lemmanade/ui";
-import { ChartColumn, CircleUserRound, Citrus, Eye, LogOut, Map as MapIcon, Settings } from "lucide-react";
+import { CircleUserRound, Citrus, LogOut, Map as MapIcon, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
 import { authClient } from "./client.ts";
 import styles from "./UserMenu.module.css";
@@ -16,15 +16,13 @@ const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 type Props = {
   /** Also offer "Créer un compte" to a signed-out visitor (landing page, discovery mode). */
   signUp?: boolean;
-  /** Opens the "Affichage" dialog (theme, contrast, motion, text size, colours). */
-  onOpenDisplay: () => void;
 };
 
 /**
  * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
- * usage, settings, the lemon page, display, sign out).
+ * settings, the map, the lemon page, sign out). Usage and display are reached from the settings.
  */
-export function UserMenu({ signUp = false, onOpenDisplay }: Props) {
+export function UserMenu({ signUp = false }: Props) {
   const session = authClient.useSession();
   const navigate = useNavigate();
 
@@ -68,9 +66,6 @@ export function UserMenu({ signUp = false, onOpenDisplay }: Props) {
             </span>
           </DropdownSection>
           <DropdownSeparator />
-          <DropdownItem href="/consommation" onClick={close} icon={<ChartColumn {...icon} />}>
-            Consommation
-          </DropdownItem>
           <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
           </DropdownItem>
@@ -79,15 +74,6 @@ export function UserMenu({ signUp = false, onOpenDisplay }: Props) {
           </DropdownItem>
           <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
             Le citron
-          </DropdownItem>
-          <DropdownItem
-            onClick={() => {
-              close();
-              onOpenDisplay();
-            }}
-            icon={<Eye {...icon} />}
-          >
-            Affichage…
           </DropdownItem>
           <DropdownSeparator />
           <DropdownItem
