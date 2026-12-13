@@ -6,7 +6,7 @@ import {
   IconButton,
   LinkButton,
 } from "@lemmanade/ui";
-import { CircleUserRound, Citrus, LogOut, Map as MapIcon, Settings } from "lucide-react";
+import { CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
 import { authClient } from "./client.ts";
 import styles from "./UserMenu.module.css";
@@ -20,7 +20,7 @@ type Props = {
 
 /**
  * Signed out: "Se connecter" (and "Créer un compte"). Signed in: the account menu (email,
- * settings, the map, the lemon page, sign out). Usage and display are reached from the settings.
+ * settings, the lemon page, sign out). Usage and display are reached from the settings.
  */
 export function UserMenu({ signUp = false }: Props) {
   const session = authClient.useSession();
@@ -68,9 +68,6 @@ export function UserMenu({ signUp = false }: Props) {
           <DropdownSeparator />
           <DropdownItem href="/parametres" onClick={close} icon={<Settings {...icon} />}>
             Paramètres
-          </DropdownItem>
-          <DropdownItem href="/carte" onClick={close} icon={<MapIcon {...icon} />}>
-            La carte
           </DropdownItem>
           <DropdownItem href="/citron" onClick={close} icon={<Citrus {...icon} />}>
             Le citron

@@ -45,9 +45,10 @@ vue d'ensemble de ce qui est fait et de ce qui vient est dans la [feuille de rou
 | `/parametres/profil`, `/parametres/compte`, `/parametres/consommation` | connecté | Les paramètres, une adresse par section : le **Profil** (le niveau auquel on s'identifie), le **Compte** (l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic) et la **Consommation** (ce que les appels à Claude ont coûté). `/parametres` mène au Profil. |
 | `/citron` | tous | Le citron comme objet mathématique. |
 
-**La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde, « Les quiz » pour un
-utilisateur connecté, et, pour un visiteur sur les pages publiques, « La carte » et « Le citron » (un utilisateur
-connecté les trouve dans le menu de son compte). Hors de l'accueil, le lien de gauche y ramène. Deux anciennes
+**La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
+trouve aussi « La carte » et « Les quiz » ; un visiteur, sur les pages publiques, « La carte » et « Le citron ». Le
+**menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. Hors de l'accueil, le lien de
+gauche y ramène. Deux anciennes
 adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`.
 
 ## Le dépôt

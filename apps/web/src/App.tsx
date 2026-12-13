@@ -75,10 +75,10 @@ export function App() {
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
-  // The library is in the bar for everyone, on every page, after the registry for a signed-in
-  // user. A visitor also finds the notion map and the lemon page there, on the landing page and
-  // on the public pages (underlined as the current page); a signed-in user finds those two in
-  // the account menu.
+  // The library and the domains are in the bar for everyone, on every page; a signed-in user
+  // also finds the map and the quizzes there. A visitor finds the map and the lemon page there
+  // on the landing page and on the public pages; a signed-in user finds the lemon page in the
+  // account menu.
   const publicPage =
     ['/', '/citron', '/carte', '/bibliotheque'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
@@ -120,6 +120,17 @@ export function App() {
             >
               Les domaines
             </Link>
+            {/* The map sits with the other study pages: always for a signed-in user, on the
+                public pages for a visitor. */}
+            {(signedIn || showVisitorNav) && (
+              <Link
+                variant="nav"
+                href="/carte"
+                current={pathname === '/carte'}
+              >
+                La carte
+              </Link>
+            )}
             {signedIn && (
               <Link
                 variant="nav"
@@ -130,22 +141,13 @@ export function App() {
               </Link>
             )}
             {showVisitorNav && (
-              <>
-                <Link
-                  variant="nav"
-                  href="/carte"
-                  current={pathname === '/carte'}
-                >
-                  La carte
-                </Link>
-                <Link
-                  variant="nav"
-                  href="/citron"
-                  current={pathname === '/citron'}
-                >
-                  Le citron
-                </Link>
-              </>
+              <Link
+                variant="nav"
+                href="/citron"
+                current={pathname === '/citron'}
+              >
+                Le citron
+              </Link>
             )}
           </>
         }
