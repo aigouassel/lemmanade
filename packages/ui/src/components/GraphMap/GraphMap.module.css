@@ -1,11 +1,21 @@
 /*
- * Simple and functional: light round zones on the page, each named by a tag on its top edge,
- * plain dots with their labels, thin grey edges. Every text in the sans, no colour.
- * Sizes inside the scene are world units, scaled by the zoom. What must keep its size on
- * screen (text, dots, heads, tags) divides by --zoom, set by the component; strokes do not scale.
+ * Terra incognita: a grid of dashed cells on the page, a hatched fog over what is not explored,
+ * ink dots for explored nodes, dashed rings for those within reach. Every text in the sans.
+ *
+ * The component sets two variables on every zoom:
+ *   --zoom    the scale: what keeps its size on screen (text, dots, heads) divides by it
+ *   --reveal  how far the fog has lifted, 0 in the overview, 1 among the nodes (effect 1)
+ * Sizes inside the scene are world units (at zoom 1, one CSS pixel); strokes do not scale.
  */
 .root {
   --zoom: 1;
+  --reveal: 0;
+  /* Fog clearings, in world units: about a node spacing (NODE_SPACING in layout.ts). */
+  --hole-r: 140px;
+  --reach-r: 84px;
+  /* The sheet: its width, and its gap to the node it unfolds from. */
+  --sheet-width: 352px;
+  --sheet-gap: 24px;
   position: relative;
   width: 100%;
   height: 100%;
@@ -41,100 +51,324 @@
   outline-offset: -2px;
 }
 
-.zone,
-.node,
-.edge,
-.tag {
+/* ---- Cells: a dashed outline per group, no fill: the page shows through. ---- */
+
+.cell {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.1px;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  rx: 40px;
+}
+
+/* ---- Fog ---- */
+
+.fogLayer {
+  fill: var(--color-sunk);
+  opacity: var(--opacity-fog);
+}
+
+.hatch {
+  stroke: var(--color-text);
+  stroke-opacity: var(--opacity-hatch);
+  stroke-width: 0.7px;
+}
+
+/* Clearings widen as the fog lifts: from 60 % of their size in the overview to all of it. */
+.hole {
+  r: calc(var(--hole-r) * (0.6 + 0.4 * var(--reveal)));
+}
+
+.reachHole {
+  r: calc(var(--reach-r) * (0.6 + 0.4 * var(--reveal)));
+}
+
+/* Effect 2: the fog recedes in a circle from the conquered node. */
+.wave {
+  animation: wave var(--duration-wave) var(--ease);
+}
+
+@keyframes wave {
+  from {
+    r: 0;
+  }
+}
+
+/* Under reduced motion: the clearing simply fades in. */
+.fadeIn {
+  animation: fade-in var(--duration-fade) linear;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Edges: meaning carried by the stroke, never by colour. ---- */
+
+.edges {
+  opacity: var(--reveal);
+}
+
+.edge {
   transition: opacity var(--duration) var(--ease);
 }
 
-.zone {
-  fill: var(--color-surface);
-  stroke: var(--color-border);
-  stroke-width: 1px;
+.line {
+  stroke-width: 1.1px;
   vector-effect: non-scaling-stroke;
 }
 
-/* The zone being dragged: its edge firms up. */
-.moving {
+.known .line {
   stroke: var(--color-border-strong);
 }
 
-/* A group's name: a tag on the zone's top edge, the same size on screen at every zoom. */
-.tag {
+/* The way to go: a dashed path, darker, towards a node within reach. */
+.path .line {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.3px;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.head {
   transform: scale(calc(1 / var(--zoom)));
 }
 
-.handle {
-  cursor: move;
+.known .head {
+  fill: var(--color-border-strong);
 }
 
-.tagBox {
-  fill: var(--color-surface);
-  stroke: var(--color-border-strong);
-  stroke-width: 1px;
+.path .head {
+  fill: var(--color-text-muted);
 }
 
-.handle:hover .tagBox {
-  fill: var(--color-sunk);
+/* Effect 2: a new path unrolls from the conquered node, after the wave, one after the other. */
+.traceStroke {
+  --trace-index: 0; /* its place in line, set by MapEdge */
+  stroke: #fff; /* a mask's white: shows the path, not a colour of the page */
+  stroke-width: 12px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  animation: trace var(--duration-trace) var(--ease) both;
+  animation-delay: calc(var(--duration-wave) + var(--trace-index) * var(--duration-trace-stagger));
 }
 
-.tagText {
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- Nodes ---- */
+
+.node {
+  transition: opacity var(--duration) var(--ease);
+}
+
+.selectable {
+  cursor: pointer;
+}
+
+.mark {
+  transform: scale(calc(1 / var(--zoom)));
+}
+
+.dot {
+  fill: var(--color-ink);
+  transition: fill var(--duration) var(--ease);
+}
+
+/* Effect 2: the conquered node's ink spreads in with the wave. */
+.inked {
+  animation: fade-in var(--duration-wave) var(--ease);
+}
+
+/* Within reach: a dashed ring around a question mark. */
+.ring {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 1.4px;
+  stroke-dasharray: 2.4 2;
+}
+
+.unknown {
   fill: var(--color-text);
-  font-size: var(--text-ui);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
   text-anchor: middle;
   dominant-baseline: central;
 }
 
-.dot {
-  fill: var(--color-text-muted);
-  transform: scale(calc(1 / var(--zoom)));
+/* The chosen node: its mark firms up (the ring turns solid, the dot gets a halo). */
+.selected .ring {
+  stroke-dasharray: none;
+  stroke-width: 2px;
 }
 
-/* A label stays readable over a line: a halo of the zone's colour around its letters. */
+.selected .dot {
+  stroke: var(--color-ink);
+  stroke-width: 6px;
+  stroke-opacity: var(--opacity-dimmed);
+}
+
+/* A label stays readable over a line or the fog: a halo of the page's colour around its letters. */
 .nodeLabel {
   fill: var(--color-text);
   font-size: calc(var(--text-label) / var(--zoom));
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--color-surface);
-  stroke-width: 3px;
+  stroke: var(--color-bg);
+  stroke-width: 3.4px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+  opacity: var(--reveal);
 }
 
-/* Edges: meaning carried by the stroke, never by colour (solid with a head, or dotted). */
-.line {
-  stroke: var(--color-border-strong);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+.reachLabel {
+  font-style: italic;
 }
 
-.undirected {
-  stroke-dasharray: 1 4;
-  stroke-linecap: round;
+/* ---- Group names: centred in the overview, in the corner among the nodes. ---- */
+
+.group {
+  transition: opacity var(--duration) var(--ease);
 }
 
-.head {
-  fill: var(--color-text-muted);
+.overviewLabel,
+.cornerLabel {
   transform: scale(calc(1 / var(--zoom)));
 }
 
-/* Semantic zoom: from afar, zones, names and dots; closer, the labels and the edges. */
-.edges,
-.nodeLabel {
-  display: none;
+.overviewLabel {
+  opacity: calc(1 - var(--reveal));
 }
 
-.root:not([data-detail="groups"]) .edges,
-.root:not([data-detail="groups"]) .nodeLabel {
-  display: inline;
+.cornerLabel {
+  opacity: var(--reveal);
+}
+
+.groupName {
+  fill: var(--color-text);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps-wide);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.cornerLabel .groupName {
+  fill: var(--color-text-muted);
+  font-size: var(--text-label);
+}
+
+.caption {
+  fill: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-style: italic;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+}
+
+/* Terra incognita: a group whose every node is under the fog greys out, its halo the fog's. */
+.fogged .groupName {
+  fill: var(--color-text-muted);
+}
+
+.fogged .groupName,
+.fogged .caption {
+  stroke: var(--color-sunk);
+}
+
+/* Semantic zoom: labels and edges are not drawn at all in the overview. */
+.root[data-detail="groups"] .edges,
+.root[data-detail="groups"] .nodeLabel,
+.root[data-detail="groups"] .cornerLabel {
+  display: none;
 }
 
 .dimmed {
   opacity: var(--opacity-dimmed);
 }
+
+/* ---- Effect 3: the sheet, and the map veiled behind it. ---- */
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-sheet) var(--ease);
+}
+
+.veiled {
+  opacity: var(--opacity-veil);
+}
+
+/* Moved by the map to the node's place on screen; the sheet starts just right of it. */
+.sheetAnchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.sheet {
+  position: absolute;
+  left: var(--sheet-gap);
+  top: calc(-1 * var(--space-6));
+  width: var(--sheet-width);
+  max-width: calc(100vw - 2 * var(--space-4));
+  box-sizing: border-box;
+  padding: var(--space-4);
+  padding-right: var(--space-12); /* room for the close button */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  /* It unfolds from the node's ring, left of its top. */
+  transform-origin: calc(-1 * var(--sheet-gap)) var(--space-6);
+}
+
+.sheet:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sheetClose {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.sheetUnfold {
+  animation: unfold var(--duration-sheet) var(--ease);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.sheetFade {
+  animation: fade-in var(--duration-fade) linear;
+}
+
+/* ---- Controls ---- */
 
 .controls {
   position: absolute;

@@ -9,8 +9,8 @@ import styles from "./GraphMap.guide.module.css";
 
 /*
  * The "Carte" section's guide: what the map shows and what the reader lives through, as the
- * "Terra incognita" direction (Claude Design canvas, issue #34) describes it. It is the target:
- * the GraphMap stories show what is built today. Built with the design system itself, like the
+ * "Terra incognita" direction (Claude Design canvas, issue #34) describes it; the GraphMap
+ * stories show each state and effect. Built with the design system itself, like the
  * Introduction, so it follows the theme toolbar and goes through axe.
  */
 const meta = preview.meta({
@@ -97,8 +97,8 @@ export const Guide = meta.story({
         <Prose>
           <p>
             La carte se découvre au fil du travail. Ce qui a été exploré est net, ce qui est à portée se tient en
-            lisière, le reste dort sous la brume. Cette page décrit la cible ; les stories <code>GraphMap</code> montrent
-            ce qui est construit aujourd’hui.
+            lisière, le reste dort sous la brume. Les stories <code>GraphMap</code> montrent chaque état et chaque
+            effet décrits ici.
           </p>
         </Prose>
       </header>

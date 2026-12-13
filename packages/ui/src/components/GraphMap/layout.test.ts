@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { detailAt, wrapLabel } from "./detail.ts";
-import { GROUP_GAP, layoutMap, NODE_SPACING, shiftLayout, type LayoutInput } from "./layout.ts";
+import { wrapLabel } from "./label.ts";
+import { GROUP_GAP, GROUP_PADDING, layoutMap, NODE_SPACING, type LayoutInput } from "./layout.ts";
+import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
+import { detailAt, revealAt } from "./zoom.ts";
 
 /** Three groups of different sizes, linked inside and across. */
 function sample(): LayoutInput {
@@ -28,28 +30,36 @@ describe("layoutMap", () => {
     expect([...second.groups]).toEqual([...first.groups]);
   });
 
-  it("keeps every node inside its own region", () => {
+  it("gives every cell the same size", () => {
+    const cells = [...layoutMap(sample()).groups.values()];
+    for (const c of cells) expect([c.w, c.h]).toEqual([cells[0]!.w, cells[0]!.h]);
+  });
+
+  it("keeps every node inside its own cell, clear of the padding", () => {
     const input = sample();
     const layout = layoutMap(input);
     for (const n of input.nodes) {
       const p = layout.nodes.get(n.id)!;
-      const g = layout.groups.get(n.group)!;
-      expect(Math.hypot(p.x - g.x, p.y - g.y)).toBeLessThan(g.r);
+      const c = layout.groups.get(n.group)!;
+      expect(Math.abs(p.x - c.x)).toBeLessThanOrEqual(c.w / 2 - GROUP_PADDING + 1e-6);
+      expect(Math.abs(p.y - c.y)).toBeLessThanOrEqual(c.h / 2 - GROUP_PADDING + 1e-6);
     }
   });
 
-  it("keeps regions at least a gap apart", () => {
-    const regions = [...layoutMap(sample()).groups.values()];
-    for (let i = 0; i < regions.length; i++) {
-      for (let j = i + 1; j < regions.length; j++) {
-        const a = regions[i]!;
-        const b = regions[j]!;
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r + GROUP_GAP - 1);
+  it("keeps cells at least a gap apart", () => {
+    const cells = [...layoutMap(sample()).groups.values()];
+    for (let i = 0; i < cells.length; i++) {
+      for (let j = i + 1; j < cells.length; j++) {
+        const a = cells[i]!;
+        const b = cells[j]!;
+        const apartX = Math.abs(a.x - b.x) - (a.w + b.w) / 2;
+        const apartY = Math.abs(a.y - b.y) - (a.h + b.h) / 2;
+        expect(Math.max(apartX, apartY)).toBeGreaterThanOrEqual(GROUP_GAP - 1e-6);
       }
     }
   });
 
-  it("keeps nodes of a region roughly a spacing apart", () => {
+  it("keeps nodes of a cell roughly a spacing apart", () => {
     const layout = layoutMap(sample());
     const points = [...layout.nodes.values()];
     let closest = Infinity;
@@ -58,47 +68,85 @@ describe("layoutMap", () => {
         closest = Math.min(closest, Math.hypot(points[i]!.x - points[j]!.x, points[i]!.y - points[j]!.y));
       }
     }
-    expect(closest).toBeGreaterThan(NODE_SPACING * 0.75);
+    expect(closest).toBeGreaterThan(NODE_SPACING * 0.7);
   });
 
-  it("spreads many groups into a landscape map, wider than tall", () => {
+  it("spreads many groups into a landscape grid, wider than tall", () => {
     const groups = Array.from({ length: 15 }, (_, g) => ({ id: `g${g}` }));
     const nodes = groups.flatMap((g, i) => Array.from({ length: 10 + (i % 4) * 5 }, (_, n) => ({ id: `${g.id}-${n}`, group: g.id })));
-    const { bounds } = layoutMap({ groups, nodes, edges: [] });
+    const layout = layoutMap({ groups, nodes, edges: [] });
+    const { bounds } = layout;
     const aspect = (bounds.x1 - bounds.x0) / (bounds.y1 - bounds.y0);
     expect(aspect).toBeGreaterThan(1.4);
     expect(aspect).toBeLessThan(2.2);
+    expect(new Set([...layout.groups.values()].map((c) => c.y)).size).toBe(3);
   });
 
-  it("frames every region in its bounds", () => {
+  it("frames every cell in its bounds", () => {
     const layout = layoutMap(sample());
-    for (const g of layout.groups.values()) {
-      expect(g.x - g.r).toBeGreaterThanOrEqual(layout.bounds.x0);
-      expect(g.x + g.r).toBeLessThanOrEqual(layout.bounds.x1);
+    for (const c of layout.groups.values()) {
+      expect(c.x - c.w / 2).toBeGreaterThanOrEqual(layout.bounds.x0);
+      expect(c.x + c.w / 2).toBeLessThanOrEqual(layout.bounds.x1);
     }
   });
 });
 
-describe("shiftLayout", () => {
-  it("moves a group and its nodes by its offset, and nothing else", () => {
-    const input = sample();
-    const layout = layoutMap(input);
-    const groupOf = new Map(input.nodes.map((n) => [n.id, n.group]));
-    const shifted = shiftLayout(layout, groupOf, { b: { x: 500, y: -200 }, ghost: { x: 1, y: 1 } });
+describe("zoom", () => {
+  it("opens on the groups, then shows nodes, then room for a sheet", () => {
+    expect(detailAt(0.3)).toBe("groups");
+    expect(detailAt(0.8)).toBe("nodes");
+    expect(detailAt(1.2)).toBe("nodes");
+    expect(detailAt(2)).toBe("detail");
+  });
 
-    expect(shifted.groups.get("b")).toEqual({ ...layout.groups.get("b")!, x: layout.groups.get("b")!.x + 500, y: layout.groups.get("b")!.y - 200 });
-    expect(shifted.nodes.get("b0")).toEqual({ x: layout.nodes.get("b0")!.x + 500, y: layout.nodes.get("b0")!.y - 200 });
-    expect(shifted.nodes.get("a0")).toEqual(layout.nodes.get("a0"));
-    expect(shifted.groups.size).toBe(3);
+  it("lifts the fog in step with the zoom, between 0.75 and 0.95", () => {
+    expect(revealAt(0.5, false)).toBe(0);
+    expect(revealAt(0.85, false)).toBeCloseTo(0.5);
+    expect(revealAt(1.2, false)).toBe(1);
+  });
+
+  it("with reduced motion, jumps to the final state at the threshold", () => {
+    expect(revealAt(0.9, true)).toBe(0);
+    expect(revealAt(0.95, true)).toBe(1);
   });
 });
 
-describe("detailAt", () => {
-  it("opens on the groups, then shows nodes, then room for their items", () => {
-    expect(detailAt(0.3)).toBe("groups");
-    expect(detailAt(0.8)).toBe("nodes");
-    expect(detailAt(1.5)).toBe("nodes");
-    expect(detailAt(2)).toBe("items");
+describe("progress", () => {
+  it("draws an edge from the states of its ends", () => {
+    expect(edgeKind("explored", "explored")).toBe("known");
+    expect(edgeKind("explored", "frontier")).toBe("path");
+    expect(edgeKind("frontier", "fog")).toBe("hidden");
+  });
+
+  it("finds the nodes conquered since the last render, not the new ones", () => {
+    const before = new Map<string, NodeState>([
+      ["a", "frontier"],
+      ["b", "explored"],
+      ["c", "fog"],
+    ]);
+    const after = new Map<string, NodeState>([
+      ["a", "explored"],
+      ["b", "explored"],
+      ["c", "frontier"],
+      ["d", "explored"],
+    ]);
+    expect(conquered(before, after)).toEqual(new Set(["a"]));
+  });
+
+  it("traces the paths from a conquered node to what it brings within reach", () => {
+    const state = new Map<string, NodeState>([
+      ["a", "explored"],
+      ["b", "frontier"],
+      ["c", "explored"],
+      ["d", "fog"],
+    ]);
+    const edges = [
+      { from: "a", to: "b" },
+      { from: "a", to: "c" },
+      { from: "d", to: "a" },
+      { from: "c", to: "b" },
+    ];
+    expect(openedPaths(edges, new Set(["a"]), state)).toEqual([{ from: "a", to: "b" }]);
   });
 });
 

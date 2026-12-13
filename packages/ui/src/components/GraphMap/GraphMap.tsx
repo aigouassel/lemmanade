@@ -1,35 +1,37 @@
 import { select } from "d3-selection";
 import "d3-transition";
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
-import { LocateFixed, Minus, Plus, RotateCcw } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import {
   useEffect,
-  useLayoutEffect,
   useId,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
 } from "react";
 import { cx } from "../../utils/cx.ts";
 import { IconButton } from "../IconButton/IconButton.tsx";
-import type { TagTone } from "../Tag/Tag.tsx";
-import { detailAt, wrapLabel, type MapDetail } from "./detail.ts";
-import { layoutMap, shiftLayout, type Bounds, type GroupOffsets, type Point } from "./layout.ts";
+import { DetailSheet } from "./DetailSheet.tsx";
+import { Fog, type FogHole } from "./Fog.tsx";
+import { GroupLabel } from "./GroupLabel.tsx";
+import { layoutMap, type Bounds } from "./layout.ts";
+import { MapEdge } from "./MapEdge.tsx";
+import { MapNode } from "./MapNode.tsx";
+import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
+import type { GraphMapEdge, GraphMapGroup, GraphMapNode } from "./types.ts";
+import { DETAIL_ZOOM, detailAt, revealAt, type MapDetail } from "./zoom.ts";
 import styles from "./GraphMap.module.css";
 
-export type { GroupOffsets } from "./layout.ts";
-export type GraphMapGroup = { id: string; label: string; tone: TagTone };
-export type GraphMapNode = { id: string; group: string; label: string };
-/** `directed`: a solid line with a head halfway, towards `to` (a dependency); otherwise dotted. */
-export type GraphMapEdge = { from: string; to: string; directed: boolean };
+export type { GraphMapEdge, GraphMapGroup, GraphMapNode, NodeState } from "./types.ts";
 
 export type GraphMapLabels = {
   zoomIn: string;
   zoomOut: string;
   reset: string;
-  resetLayout: string;
+  closeDetail: string;
   /** How to move around, read with the map when it takes focus. */
   hint: string;
 };
@@ -41,13 +43,12 @@ export type GraphMapProps = {
   edges: ReadonlyArray<GraphMapEdge>;
   /** Nodes filtered out: drawn faded, at their place (the map keeps its geography). */
   dimmed?: ReadonlySet<string>;
-  /**
-   * Where the reader moved groups, from the computed layout. With `onGroupOffsetsChange`,
-   * each group can be dragged by its name; the map does not store anything itself.
-   */
-  groupOffsets?: GroupOffsets;
-  /** Called when a drag ends, or with `{}` from the "reset layout" button. */
-  onGroupOffsetsChange?: (offsets: GroupOffsets) => void;
+  /** The node whose sheet is open, if any. */
+  selected?: string | null;
+  /** Makes nodes choosable: called with a node's id, or `null` to close its sheet. */
+  onSelect?: (id: string | null) => void;
+  /** The content of the open node's sheet, rendered by the app. */
+  renderDetail?: (id: string) => ReactNode;
   /** Names the map for screen readers ("Carte des notions"). */
   "aria-label": string;
   /** Accessibility texts: French by default. */
@@ -59,7 +60,7 @@ const DEFAULT_LABELS: GraphMapLabels = {
   zoomIn: "Zoomer",
   zoomOut: "Dézoomer",
   reset: "Vue d'ensemble",
-  resetLayout: "Rétablir la disposition",
+  closeDetail: "Fermer la fiche",
   hint:
     "Faire glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, + et − pour zoomer, 0 pour revenir à la vue d'ensemble.",
 };
@@ -67,9 +68,11 @@ const DEFAULT_LABELS: GraphMapLabels = {
 const MAX_ZOOM = 3;
 /** Keyboard pan step, in screen pixels. */
 const PAN_STEP = 80;
-/** Padding around a group's name in its tag, on screen (px). */
-const TAG_PADDING = 12;
-const NO_OFFSETS: GroupOffsets = {};
+/** Where the camera sets a chosen node, as a share of the map's size: left of centre, its sheet beside it. */
+const DETAIL_FOCUS = { x: 0.3, y: 0.42 };
+/** How long a conquest stays marked: the wave, then every path traced (ms). */
+const CONQUEST_MS = 2000;
+const NO_DIMMED: ReadonlySet<string> = new Set();
 
 /** The transform that frames `bounds` in a `width` × `height` viewport, with a margin. */
 function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransform {
@@ -82,123 +85,167 @@ function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransf
     .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
 }
 
-function reducedMotion(): boolean {
+/** `bounds` grown by a share of its larger side on every edge. */
+function grow(bounds: Bounds, share: number): Bounds {
+  const m = Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0) * share;
+  return { x0: bounds.x0 - m, y0: bounds.y0 - m, x1: bounds.x1 + m, y1: bounds.y1 + m };
+}
+
+function prefersReducedMotion(): boolean {
   return document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-type Drag = { group: string; pointer: number; start: Point; offset: Point };
+type Conquest = { won: ReadonlySet<string>; paths: ReadonlyArray<GraphMapEdge> };
 
 /**
- * A map of a grouped graph: one round zone per group, named by a tag on its top edge, its nodes
- * inside as dots with their labels. Drag the background to move, wheel or pinch to zoom, or the
- * buttons; on keyboard focus, arrows move and + / − / 0 zoom. With `onGroupOffsetsChange`,
- * dragging a group's tag moves the group.
+ * The map of a grouped graph, drawn as Terra incognita: each group a cell of a grid, its nodes
+ * inside; what the reader explored is sharp, in ink; what is within reach is ringed; the rest
+ * sleeps under a hatched fog. Drag to move, wheel or pinch to zoom, or the buttons; on keyboard
+ * focus, arrows move and + / − / 0 zoom.
  *
- * Semantic zoom: from afar, the zones, their names and dots; closer, each node's label and the
- * edges. Not readable by a screen reader (a drawing): pair it with a text view of the same data.
+ * Three effects tell the passage from one level to the next: the fog lifts as the reader zooms
+ * in, a conquered node clears its fog and traces its new paths, a chosen node's sheet unfolds
+ * beside it. Each has its reduced-motion version.
+ *
+ * Not readable by a screen reader (a drawing): pair it with a text view of the same data.
  */
 export function GraphMap({
   groups,
   nodes,
   edges,
-  dimmed,
-  groupOffsets = NO_OFFSETS,
-  onGroupOffsetsChange,
+  dimmed = NO_DIMMED,
+  selected = null,
+  onSelect,
+  renderDetail,
   "aria-label": label,
   labels,
   className,
 }: GraphMapProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const base = useMemo(() => layoutMap({ groups, nodes, edges }), [groups, nodes, edges]);
-  const groupOf = useMemo(() => new Map(nodes.map((n) => [n.id, n.group])), [nodes]);
-  // While a group is dragged, its offset lives here; it is handed over when the drag ends.
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const offsets = useMemo(
-    () => (drag ? { ...groupOffsets, [drag.group]: drag.offset } : groupOffsets),
-    [groupOffsets, drag],
-  );
-  const layout = useMemo(() => shiftLayout(base, groupOf, offsets), [base, groupOf, offsets]);
+  const uid = useId().replace(/:/g, "");
+  const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [groups, nodes, edges]);
+  /** Where the reader can pan to, and what the fog covers. */
+  const area = useMemo(() => grow(layout.bounds, 0.25), [layout]);
+  const states = useMemo(() => new Map<string, NodeState>(nodes.map((n) => [n.id, n.state ?? "explored"])), [nodes]);
+  const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const sceneRef = useRef<SVGGElement>(null);
+  const hatchRef = useRef<SVGPatternElement>(null);
+  const sheetAnchorRef = useRef<HTMLDivElement>(null);
   const behaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown>>(null);
   const [detail, setDetail] = useState<MapDetail>("groups");
   const hintId = useId();
-  const draggable = onGroupOffsetsChange !== undefined;
 
-  // The zoom is set up once per layout computed from the data: moving a group does not reset it.
+  /** The open sheet follows its node on screen: the anchor moves with every zoom and pan. */
+  const selectedPoint = selected ? layout.nodes.get(selected) : undefined;
+  const selectedPointRef = useRef(selectedPoint);
+  selectedPointRef.current = selectedPoint;
+  const placeSheet = (transform: ZoomTransform) => {
+    const anchor = sheetAnchorRef.current;
+    const point = selectedPointRef.current;
+    if (!anchor || !point) return;
+    const [x, y] = transform.apply([point.x, point.y]);
+    anchor.style.left = `${x}px`;
+    anchor.style.top = `${y}px`;
+  };
+
+  // The zoom is set up once per layout: the map opens on the overview.
   useEffect(() => {
     const svg = svgRef.current;
     const scene = sceneRef.current;
-    if (!svg || !scene) return;
+    const root = rootRef.current;
+    if (!svg || !scene || !root) return;
     const behavior = zoom<SVGSVGElement, unknown>()
-      // A press on a group's tag drags the group, not the map.
-      .filter((event: Event & { button?: number; ctrlKey?: boolean }) => {
-        const onTag = event.target instanceof Element && event.target.closest("[data-group-handle]") !== null;
-        return !onTag && (!event.ctrlKey || event.type === "wheel") && !event.button;
-      })
+      .filter((event: Event & { button?: number; ctrlKey?: boolean }) => (!event.ctrlKey || event.type === "wheel") && !event.button)
       .on("zoom", (event: { transform: ZoomTransform }) => {
         // Straight to the DOM: React renders again only when the detail level changes.
+        const { k } = event.transform;
         scene.setAttribute("transform", event.transform.toString());
-        svg.style.setProperty("--zoom", String(event.transform.k));
-        setDetail(detailAt(event.transform.k));
+        root.style.setProperty("--zoom", String(k));
+        root.style.setProperty("--reveal", String(revealAt(k, prefersReducedMotion())));
+        // The hatching keeps its size on screen.
+        hatchRef.current?.setAttribute("patternTransform", `rotate(38) scale(${1 / k})`);
+        placeSheet(event.transform);
+        setDetail(detailAt(k));
       });
     behaviorRef.current = behavior;
     const { width, height } = svg.getBoundingClientRect();
+    const fit = fitTransform(layout.bounds, width, height);
+    behavior.scaleExtent([fit.k * 0.8, Math.max(MAX_ZOOM, fit.k)]).translateExtent([
+      [area.x0, area.y0],
+      [area.x1, area.y1],
+    ]);
     const selection = select(svg);
-    selection.call(behavior).call(behavior.transform, fitTransform(base.bounds, width, height));
+    selection.call(behavior).call(behavior.transform, fit);
     return () => {
       selection.on(".zoom", null);
     };
-  }, [base]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placeSheet reads refs only
+  }, [layout, area]);
 
-  // Limits follow the groups where they are now: zooming out frames them, panning stops near them.
-  useEffect(() => {
+  /** Runs a camera move, animated unless the reader asked for reduced motion. */
+  const move = (to: (svg: SVGSVGElement, current: ZoomTransform) => ZoomTransform) => {
     const svg = svgRef.current;
     const behavior = behaviorRef.current;
     if (!svg || !behavior) return;
-    const { width, height } = svg.getBoundingClientRect();
-    const { bounds } = layout;
-    const margin = Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0) * 0.25;
-    const fit = fitTransform(bounds, width, height);
-    behavior.scaleExtent([fit.k * 0.8, Math.max(MAX_ZOOM, fit.k)]).translateExtent([
-      [bounds.x0 - margin, bounds.y0 - margin],
-      [bounds.x1 + margin, bounds.y1 + margin],
-    ]);
-  }, [layout]);
-
-  // Each tag fits its name: measured once drawn (the text size follows the reader's settings).
-  const tagTextRefs = useRef(new Map<string, SVGTextElement>());
-  const [tagWidths, setTagWidths] = useState<ReadonlyMap<string, number>>(new Map());
-  useLayoutEffect(() => {
-    const widths = new Map<string, number>();
-    for (const [id, element] of tagTextRefs.current) widths.set(id, element.getBBox().width + 2 * TAG_PADDING);
-    setTagWidths(widths);
-  }, [groups]);
-
-  /** Runs a zoom move, animated unless the reader asked for reduced motion. */
-  const move = (apply: (behavior: ZoomBehavior<SVGSVGElement, unknown>, svg: SVGSVGElement, animated: boolean) => void) => {
+    const target = to(svg, zoomTransform(svg));
+    if (prefersReducedMotion()) behavior.transform(select(svg), target);
+    else behavior.transform(select(svg).transition().duration(300), target);
+  };
+  const zoomBy = (factor: number) => {
     const svg = svgRef.current;
     const behavior = behaviorRef.current;
-    if (svg && behavior) apply(behavior, svg, !reducedMotion());
+    if (!svg || !behavior) return;
+    if (prefersReducedMotion()) behavior.scaleBy(select(svg), factor);
+    else behavior.scaleBy(select(svg).transition().duration(300), factor);
   };
-  const zoomBy = (factor: number) =>
-    move((behavior, svg, animated) =>
-      animated ? behavior.scaleBy(select(svg).transition().duration(300), factor) : behavior.scaleBy(select(svg), factor),
-    );
   const reset = () =>
-    move((behavior, svg, animated) => {
+    move((svg) => {
       const { width, height } = svg.getBoundingClientRect();
-      const fit = fitTransform(layout.bounds, width, height);
-      if (animated) behavior.transform(select(svg).transition().duration(300), fit);
-      else behavior.transform(select(svg), fit);
+      return fitTransform(layout.bounds, width, height);
     });
   // A step of the same size on screen whatever the zoom.
-  const pan = (dx: number, dy: number) =>
-    move((behavior, svg) => {
-      const k = zoomTransform(svg).k;
-      behavior.translateBy(select(svg), dx / k, dy / k);
+  const pan = (dx: number, dy: number) => {
+    const svg = svgRef.current;
+    const behavior = behaviorRef.current;
+    if (svg && behavior) behavior.translateBy(select(svg), dx / zoomTransform(svg).k, dy / zoomTransform(svg).k);
+  };
+
+  // "The notebook opens": the camera settles beside the chosen node, close enough for its sheet.
+  useEffect(() => {
+    if (!selectedPoint) return;
+    move((svg, current) => {
+      const { width, height } = svg.getBoundingClientRect();
+      const k = Math.max(current.k, DETAIL_ZOOM);
+      return zoomIdentity
+        .translate(width * DETAIL_FOCUS.x, height * DETAIL_FOCUS.y)
+        .scale(k)
+        .translate(-selectedPoint.x, -selectedPoint.y);
     });
+    // Only when the choice changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
+  // "A notion conquered": a node that became explored clears its fog and traces its new paths.
+  const [conquest, setConquest] = useState<Conquest | null>(null);
+  const previousStates = useRef(states);
+  const conquestTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    const won = conquered(previousStates.current, states);
+    previousStates.current = states;
+    if (won.size === 0) return;
+    setConquest({ won, paths: openedPaths(edges, won, states) });
+    clearTimeout(conquestTimer.current);
+    conquestTimer.current = setTimeout(() => setConquest(null), CONQUEST_MS);
+  }, [states, edges]);
+  useEffect(() => () => clearTimeout(conquestTimer.current), []);
+
+  const close = () => {
+    onSelect?.(null);
+    svgRef.current?.focus({ preventScroll: true });
+  };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     const actions: Record<string, () => void> = {
@@ -210,6 +257,7 @@ export function GraphMap({
       ArrowRight: () => pan(-PAN_STEP, 0),
       ArrowUp: () => pan(0, PAN_STEP),
       ArrowDown: () => pan(0, -PAN_STEP),
+      ...(selected && { Escape: close }),
     };
     const action = actions[event.key];
     if (!action) return;
@@ -217,36 +265,36 @@ export function GraphMap({
     action();
   };
 
-  // Dragging a group by its tag: screen movement divided by the zoom gives world movement.
-  const startDrag = (group: string) => (event: ReactPointerEvent<SVGGElement>) => {
-    if (!draggable || event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const offset = groupOffsets[group] ?? { x: 0, y: 0 };
-    setDrag({ group, pointer: event.pointerId, start: { x: event.clientX, y: event.clientY }, offset });
-  };
-  const continueDrag = (event: ReactPointerEvent<SVGGElement>) => {
-    if (!drag || event.pointerId !== drag.pointer || !svgRef.current) return;
-    const k = zoomTransform(svgRef.current).k;
-    const from = groupOffsets[drag.group] ?? { x: 0, y: 0 };
-    setDrag({
-      ...drag,
-      offset: { x: from.x + (event.clientX - drag.start.x) / k, y: from.y + (event.clientY - drag.start.y) / k },
-    });
-  };
-  const endDrag = (event: ReactPointerEvent<SVGGElement>) => {
-    if (!drag || event.pointerId !== drag.pointer) return;
-    const moved = drag.offset;
-    setDrag(null);
-    onGroupOffsetsChange?.({ ...groupOffsets, [drag.group]: moved });
+  // A click on the map, not on a node, closes the sheet (d3-zoom swallows the click ending a drag).
+  const onBackgroundClick = (event: ReactMouseEvent<SVGSVGElement>) => {
+    if (!selected || (event.target instanceof Element && event.target.closest("[data-node]"))) return;
+    onSelect?.(null);
   };
 
-  const isDimmed = (id: string) => dimmed?.has(id) ?? false;
-  const groupDimmed = new Map(
-    groups.map((g) => [g.id, nodes.some((n) => n.group === g.id) && nodes.every((n) => n.group !== g.id || isDimmed(n.id))]),
+  const holes: FogHole[] = [];
+  for (const n of nodes) {
+    const state = states.get(n.id);
+    const p = layout.nodes.get(n.id);
+    if (p && state !== "fog") holes.push({ id: n.id, x: p.x, y: p.y, reach: state === "frontier" });
+  }
+  const won = conquest?.won ?? NO_DIMMED;
+  const traced = new Map((conquest?.paths ?? []).map((e, i) => [`${e.from}→${e.to}`, i]));
+  const groupState = new Map(
+    groups.map((g) => {
+      const members = nodes.filter((n) => n.group === g.id);
+      return [
+        g.id,
+        {
+          fogged: members.length > 0 && members.every((n) => states.get(n.id) === "fog"),
+          dimmed: members.length > 0 && members.every((n) => dimmed.has(n.id)),
+        },
+      ];
+    }),
   );
+  const selectedNode = selected ? nodes.find((n) => n.id === selected) : undefined;
 
   return (
-    <div className={cx(styles.root, className)} data-detail={detail}>
+    <div ref={rootRef} className={cx(styles.root, className)} data-detail={detail}>
       <p id={hintId} className={styles.hint}>
         {text.hint}
       </p>
@@ -259,99 +307,84 @@ export function GraphMap({
         aria-label={label}
         aria-describedby={hintId}
         onKeyDown={onKeyDown}
+        onClick={onBackgroundClick}
       >
         <g ref={sceneRef} aria-hidden="true">
           {groups.map((g) => {
-            const region = layout.groups.get(g.id);
-            if (!region) return null;
-            return (
-              <circle
-                key={g.id}
-                cx={region.x}
-                cy={region.y}
-                r={region.r}
-                className={cx(styles.zone, drag?.group === g.id && styles.moving, groupDimmed.get(g.id) && styles.dimmed)}
-              />
-            );
+            const cell = layout.groups.get(g.id);
+            return cell && <rect key={g.id} x={cell.x - cell.w / 2} y={cell.y - cell.h / 2} width={cell.w} height={cell.h} className={styles.cell} />;
           })}
+          <Fog id={uid} area={area} holes={holes} opening={won} reducedMotion={reducedMotion} hatchRef={hatchRef} />
           <g className={styles.edges}>
             {edges.map((e) => {
+              const kind = edgeKind(states.get(e.from) ?? "fog", states.get(e.to) ?? "fog");
               const a = layout.nodes.get(e.from);
               const b = layout.nodes.get(e.to);
-              if (!a || !b) return null;
-              const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+              if (kind === "hidden" || !a || !b) return null;
+              const key = `${e.from}→${e.to}`;
+              const index = traced.get(key);
+              // A traced path unrolls from the conquered node.
+              const fromWon = won.has(e.from);
               return (
-                <g key={`${e.from}→${e.to}`} className={cx(styles.edge, (isDimmed(e.from) || isDimmed(e.to)) && styles.dimmed)}>
-                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={cx(styles.line, !e.directed && styles.undirected)} />
-                  {e.directed && (
-                    // The direction of a dependency: a small head halfway, clear of both dots.
-                    <g transform={`translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${angle})`}>
-                      <path d="M-4,-3.5 L4,0 L-4,3.5 z" className={styles.head} />
-                    </g>
-                  )}
-                </g>
+                <MapEdge
+                  key={key}
+                  from={fromWon || index === undefined ? a : b}
+                  to={fromWon || index === undefined ? b : a}
+                  kind={kind}
+                  directed={e.directed && (fromWon || index === undefined)}
+                  dimmed={dimmed.has(e.from) || dimmed.has(e.to)}
+                  trace={index !== undefined && !reducedMotion ? { index, maskId: `${uid}-trace-${index}`, area } : undefined}
+                />
               );
             })}
           </g>
           {nodes.map((n) => {
+            const state = states.get(n.id);
             const p = layout.nodes.get(n.id);
-            if (!p) return null;
+            if (!p || state === undefined || state === "fog") return null;
             return (
-              <g key={n.id} transform={`translate(${p.x} ${p.y})`} className={cx(styles.node, isDimmed(n.id) && styles.dimmed)}>
-                <circle r="4" className={styles.dot} />
-                <text className={styles.nodeLabel}>
-                  {wrapLabel(n.label).map((line, i) => (
-                    <tspan key={i} x="0" dy={i === 0 ? "1.7em" : "1.25em"}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
+              <MapNode
+                key={n.id}
+                id={n.id}
+                at={p}
+                label={n.label}
+                state={state}
+                dimmed={dimmed.has(n.id)}
+                selected={n.id === selected}
+                won={won.has(n.id)}
+                onSelect={onSelect}
+              />
             );
           })}
           {groups.map((g) => {
-            const region = layout.groups.get(g.id);
-            if (!region) return null;
-            const width = tagWidths.get(g.id) ?? 0;
+            const cell = layout.groups.get(g.id);
+            const state = groupState.get(g.id);
             return (
-              <g key={g.id} transform={`translate(${region.x} ${region.y - region.r})`}>
-                <g
-                  className={cx(styles.tag, draggable && styles.handle, groupDimmed.get(g.id) && styles.dimmed)}
-                  {...(draggable && {
-                    "data-group-handle": "",
-                    onPointerDown: startDrag(g.id),
-                    onPointerMove: continueDrag,
-                    onPointerUp: endDrag,
-                    onPointerCancel: endDrag,
-                  })}
-                >
-                  <rect x={-width / 2} y="-16" width={width} height="32" rx="16" className={styles.tagBox} />
-                  <text
-                    ref={(element) => {
-                      if (element) tagTextRefs.current.set(g.id, element);
-                      else tagTextRefs.current.delete(g.id);
-                    }}
-                    className={styles.tagText}
-                  >
-                    {g.label}
-                  </text>
-                </g>
-              </g>
+              cell &&
+              state && <GroupLabel key={g.id} cell={cell} label={g.label} caption={g.caption} fogged={state.fogged} dimmed={state.dimmed} />
             );
           })}
         </g>
       </svg>
+      <div className={cx(styles.veil, selectedNode && styles.veiled)} aria-hidden="true" />
+      {selectedNode && renderDetail && (
+        <DetailSheet
+          label={selectedNode.label}
+          closeLabel={text.closeDetail}
+          onClose={close}
+          reducedMotion={reducedMotion}
+          anchorRef={(element) => {
+            sheetAnchorRef.current = element;
+            if (element && svgRef.current) placeSheet(zoomTransform(svgRef.current));
+          }}
+        >
+          {renderDetail(selectedNode.id)}
+        </DetailSheet>
+      )}
       <div className={styles.controls}>
         <IconButton aria-label={text.zoomIn} icon={<Plus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1.5)} />
         <IconButton aria-label={text.zoomOut} icon={<Minus size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={() => zoomBy(1 / 1.5)} />
         <IconButton aria-label={text.reset} icon={<LocateFixed size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={reset} />
-        {draggable && Object.keys(groupOffsets).length > 0 && (
-          <IconButton
-            aria-label={text.resetLayout}
-            icon={<RotateCcw size={20} strokeWidth={1.75} aria-hidden="true" />}
-            onClick={() => onGroupOffsetsChange({})}
-          />
-        )}
       </div>
     </div>
   );
