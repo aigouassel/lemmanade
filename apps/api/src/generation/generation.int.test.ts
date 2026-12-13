@@ -11,7 +11,7 @@ import { sqlClient, type Db } from "../db/client.ts";
 import { claudeUsage, question, questionSeen, quiz, userProfile } from "../db/schema.ts";
 import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
 import type { Slot } from "@lemmanade/domain/quiz";
-import { priceCall } from "@lemmanade/claude";
+import { ClaudeModule } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
 import { DrizzleGenerationRepository } from "../infrastructure/quiz/generation-repository.ts";
 
@@ -388,7 +388,7 @@ describe("usage of a generation", () => {
   const billedSteps =
     (overrides: Parameters<typeof fakeWriter>[0] = {}) =>
     (_key: string, meter: UsageMeter) => {
-      meter.record(priceCall({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } }));
+      meter.record(ClaudeModule.priceCall({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } }));
       return fakeWriter(overrides);
     };
 

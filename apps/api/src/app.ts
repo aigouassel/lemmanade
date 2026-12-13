@@ -21,8 +21,8 @@ import {
   USAGE_ERRORS,
   UsagePeriod,
 } from "@lemmanade/shared";
-import { classifyFailure, type VerifyAnthropicKey } from "@lemmanade/claude";
-import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus } from "@lemmanade/domain/account";
+import { ClaudeModule } from "@lemmanade/claude";
+import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus, type KeyVerifier } from "@lemmanade/domain/account";
 import {
   answerQuestion,
   composeQuiz,
@@ -59,7 +59,7 @@ export type AppDeps = {
   verifyToken: VerifyToken;
   ping: () => Promise<unknown>;
   keyring: Keyring;
-  verifyAnthropicKey: VerifyAnthropicKey;
+  verifyAnthropicKey: KeyVerifier;
   /** Writes questions on the user's own key (Claude in production), pricing each call on `meter`. */
   createWriter: (apiKey: string, meter: UsageMeter) => QuestionWriter;
   /** The same, for grading answers. */
@@ -171,7 +171,7 @@ export function createApp(deps: AppDeps) {
     const meter = new UsageMeter();
     const writer = deps.createWriter(apiKey.reveal(), meter);
     const job = { quizId: composed.id, userId, missing: composed.missing };
-    deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: classifyFailure }, job));
+    deps.runInBackground(() => runGeneration({ writer, generations, usage, meter, classify: ClaudeModule.classifyFailure }, job));
     return c.json({ id: composed.id, date: composed.date, title: composed.title, slug: slugOf(composed.title), status: "generating" } satisfies QuizSummary, 202);
   });
 
@@ -244,7 +244,7 @@ export function createApp(deps: AppDeps) {
     }
     const meter = new UsageMeter();
     const grader = deps.createGrader(apiKey.reveal(), meter);
-    deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: classifyFailure }, job));
+    deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: ClaudeModule.classifyFailure }, job));
 
     const detail = await readQuiz(quizzes, userId, id.data);
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail, 202);

@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { MODEL } from "../src/client.ts";
+import { MODEL } from "../src/anthropic/sdk-gateway.ts";
 
 /*
  * A fake Anthropic for unit tests: a `fetch` that plays scripted responses and records the

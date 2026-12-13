@@ -1,4 +1,4 @@
-import { anthropicKeyVerifier, claudeAnswerGrader, claudeQuestionWriter } from "@lemmanade/claude";
+import { ClaudeModule } from "@lemmanade/claude";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
@@ -22,9 +22,10 @@ const app = createApp({
   verifyToken: neonAuthVerifier(env.NEON_AUTH_URL),
   ping: () => sqlClient`select 1`,
   keyring: createKeyring(env.BYOK_MASTER_KEYS),
-  verifyAnthropicKey: anthropicKeyVerifier(),
-  createWriter: (apiKey, meter) => claudeQuestionWriter(apiKey, meter),
-  createGrader: (apiKey, meter) => claudeAnswerGrader(apiKey, meter),
+  verifyAnthropicKey: (key) => ClaudeModule.verifyKey(key),
+  // The app depends on the domain's ports; Claude is plugged in here, one module per task.
+  createWriter: (apiKey, meter) => new ClaudeModule({ apiKey, meter }).questionWriting(),
+  createGrader: (apiKey, meter) => new ClaudeModule({ apiKey, meter }).answerGrading(),
   // runGeneration and runGrading store their own failures; this only catches a failure to store one.
   runInBackground: (task) => {
     task().catch((e: unknown) => console.error("[background] task failed:", e));

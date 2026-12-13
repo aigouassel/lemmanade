@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { json, message, scriptedFetch, type Scripted } from "../test/anthropic.ts";
+import { json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
 import { GenerationError, type GradingInput } from "@lemmanade/domain/quiz";
 import { UsageMeter } from "@lemmanade/domain/account";
-import { claudeAnswerGrader } from "./answer-grader.ts";
+import { SdkAnthropicGateway } from "../anthropic/sdk-gateway.ts";
+import type { AnthropicGateway, ClaudeMessage, ClaudeRequest } from "../anthropic/gateway.ts";
+import { ClaudeAnswerGrader } from "./answer-grader.ts";
+import { GRADER_SYSTEM } from "./prompts.ts";
 
 /* The Claude grader against a fake Anthropic (test/anthropic.ts): no network, no real key. */
 
 function fakeGrader(...responses: Scripted[]) {
   const { fetch, requests } = scriptedFetch(...responses);
   const meter = new UsageMeter();
-  return { grader: claudeAnswerGrader("sk-ant-test", meter, { fetch, maxRetries: 0 }), requests, meter };
+  return { grader: new ClaudeAnswerGrader(new SdkAnthropicGateway("sk-ant-test", meter, { fetch, maxRetries: 0 })), requests, meter };
 }
 
 const INPUT: GradingInput = {
@@ -52,5 +55,34 @@ describe("claudeGrader", () => {
     const { grader } = fakeGrader(json({ grade: "excellent", verdict: "v", feedback: "f" }));
 
     await expect(grader.grade(INPUT)).rejects.toThrow();
+  });
+});
+
+describe("ClaudeAnswerGrader on a fake gateway", () => {
+  /** A gateway that answers one structured output, and records what it was asked: no SDK, no fetch. */
+  function fakeGateway(output: unknown, stop_reason = "end_turn") {
+    const asked: ClaudeRequest[] = [];
+    const gateway: AnthropicGateway = {
+      create: () => Promise.reject(new Error("not used")),
+      parse: async <T,>(request: ClaudeRequest) => {
+        asked.push(request);
+        return { message: { stop_reason } as ClaudeMessage, output: output as T };
+      },
+    };
+    return { gateway, asked };
+  }
+
+  it("asks with the grading context and returns the parsed grade", async () => {
+    const graded = { grade: "partial", verdict: "Presque.", feedback: "…" };
+    const { gateway, asked } = fakeGateway(graded);
+
+    expect(await new ClaudeAnswerGrader(gateway).grade(INPUT)).toEqual(graded);
+    expect(asked[0]).toMatchObject({ system: GRADER_SYSTEM, effort: "high" });
+  });
+
+  it("fails as \"refused\" when the gateway reports a refusal", async () => {
+    const { gateway } = fakeGateway(null, "refusal");
+
+    await expect(new ClaudeAnswerGrader(gateway).grade(INPUT)).rejects.toEqual(new GenerationError("refused"));
   });
 });

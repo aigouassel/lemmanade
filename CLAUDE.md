@@ -11,7 +11,7 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui
 apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories, câblage de Claude
-packages/claude  Tout ce qui parle à Claude (SDK Anthropic, prompts, tarification) : implémente les ports du domaine
+packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz) : voir docs/architecture.md
 packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; réutilise le vocabulaire du domaine)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { apiError, json, message, scriptedFetch, type Scripted } from "../test/anthropic.ts";
+import { apiError, json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
 import { UsageMeter } from "@lemmanade/domain/account";
-import { claudeQuestionWriter } from "./question-writer.ts";
-import { classifyFailure } from "./failure.ts";
+import { classifyFailure } from "../anthropic/failure.ts";
+import { SdkAnthropicGateway } from "../anthropic/sdk-gateway.ts";
+import { ClaudeQuestionWriter } from "./question-writer.ts";
 import { GenerationError, type Draft, type Slot } from "@lemmanade/domain/quiz";
 
 /* claude.ts against a fake Anthropic (test/anthropic.ts): no network, no real key. */
@@ -10,7 +11,7 @@ import { GenerationError, type Draft, type Slot } from "@lemmanade/domain/quiz";
 function fakeAnthropic(...responses: Scripted[]) {
   const { fetch, requests } = scriptedFetch(...responses);
   const meter = new UsageMeter();
-  const steps = claudeQuestionWriter("sk-ant-test", meter, { fetch, maxRetries: 0 });
+  const steps = new ClaudeQuestionWriter(new SdkAnthropicGateway("sk-ant-test", meter, { fetch, maxRetries: 0 }));
   return { steps, requests, meter };
 }
 

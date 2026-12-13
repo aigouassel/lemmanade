@@ -10,7 +10,7 @@ Inspiré de [Petit Lemme](docs/petit-lemme.md), la description produit d'origine
 apps/web         React 19 + Vite, sur le design system @lemmanade/ui (thèmes clair/sombre, préférences d'affichage)
 apps/api         Hono sur Node — seul endroit qui parlera à Claude
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (voir docs/architecture.md)
-packages/claude  Tout ce qui parle à Claude (SDK Anthropic) : implémente les ports du domaine
+packages/claude  Tout ce qui parle à Claude, derrière une classe ClaudeModule : un module par besoin métier, anthropic/ pour le SDK
 packages/shared  Schémas Zod + types partagés (Quiz, Question, Grade…)
 packages/ui      Design system « Carnet » (tokens, composants, Storybook)
 ```
@@ -109,7 +109,7 @@ Les niveaux à générer tournent en parallèle ; un échec n'arrête pas les au
 
 - **Une génération à la fois par utilisateur** : garantie par un index unique partiel (`quiz_one_generating_per_user_idx`).
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
-- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`packages/claude/src/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol ; une question reprise de la banque ne coûte rien (« 0,00 $US » pour un quiz entièrement issu de la banque).
+- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour (`packages/claude/src/anthropic/pricing.ts`, à mettre à jour si Anthropic change ses prix). Une génération échouée est comptée aussi, et sa ligne survit au retrait du quiz. Le registre affiche le coût de chaque quiz, avec le détail au survol ; une question reprise de la banque ne coûte rien (« 0,00 $US » pour un quiz entièrement issu de la banque).
 
 ## Page d'un quiz
 

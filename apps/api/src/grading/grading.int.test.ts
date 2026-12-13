@@ -9,7 +9,7 @@ import { AnthropicKey } from "@lemmanade/domain/account";
 import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
-import { priceCall } from "@lemmanade/claude";
+import { ClaudeModule } from "@lemmanade/claude";
 import { UsageMeter } from "@lemmanade/domain/account";
 import { GenerationError, type AnswerGrader } from "@lemmanade/domain/quiz";
 import { DrizzleGradingRepository } from "../infrastructure/quiz/grading-repository.ts";
@@ -59,7 +59,7 @@ const stored = async (tx: Db, quizId: string, position = 1) =>
 const billedGrader =
   (grade: AnswerGrader["grade"] = async () => GRADED) =>
   (_key: string, meter: UsageMeter) => {
-    meter.record(priceCall({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } }));
+    meter.record(ClaudeModule.priceCall({ model: "claude-opus-5-5", usage: { input_tokens: 1_000, output_tokens: 2_000 } }));
     return fakeGrader(grade);
   };
 

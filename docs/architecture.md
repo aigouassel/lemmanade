@@ -140,21 +140,39 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `discovery.ts` | le port `BankRepository` (les solutions, en lecture seule) et `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
 | `grading.ts` (suite) | le port `GradingRepository` (`markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
 
-Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`classifyFailure` de `@lemmanade/claude`)
+Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@lemmanade/claude`)
 qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tasks.test.ts`) :
 l'ordre des écritures y est vérifié.
 
-| `@lemmanade/claude` (`packages/claude/src/`) | Contenu |
-| --- | --- |
-| `client.ts` | le modèle, les réglages communs, le client sur la clé de l'utilisateur, `billed` (chaque réponse chiffrée sur le compteur) |
-| `question-writer.ts`, `writing-prompts.ts`, `references.ts` | `claudeQuestionWriter` : rédaction, vérification à l'aveugle en deux tours, recherche web et filtre des URL vues |
-| `answer-grader.ts`, `grading-prompts.ts` | `claudeAnswerGrader` |
-| `key-verifier.ts` | `anthropicKeyVerifier` : une clé valide, refusée ou injoignable, sans consommer de tokens |
-| `failure.ts` | `classifyFailure` : une erreur du SDK → la raison d'échec du domaine |
-| `pricing.ts` | les prix par modèle, `priceCall` |
+### `@lemmanade/claude` : un module par besoin métier
 
-`apps/api` choisit l'implémentation (`createWriter`, `createGrader` dans `AppDeps`) : Claude en production,
-des faux dans les tests. Le `QuizRepository` est implémenté avec Drizzle dans
+Le package n'exporte qu'**une classe**, `ClaudeModule` (et ses types). Elle prend sa configuration en
+constructeur (`new ClaudeModule({ apiKey, meter })`, la clé de l'utilisateur et le compteur où chaque
+réponse est chiffrée) et expose **une méthode par besoin métier**, qui rend le port du domaine qu'elle
+implémente : `questionWriting()` → `QuestionWriter`, `answerGrading()` → `AnswerGrader`. Ce qui ne demande
+pas de clé est statique : `verifyKey`, `classifyFailure`, `priceCall`.
+
+Un besoin métier, c'est un **contexte de prompt** : son `system`, ce qu'on lui envoie, sa sortie. Chacun a
+son dossier ; un module métier n'importe jamais un autre module métier, tous peuvent importer `anthropic/`.
+
+| `packages/claude/src/` | Contenu |
+| --- | --- |
+| `claude-module.ts` | la façade `ClaudeModule` : elle assemble les modules sur une même passerelle |
+| `question-writing/` | `ClaudeQuestionWriter` (rédaction, vérification à l'aveugle en deux tours, recherche web et filtre des URL vues), ses prompts, `references.ts` |
+| `answer-grading/` | `ClaudeAnswerGrader`, ses prompts |
+| `anthropic/gateway.ts` | l'interface `AnthropicGateway` (`create`, `parse` : une réponse libre ou structurée, toujours chiffrée), `assertNotRefused` |
+| `anthropic/sdk-gateway.ts` | `SdkAnthropicGateway` : la passerelle sur le SDK, le modèle et les réglages communs |
+| `anthropic/key-verifier.ts` | une clé valide, refusée ou injoignable, sans consommer de tokens |
+| `anthropic/failure.ts` | une erreur du SDK → la raison d'échec du domaine |
+| `anthropic/pricing.ts` | les prix par modèle, `priceCall` |
+
+**Deux inversions de dépendance.** Le domaine définit les ports (`QuestionWriter`, `AnswerGrader`) et le
+package les implémente : le métier ne connaît pas Claude. Dans le package, les classes métier reçoivent par
+leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur donner une fausse passerelle
+(voir `answer-grader.test.ts`), ou la vraie sur un `fetch` simulé (`test/anthropic.ts`).
+
+`apps/api` dépend des ports (`createWriter`, `createGrader` dans `AppDeps`) : `index.ts` y branche
+`new ClaudeModule({ apiKey, meter }).questionWriting()` et `.answerGrading()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
 `apps/api/src/infrastructure/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
 `GenerationRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
 `infrastructure/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { anthropicKeyVerifier } from "./key-verifier.ts";
+import { verifyAnthropicKey } from "./key-verifier.ts";
 
 /*
  * The real verifier and the real SDK, with `fetch` replaced: we simulate Anthropic's answers,
@@ -15,10 +15,10 @@ function respond(status: number, body: unknown = {}) {
 const MODELS_PAGE = { data: [{ id: "claude-opus-5-5", type: "model" }], has_more: false, first_id: null, last_id: null };
 const ERROR = (type: string) => ({ type: "error", error: { type, message: "simulated" } });
 
-describe("anthropicKeyVerifier", () => {
+describe("verifyAnthropicKey", () => {
   it("accepts a key Anthropic authenticates, with a single models.list call carrying the key", async () => {
     const fetch = respond(200, MODELS_PAGE);
-    await expect(anthropicKeyVerifier({ fetch })(KEY)).resolves.toBe("valid");
+    await expect(verifyAnthropicKey(KEY, { fetch })).resolves.toBe("valid");
 
     expect(fetch).toHaveBeenCalledOnce();
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
@@ -30,20 +30,20 @@ describe("anthropicKeyVerifier", () => {
   });
 
   it("rejects a key Anthropic refuses (401)", async () => {
-    await expect(anthropicKeyVerifier({ fetch: respond(401, ERROR("authentication_error")) })(KEY)).resolves.toBe(
+    await expect(verifyAnthropicKey(KEY, { fetch: respond(401, ERROR("authentication_error")) })).resolves.toBe(
       "rejected",
     );
   });
 
   it("rejects a key without API access (403)", async () => {
-    await expect(anthropicKeyVerifier({ fetch: respond(403, ERROR("permission_error")) })(KEY)).resolves.toBe(
+    await expect(verifyAnthropicKey(KEY, { fetch: respond(403, ERROR("permission_error")) })).resolves.toBe(
       "rejected",
     );
   });
 
   it("reports unavailable on a server error, after one retry", async () => {
     const fetch = respond(500, ERROR("api_error"));
-    await expect(anthropicKeyVerifier({ fetch })(KEY)).resolves.toBe("unavailable");
+    await expect(verifyAnthropicKey(KEY, { fetch })).resolves.toBe("unavailable");
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
@@ -51,6 +51,6 @@ describe("anthropicKeyVerifier", () => {
     const fetch = vi.fn(async () => {
       throw new TypeError("fetch failed");
     });
-    await expect(anthropicKeyVerifier({ fetch })(KEY)).resolves.toBe("unavailable");
+    await expect(verifyAnthropicKey(KEY, { fetch })).resolves.toBe("unavailable");
   });
 });
