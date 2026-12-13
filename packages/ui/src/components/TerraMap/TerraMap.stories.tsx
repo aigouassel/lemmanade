@@ -1,10 +1,9 @@
 import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { Button } from "../Button/Button.tsx";
-import { Prose } from "../Prose/Prose.tsx";
-import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx";
-import { TerraMap, type TerraMapEdge, type TerraMapGroup, type TerraMapNode, type NodeState } from "./TerraMap.tsx";
+import { edges, groups, groupsFor, NOTIONS, nodes, nodesWith, NotionSheet, STATES } from "./TerraMap.fixtures.tsx";
+import { TerraMap } from "./TerraMap.tsx";
 
 const meta = preview.meta({
   title: "Carte/TerraMap",
@@ -14,134 +13,25 @@ const meta = preview.meta({
   decorators: [(Story) => <div style={{ height: "100vh" }}>{Story()}</div>],
 });
 
-/** What the app computes: each notion's state, from the reader's answers and the prerequisites. */
-const STATES: Record<string, NodeState> = {
-  "vector-spaces": "explored",
-  dimension: "explored",
-  "linear-maps": "explored",
-  determinant: "explored",
-  eigenvalues: "explored",
-  "characteristic-polynomial": "frontier",
-  diagonalization: "fog",
-  "cayley-hamilton": "fog",
-  sequences: "explored",
-  continuity: "explored",
-  ivt: "frontier",
-  series: "frontier",
-  integrals: "fog",
-  spaces: "fog",
-  expectation: "fog",
-};
-
-const NOTIONS: Omit<TerraMapNode, "state">[] = [
-  { id: "vector-spaces", group: "algebra", label: "Espaces vectoriels et sous-espaces" },
-  { id: "dimension", group: "algebra", label: "Bases et dimension" },
-  { id: "linear-maps", group: "algebra", label: "Applications linéaires" },
-  { id: "determinant", group: "algebra", label: "Déterminant" },
-  { id: "eigenvalues", group: "algebra", label: "Valeurs propres et vecteurs propres" },
-  { id: "characteristic-polynomial", group: "algebra", label: "Polynôme caractéristique" },
-  { id: "diagonalization", group: "algebra", label: "Diagonalisation" },
-  { id: "cayley-hamilton", group: "algebra", label: "Théorème de Cayley-Hamilton" },
-  { id: "sequences", group: "analysis", label: "Suites réelles et limites" },
-  { id: "continuity", group: "analysis", label: "Continuité" },
-  { id: "ivt", group: "analysis", label: "Théorème des valeurs intermédiaires" },
-  { id: "series", group: "analysis", label: "Séries numériques" },
-  { id: "integrals", group: "analysis", label: "Intégrale de Riemann" },
-  { id: "spaces", group: "probability", label: "Espaces probabilisés" },
-  { id: "expectation", group: "probability", label: "Espérance et variance" },
-];
-
-const edges: TerraMapEdge[] = [
-  { from: "vector-spaces", to: "dimension", directed: true },
-  { from: "dimension", to: "linear-maps", directed: true },
-  { from: "linear-maps", to: "determinant", directed: true },
-  { from: "linear-maps", to: "eigenvalues", directed: true },
-  { from: "eigenvalues", to: "characteristic-polynomial", directed: true },
-  { from: "determinant", to: "characteristic-polynomial", directed: true },
-  { from: "characteristic-polynomial", to: "diagonalization", directed: true },
-  { from: "characteristic-polynomial", to: "cayley-hamilton", directed: true },
-  { from: "sequences", to: "continuity", directed: true },
-  { from: "continuity", to: "ivt", directed: true },
-  { from: "sequences", to: "series", directed: true },
-  { from: "continuity", to: "integrals", directed: true },
-  { from: "spaces", to: "expectation", directed: true },
-  { from: "series", to: "expectation", directed: false },
-];
-
-/** The captions the app writes from the states: progress, or "terra incognita". */
-function groupsFor(nodes: TerraMapNode[]): TerraMapGroup[] {
-  const base: Omit<TerraMapGroup, "caption">[] = [
-    { id: "algebra", label: "Algèbre linéaire", tone: "algebra" },
-    { id: "analysis", label: "Analyse réelle", tone: "analysis" },
-    { id: "probability", label: "Probabilités", tone: "probability" },
-  ];
-  return base.map((g) => {
-    const members = nodes.filter((n) => n.group === g.id);
-    const explored = members.filter((n) => n.state === "explored").length;
-    return { ...g, caption: explored === 0 ? "terra incognita" : `${explored} / ${members.length} explorées` };
-  });
-}
-
-function nodesWith(states: Record<string, NodeState>): TerraMapNode[] {
-  return NOTIONS.map((n) => (states[n.id] ? { ...n, state: states[n.id]! } : n));
-}
-
-const nodes = nodesWith(STATES);
-const groups = groupsFor(nodes);
-
 /**
- * Continent: the map opens on the domains, each with its name and progress, the fog over what is
- * not explored. Frozen (`frozen`), like the next two: a still picture of the level.
+ * The whole map, as the app shows it: all of it, the whole page, every interaction. Move, zoom
+ * (wheel, pinch, + / − / 0 or the buttons) from Continent to Région, choose a notion to reach its
+ * Lieu. Not configurable. Each level alone, frozen, is shown in the guide (Carte/Guide).
  */
-export const Continent = meta.story({
-  name: "Continent",
-  args: { groups, nodes, edges, frozen: true, "aria-label": "Carte des notions" },
-});
-
-/**
- * Région: the map opens on a single domain (`initialFocus`), its notions, labels and paths.
- * Frozen: a still picture of the level.
- */
-export const Region = meta.story({
-  name: "Région",
-  args: { groups, nodes, edges, initialFocus: "algebra", frozen: true, "aria-label": "Carte des notions" },
-});
-
-/**
- * Lieu: a notion chosen, the camera settles beside it and its sheet unfolds from its dot
- * (effect 3). Frozen: only choosing a notion moves the camera. Escape, the close button or a click
- * on the map closes the sheet; another notion opens its own.
- */
-export const Lieu = meta.story({
-  name: "Lieu",
+export const FullMap = meta.story({
+  name: "Carte",
+  tags: ["!autodocs"],
+  parameters: { controls: { disable: true } },
   render: function Render() {
-    const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
+    const [selected, setSelected] = useState<string | null>(null);
     return (
       <TerraMap
         groups={groups}
         nodes={nodes}
         edges={edges}
-        initialFocus="algebra"
-        frozen
         selected={selected}
         onSelect={setSelected}
-        renderDetail={(id) => {
-          const notion = nodes.find((n) => n.id === id)!;
-          const text = {
-            explored: "Explorée : tu y as répondu juste.",
-            frontier: "Tu connais déjà ses prérequis : elle est à ta portée.",
-            fog: "Il te manque encore un prérequis pour l’explorer.",
-          }[notion.state ?? "explored"];
-          return (
-            <>
-              <SectionTitle as="h2">{notion.label}</SectionTitle>
-              <Prose>
-                <p>{text}</p>
-              </Prose>
-              {notion.state === "frontier" && <Button variant="primary">Explorer : 3 questions</Button>}
-            </>
-          );
-        }}
+        renderDetail={NotionSheet}
         aria-label="Carte des notions"
       />
     );

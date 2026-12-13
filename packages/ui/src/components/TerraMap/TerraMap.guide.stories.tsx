@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { Card } from "../Card/Card.tsx";
 import { DataTable } from "../DataTable/DataTable.tsx";
@@ -6,6 +6,8 @@ import { Page, PageTitle } from "../Page/Page.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { Tag } from "../Tag/Tag.tsx";
+import { NotionSheet, one } from "./TerraMap.fixtures.tsx";
+import { TerraMap } from "./TerraMap.tsx";
 import { REVEAL, SHEET_ZOOM } from "./zoom.ts";
 import styles from "./TerraMap.guide.module.css";
 
@@ -72,6 +74,28 @@ const LEVELS: Level[] = [
     text: "La caméra se pose à côté de la notion et sa fiche s’ouvre : son état et son domaine, pourquoi elle est accessible (« Tu connais déjà ses trois prérequis »), des ressources (cours, méthode) et « Explorer : 3 questions ».",
   },
 ];
+
+/**
+ * Each level as it looks, on a single domain so it reads at a glance: frozen, the zoom held within
+ * the level (`initialLevel`). Lieu keeps one interaction: choosing another notion opens its sheet.
+ */
+function LevelView({ code }: { code: string }) {
+  const [selected, setSelected] = useState<string | null>("characteristic-polynomial");
+  const label = "Carte des notions, un domaine";
+  if (code === "groups") return <TerraMap {...one} initialLevel="groups" frozen aria-label={label} />;
+  if (code === "nodes") return <TerraMap {...one} initialLevel="nodes" frozen aria-label={label} />;
+  return (
+    <TerraMap
+      {...one}
+      initialLevel="nodes"
+      frozen
+      selected={selected}
+      onSelect={setSelected}
+      renderDetail={NotionSheet}
+      aria-label={label}
+    />
+  );
+}
 
 const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; reduced: string }[] = [
   {
@@ -155,6 +179,9 @@ export const Guide = meta.story({
                     sur la carte en <code>data-level</code>.
                   </p>
                 </Prose>
+                <div className={styles.levelMap}>
+                  <LevelView code={code} />
+                </div>
               </Card>
             </li>
           ))}

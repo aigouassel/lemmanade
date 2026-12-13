@@ -17,7 +17,7 @@ import { IconButton } from "../IconButton/IconButton.tsx";
 import { DetailSheet } from "./DetailSheet.tsx";
 import { Fog, type FogHole } from "./Fog.tsx";
 import { GroupLabel } from "./GroupLabel.tsx";
-import { layoutMap, type Bounds, type Region } from "./layout.ts";
+import { layoutMap, type Bounds } from "./layout.ts";
 import { MapEdge } from "./MapEdge.tsx";
 import { MapNode } from "./MapNode.tsx";
 import { conquered, edgeKind, openedPaths, type NodeState } from "./progress.ts";
@@ -48,6 +48,12 @@ export type TerraMapProps = {
    * laid out; the "overview" button still frames the whole map.
    */
   initialFocus?: string;
+  /**
+   * The level to open on, Continent (`groups`) or Région (`nodes`): the zoom is held within it,
+   * however much the framed map fills the screen. By default, the whole map framed opens where it
+   * falls, and `initialFocus` opens on Région.
+   */
+  initialLevel?: Exclude<MapLevel, "sheet">;
   /**
    * A still picture of one level of view: no gesture, key or button moves or zooms the camera;
    * only the map itself does (opening on `initialFocus`, settling beside a chosen node). For
@@ -101,18 +107,22 @@ function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransf
     .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
 }
 
-/**
- * The transform that opens on one group at the Région level: its cell framed, the zoom kept
- * between the fog fully lifted and the Lieu level.
- */
-function focusTransform(cell: Region, width: number, height: number): ZoomTransform {
-  const fit = fitTransform(
-    { x0: cell.x - cell.w / 2, y0: cell.y - cell.h / 2, x1: cell.x + cell.w / 2, y1: cell.y + cell.h / 2 },
-    width,
-    height,
-  );
-  const k = Math.min(Math.max(fit.k, REVEAL.to), SHEET_ZOOM * 0.95);
-  return zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-cell.x, -cell.y);
+/** The zoom range of each level the map can open on: the fog fully down, or fully lifted. */
+const OPENING_ZOOM: Record<Exclude<MapLevel, "sheet">, [number, number]> = {
+  groups: [0, REVEAL.from * 0.95],
+  nodes: [REVEAL.to, SHEET_ZOOM * 0.95],
+};
+
+/** The transform the map opens on: `bounds` framed, the zoom held within `level` if one is asked. */
+function openingTransform(bounds: Bounds, width: number, height: number, level?: Exclude<MapLevel, "sheet">): ZoomTransform {
+  const fit = fitTransform(bounds, width, height);
+  if (!level) return fit;
+  const [min, max] = OPENING_ZOOM[level];
+  const k = Math.min(Math.max(fit.k, min), max);
+  return zoomIdentity
+    .translate(width / 2, height / 2)
+    .scale(k)
+    .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
 }
 
 /** `bounds` grown by a share of its larger side on every edge. */
@@ -145,6 +155,7 @@ export function TerraMap({
   edges,
   dimmed = NO_DIMMED,
   initialFocus,
+  initialLevel,
   frozen = false,
   selected = null,
   onSelect,
@@ -214,13 +225,24 @@ export function TerraMap({
     behaviorRef.current = behavior;
     const { width, height } = svg.getBoundingClientRect();
     const fit = fitTransform(layout.bounds, width, height);
-    behavior.scaleExtent([fit.k * MIN_ZOOM_SHARE, Math.max(MAX_ZOOM, fit.k)]).translateExtent([
-      [area.x0, area.y0],
-      [area.x1, area.y1],
-    ]);
     const focus = initialFocus !== undefined ? layout.groups.get(initialFocus) : undefined;
+    const opening = focus
+      ? openingTransform(
+          { x0: focus.x - focus.w / 2, y0: focus.y - focus.h / 2, x1: focus.x + focus.w / 2, y1: focus.y + focus.h / 2 },
+          width,
+          height,
+          initialLevel ?? "nodes",
+        )
+      : openingTransform(layout.bounds, width, height, initialLevel);
+    // The opening zoom stays within reach, even below the usual limit (a small map held at Continent).
+    behavior
+      .scaleExtent([Math.min(fit.k * MIN_ZOOM_SHARE, opening.k), Math.max(MAX_ZOOM, fit.k, opening.k)])
+      .translateExtent([
+        [area.x0, area.y0],
+        [area.x1, area.y1],
+      ]);
     const selection = select(svg);
-    selection.call(behavior).call(behavior.transform, focus ? focusTransform(focus, width, height) : fit);
+    selection.call(behavior).call(behavior.transform, opening);
     return () => {
       selection.on(".zoom", null);
     };
