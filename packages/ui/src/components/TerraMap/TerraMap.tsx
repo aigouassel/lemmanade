@@ -473,7 +473,7 @@ export function TerraMap({
             onPointerEnter={keepSheet}
             onPointerLeave={leave}
             reducedMotion={reducedMotion}
-            origin="calc(-1 * var(--sheet-gap)) var(--space-6)"
+            origin="calc(-1 * var(--sheet-gap)) var(--space-4)"
             className={styles.sheetPlacement}
           />
         </div>

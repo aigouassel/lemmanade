@@ -3,7 +3,6 @@ import { cx } from "../../utils/cx.ts";
 import { prefersReducedMotion } from "../../utils/motion.ts";
 import { VisuallyHidden } from "../../utils/VisuallyHidden.tsx";
 import { Link } from "../Link/Link.tsx";
-import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { Tag } from "../Tag/Tag.tsx";
 import styles from "./PlaceSheet.module.css";
 
@@ -69,8 +68,8 @@ export function PlaceSheet({
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
-      <SectionTitle as="h2">{title}</SectionTitle>
-      <div className={styles.level}>
+      <div className={styles.heading}>
+        <h2 className={styles.title}>{title}</h2>
         <Tag>{level}</Tag>
       </div>
       <Link href={href} external variant="reference">
