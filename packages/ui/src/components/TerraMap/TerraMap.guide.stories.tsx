@@ -6,6 +6,7 @@ import { Page, PageTitle } from "../Page/Page.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { SectionTitle } from "../SectionTitle/SectionTitle.tsx";
 import { Tag } from "../Tag/Tag.tsx";
+import { REVEAL, SHEET_ZOOM } from "./zoom.ts";
 import styles from "./TerraMap.guide.module.css";
 
 /*
@@ -42,11 +43,14 @@ const STATES: { title: string; text: string }[] = [
  */
 type Level = { name: string; code: string; zoom: string; shows: string; gesture: string; text: string };
 
+/** A zoom factor as the guide writes it: French decimal comma. */
+const z = (value: number) => value.toLocaleString("fr");
+
 const LEVELS: Level[] = [
   {
     name: "Continent",
     code: "groups",
-    zoom: "moins de 0,75",
+    zoom: `moins de ${z(REVEAL.from)}`,
     shows: "Les domaines",
     gesture: "À l’ouverture, ou en dézoomant",
     text: "Les domaines, en capitales au centre de leur case, chacun avec son avancement (« 18 / 33 explorées ») ou la mention « terra incognita ». La brume couvre ce qui n’est pas exploré ; ni notion ni lien n’est dessiné.",
@@ -54,7 +58,7 @@ const LEVELS: Level[] = [
   {
     name: "Région",
     code: "nodes",
-    zoom: "de 0,75 à 1,6",
+    zoom: `de ${z(REVEAL.from)} à ${z(SHEET_ZOOM)}`,
     shows: "Les notions d’un ou plusieurs domaines",
     gesture: "Si je zoome, je vois les notions",
     text: "Les noms de domaine glissent dans le coin de leur case, les notions apparaissent avec leurs libellés et les chemins qui les relient. Les notions en lisière portent un « ? ».",
@@ -62,7 +66,7 @@ const LEVELS: Level[] = [
   {
     name: "Lieu",
     code: "sheet",
-    zoom: "1,6 et plus",
+    zoom: `${z(SHEET_ZOOM)} et plus`,
     shows: "Une notion et sa fiche",
     gesture: "Si je choisis une notion, sa fiche s’ouvre",
     text: "La caméra se pose à côté de la notion et sa fiche s’ouvre : son état et son domaine, pourquoi elle est accessible (« Tu connais déjà ses trois prérequis »), des ressources (cours, méthode) et « Explorer : 3 questions ».",
@@ -74,7 +78,7 @@ const EFFECTS: { title: string; when: string; text: ReactNode; rhythm: string; r
     title: "La brume se lève",
     when: "Continent → Région",
     text: "En zoomant, la brume se troue autour des notions et les titres de domaine s’estompent.",
-    rhythm: "Lié au zoom, pas au temps : rayon des trouées et opacité des titres interpolés entre 0,75 et 0,95.",
+    rhythm: `Lié au zoom, pas au temps : rayon des trouées et opacité des titres interpolés entre ${z(REVEAL.from)} et ${z(REVEAL.to)}.`,
     reduced: "Aucun mouvement propre : l’état final s’affiche dès le seuil franchi.",
   },
   {
@@ -138,13 +142,17 @@ export const Guide = meta.story({
         intro="Continent, Région, Lieu : ce que la personne voit selon le zoom, et ce qui l’y amène. Ces noms servent dans la doc, les maquettes et les échanges ; le code garde des noms agnostiques."
       >
         <ol className={styles.steps}>
-          {LEVELS.map(({ name, gesture, text }) => (
+          {LEVELS.map(({ name, code, zoom, gesture, text }) => (
             <li key={name}>
               <Card as="article">
                 <SectionTitle as="h3">{name}</SectionTitle>
                 <Prose>
                   <p>
                     <em>{gesture}.</em> {text}
+                  </p>
+                  <p>
+                    <strong>Quand.</strong> Zoom {zoom} : <code>levelAt</code> renvoie <code>"{code}"</code>, posé
+                    sur la carte en <code>data-level</code>.
                   </p>
                 </Prose>
               </Card>
