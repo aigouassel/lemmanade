@@ -13,7 +13,7 @@ import styles from "./PlaceSheet.stories.module.css";
 
 /*
  * The "Lieu" page of the Carte section: one page, like the guide, built with the design system.
- * A place's sheet (PlaceSheet) on its own, its two openings, then in the map.
+ * A place's sheet (PlaceSheet) in the map, then its two openings, then on its own.
  */
 const meta = preview.meta({
   title: "Carte/Lieu",
@@ -89,6 +89,22 @@ export const Lieu = meta.story({
       </header>
 
       <Section
+        title="Dans la carte"
+        intro="Dès la vue Région, survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
+      >
+        <div className={styles.map}>
+          <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />
+        </div>
+      </Section>
+
+      <Section
+        title="Son ouverture"
+        intro="La fiche se déplie comme une page de carnet (effet 3 du guide). Sous « moins d’animations », elle apparaît en fondu."
+      >
+        <Openings />
+      </Section>
+
+      <Section
         title="La fiche"
         intro="Une carte compacte, de la taille d’une infobulle : le nom et le niveau sur une ligne, le lien dessous. Elle n’a pas de bouton de fermeture et ne prend pas le focus."
       >
@@ -104,22 +120,6 @@ export const Lieu = meta.story({
             { key: "role", header: "Rôle", cell: (prop) => prop.role, width: "75%" },
           ]}
         />
-      </Section>
-
-      <Section
-        title="Son ouverture"
-        intro="La fiche se déplie comme une page de carnet (effet 3 du guide). Sous « moins d’animations », elle apparaît en fondu."
-      >
-        <Openings />
-      </Section>
-
-      <Section
-        title="Dans la carte"
-        intro="Dès la vue Région, survole une notion : sa fiche s’ouvre à côté d’elle et reste tant que le pointeur est sur la notion ou sur la fiche, le temps de suivre son lien. La carte est ici figée, sur un seul domaine."
-      >
-        <div className={styles.map}>
-          <TerraMap {...one} initialLevel="nodes" frozen placeOf={placeOf} aria-label="Carte des notions, un domaine" />
-        </div>
       </Section>
     </Page>
   ),
