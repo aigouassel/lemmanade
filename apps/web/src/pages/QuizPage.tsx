@@ -24,6 +24,7 @@ import { quizCost } from "../quiz/formatUsage.ts";
 import { badgeLabel, QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
 import { errorMessage } from "../i18n/labels.ts";
+import { shownBadge, shownGrade } from "../quiz/shownBadge.ts";
 import { useQuiz } from "../quiz/useQuiz.ts";
 import styles from "./QuizPage.module.css";
 
@@ -32,7 +33,7 @@ const savedAt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short
 /** Same rule as the registry: no answer is "empty", an answer not graded yet "ungraded". */
 function badgeOf(question: QuestionDetail): Grade {
   if (!question.answer) return "empty";
-  return question.answer.grading?.grade ?? "ungraded";
+  return shownBadge(question.answer.grading?.grade ?? "ungraded");
 }
 
 export function QuizPage() {
@@ -137,9 +138,9 @@ function QuizQuestion({ question, badge, onSave, onGrade }: { question: Question
       <AnswerEditor question={question} onSave={onSave} onGrade={onGrade} />
       {grading && (
         <GradingBlock
-          grade={grading.grade}
-          gradeLabel={badgeLabel(grading.grade)}
-          title={`Correction : ${badgeLabel(grading.grade)}`}
+          grade={shownGrade(grading.grade)}
+          gradeLabel={badgeLabel(shownGrade(grading.grade))}
+          title={`Correction : ${badgeLabel(shownGrade(grading.grade))}`}
           verdict={<MathText>{grading.verdict}</MathText>}
         >
           <MathText>{grading.feedback}</MathText>

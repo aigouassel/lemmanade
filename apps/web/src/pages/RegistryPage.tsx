@@ -28,6 +28,7 @@ import { domainTone } from "../quiz/domainColors.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./RegistryPage.module.css";
+import { shownBadge } from "../quiz/shownBadge.ts";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
 const shortDate = new Intl.DateTimeFormat("fr-FR", {
@@ -157,7 +158,7 @@ function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
   if (ready.length === 0) return null;
   const graded = ready
     .flatMap((q) => q.badges)
-    .filter((b) => b === "correct" || b === "partial" || b === "incorrect");
+    .filter((b) => b === "correct" || b === "partial" || b === "incorrect" || b === "off_topic");
   const plural = (n: number, one: string, many: string) =>
     `${n} ${n > 1 ? many : one}`;
   return (
@@ -279,7 +280,7 @@ function Row({
           grades={quiz.badges.map((b, i) => (
             <GradeMark
               key={i}
-              grade={b}
+              grade={shownBadge(b)}
               label={`Question ${i + 1} : ${BADGE_LABELS[b]}`}
             />
           ))}

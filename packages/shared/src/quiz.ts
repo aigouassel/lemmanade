@@ -229,6 +229,7 @@ const WEIGHTS: Record<Badge, number> = {
   correct: 1,
   partial: 0.5,
   incorrect: 0,
+  off_topic: 0,
   ungraded: 0,
   empty: 0,
 };

@@ -92,6 +92,24 @@ describe("POST /api/quizzes/:id/answers/:position/grading", () => {
     });
   });
 
+  it("stores an off-topic correction, and the quiz shows its grade", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const id = await setUp(tx);
+      const background = backgroundTasks();
+      const offTopic = { grade: "off_topic", verdict: "Hors sujet.", feedback: "Réponds à l'énoncé." } as const;
+
+      await call(tx, "POST", `/quizzes/${id}/answers/1/grading`, {
+        createGrader: billedGrader(async () => offTopic),
+        runInBackground: background.runInBackground,
+      });
+      await background.settle();
+
+      expect(await stored(tx, id)).toMatchObject({ ...offTopic, gradingStatus: null });
+      const page = await (await call(tx, "GET", `/quizzes/${id}`)).json();
+      expect(page.questions[0].answer.grading).toMatchObject({ grade: "off_topic", verdict: "Hors sujet." });
+    });
+  });
+
   it("drops the correction if the answer changed while it was running", async () => {
     await inRolledBackTransaction(async (tx) => {
       const id = await setUp(tx);

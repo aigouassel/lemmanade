@@ -6,8 +6,11 @@
 export const REFERENCE_SCOPES = ["topic", "question"] as const;
 export type ReferenceScope = (typeof REFERENCE_SCOPES)[number];
 
-/** How a graded answer is judged. */
-export const GRADES = ["correct", "partial", "incorrect"] as const;
+/**
+ * How a graded answer is judged. `off_topic`: what the user wrote has nothing to do with the
+ * exercise or the notions it uses ("quel temps fait-il ?"); the grader refuses it.
+ */
+export const GRADES = ["correct", "partial", "incorrect", "off_topic"] as const;
 export type Grade = (typeof GRADES)[number];
 
 /** What the registry shows per question: a grade, an answer awaiting grading, or no answer. */

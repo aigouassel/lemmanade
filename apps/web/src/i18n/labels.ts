@@ -76,6 +76,8 @@ export const BADGE_LABELS: Record<Badge, string> = {
   correct: "juste",
   partial: "partiel",
   incorrect: "faux",
+  // Shown as wrong for now (issue #50).
+  off_topic: "faux",
   ungraded: "non corrigée",
   empty: "pas de réponse",
 };
