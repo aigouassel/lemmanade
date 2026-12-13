@@ -1,5 +1,5 @@
 import { LEVELS } from "@lemmanade/shared";
-import { Banner, Link, Page, PageTitle, Prose, Spinner, Tag } from "@lemmanade/ui";
+import { Banner, Link, Page, PageTitle, Spinner, Tag, VisuallyHidden } from "@lemmanade/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
 import { domainRows, type DomainRow } from "../notions/domainProgramme.ts";
@@ -7,7 +7,10 @@ import { useNotionGraph } from "../notions/useNotionGraph.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import styles from "./DomainsPage.module.css";
 
-/** The index of the domains (/domaines), open to everyone: a list in two columns, each leading to its programme. */
+/**
+ * The index of the domains (/domaines), open to everyone: the fifteen domains in three columns of
+ * five, in alphabetical order down each column, each leading to its programme. No visible header.
+ */
 export function DomainsPage() {
   const state = useNotionGraph();
 
@@ -30,11 +33,11 @@ export function DomainsPage() {
   }
 
   return (
-    <Page>
-      <PageTitle>Les domaines</PageTitle>
-      <Prose>
-        <p>Les quinze domaines, de la licence au M1 : chacun mène à son programme par niveau.</p>
-      </Prose>
+    <Page width="wide">
+      {/* No visible header: the page is its list. Screen readers still land on a heading. */}
+      <VisuallyHidden>
+        <h1>Les domaines</h1>
+      </VisuallyHidden>
       <ul className={styles.list}>
         {domainRows(state.graph, (d) => DOMAIN_LABELS[d]).map((row) => (
           <DomainItem key={row.domain} row={row} />
@@ -54,9 +57,11 @@ function DomainItem({ row }: { row: DomainRow }) {
     <li className={styles.item}>
       <Tag tone={domainTone(domain)}>{row.total}</Tag>
       <span className={styles.text}>
-        <Link href={`/domaines/${domain}`} variant="reference">
-          {capitalized(DOMAIN_LABELS[domain])}
-        </Link>
+        <span className={styles.name}>
+          <Link href={`/domaines/${domain}`} variant="reference">
+            {capitalized(DOMAIN_LABELS[domain])}
+          </Link>
+        </span>
         <span className={styles.levels}>{levels}</span>
       </span>
     </li>

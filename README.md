@@ -202,7 +202,8 @@ Détails : [Notions](docs/notions.md#la-carte), et le guide *Carte* du Storybook
 
 ### Domaines et notions
 
-- **`/domaines`** liste les quinze domaines, chacun avec son nombre de notions par niveau.
+- **`/domaines`** liste les quinze domaines en trois colonnes de cinq, par ordre alphabétique, chacun avec son
+  nombre de notions par niveau. La page n'a pas d'en-tête visible.
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
   par niveau** (choisi dans l'adresse avec `?niveau=`) : ses notions dans l'ordre des prérequis, chacune liée à sa
   page et à ses fiches. Il est calculé dans le navigateur à partir du graphe
