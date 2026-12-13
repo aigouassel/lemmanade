@@ -6,6 +6,7 @@ import {
   CheckIndicator,
   DataTable,
   EmptyState,
+  Link,
   LinkButton,
   Page,
   SelectMenu,
@@ -182,6 +183,7 @@ export function LibraryPage() {
             )}
           </div>
           {filtered && <TextButton onClick={() => update(NO_LIBRARY_FILTERS)}>Effacer les filtres</TextButton>}
+          <Link href="/domaines">Parcourir par domaine</Link>
         </search>
         <DataTable
           className={styles.results}

@@ -21,3 +21,9 @@
 .step > * + * {
   margin-left: var(--space-3);
 }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}

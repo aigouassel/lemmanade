@@ -1,6 +1,6 @@
 import type { NotionGraph, SheetListItem } from "@lemmanade/shared";
 import { describe, expect, it } from "vitest";
-import { chosenLevel, countsByLevel, parseDomain, programmeSteps } from "./domainProgramme.ts";
+import { chosenLevel, countsByLevel, domainRows, parseDomain, programmeSteps } from "./domainProgramme.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -46,5 +46,18 @@ describe("programmeSteps", () => {
       { notion: graph.notions[1], sheets: {} },
       { notion: graph.notions[0], sheets: { course: sheets[0]!.id, method: sheets[1]!.id } },
     ]);
+  });
+});
+
+describe("domainRows", () => {
+  it("lists all fifteen domains by label, with their counts", () => {
+    const rows = domainRows(graph, (d) => d);
+    expect(rows).toHaveLength(15);
+    expect(rows[0]!.domain).toBe("combinatorics");
+    expect(rows.find((r) => r.domain === "linear-algebra")).toEqual({
+      domain: "linear-algebra",
+      counts: { "L1-L2": 2, L3: 1, M1: 0 },
+      total: 3,
+    });
   });
 });

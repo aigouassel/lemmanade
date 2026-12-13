@@ -30,3 +30,16 @@ export function programmeSteps(graph: NotionGraph, sheets: SheetListItem[], doma
   for (const { id, kind, notion } of sheets) bySlug.set(notion.slug, { ...bySlug.get(notion.slug), [kind]: id });
   return programmeOf(graph.notions, graph.links, domain, level).map((notion) => ({ notion, sheets: bySlug.get(notion.slug) ?? {} }));
 }
+
+/** A row of the domains index: a domain and its notions per level. */
+export type DomainRow = { domain: Domain; counts: Record<Level, number>; total: number };
+
+/** Every domain, in the order of its French name, with its notions per level. */
+export function domainRows(graph: NotionGraph, label: (domain: Domain) => string): DomainRow[] {
+  return [...DOMAINS]
+    .sort((a, b) => label(a).localeCompare(label(b), "fr"))
+    .map((domain) => {
+      const counts = countsByLevel(graph, domain);
+      return { domain, counts, total: counts["L1-L2"] + counts.L3 + counts.M1 };
+    });
+}

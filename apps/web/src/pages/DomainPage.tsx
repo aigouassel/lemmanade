@@ -18,9 +18,9 @@ export function DomainPage() {
         as="h1"
         icon={<SearchX size={32} strokeWidth={1.5} aria-hidden="true" />}
         title="Ce domaine n'existe pas."
-        action={<LinkButton href="/carte">Voir la carte des notions</LinkButton>}
+        action={<LinkButton href="/domaines">Voir les domaines</LinkButton>}
       >
-        Le lien est peut-être incomplet. Les quinze domaines sont sur la carte.
+        Le lien est peut-être incomplet. Les quinze domaines sont dans leur index.
       </EmptyState>
     );
   }
@@ -97,8 +97,9 @@ function DomainProgramme({ domain }: { domain: Domain }) {
         )}
       </Section>
 
-      <p>
-        <Link href="/carte">Voir la carte des notions</Link>
+      <p className={styles.footer}>
+        <Link href="/domaines">Tous les domaines</Link>
+        <Link href="/carte">La carte des notions</Link>
       </p>
     </Page>
   );

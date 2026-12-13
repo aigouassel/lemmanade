@@ -104,6 +104,9 @@ export function NotionMapPage() {
         />
         <DomainFilter value={filters.domain} onChange={(domain) => setFilters({ ...filters, domain })} />
         {view === "map" && !portraitPhone && <Legend />}
+        <Link href={filters.domain === "all" ? "/domaines" : `/domaines/${filters.domain}`}>
+          {filters.domain === "all" ? "Les domaines" : `Programme : ${DOMAIN_LABELS[filters.domain]}`}
+        </Link>
       </Card>
       {view === "list" ? (
         <ListView graph={state.graph} filters={filters} />

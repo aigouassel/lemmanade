@@ -28,6 +28,7 @@ import { LibraryPage } from './pages/LibraryPage.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
 import { DomainPage } from './pages/DomainPage.tsx';
+import { DomainsPage } from './pages/DomainsPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
 import { RegistryPage } from './pages/RegistryPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
@@ -80,6 +81,7 @@ export function App() {
   // the account menu.
   const publicPage =
     ['/', '/citron', '/carte', '/bibliotheque'].includes(pathname) ||
+    pathname.startsWith('/domaines') ||
     pathname.startsWith('/notions/') ||
     pathname.startsWith('/fiches/');
   const showVisitorNav = visitor && publicPage;
@@ -110,6 +112,13 @@ export function App() {
               current={pathname === '/bibliotheque'}
             >
               La bibliothèque
+            </Link>
+            <Link
+              variant="nav"
+              href="/domaines"
+              current={pathname === '/domaines'}
+            >
+              Les domaines
             </Link>
             {signedIn && (
               <Link
@@ -184,6 +193,7 @@ export function App() {
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
+        <Route path="/domaines" element={<DomainsPage />} />
         <Route path="/domaines/:domain" element={<DomainPage />} />
         <Route path="/fiches/:id" element={<SheetPage />} />
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
