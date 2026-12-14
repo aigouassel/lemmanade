@@ -9,9 +9,9 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 - [Banque de questions](question-bank.md) : comment un quiz est composé, ce qui compte comme « vu », ce qui
   se passe quand une génération échoue, le coût affiché ;
 - [Mode découverte](discovery-mode.md) : essayer un quiz existant sans compte et sans Claude ;
-- [README de `@lemmanade/claude`](../packages/claude/README.md) : les appels à Claude eux-mêmes (rédaction,
+- [README de `@terramath/claude`](../packages/claude/README.md) : les appels à Claude eux-mêmes (rédaction,
   vérification à l'aveugle, références, modèles, prix) ;
-- [Architecture](architecture.md#le-contexte-quiz-et-lemmanadeclaude) : où vit chaque règle dans le code.
+- [Architecture](architecture.md#le-contexte-quiz-et-terramathclaude) : où vit chaque règle dans le code.
 
 ## Les pages
 
@@ -40,7 +40,7 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 
 Pour chaque niveau à générer, le code choisit le domaine, puis Claude rédige la question, la vérifie à
 l'aveugle et lui cherche des références : ces étapes sont décrites dans le
-[README de `@lemmanade/claude`](../packages/claude/README.md#générer-une-question). La politique (combien
+[README de `@terramath/claude`](../packages/claude/README.md#générer-une-question). La politique (combien
 d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
 
 À savoir :
@@ -61,7 +61,7 @@ d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
   les théorèmes utilisés.
 - **Hors sujet** : ce qui n'a rien à voir avec l'exercice reçoit la note `off_topic`. Claude n'y répond pas ; le
   texte affiché est un refus fixé par l'app (`OFF_TOPIC` dans `packages/claude/src/answer-grading/prompts.ts`). Le
-  web l'affiche pour l'instant comme « faux » ([#50](https://github.com/aigouassel/lemmanade/issues/50)).
+  web l'affiche pour l'instant comme « faux » ([#50](https://github.com/aigouassel/terramath/issues/50)).
 - **Tâche de fond** : `answer.grading_status` vaut `grading` pendant la correction, `failed` en cas d'échec. Le
   résultat n'est écrit que si le texte corrigé est toujours celui de la réponse. Au démarrage, une correction
   restée en cours est marquée `interrupted`.

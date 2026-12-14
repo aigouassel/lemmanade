@@ -1,6 +1,6 @@
 # Le citron, objet mathématique
 
-*Ce qui se cache derrière le logo de lemmanade, le citron troué.*
+*Ce qui se cache derrière le logo de TerraMath, le citron troué.*
 
 ## 1. Une définition précise
 

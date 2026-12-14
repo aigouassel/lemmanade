@@ -2,7 +2,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey 
 import { neonAuthVerifier } from "../src/auth.ts";
 
 /** Fake auth URL: tests never call Neon Auth. */
-export const TEST_AUTH_URL = "https://auth.lemmanade.test/lemmanade/auth";
+export const TEST_AUTH_URL = "https://auth.terramath.test/lemmanade/auth";
 export const TEST_ORIGIN = new URL(TEST_AUTH_URL).origin;
 
 type TokenOptions = {

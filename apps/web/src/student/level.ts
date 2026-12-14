@@ -1,4 +1,4 @@
-import type { Level } from "@lemmanade/shared";
+import type { Level } from "@terramath/shared";
 
 /*
  * The student's level in the app: the level a user identifies with, declared by them (settings,
@@ -15,7 +15,7 @@ export function startingLevels(level: Level | null): Level[] {
 }
 
 /** Where this browser remembers that the welcome dialog was closed. */
-export const WELCOME_STORAGE_KEY = "lemmanade:student-welcome";
+export const WELCOME_STORAGE_KEY = "terramath:student-welcome";
 
 /**
  * Whether to greet a signed-in student with the welcome dialog: if and only if they never closed

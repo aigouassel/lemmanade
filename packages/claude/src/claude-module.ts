@@ -1,5 +1,5 @@
-import type { CallUsage, KeyVerdict, UsageMeter } from "@lemmanade/domain/account";
-import type { AnswerGrader, GenerationFailure, QuestionWriter } from "@lemmanade/domain/quiz";
+import type { CallUsage, KeyVerdict, UsageMeter } from "@terramath/domain/account";
+import type { AnswerGrader, GenerationFailure, QuestionWriter } from "@terramath/domain/quiz";
 import { ClaudeAnswerGrader } from "./answer-grading/answer-grader.ts";
 import { classifyFailure } from "./anthropic/failure.ts";
 import type { AnthropicGateway } from "./anthropic/gateway.ts";
@@ -12,7 +12,7 @@ import { ClaudeQuestionWriter } from "./question-writing/question-writer.ts";
 export type ClaudeModuleConfig = { apiKey: string; meter: UsageMeter } & ClientOptions;
 
 /**
- * Everything lemmanade asks of Claude, behind one class: one method per business need, each
+ * Everything TerraMath asks of Claude, behind one class: one method per business need, each
  * handing back the domain's port it implements. It only assembles: each need lives in its
  * module, on the same gateway. What needs no key (verifying one, classifying a failure,
  * pricing a response) is static.

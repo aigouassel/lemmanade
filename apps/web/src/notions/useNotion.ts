@@ -1,4 +1,4 @@
-import { NotionDetail } from "@lemmanade/shared";
+import { NotionDetail } from "@terramath/shared";
 import { keys } from "../data/keys.ts";
 import { usePublicResource } from "../usePublicResource.ts";
 

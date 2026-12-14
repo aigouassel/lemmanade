@@ -1,14 +1,14 @@
 /**
  * Adds the hand-written questions (bank-questions.ts, and notion-questions/ which name their
  * notions) to the shared bank of the dev branch.
- *   pnpm --filter @lemmanade/api db:seed-bank
+ *   pnpm --filter @terramath/api db:seed-bank
  * Then `pnpm db:migrate:main` and `pnpm db:copy-bank` bring them to main.
  *
  * Nothing is inserted unless every question passes the shared schema and every reference URL
  * loads (HTTP 200): the product never shows a link that does not work.
  * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
  */
-import { LEVELS, Question } from "@lemmanade/shared";
+import { LEVELS, Question } from "@terramath/shared";
 import { and, eq } from "drizzle-orm";
 import { addToBank, type NewQuestion } from "../quiz/bank.ts";
 import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";
@@ -21,7 +21,7 @@ const BANK_QUESTIONS: NewQuestion[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.ma
 
 async function urlLoads(url: string): Promise<boolean> {
   try {
-    const response = await fetch(url, { redirect: "follow", headers: { "user-agent": "lemmanade-bank-check/1.0" } });
+    const response = await fetch(url, { redirect: "follow", headers: { "user-agent": "terramath-bank-check/1.0" } });
     await response.body?.cancel();
     return response.ok;
   } catch {

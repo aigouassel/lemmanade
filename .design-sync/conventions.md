@@ -1,6 +1,6 @@
-# Carnet — le design system de lemmanade
+# Carnet — le design system de TerraMath
 
-lemmanade sert à étudier les maths une notion à la fois, du L1 au M1. « Carnet » est une page calme, faite pour lire : papier clair, texte de lecture en serif, interface en sans-serif, très peu de couleur. Tout texte d'interface est en **français**.
+TerraMath sert à étudier les maths une notion à la fois, du L1 au M1. « Carnet » est une page calme, faite pour lire : papier clair, texte de lecture en serif, interface en sans-serif, très peu de couleur. Tout texte d'interface est en **français**.
 
 Cette synchronisation documente les **44 composants** du design system : chacun a un dossier `components/<Name>/` (fiche d'usage et aperçu vérifié) et ses types dans `components/index.d.ts`. Les sous-composants (`PageTitle`, `CardGridItem`, `CheckboxGroup`, `LinkButton`, `TextButton`…) se lisent dans la fiche de leur composant.
 
@@ -45,7 +45,7 @@ Lis avant de styler : `tokens.css` et `tokens.json` (les valeurs, clair et sombr
 ## Un exemple
 
 ```jsx
-const { Page, SectionTitle, DataTable, Tag, Link, Button } = window.LemmanadeUI;
+const { Page, SectionTitle, DataTable, Tag, Link, Button } = window.TerraMathUI;
 
 const rows = [
   { slug: "diagonalisation", title: "Diagonalisation", domain: "Algèbre linéaire", level: "L1–L2" },

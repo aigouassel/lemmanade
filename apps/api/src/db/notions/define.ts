@@ -1,5 +1,5 @@
-import type { Domain } from "@lemmanade/shared";
-import type { NotionSource } from "@lemmanade/domain/study";
+import type { Domain } from "@terramath/shared";
+import type { NotionSource } from "@terramath/domain/study";
 
 /**
  * The notions of one domain: each file lists its own, and names the others by slug.

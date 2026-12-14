@@ -1,5 +1,5 @@
-import { Notion, Sheet, type SheetId, type SheetRepository, type SheetSummary } from "@lemmanade/domain/study";
-import { SheetBody } from "@lemmanade/shared";
+import { Notion, Sheet, type SheetId, type SheetRepository, type SheetSummary } from "@terramath/domain/study";
+import { SheetBody } from "@terramath/shared";
 import { eq, isNull } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { notion, sheet } from "../../db/schema.ts";

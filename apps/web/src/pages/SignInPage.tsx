@@ -1,4 +1,4 @@
-import { Banner, Button, Divider, Page, PageTitle, TextButton, TextField } from "@lemmanade/ui";
+import { Banner, Button, Divider, Page, PageTitle, TextButton, TextField } from "@terramath/ui";
 import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";

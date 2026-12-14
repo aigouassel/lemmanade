@@ -1,4 +1,4 @@
-import { EmptyState, LinkButton } from "@lemmanade/ui";
+import { EmptyState, LinkButton } from "@terramath/ui";
 import { House } from "lucide-react";
 
 /**

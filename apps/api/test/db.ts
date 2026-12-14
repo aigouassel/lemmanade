@@ -1,11 +1,11 @@
-import type { Grade } from "@lemmanade/shared";
+import type { Grade } from "@terramath/shared";
 import { asc, eq, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
 import { answer, question, questionSeen, quiz, quizQuestion, reference } from "../src/db/schema.ts";
 import { addToBank, fillSlots } from "../src/quiz/bank.ts";
 
 /** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
-export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@lemmanade.local";
+export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@terramath.local";
 
 /**
  * Runs `fn` in a transaction that is always rolled back: tests write freely,

@@ -1,4 +1,4 @@
-import { UsageReport } from "@lemmanade/shared";
+import { UsageReport } from "@terramath/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../../test/app.ts";
@@ -112,7 +112,7 @@ describe("UsageRepository.report", () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       await seedHistory(tx);
-      const other = await createThrowawayAccount(tx, "usage-other@lemmanade.local");
+      const other = await createThrowawayAccount(tx, "usage-other@terramath.local");
       await tx.insert(userProfile).values({ id: other });
       await tx.insert(claudeUsage).values(usageRow(other, "grading", "2026-12-11T10:00:00Z", 999_000));
 

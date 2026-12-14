@@ -3,7 +3,7 @@ import type {
   BetaMessageParam,
   BetaToolUnion,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { GenerationError } from "@lemmanade/domain/quiz";
+import { GenerationError } from "@terramath/domain/quiz";
 import type { z } from "zod";
 
 /*

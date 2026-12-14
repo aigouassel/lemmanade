@@ -1,4 +1,4 @@
-import type { UsagePeriod } from "@lemmanade/shared";
+import type { UsagePeriod } from "@terramath/shared";
 
 /*
  * Every cache key of the app, in two families:

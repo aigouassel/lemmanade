@@ -1,4 +1,4 @@
-import { UnknownAccountError } from "@lemmanade/domain/account";
+import { UnknownAccountError } from "@terramath/domain/account";
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 

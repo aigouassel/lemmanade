@@ -1,7 +1,7 @@
 /**
  * Syncs the hand-written notion graph (src/db/notions/) to a branch:
- *   pnpm --filter @lemmanade/api db:seed-notions        dev branch (DATABASE_URL)
- *   pnpm --filter @lemmanade/api db:seed-notions:main   main branch (MAIN_DATABASE_URL)
+ *   pnpm --filter @terramath/api db:seed-notions        dev branch (DATABASE_URL)
+ *   pnpm --filter @terramath/api db:seed-notions:main   main branch (MAIN_DATABASE_URL)
  * The branch must have the migrations first (`db:migrate`, `db:migrate:main`).
  *
  * The files are the source of truth. Nothing is written unless the graph is valid (no unknown
@@ -15,7 +15,7 @@
 import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { edgesOf, NotionGraph } from "@lemmanade/domain/study";
+import { edgesOf, NotionGraph } from "@terramath/domain/study";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
 import { NOTIONS, QUESTION_NOTIONS as MAPPED_BY_ID } from "./notions/index.ts";
 import { notion, notionLink, question, questionNotion } from "./schema.ts";

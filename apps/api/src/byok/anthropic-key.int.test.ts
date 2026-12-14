@@ -1,4 +1,4 @@
-import { ANTHROPIC_KEY_ERRORS } from "@lemmanade/shared";
+import { ANTHROPIC_KEY_ERRORS } from "@terramath/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestApp, testKeyring } from "../../test/app.ts";
@@ -136,7 +136,7 @@ describe("/api/anthropic-key", () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       await call(tx, "PUT", { key: KEY });
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
 
       expect(await (await call(tx, "GET", undefined, {}, other)).json()).toEqual({ present: false });
       // Even with database access, Bob's id as AAD cannot open Alice's ciphertext.

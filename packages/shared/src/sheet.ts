@@ -1,7 +1,7 @@
-import { SHEET_KINDS } from "@lemmanade/domain/study";
+import { SHEET_KINDS } from "@terramath/domain/study";
 import { z } from "zod";
 
-export { SHEET_KINDS } from "@lemmanade/domain/study";
+export { SHEET_KINDS } from "@terramath/domain/study";
 import { NotionNode } from "./notion.ts";
 
 /**

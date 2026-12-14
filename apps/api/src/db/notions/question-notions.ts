@@ -1,4 +1,4 @@
-import type { QuestionNotions } from "@lemmanade/domain/study";
+import type { QuestionNotions } from "@terramath/domain/study";
 
 /*
  * The notions each bank question works on, by question id. Ids are the same on dev and main

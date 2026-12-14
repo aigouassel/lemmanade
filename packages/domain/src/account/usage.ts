@@ -1,6 +1,6 @@
 /*
  * What Claude calls cost their user (BYOK: each call is billed on the user's own key). The
- * adapter prices each response (@lemmanade/claude knows the models' prices); the domain adds
+ * adapter prices each response (@terramath/claude knows the models' prices); the domain adds
  * them up per task, and the API stores the totals on the quiz.
  */
 

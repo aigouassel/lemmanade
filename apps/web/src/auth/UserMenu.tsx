@@ -5,7 +5,7 @@ import {
   DropdownSeparator,
   IconButton,
   LinkButton,
-} from "@lemmanade/ui";
+} from "@terramath/ui";
 import { CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
 import { authClient } from "./client.ts";

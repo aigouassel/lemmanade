@@ -1,5 +1,5 @@
 /*
- * @lemmanade/domain/curriculum: the shared kernel, the curriculum every context speaks of. Values are stable English keys;
+ * @terramath/domain/curriculum: the shared kernel, the curriculum every context speaks of. Values are stable English keys;
  * the web app maps them to French labels for display.
  */
 

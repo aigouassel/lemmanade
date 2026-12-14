@@ -1,5 +1,5 @@
-import { DOMAINS, type Domain, type Level } from "@lemmanade/domain/curriculum";
-import { favouriteDomainsOf, type Student, type StudentRepository } from "@lemmanade/domain/study";
+import { DOMAINS, type Domain, type Level } from "@terramath/domain/curriculum";
+import { favouriteDomainsOf, type Student, type StudentRepository } from "@terramath/domain/study";
 import { eq } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { student } from "../../db/schema.ts";

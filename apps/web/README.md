@@ -1,8 +1,8 @@
-# @lemmanade/web
+# @terramath/web
 
-L'interface de lemmanade : React 19 et [Vite](https://vite.dev), construite avec le design system
-[`@lemmanade/ui`](../../packages/ui/README.md). Elle lit l'API par TanStack Query et partage son contrat avec elle
-(`@lemmanade/shared`).
+L'interface de TerraMath : React 19 et [Vite](https://vite.dev), construite avec le design system
+[`@terramath/ui`](../../packages/ui/README.md). Elle lit l'API par TanStack Query et partage son contrat avec elle
+(`@terramath/shared`).
 
 Ce que fait chaque page est décrit par sujet dans [`docs/`](../../docs/) ; la liste des pages est dans le
 [README racine](../../README.md#les-pages).
@@ -81,7 +81,7 @@ Les hooks (`useQuiz`, `useRegistry`, `useNotion`, `useStudent`…) rendent un é
 
 Le bouton œil de l'en-tête, ou « Régler l'affichage » dans la section Compte des Paramètres, ouvre une modale de
 préférences, appliquées tout de suite et gardées **sur l'appareil seulement** (`localStorage`, clé
-`lemmanade:display`, rien en base) :
+`TerraMath:display`, rien en base) :
 
 - **Thème** (auto, clair, sombre) et **Taille du texte** (petite, normale, grande, très grande) ;
 - trois interrupteurs : **Contraste renforcé**, **Animations réduites**, **Daltonien friendly**.

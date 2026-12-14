@@ -1,5 +1,5 @@
-import type { Badge } from "@lemmanade/shared";
-import type { Grade as ShownGrade } from "@lemmanade/ui";
+import type { Badge } from "@terramath/shared";
+import type { Grade as ShownGrade } from "@terramath/ui";
 
 /**
  * The badge as the design system draws it. An off-topic answer ("quel temps fait-il ?") is

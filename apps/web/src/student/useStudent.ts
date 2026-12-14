@@ -1,4 +1,4 @@
-import { StudentOut, type Domain, type Level } from "@lemmanade/shared";
+import { StudentOut, type Domain, type Level } from "@terramath/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { authClient } from "../auth/client.ts";

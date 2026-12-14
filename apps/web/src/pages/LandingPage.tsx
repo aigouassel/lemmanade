@@ -7,7 +7,7 @@ import {
   Prose,
   SectionTitle,
   Tag,
-} from "@lemmanade/ui";
+} from "@terramath/ui";
 import { ArrowDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Md } from "../math/Md.tsx";

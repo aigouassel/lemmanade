@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS } from "@lemmanade/domain/curriculum";
+import { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
 import {
   BADGES,
   GENERATION_FAILURES,
@@ -6,12 +6,12 @@ import {
   GRADING_STATUSES,
   QUIZ_STATUSES,
   REFERENCE_SCOPES,
-} from "@lemmanade/domain/quiz";
+} from "@terramath/domain/quiz";
 import { z } from "zod";
 
 // The vocabulary belongs to the domain; the contract validates it and passes it on.
-export { DOMAINS, LEVELS } from "@lemmanade/domain/curriculum";
-export { BADGES, GENERATION_FAILURES, GRADES, GRADING_STATUSES, QUIZ_STATUSES } from "@lemmanade/domain/quiz";
+export { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
+export { BADGES, GENERATION_FAILURES, GRADES, GRADING_STATUSES, QUIZ_STATUSES } from "@terramath/domain/quiz";
 
 /**
  * Data contract shared by the API and the web app.
@@ -71,11 +71,11 @@ export type Grade = z.infer<typeof Grade>;
 export const Badge = z.enum(BADGES);
 export type Badge = z.infer<typeof Badge>;
 
-/** Lifecycle of a quiz (see @lemmanade/domain). */
+/** Lifecycle of a quiz (see @terramath/domain). */
 export const QuizStatus = z.enum(QUIZ_STATUSES);
 export type QuizStatus = z.infer<typeof QuizStatus>;
 
-/** Why a generation failed (see @lemmanade/domain). */
+/** Why a generation failed (see @terramath/domain). */
 export const GenerationFailure = z.enum(GENERATION_FAILURES);
 export type GenerationFailure = z.infer<typeof GenerationFailure>;
 

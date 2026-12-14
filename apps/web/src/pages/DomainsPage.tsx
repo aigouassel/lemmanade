@@ -1,5 +1,5 @@
-import { LEVELS } from "@lemmanade/shared";
-import { Banner, Link, Page, PageTitle, Spinner, Tag, VisuallyHidden } from "@lemmanade/ui";
+import { LEVELS } from "@terramath/shared";
+import { Banner, Link, Page, PageTitle, Spinner, Tag, VisuallyHidden } from "@terramath/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
 import { domainRows, type DomainRow } from "../notions/domainProgramme.ts";

@@ -1,4 +1,4 @@
-import type { GenerationFailure, GradingJob, GradingRepository, GradingResult } from "@lemmanade/domain/quiz";
+import type { GenerationFailure, GradingJob, GradingRepository, GradingResult } from "@terramath/domain/quiz";
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { answer } from "../../db/schema.ts";

@@ -1,5 +1,5 @@
-import type { CourseSheetContent, MethodSheetContent } from "@lemmanade/shared";
-import { Banner, Proof, Section, Spinner, Statement } from "@lemmanade/ui";
+import type { CourseSheetContent, MethodSheetContent } from "@terramath/shared";
+import { Banner, Proof, Section, Spinner, Statement } from "@terramath/ui";
 import { Md } from "../math/Md.tsx";
 import { useSheet } from "./useSheet.ts";
 import styles from "./SheetContent.module.css";

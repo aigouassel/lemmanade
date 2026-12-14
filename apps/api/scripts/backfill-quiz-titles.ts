@@ -1,8 +1,8 @@
 /**
  * Gives a faker title to every quiz created before titles existed (migration 0011 adds the
  * column, nullable; 0012 makes it required).
- *   pnpm --filter @lemmanade/api db:backfill-quiz-titles        (dev)
- *   pnpm --filter @lemmanade/api db:backfill-quiz-titles:main   (main)
+ *   pnpm --filter @terramath/api db:backfill-quiz-titles        (dev)
+ *   pnpm --filter @terramath/api db:backfill-quiz-titles:main   (main)
  * Idempotent: only quizzes without a title are touched. One transaction.
  */
 import postgres from "postgres";

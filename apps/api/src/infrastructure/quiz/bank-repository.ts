@@ -1,4 +1,4 @@
-import type { BankRepository, Solution } from "@lemmanade/domain/quiz";
+import type { BankRepository, Solution } from "@terramath/domain/quiz";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { question, reference } from "../../db/schema.ts";

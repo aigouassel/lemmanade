@@ -4,7 +4,7 @@ import {
   type NotionNeighbourhood,
   type NotionRepository,
   type NotionSlug,
-} from "@lemmanade/domain/study";
+} from "@terramath/domain/study";
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../db/client.ts";

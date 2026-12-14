@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/shared";
 import {
   Banner,
   EmptyState,
@@ -13,7 +13,7 @@ import {
   type TerraMapEdge,
   type TerraMapGroup,
   type TerraMapNode,
-} from "@lemmanade/ui";
+} from "@terramath/ui";
 import { RotateCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";

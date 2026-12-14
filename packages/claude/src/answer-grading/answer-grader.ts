@@ -1,4 +1,4 @@
-import { GRADES, type AnswerGrader, type GradingInput, type GradingResult } from "@lemmanade/domain/quiz";
+import { GRADES, type AnswerGrader, type GradingInput, type GradingResult } from "@terramath/domain/quiz";
 import { z } from "zod";
 import { assertNotRefused, type AnthropicGateway } from "../anthropic/gateway.ts";
 import { GRADER_SYSTEM, gradingPrompt, OFF_TOPIC } from "./prompts.ts";

@@ -1,18 +1,18 @@
-import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@lemmanade/shared";
+import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@terramath/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeWriter, testKeyring } from "../../test/app.ts";
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, hideBank, quizQuestions, quizReferences } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
-import { AnthropicKey } from "@lemmanade/domain/account";
+import { AnthropicKey } from "@terramath/domain/account";
 import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { claudeUsage, question, questionSeen, quiz, userProfile } from "../db/schema.ts";
 import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
-import type { Slot } from "@lemmanade/domain/quiz";
-import { ClaudeModule } from "@lemmanade/claude";
-import { UsageMeter } from "@lemmanade/domain/account";
+import type { Slot } from "@terramath/domain/quiz";
+import { ClaudeModule } from "@terramath/claude";
+import { UsageMeter } from "@terramath/domain/account";
 import { DrizzleGenerationRepository } from "../infrastructure/quiz/generation-repository.ts";
 
 /*
@@ -463,7 +463,7 @@ describe("DELETE /api/quizzes/:id", () => {
   it("answers 404 for another user's quiz, and for a malformed id", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       const id = await insertQuiz(tx, other, "failed");
 

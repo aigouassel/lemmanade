@@ -1,5 +1,5 @@
-import { DOMAINS, type Domain } from "@lemmanade/shared";
-import { Checkbox, CheckboxGroup, VisuallyHidden } from "@lemmanade/ui";
+import { DOMAINS, type Domain } from "@terramath/shared";
+import { Checkbox, CheckboxGroup, VisuallyHidden } from "@terramath/ui";
 import { DOMAIN_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
 

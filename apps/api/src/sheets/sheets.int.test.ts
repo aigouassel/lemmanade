@@ -1,4 +1,4 @@
-import { NotionDetail, SheetDetail, SheetLibrary } from "@lemmanade/shared";
+import { NotionDetail, SheetDetail, SheetLibrary } from "@terramath/shared";
 import { asc, eq, isNull, notExists } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";

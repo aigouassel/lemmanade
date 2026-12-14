@@ -75,8 +75,8 @@ Règle du projet : avant la fin de chaque session de développement, la banque d
 copiée sur `main`. Voir la section « Base de données » du [README de l'API](../apps/api/README.md#règle--rien-de-ce-qui-est-payé-en-dev-nest-perdu).
 
 ```sh
-pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main
-pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références, dev → main
+pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
+pnpm --filter @terramath/api db:copy-bank      # puis : questions + références, dev → main
 ```
 
 ## Tests

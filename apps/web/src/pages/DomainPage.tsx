@@ -1,4 +1,4 @@
-import { LEVELS, programmeOf, type Domain } from '@lemmanade/shared';
+import { LEVELS, programmeOf, type Domain } from '@terramath/shared';
 import {
   Banner,
   Breadcrumb,
@@ -10,7 +10,7 @@ import {
   Prose,
   Section,
   Spinner,
-} from '@lemmanade/ui';
+} from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router';

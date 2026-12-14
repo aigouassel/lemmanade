@@ -1,5 +1,5 @@
-import type { Level } from "@lemmanade/shared";
-import { Banner, Button, Dialog } from "@lemmanade/ui";
+import type { Level } from "@terramath/shared";
+import { Banner, Button, Dialog } from "@terramath/ui";
 import { useState } from "react";
 import { errorMessage } from "../i18n/labels.ts";
 import { LevelField } from "./LevelField.tsx";
@@ -64,7 +64,7 @@ export function WelcomeDialog() {
     <Dialog
       open={open}
       onClose={close}
-      title="Bienvenue sur lemmanade"
+      title="Bienvenue sur TerraMath"
       description="Dis-nous à quel niveau tu t’identifies : l’app met en avant ce qui est de ton niveau, sans rien te cacher du reste."
       footer={
         <>

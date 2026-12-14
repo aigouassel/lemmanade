@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain, type Level, type NotionNode, type SheetKind, type SheetListItem } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionNode, type SheetKind, type SheetListItem } from "@terramath/shared";
 import { listLeftOpen, readList, sameChoice, writeList } from "./addressLists.ts";
 
 /** A row of the library: a notion, and the id of each kind of sheet it has in the bank. */

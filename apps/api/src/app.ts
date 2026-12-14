@@ -24,9 +24,9 @@ import {
   type StudentOut,
   USAGE_ERRORS,
   UsagePeriod,
-} from "@lemmanade/shared";
-import { ClaudeModule } from "@lemmanade/claude";
-import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus, type KeyVerifier } from "@lemmanade/domain/account";
+} from "@terramath/shared";
+import { ClaudeModule } from "@terramath/claude";
+import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus, type KeyVerifier } from "@terramath/domain/account";
 import {
   answerQuestion,
   composeQuiz,
@@ -40,8 +40,8 @@ import {
   type AnswerGrader,
   type QuestionWriter,
   type QuizUnavailable,
-} from "@lemmanade/domain/quiz";
-import { listLibrary, readSheet, type Sheet } from "@lemmanade/domain/study";
+} from "@terramath/domain/quiz";
+import { listLibrary, readSheet, type Sheet } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { slugOf } from "./quiz/title.ts";

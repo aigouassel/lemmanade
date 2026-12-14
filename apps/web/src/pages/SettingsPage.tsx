@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SegmentedControl, SideNav, Spinner, TextField } from "@lemmanade/ui";
+import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SegmentedControl, SideNav, Spinner, TextField } from "@terramath/ui";
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router";

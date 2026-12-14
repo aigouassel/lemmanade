@@ -1,4 +1,4 @@
-import { AnthropicKey, type AnthropicKeyRepository, type KeyStatus } from "@lemmanade/domain/account";
+import { AnthropicKey, type AnthropicKeyRepository, type KeyStatus } from "@terramath/domain/account";
 import { eq, sql } from "drizzle-orm";
 import type { Keyring } from "../../byok/keyring.ts";
 import type { Db } from "../../db/client.ts";

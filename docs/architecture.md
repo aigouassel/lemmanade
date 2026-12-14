@@ -1,6 +1,6 @@
 # Architecture : domaine, contextes et adaptateurs
 
-> **Statut : en place.** Les trois contextes (`study`, `quiz`, `account`) et `@lemmanade/claude` sont
+> **Statut : en place.** Les trois contextes (`study`, `quiz`, `account`) et `@terramath/claude` sont
 > migrés ; plus aucune route ne lit la base sans passer par un repository.
 
 ## Pourquoi
@@ -13,9 +13,9 @@ implémente.
 ## Les packages et leurs dépendances
 
 ```
-packages/domain   @lemmanade/domain    pur TypeScript : ne dépend de rien
-packages/claude   @lemmanade/claude    implémente les ports « IA » du domaine (SDK Anthropic)
-packages/shared   @lemmanade/shared    le contrat d'API (schémas Zod), réutilise le vocabulaire du domaine
+packages/domain   @terramath/domain    pur TypeScript : ne dépend de rien
+packages/claude   @terramath/claude    implémente les ports « IA » du domaine (SDK Anthropic)
+packages/shared   @terramath/shared    le contrat d'API (schémas Zod), réutilise le vocabulaire du domaine
 apps/api                               implémente les repositories (Drizzle), câble Claude, routes Hono
 ```
 
@@ -27,17 +27,17 @@ shared`. Le domaine ne connaît ni Drizzle, ni Hono, ni Claude.
 
 ## Une entrée par contexte
 
-`@lemmanade/domain` n'a pas de point d'entrée global : chaque contexte a la sienne, et un import dit de quel
+`@terramath/domain` n'a pas de point d'entrée global : chaque contexte a la sienne, et un import dit de quel
 contexte il parle.
 
 | Import | Contenu |
 | --- | --- |
-| `@lemmanade/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
-| `@lemmanade/domain/study` | notions, graphe, fiches : voir ci-dessous |
-| `@lemmanade/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
-| `@lemmanade/domain/account` | la clé BYOK (`AnthropicKeyRepository`, `replaceKey`), la consommation (`UsageMeter`, `UsageRepository`, le rapport) |
+| `@terramath/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
+| `@terramath/domain/study` | notions, graphe, fiches : voir ci-dessous |
+| `@terramath/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
+| `@terramath/domain/account` | la clé BYOK (`AnthropicKeyRepository`, `replaceKey`), la consommation (`UsageMeter`, `UsageRepository`, le rapport) |
 
-`@lemmanade/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
+`@terramath/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
 
 ## Le contexte `study`
 
@@ -79,7 +79,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
   projections du domaine** (`QuizRepository.listRegistry(userId)`).
-- **Claude est un adaptateur.** La génération et la correction vivent dans `@lemmanade/claude`, qui
+- **Claude est un adaptateur.** La génération et la correction vivent dans `@terramath/claude`, qui
   implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, plus tard `SheetWriter` et
   `SheetReviewer`).
 - **Une opération atomique = une méthode de repository.** La frontière de l'agrégat est celle de la
@@ -88,7 +88,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts
   jamais de transaction ; pas de port `UnitOfWork`.
 - **La politique de vérification reste dans le domaine.** « Une question n'entre dans la banque qu'après
   une résolution indépendante qui confirme sa réponse, en 3 essais au plus » est une règle métier : la boucle
-  vit dans `quiz/`, seules les étapes sont dans `@lemmanade/claude`.
+  vit dans `quiz/`, seules les étapes sont dans `@terramath/claude`.
 - **Le coût est compté à chaque réponse, pas renvoyé avec le résultat.** On avait d'abord prévu que chaque
   port renvoie `{ result, usage }`. Mais une étape peut échouer *après* qu'Anthropic a facturé la réponse
   (un refus, une sortie illisible) : l'exception emporterait le coût, et un quiz échoué n'afficherait plus
@@ -122,7 +122,7 @@ ouvre la clé (AES-256-GCM, `apps/api/src/byok/keyring.ts`), le domaine ne manip
 et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour le contrat
 (`maskAnthropicKey`).
 
-## Le contexte `quiz` et `@lemmanade/claude`
+## Le contexte `quiz` et `@terramath/claude`
 
 | Domaine (`packages/domain/src/quiz/`) | Contenu |
 | --- | --- |
@@ -141,11 +141,11 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `discovery.ts` | le port `BankRepository` (les solutions, en lecture seule) et `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
 | `grading.ts` (suite) | le port `GradingRepository` (`markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
 
-Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@lemmanade/claude`)
+Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
 qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tasks.test.ts`) :
 l'ordre des écritures y est vérifié.
 
-### `@lemmanade/claude` : un module par besoin métier
+### `@terramath/claude` : un module par besoin métier
 
 Le package n'exporte qu'**une classe**, `ClaudeModule` (et ses types). Elle prend sa configuration en
 constructeur (`new ClaudeModule({ apiKey, meter })`, la clé de l'utilisateur et le compteur où chaque

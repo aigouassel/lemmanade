@@ -1,4 +1,4 @@
-import { SheetDetail } from "@lemmanade/shared";
+import { SheetDetail } from "@terramath/shared";
 import { keys } from "../data/keys.ts";
 import { usePublicResource } from "../usePublicResource.ts";
 

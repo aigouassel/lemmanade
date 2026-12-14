@@ -1,7 +1,7 @@
 /**
  * Syncs the hand-written sheets of db/sheets/ into the bank of a branch.
- *   pnpm --filter @lemmanade/api db:seed-sheets        (dev)
- *   pnpm --filter @lemmanade/api db:seed-sheets:main   (main)
+ *   pnpm --filter @terramath/api db:seed-sheets        (dev)
+ *   pnpm --filter @terramath/api db:seed-sheets:main   (main)
  *
  * Nothing is written unless every sheet is valid (validateSheets) and its notion exists on the
  * branch (run db:seed-notions first). The bank holds one sheet per notion and kind: a sheet

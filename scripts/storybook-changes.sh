@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-SITE_URL="${STORYBOOK_URL:-https://aigouassel.github.io/lemmanade}"
+SITE_URL="${STORYBOOK_URL:-https://aigouassel.github.io/terramath}"
 
 # What the Storybook build depends on.
 WATCHED=(

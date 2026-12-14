@@ -3,7 +3,7 @@ import type { GenerationFailure, ReferenceScope } from "./vocabulary.ts";
 
 /*
  * Generating a question: the port between the verification policy (verification.ts) and
- * whoever writes (@lemmanade/claude, or a fake in tests). The policy only knows these three
+ * whoever writes (@terramath/claude, or a fake in tests). The policy only knows these three
  * steps.
  */
 

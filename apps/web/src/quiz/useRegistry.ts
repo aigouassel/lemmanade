@@ -1,4 +1,4 @@
-import { QuizSummary } from "@lemmanade/shared";
+import { QuizSummary } from "@terramath/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { keys } from "../data/keys.ts";

@@ -18,7 +18,7 @@ export const SignedIn = meta.story({
   name: "Connecté",
   args: {
     start: (
-      <a href="#registre" aria-label="lemmanade, registre">
+      <a href="#registre" aria-label="TerraMath, registre">
         <Logo />
       </a>
     ),

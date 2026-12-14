@@ -1,5 +1,5 @@
 {
-  "name": "@lemmanade/shared",
+  "name": "@terramath/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@lemmanade/domain": "workspace:*",
+    "@terramath/domain": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,4 +1,4 @@
-import { ANTHROPIC_KEY_PATTERN } from "@lemmanade/domain/account";
+import { ANTHROPIC_KEY_PATTERN } from "@terramath/domain/account";
 import { z } from "zod";
 
 /*

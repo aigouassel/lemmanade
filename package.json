@@ -1,5 +1,5 @@
 {
-  "name": "lemmanade",
+  "name": "terramath",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.9.0",
@@ -12,12 +12,12 @@
     "typecheck": "pnpm -r typecheck",
     "check:css-vars": "node scripts/check-css-vars.ts",
     "sample-titles": "node scripts/sample-titles.ts",
-    "storybook": "pnpm --filter @lemmanade/ui storybook",
-    "build-storybook": "pnpm --filter @lemmanade/ui build-storybook",
+    "storybook": "pnpm --filter @terramath/ui storybook",
+    "build-storybook": "pnpm --filter @terramath/ui build-storybook",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:storybook": "pnpm --filter @lemmanade/ui test:storybook",
-    "design-sync": "pnpm --filter @lemmanade/ui design-sync"
+    "test:storybook": "pnpm --filter @terramath/ui test:storybook",
+    "design-sync": "pnpm --filter @terramath/ui design-sync"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",

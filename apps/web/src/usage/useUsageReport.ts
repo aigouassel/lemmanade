@@ -1,4 +1,4 @@
-import { UsageReport, type UsagePeriod } from "@lemmanade/shared";
+import { UsageReport, type UsagePeriod } from "@terramath/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api.ts";
 import { keys } from "../data/keys.ts";

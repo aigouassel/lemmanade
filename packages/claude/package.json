@@ -1,5 +1,5 @@
 {
-  "name": "@lemmanade/claude",
+  "name": "@terramath/claude",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
-    "@lemmanade/domain": "workspace:*",
+    "@terramath/domain": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

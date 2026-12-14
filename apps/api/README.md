@@ -1,9 +1,9 @@
-# @lemmanade/api
+# @terramath/api
 
-L'API de lemmanade : [Hono](https://hono.dev) sur Node, [Drizzle](https://orm.drizzle.team) sur Postgres
+L'API de TerraMath : [Hono](https://hono.dev) sur Node, [Drizzle](https://orm.drizzle.team) sur Postgres
 ([Neon](https://neon.tech)). Elle porte les routes, les repositories et le câblage de Claude. Les règles métier
-sont dans `@lemmanade/domain`, les appels à Claude dans `@lemmanade/claude`, le contrat (corps de requête,
-réponses, codes d'erreur) dans `@lemmanade/shared`.
+sont dans `@terramath/domain`, les appels à Claude dans `@terramath/claude`, le contrat (corps de requête,
+réponses, codes d'erreur) dans `@terramath/shared`.
 
 Ce que font les routes est décrit par sujet dans [`docs/`](../../docs/) ; l'organisation du code dans
 [Architecture](../../docs/architecture.md).
@@ -24,9 +24,9 @@ test/                  de quoi tester : app, base, jetons
 
 ```zsh
 cp apps/api/.env.example apps/api/.env
-pnpm --filter @lemmanade/api db:migrate
+pnpm --filter @terramath/api db:migrate
 pnpm dev                                              # depuis la racine : api sur http://localhost:8787/api
-pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple, après une première connexion dans l'app
+pnpm --filter @terramath/api db:seed toi@exemple.fr   # 3 quiz d'exemple, après une première connexion dans l'app
 ```
 
 `apps/api/.env` :
@@ -42,7 +42,7 @@ pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple, après
 
 ## Base de données
 
-Postgres sur Neon, projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
+Postgres sur Neon, projet `terramath` (`aws-eu-central-1`, Postgres 18) :
 
 | Branche Neon | Usage |
 | --- | --- |
@@ -61,8 +61,8 @@ Chaque question de la banque est vérifiée et payée sur une clé Anthropic. **
 migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
-pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main
-pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références, dev → main
+pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
+pnpm --filter @terramath/api db:copy-bank      # puis : questions + références, dev → main
 ```
 
 - `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
@@ -77,7 +77,7 @@ pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références
 
 ## Scripts
 
-`pnpm --filter @lemmanade/api <commande>` :
+`pnpm --filter @terramath/api <commande>` :
 
 | Commande | Effet |
 | --- | --- |
@@ -105,7 +105,7 @@ pnpm test --project api:int    # contre la branche dev
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel. | aucun (clés générées en test) |
 | `api:int` | Les routes contre la vraie base : quiz, réponses, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
 
-- **Compte de test** de la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env`
+- **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
   (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.
 - Chaque test d'intégration s'exécute dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont

@@ -1,4 +1,4 @@
-import type { SheetListItem } from "@lemmanade/shared";
+import type { SheetListItem } from "@terramath/shared";
 import { describe, expect, it } from "vitest";
 import {
   facetCounts,

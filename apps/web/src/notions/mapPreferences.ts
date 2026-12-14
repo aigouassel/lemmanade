@@ -14,7 +14,7 @@ export const DEFAULT_MAP_PREFERENCES: MapPreferences = {
   focusSetAside: FACTORY_DEFAULTS.focusSetAside,
 };
 
-export const MAP_STORAGE_KEY = "lemmanade:map";
+export const MAP_STORAGE_KEY = "terramath:map";
 
 /** The stored preferences, field by field: anything missing, unknown or unreadable is the default. */
 export function parseMapPreferences(stored: string | null): MapPreferences {

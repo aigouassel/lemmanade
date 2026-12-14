@@ -1,5 +1,5 @@
-import type { Domain, Level } from "@lemmanade/domain/curriculum";
-import type { Draft, Rejection, Slot } from "@lemmanade/domain/quiz";
+import type { Domain, Level } from "@terramath/domain/curriculum";
+import type { Draft, Rejection, Slot } from "@terramath/domain/quiz";
 
 /*
  * Prompts sent to Claude. Instructions are in English (codebase convention); everything the
@@ -34,7 +34,7 @@ const describeSlot = (slot: Slot) => `Domain: ${DOMAIN_TOPICS[slot.domain]}.\nLe
 
 const FORMAT = `Write in French. Write mathematics in LaTeX between $…$ (inline) or $$…$$ (display); everything else is plain text, without Markdown.`;
 
-export const WRITER_SYSTEM = `You write one short mathematics exercise for lemmanade, an app where people who hold a bachelor's or master's degree in mathematics keep their skills sharp, three short questions at a time. They are neither learning from scratch nor preparing a competitive exam: they want elegance, not computation.
+export const WRITER_SYSTEM = `You write one short mathematics exercise for TerraMath, an app where people who hold a bachelor's or master's degree in mathematics keep their skills sharp, three short questions at a time. They are neither learning from scratch nor preparing a competitive exam: they want elegance, not computation.
 
 A good exercise:
 - takes 2 to 10 minutes to solve for a reader at the target level;

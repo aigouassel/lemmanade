@@ -1,6 +1,6 @@
 # Comptes : connexion, étudiant, clé Anthropic
 
-Ce que porte un compte lemmanade : une identité (Neon Auth), un **étudiant** (son niveau, ses domaines
+Ce que porte un compte TerraMath : une identité (Neon Auth), un **étudiant** (son niveau, ses domaines
 préférés) et une **clé Anthropic** qu'il fournit lui-même (BYOK). La carte, les domaines, les notions et les
 fiches se lisent sans compte ; les quiz en demandent un.
 
@@ -26,14 +26,14 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
 **niveau auquel il s'identifie** : L1–L2, L3 ou M1. C'est une déclaration, pas une mesure tirée des quiz.
 
 - **Où il se déclare** : une **modale d'accueil** le demande, sans obliger à répondre (« Plus tard »). Elle
-  s'affiche si et seulement si elle n'a jamais été fermée dans ce navigateur (clé `lemmanade:student-welcome` du
+  s'affiche si et seulement si elle n'a jamais été fermée dans ce navigateur (clé `TerraMath:student-welcome` du
   `localStorage`), et s'ouvre sur le niveau déjà déclaré s'il y en a un. Ensuite, la section **Profil** des Paramètres
   (`/parametres/profil`) permet de le choisir ou de le changer.
 - **Il se change, il ne se retire pas.** Tant qu'aucun niveau n'est déclaré, rien n'est personnalisé.
 - **Ce qu'il change** : sur `/carte` et dans `/bibliotheque`, le filtre par niveau part de ce niveau, donc les
   notions des autres niveaux sont écartées à l'arrivée ; on l'élargit sur place
   ([Notions](notions.md#la-carte)). Les autres pages ne s'en servent pas encore
-  ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
+  ([#52](https://github.com/aigouassel/terramath/issues/52)).
 - **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
   défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
   « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place.

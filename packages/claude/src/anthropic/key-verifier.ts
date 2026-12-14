@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { KeyVerdict } from "@lemmanade/domain/account";
+import type { KeyVerdict } from "@terramath/domain/account";
 
 /**
  * Verifies a key with `GET /v1/models` (`models.list`): an authenticated call that uses no

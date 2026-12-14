@@ -7,7 +7,7 @@ import {
   type UsageSplit,
   type UsageTask,
   type UsageTotals,
-} from "@lemmanade/domain/account";
+} from "@terramath/domain/account";
 import { sql } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { claudeUsage } from "../../db/schema.ts";

@@ -1,9 +1,9 @@
 /*
- * @lemmanade/ui — the lemmanade design system ("Carnet").
+ * @terramath/ui — the TerraMath design system ("Carnet").
  *
  * Knows nothing of the app's data: a domain tag takes a tone, not a Domain; the answer
  * preview takes rendered content, not Markdown. apps/web maps its data to these props.
- * Import the styles once at the app's entry: `import "@lemmanade/ui/styles.css"`.
+ * Import the styles once at the app's entry: `import "@terramath/ui/styles.css"`.
  */
 
 export { LinkProvider, useLinkComponent, type LinkComponent, type LinkComponentProps } from "./provider/LinkProvider.tsx";

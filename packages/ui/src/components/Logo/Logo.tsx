@@ -46,12 +46,12 @@ export type LogoProps = {
   className?: string;
 };
 
-/** The lemon and the wordmark "lemmanade", in the serif. */
+/** The lemon and the wordmark "TerraMath", in the serif. */
 export function Logo({ size = "md", wordmark = "always", className }: LogoProps) {
   return (
     <span className={cx(styles.logo, styles[size], className)}>
       <LemonMark size={size === "lg" ? 28 : 22} />
-      <span className={wordmark === "wide" ? styles.wordmarkWide : undefined}>lemmanade</span>
+      <span className={wordmark === "wide" ? styles.wordmarkWide : undefined}>TerraMath</span>
     </span>
   );
 }

@@ -1,17 +1,17 @@
-import { QUIZ_ERRORS } from "@lemmanade/shared";
+import { QUIZ_ERRORS } from "@terramath/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeGrader, testKeyring } from "../../test/app.ts";
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
-import { AnthropicKey } from "@lemmanade/domain/account";
+import { AnthropicKey } from "@terramath/domain/account";
 import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
-import { ClaudeModule } from "@lemmanade/claude";
-import { UsageMeter } from "@lemmanade/domain/account";
-import { GenerationError, type AnswerGrader } from "@lemmanade/domain/quiz";
+import { ClaudeModule } from "@terramath/claude";
+import { UsageMeter } from "@terramath/domain/account";
+import { GenerationError, type AnswerGrader } from "@terramath/domain/quiz";
 import { DrizzleGradingRepository } from "../infrastructure/quiz/grading-repository.ts";
 
 /*
@@ -191,7 +191,7 @@ describe("POST /api/quizzes/:id/answers/:position/grading", () => {
   it("answers 404 for another user's quiz or a question that doesn't exist", async () => {
     await inRolledBackTransaction(async (tx) => {
       await setUp(tx);
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       const theirs = await createQuiz(tx, other, "2026-12-11", [{ content: "Theirs" }, null, null]);
 

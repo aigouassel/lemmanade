@@ -1,4 +1,4 @@
-import { ClaudeModule } from "@lemmanade/claude";
+import { ClaudeModule } from "@terramath/claude";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { serve } from "@hono/node-server";
@@ -43,7 +43,7 @@ if (env.WEB_DIST_DIR) {
 }
 
 const server = serve({ fetch: fetchHandler, port: env.PORT }, (info) => {
-  console.log(`lemmanade → http://localhost:${info.port}${env.WEB_DIST_DIR ? "" : "/api"}`);
+  console.log(`TerraMath → http://localhost:${info.port}${env.WEB_DIST_DIR ? "" : "/api"}`);
 });
 
 // Close the Postgres pool cleanly (useful with `tsx watch`, which restarts often).

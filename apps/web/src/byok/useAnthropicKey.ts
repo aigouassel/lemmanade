@@ -1,4 +1,4 @@
-import { AnthropicKeyStatus } from "@lemmanade/shared";
+import { AnthropicKeyStatus } from "@terramath/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { keys } from "../data/keys.ts";

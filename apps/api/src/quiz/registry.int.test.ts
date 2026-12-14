@@ -9,7 +9,7 @@ import { claudeUsage, quiz, userProfile } from "../db/schema.ts";
 
 /*
  * GET /api/quizzes against the real database (Neon dev branch), with the test account
- * dev@lemmanade.local. Each test runs in a rolled-back transaction.
+ * dev@terramath.local. Each test runs in a rolled-back transaction.
  */
 
 let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
@@ -142,7 +142,7 @@ describe("GET /api/quizzes", () => {
   it("never shows another user's quizzes", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       await createQuiz(tx, other, "2026-12-05", [null, null, null]);
 
@@ -154,7 +154,7 @@ describe("GET /api/quizzes", () => {
 
   it("creates the app-side profile on a new account's first request", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const newcomer = await createThrowawayAccount(tx, "newcomer@lemmanade.test");
+      const newcomer = await createThrowawayAccount(tx, "newcomer@terramath.test");
       expect(await tx.select().from(userProfile).where(eq(userProfile.id, newcomer))).toHaveLength(0);
 
       const res = await getRegistry(tx, newcomer);

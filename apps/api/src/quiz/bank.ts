@@ -1,4 +1,4 @@
-import type { Domain, Level, Reference } from "@lemmanade/shared";
+import type { Domain, Level, Reference } from "@terramath/shared";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quizQuestion, reference } from "../db/schema.ts";
 

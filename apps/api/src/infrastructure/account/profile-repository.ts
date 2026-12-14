@@ -1,4 +1,4 @@
-import { UnknownAccountError, type ProfileRepository } from "@lemmanade/domain/account";
+import { UnknownAccountError, type ProfileRepository } from "@terramath/domain/account";
 import type { Db } from "../../db/client.ts";
 import { userProfile } from "../../db/schema.ts";
 

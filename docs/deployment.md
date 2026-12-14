@@ -1,17 +1,17 @@
 # Déploiement (Render)
 
-lemmanade est déployée sur [Render](https://render.com), en **un seul Web Service** gratuit. Le
+TerraMath est déployée sur [Render](https://render.com), en **un seul Web Service** gratuit. Le
 déploiement se déclenche **uniquement par un tag git `v*`** : pousser sur `main` ne déploie rien.
 
 ## Architecture
 
 | Élément | Où | Rôle |
 | --- | --- | --- |
-| Web Service `lemmanade` | Render, région Frankfurt | Le processus Node (Hono) sert l'API sous `/api` **et** le front compilé (`apps/web/dist`). |
+| Web Service `terramath` | Render, région Frankfurt | Le processus Node (Hono) sert l'API sous `/api` **et** le front compilé (`apps/web/dist`). |
 | Base de données | Neon, branche `main` (aws eu-central-1) | Données de prod et Neon Auth. |
 | Configuration | `render.yaml` (Blueprint) | Toute la config du service, versionnée. Les secrets y sont déclarés sans valeur. |
 | Déclencheur | `.github/workflows/deploy.yml` | Sur un tag `v*` : les vérifications de `ci.yml` (typecheck, variables CSS, tests unitaires), puis appel du deploy hook Render. |
-| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`, comparé par `scripts/storybook-changes.sh`), build et publication sur https://aigouassel.github.io/lemmanade/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
+| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`, comparé par `scripts/storybook-changes.sh`), build et publication sur https://aigouassel.github.io/terramath/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
 
 **Pourquoi un seul service ?** La génération et la correction tournent en tâche de fond dans le
 processus Node : il faut un serveur permanent, pas des fonctions serverless. Et en servant le front
@@ -46,9 +46,9 @@ gestionnaire de mots de passe : la perdre rend illisibles toutes les clés Anthr
 ## Mise en place (une seule fois)
 
 1. **Sécuriser les comptes** : double authentification (2FA) sur GitHub et sur Render.
-2. **Préparer `main`** : `pnpm --filter @lemmanade/api db:migrate:main`.
+2. **Préparer `main`** : `pnpm --filter @terramath/api db:migrate:main`.
 3. **Pousser le dépôt** sur GitHub (Render déploie depuis GitHub).
-4. **Créer le service** : dans Render, *New → Blueprint*, choisir le dépôt `lemmanade`, puis saisir
+4. **Créer le service** : dans Render, *New → Blueprint*, choisir le dépôt `terramath`, puis saisir
    les variables marquées `sync: false`. Render lance un premier build.
 5. **Autoriser le domaine dans Neon Auth** : ajouter `https://<service>.onrender.com` aux domaines
    de confiance de Neon Auth sur la branche `main`. Sans ça, la connexion est refusée. Désactiver
@@ -64,7 +64,7 @@ gestionnaire de mots de passe : la perdre rend illisibles toutes les clés Anthr
 ## Livrer une version
 
 ```zsh
-pnpm --filter @lemmanade/api db:migrate:main   # si de nouvelles migrations existent
+pnpm --filter @terramath/api db:migrate:main   # si de nouvelles migrations existent
 git tag v1.0.0
 git push origin v1.0.0
 ```

@@ -1,4 +1,4 @@
-import { QUIZ_ERRORS } from "@lemmanade/shared";
+import { QUIZ_ERRORS } from "@terramath/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
@@ -107,7 +107,7 @@ describe("GET /api/quizzes/:id", () => {
         .insert(quiz)
         .values({ userId: testUserId, date: "2026-12-11", status: "generating" })
         .returning({ id: quiz.id });
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       const theirs = await createQuiz(tx, other, "2026-12-11", [null, null, null]);
 
@@ -144,11 +144,11 @@ describe("GET /api/quizzes/by-slug/:slug", () => {
   it("gives anyone else, with or without an account, the statements only", async () => {
     await inRolledBackTransaction(async (tx) => {
       const { slug } = await myQuiz(tx);
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       const app = createTestApp(tx, issuer);
 
-      for (const headers of [{}, { Authorization: `Bearer ${await issuer.sign(other, { email: "other@lemmanade.test" })}` }]) {
+      for (const headers of [{}, { Authorization: `Bearer ${await issuer.sign(other, { email: "other@terramath.test" })}` }]) {
         const res = await app.request(`/api/quizzes/by-slug/${slug}`, { headers });
         expect(res.status).toBe(200);
         const body = await res.json();
@@ -219,7 +219,7 @@ describe("PUT /api/quizzes/:id/answers/:position", () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const id = await quizWithSecrets(tx);
-      const other = await createThrowawayAccount(tx, "other@lemmanade.test");
+      const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
       const theirs = await createQuiz(tx, other, "2026-12-11", [null, null, null]);
 

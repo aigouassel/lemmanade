@@ -1,4 +1,4 @@
-import type { Domain, NotionDetail, NotionNode } from '@lemmanade/shared';
+import type { Domain, NotionDetail, NotionNode } from '@terramath/shared';
 import {
   Banner,
   Breadcrumb,
@@ -14,7 +14,7 @@ import {
   SegmentedControl,
   Spinner,
   Tag,
-} from '@lemmanade/ui';
+} from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useParams, useSearchParams } from 'react-router';
 import {

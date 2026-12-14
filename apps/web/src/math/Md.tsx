@@ -1,4 +1,4 @@
-import { Prose, type ProseProps } from "@lemmanade/ui";
+import { Prose, type ProseProps } from "@terramath/ui";
 import { MathText } from "./MathText.tsx";
 
 export type MdProps = {

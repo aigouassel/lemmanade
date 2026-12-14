@@ -1,5 +1,5 @@
-import type { Domain, Level } from "@lemmanade/shared";
-import type { BreadcrumbItem } from "@lemmanade/ui";
+import type { Domain, Level } from "@terramath/shared";
+import type { BreadcrumbItem } from "@terramath/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { levelAnchor } from "./domainProgramme.ts";
 import { capitalized } from "./filters.ts";

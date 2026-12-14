@@ -1,5 +1,5 @@
-import { LEVELS, type Level } from "@lemmanade/shared";
-import { SegmentedControl } from "@lemmanade/ui";
+import { LEVELS, type Level } from "@terramath/shared";
+import { SegmentedControl } from "@terramath/ui";
 import { LEVEL_LABELS } from "../i18n/labels.ts";
 
 const OPTIONS = LEVELS.map((level) => ({ value: level, label: LEVEL_LABELS[level] }));

@@ -1,4 +1,4 @@
-import { REFERENCE_SCOPES, type Reference } from "@lemmanade/domain/quiz";
+import { REFERENCE_SCOPES, type Reference } from "@terramath/domain/quiz";
 import { z } from "zod";
 
 /** A reference as Claude hands it in, checked before it is kept. */

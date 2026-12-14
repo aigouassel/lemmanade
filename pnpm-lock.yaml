@@ -26,13 +26,13 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@5.0.1)
-      '@lemmanade/claude':
+      '@terramath/claude':
         specifier: workspace:*
         version: link:../../packages/claude
-      '@lemmanade/domain':
+      '@terramath/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@lemmanade/shared':
+      '@terramath/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       drizzle-orm:
@@ -66,18 +66,18 @@ importers:
 
   apps/web:
     dependencies:
-      '@lemmanade/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-      '@lemmanade/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@neon/neon-js':
         specifier: ^0.10.2
         version: 0.10.2(@opentelemetry/api@1.10.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(kysely@0.29.9)(postgres@4.3.0))(kysely@0.29.9)(nanostores@1.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@terramath/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@terramath/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       katex:
         specifier: ^0.16.47
         version: 0.16.47
@@ -130,7 +130,7 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.19.0
         version: 1.19.0(zod@4.6.7)
-      '@lemmanade/domain':
+      '@terramath/domain':
         specifier: workspace:*
         version: link:../domain
       zod:
@@ -149,7 +149,7 @@ importers:
 
   packages/shared:
     dependencies:
-      '@lemmanade/domain':
+      '@terramath/domain':
         specifier: workspace:*
         version: link:../domain
       zod:

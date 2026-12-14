@@ -1,4 +1,4 @@
-import type { Draft, QuestionWriter, Rejection, Slot, CheckResult, Reference } from "@lemmanade/domain/quiz";
+import type { Draft, QuestionWriter, Rejection, Slot, CheckResult, Reference } from "@terramath/domain/quiz";
 import { z } from "zod";
 import { assertNotRefused, type AnthropicGateway, type ClaudeMessageParam, type ClaudeTool } from "../anthropic/gateway.ts";
 import {

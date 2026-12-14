@@ -1,5 +1,5 @@
 /*
- * @lemmanade/domain/study: notions, the graph between them, the sheets written for them, and the
+ * @terramath/domain/study: notions, the graph between them, the sheets written for them, and the
  * student who studies them.
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */

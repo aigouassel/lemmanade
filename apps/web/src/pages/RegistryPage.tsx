@@ -12,8 +12,8 @@ import {
   Spinner,
   Tag,
   TextButton,
-} from "@lemmanade/ui";
-import { type QuizSummary, score } from "@lemmanade/shared";
+} from "@terramath/ui";
+import { type QuizSummary, score } from "@terramath/shared";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { FailureAction } from "../byok/FailureAction.tsx";

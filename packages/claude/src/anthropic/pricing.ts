@@ -1,4 +1,4 @@
-import type { CallUsage } from "@lemmanade/domain/account";
+import type { CallUsage } from "@terramath/domain/account";
 
 /*
  * Anthropic list prices, checked on 2026-12-11 against the Claude API docs

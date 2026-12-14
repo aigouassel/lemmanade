@@ -1,6 +1,6 @@
-import { DOMAINS } from "@lemmanade/shared";
+import { DOMAINS } from "@terramath/shared";
 import { describe, expect, it } from "vitest";
-import { edgesOf, NotionGraph } from "@lemmanade/domain/study";
+import { edgesOf, NotionGraph } from "@terramath/domain/study";
 import { NOTIONS, QUESTION_NOTIONS } from "./index.ts";
 
 /* The hand-written graph itself: a broken link or a cycle fails here, before any database. */

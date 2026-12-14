@@ -1,4 +1,4 @@
-import { USAGE_BUCKET_COUNTS, USAGE_PERIODS } from "@lemmanade/domain/account";
+import { USAGE_BUCKET_COUNTS, USAGE_PERIODS } from "@terramath/domain/account";
 import { z } from "zod";
 
 /** Granularity of the usage report. Weeks start on Monday (ISO 8601, like Postgres). */

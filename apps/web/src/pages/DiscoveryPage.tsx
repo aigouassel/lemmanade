@@ -1,5 +1,5 @@
-import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@lemmanade/ui";
-import type { DiscoveryQuestion, Reveal } from "@lemmanade/shared";
+import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
+import type { DiscoveryQuestion, Reveal } from "@terramath/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ApiError } from "../api.ts";

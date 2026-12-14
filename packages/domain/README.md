@@ -1,6 +1,6 @@
-# @lemmanade/domain
+# @terramath/domain
 
-Le modèle métier de lemmanade, en TypeScript pur. **Il ne dépend de rien** : ni Drizzle, ni Hono, ni SDK
+Le modèle métier de TerraMath, en TypeScript pur. **Il ne dépend de rien** : ni Drizzle, ni Hono, ni SDK
 Anthropic. Les autres packages dépendent de lui, jamais l'inverse.
 
 Une règle métier (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) vit ici, dans son
@@ -10,14 +10,14 @@ Le package n'a pas de point d'entrée global : un import dit de quel contexte il
 
 | Import | Contenu |
 | --- | --- |
-| `@lemmanade/domain/curriculum` | le noyau partagé : niveaux et domaines |
-| `@lemmanade/domain/study` | notions, graphe, programme d'un domaine, fiches, étudiant |
-| `@lemmanade/domain/quiz` | questions de la banque, quiz, réponses, génération, correction |
-| `@lemmanade/domain/account` | la clé Anthropic, la consommation |
+| `@terramath/domain/curriculum` | le noyau partagé : niveaux et domaines |
+| `@terramath/domain/study` | notions, graphe, programme d'un domaine, fiches, étudiant |
+| `@terramath/domain/quiz` | questions de la banque, quiz, réponses, génération, correction |
+| `@terramath/domain/account` | la clé Anthropic, la consommation |
 
 Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories.ts`, ou à côté de son
 entité), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`. Les appels à Claude sont des
-ports aussi, implémentés par `@lemmanade/claude`.
+ports aussi, implémentés par `@terramath/claude`.
 
 Le détail de chaque contexte et les décisions prises : [Architecture](../../docs/architecture.md).
 

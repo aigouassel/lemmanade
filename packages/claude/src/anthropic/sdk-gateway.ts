@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { MessageCreateParamsBase } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import type { UsageMeter } from "@lemmanade/domain/account";
+import type { UsageMeter } from "@terramath/domain/account";
 import type { z } from "zod";
 import type { AnthropicGateway, ClaudeMessage, ClaudeRequest, Parsed } from "./gateway.ts";
 import { priceCall } from "./pricing.ts";

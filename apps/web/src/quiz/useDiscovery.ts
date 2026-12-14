@@ -1,4 +1,4 @@
-import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@lemmanade/shared";
+import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@terramath/shared";
 import { useQuery } from "@tanstack/react-query";
 import { publicRequest } from "../api.ts";
 import { keys } from "../data/keys.ts";

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>lemmanade</title>
+    <title>TerraMath</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Apply the display preferences before the first paint (no white flash for a dark-mode
@@ -13,12 +13,12 @@
       try {
         var root = document.documentElement;
         var p = {};
-        var stored = localStorage.getItem("lemmanade:display");
+        var stored = localStorage.getItem("terramath:display");
         if (stored) {
           var parsed = JSON.parse(stored);
           if (parsed && typeof parsed === "object") p = parsed;
         } else {
-          p = { theme: localStorage.getItem("lemmanade:color-mode") };
+          p = { theme: localStorage.getItem("terramath:color-mode") };
         }
         var media = function (q) { return matchMedia(q).matches; };
         var dark = p.theme === "night" || (p.theme !== "day" && media("(prefers-color-scheme: dark)"));

@@ -2,7 +2,7 @@
 -- Prerequisite: Neon Auth provisioned on the branch (the neon_auth schema must exist).
 --
 -- Profiles without a matching Neon Auth account (e.g. the former seed user
--- dev@lemmanade.local) are deleted; the cascade removes their quizzes and answers.
+-- dev@terramath.local) are deleted; the cascade removes their quizzes and answers.
 DELETE FROM "utilisateur" u
 WHERE NOT EXISTS (SELECT 1 FROM "neon_auth"."user" a WHERE a."id" = u."id");
 --> statement-breakpoint

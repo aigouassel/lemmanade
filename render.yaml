@@ -4,7 +4,7 @@
 # dashboard when the Blueprint is created, and never appear in this public repository.
 services:
   - type: web
-    name: lemmanade
+    name: terramath
     runtime: node
     plan: free
     # Same region as the Neon project (aws eu-central-1). Cannot be changed after creation.
@@ -21,7 +21,7 @@ services:
     # whatever NODE_ENV Render sets for the build.
     buildCommand: >-
       NODE_ENV=development corepack pnpm install --frozen-lockfile &&
-      corepack pnpm --filter @lemmanade/web build
+      corepack pnpm --filter @terramath/web build
     # npm runs the script from apps/api, with its node_modules/.bin on the PATH (tsx).
     startCommand: npm --prefix apps/api run start
     healthCheckPath: /api/health

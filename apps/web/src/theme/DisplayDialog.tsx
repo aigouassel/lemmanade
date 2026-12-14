@@ -1,4 +1,4 @@
-import { Button, Dialog, SegmentedControl, Switch } from "@lemmanade/ui";
+import { Button, Dialog, SegmentedControl, Switch } from "@terramath/ui";
 import { DEFAULT_PREFERENCES, type DisplayPreferences, type SystemDisplay } from "./displayPreferences.ts";
 import styles from "./DisplayDialog.module.css";
 

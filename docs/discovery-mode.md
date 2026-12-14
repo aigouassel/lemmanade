@@ -1,6 +1,6 @@
 # Mode découverte
 
-Le mode découverte permet d'essayer lemmanade **sans compte** : un quiz existant, celui de
+Le mode découverte permet d'essayer TerraMath **sans compte** : un quiz existant, celui de
 quelqu'un, tiré au hasard, sans Claude, et sans rien enregistrer. On en voit les énoncés, jamais
 les réponses de son auteur.
 

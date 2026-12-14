@@ -96,10 +96,10 @@ const SECTIONS: { title: string; text: string; path: string }[] = [
 ];
 
 const USAGE = `// main.tsx, une seule fois
-import "@lemmanade/ui/styles.css";
+import "@terramath/ui/styles.css";
 
 // n'importe où
-import { Button, Tag, GradeMark } from "@lemmanade/ui";`;
+import { Button, Tag, GradeMark } from "@terramath/ui";`;
 
 const ROUTER = `<LinkProvider component={RouterAnchor}>{app}</LinkProvider>`;
 
@@ -221,14 +221,14 @@ export const Introduction = meta.story({
           <p>
             Les écrans, les tokens et les composants viennent de la maquette{" "}
             <Link href="https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX" external>
-              lemmanade — direction visuelle
+              TerraMath — direction visuelle
             </Link>{" "}
             (Claude Design). Les détails sont dans <code>packages/ui/README.md</code>.
           </p>
           <p>
             Claude Design travaille à partir de l’artefact Design System{" "}
             <Link href="https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9" external>
-              lemmanade — Carnet
+              TerraMath — Carnet
             </Link>
             , une copie de ce package publiée par <code>/design-sync</code> : on change le code, puis on la
             republie.

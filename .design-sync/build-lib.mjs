@@ -1,5 +1,5 @@
 /*
- * A library build of @lemmanade/ui, made only for /design-sync: the app consumes the package as
+ * A library build of @terramath/ui, made only for /design-sync: the app consumes the package as
  * TypeScript sources, without a build. Writes packages/ui/dist (git-ignored): index.js, styles.css,
  * then the .d.ts tree. Run from the repo root: node .design-sync/build-lib.mjs
  */

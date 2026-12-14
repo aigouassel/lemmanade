@@ -25,7 +25,7 @@ function Header() {
   return (
     <AppHeader
       start={
-        <a href="#registre" aria-label="lemmanade, registre">
+        <a href="#registre" aria-label="TerraMath, registre">
           <Logo />
         </a>
       }

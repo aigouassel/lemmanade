@@ -1,5 +1,5 @@
-import { closesFormulas } from "@lemmanade/domain/study";
-import { Question } from "@lemmanade/shared";
+import { closesFormulas } from "@terramath/domain/study";
+import { Question } from "@terramath/shared";
 import type { NotionQuestion } from "./define.ts";
 
 /**

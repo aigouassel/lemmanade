@@ -1,4 +1,4 @@
-import { QuizBySlug, QuizDetail, type PublicQuiz } from "@lemmanade/shared";
+import { QuizBySlug, QuizDetail, type PublicQuiz } from "@terramath/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, optionalRequest } from "../api.ts";
 import { keys } from "../data/keys.ts";

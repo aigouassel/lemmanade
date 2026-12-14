@@ -3,7 +3,7 @@
 Fonctionnalités évoquées puis **mises de côté**. Rien ici n'est décidé ni planifié : c'est un réservoir,
 pour ne rien perdre. Le jalon en cours est décrit dans [Fiches et notions](study-sheets.md).
 
-Chaque idée est suivie comme une épopée (issue `[EPIC]`) dans le projet GitHub [lemmanade](https://github.com/users/aigouassel/projects/5).
+Chaque idée est suivie comme une épopée (issue `[EPIC]`) dans le projet GitHub [TerraMath](https://github.com/users/aigouassel/projects/5).
 
 ## Étudier
 
@@ -18,14 +18,14 @@ Les cinq pistes envisagées pour passer de l'évaluation à l'étude. Les pistes
   plutôt qu'en donnant la réponse. Le plus riche, mais le plus coûteux en BYOK et le plus difficile à
   garder fiable en maths.
 
-Suivi : [#21](https://github.com/aigouassel/lemmanade/issues/21), [#22](https://github.com/aigouassel/lemmanade/issues/22), [#23](https://github.com/aigouassel/lemmanade/issues/23) (une épopée par piste).
+Suivi : [#21](https://github.com/aigouassel/terramath/issues/21), [#22](https://github.com/aigouassel/terramath/issues/22), [#23](https://github.com/aigouassel/terramath/issues/23) (une épopée par piste).
 
 ## Session intense
 
 Un mode de révision avant un partiel, **indépendant du profil** de l'utilisateur : une session
 concentrée sur un ensemble de notions, sur une période courte.
 
-Suivi : [#24](https://github.com/aigouassel/lemmanade/issues/24)
+Suivi : [#24](https://github.com/aigouassel/terramath/issues/24)
 
 ## Niveau de l'utilisateur
 
@@ -36,12 +36,12 @@ de la même façon.
 **En place** : le niveau se déclare dans une modale d'accueil à la première connexion ou dans les
 paramètres, il est stocké par étudiant (table `student`), et le filtre par niveau de la carte des notions part de ce niveau
 (on y coche d'autres niveaux pour l'élargir), comme celui de la bibliothèque. **À venir** : s'en servir ailleurs (programme d'un domaine, niveau proposé
-à la création d'un quiz ; [#52](https://github.com/aigouassel/lemmanade/issues/52)).
+à la création d'un quiz ; [#52](https://github.com/aigouassel/terramath/issues/52)).
 
 Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
 disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.
 
-Suivi : [#25](https://github.com/aigouassel/lemmanade/issues/25) (fermée : le niveau est en place), puis [#52](https://github.com/aigouassel/lemmanade/issues/52) pour la suite.
+Suivi : [#25](https://github.com/aigouassel/terramath/issues/25) (fermée : le niveau est en place), puis [#52](https://github.com/aigouassel/terramath/issues/52) pour la suite.
 
 ## Fiches publiques et auteurs
 
@@ -57,4 +57,4 @@ une fiche modifiée après publication ? Combien de fiches publiques par notion 
 Reporté parce que ça ouvre la porte à une dimension sociale (profils, utilisateurs qui se
 connaissent et se suivent) qui dépasse le premier jalon.
 
-Suivi : [#26](https://github.com/aigouassel/lemmanade/issues/26)
+Suivi : [#26](https://github.com/aigouassel/terramath/issues/26)

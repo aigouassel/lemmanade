@@ -16,7 +16,7 @@ export type GradingInput = {
 export type GradingResult = { grade: Grade; verdict: string; feedback: string };
 
 /**
- * Grades one answer: a port, implemented with Claude by @lemmanade/claude and by a fake in
+ * Grades one answer: a port, implemented with Claude by @terramath/claude and by a fake in
  * tests. It throws a GenerationError for a known failure (a refusal).
  */
 export type AnswerGrader = { grade(input: GradingInput): Promise<GradingResult> };

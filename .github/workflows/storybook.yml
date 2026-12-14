@@ -1,4 +1,4 @@
-# Publishes the design system's Storybook to GitHub Pages (https://aigouassel.github.io/lemmanade/)
+# Publishes the design system's Storybook to GitHub Pages (https://aigouassel.github.io/terramath/)
 # once CI has passed on a push to main, if what the build depends on changed since the last
 # successful publication. The repository's Pages source must be "GitHub Actions" (Settings → Pages):
 # the site is uploaded as an artifact, no gh-pages branch.

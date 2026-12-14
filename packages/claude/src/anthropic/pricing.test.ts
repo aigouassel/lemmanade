@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { UsageMeter } from "@lemmanade/domain/account";
+import { UsageMeter } from "@terramath/domain/account";
 import { priceCall } from "./pricing.ts";
 
 const usage = (input: number, output: number, extra: object = {}) => ({ input_tokens: input, output_tokens: output, ...extra });

@@ -11,8 +11,8 @@ import {
   ProgressNote,
   Spinner,
   type Grade,
-} from "@lemmanade/ui";
-import { score, type PublicQuiz, type QuestionDetail } from "@lemmanade/shared";
+} from "@terramath/ui";
+import { score, type PublicQuiz, type QuestionDetail } from "@terramath/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";

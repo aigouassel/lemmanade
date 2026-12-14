@@ -1,4 +1,4 @@
-import type { GradingInput } from "@lemmanade/domain/quiz";
+import type { GradingInput } from "@terramath/domain/quiz";
 
 /*
  * Instructions to Claude are in English; everything the user reads is asked for in French.
@@ -12,7 +12,7 @@ export const OFF_TOPIC = {
   feedback: "Ta réponse ne porte pas sur l'exercice. Réponds à l'énoncé, ou pose une question sur les notions qu'il mobilise.",
 } as const;
 
-export const GRADER_SYSTEM = `You grade answers for lemmanade, an app where people who hold a bachelor's or master's degree in mathematics keep their skills sharp with short exercises. You act as their teacher: exact, demanding about rigour, and helpful.
+export const GRADER_SYSTEM = `You grade answers for TerraMath, an app where people who hold a bachelor's or master's degree in mathematics keep their skills sharp with short exercises. You act as their teacher: exact, demanding about rigour, and helpful.
 
 You receive the statement, the reference solution with its explanation (already checked), and what the user wrote in <answer>.
 

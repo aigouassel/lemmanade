@@ -1,5 +1,5 @@
-import { ReferenceList, SolutionBox } from "@lemmanade/ui";
-import type { Reveal } from "@lemmanade/shared";
+import { ReferenceList, SolutionBox } from "@terramath/ui";
+import type { Reveal } from "@terramath/shared";
 import { useState } from "react";
 import { Md } from "../math/Md.tsx";
 import styles from "./Solution.module.css";

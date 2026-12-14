@@ -1,4 +1,4 @@
-import type { SheetBody } from "@lemmanade/shared";
+import type { SheetBody } from "@terramath/shared";
 
 /**
  * A hand-written sheet of the bank, for the notion with this slug. Synced by db:seed-sheets:

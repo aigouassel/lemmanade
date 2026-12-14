@@ -1,5 +1,5 @@
-import type { TagTone } from "@lemmanade/ui";
-import type { Domain } from "@lemmanade/shared";
+import type { TagTone } from "@terramath/ui";
+import type { Domain } from "@terramath/shared";
 
 /**
  * Domains grouped by branch of mathematics: one color per branch.

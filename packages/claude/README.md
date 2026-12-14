@@ -1,11 +1,11 @@
-# @lemmanade/claude
+# @terramath/claude
 
 Tout ce qui parle à Claude. C'est le **seul** package qui importe le SDK Anthropic : ni `apps/api` ni
-`@lemmanade/domain` ne le font.
+`@terramath/domain` ne le font.
 
 Le package exporte une seule classe, `ClaudeModule`, qui implémente les ports « IA » définis par le domaine
 (`QuestionWriter`, `AnswerGrader`). Sa structure, module par module, et les deux inversions de dépendance sont
-décrites dans [Architecture](../../docs/architecture.md#lemmanadeclaude--un-module-par-besoin-métier). Ce que
+décrites dans [Architecture](../../docs/architecture.md#terramathclaude--un-module-par-besoin-métier). Ce que
 l'utilisateur en voit est dans [Quiz](../../docs/quiz.md).
 
 ```

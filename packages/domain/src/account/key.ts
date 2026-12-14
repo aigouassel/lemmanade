@@ -62,7 +62,7 @@ export type KeyStatus = { present: false } | { present: true; lastFour: string; 
 /** What Anthropic says of a key, asked without spending tokens. */
 export type KeyVerdict = "valid" | "rejected" | "unavailable";
 
-/** Checks a key against Anthropic (an adapter: `@lemmanade/claude` in production). */
+/** Checks a key against Anthropic (an adapter: `@terramath/claude` in production). */
 export type KeyVerifier = (key: string) => Promise<KeyVerdict>;
 
 /** The users' keys, stored encrypted. */

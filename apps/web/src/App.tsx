@@ -5,7 +5,7 @@ import {
   LinkProvider,
   Logo,
   Spinner,
-} from '@lemmanade/ui';
+} from '@terramath/ui';
 import { ChevronLeft, Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -87,7 +87,7 @@ export function App() {
   // Home shows the logo; every other page leads back to it.
   const start =
     pathname === '/' ? (
-      <RouterLink to="/" aria-label="lemmanade, accueil">
+      <RouterLink to="/" aria-label="TerraMath, accueil">
         {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
         <Logo wordmark="wide" />
       </RouterLink>

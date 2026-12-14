@@ -22,7 +22,7 @@ l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, é
 
 ## Pourquoi
 
-Aujourd'hui, lemmanade **évalue** : trois questions, une réponse, une correction. L'objectif est qu'elle
+Aujourd'hui, TerraMath **évalue** : trois questions, une réponse, une correction. L'objectif est qu'elle
 aide aussi à **étudier**, c'est-à-dire à comprendre une erreur, revoir le cours et savoir quoi retravailler.
 
 Premier jalon : deux pistes, retenues parmi cinq (les autres sont dans [Idées](ideas.md)).
@@ -30,7 +30,7 @@ Premier jalon : deux pistes, retenues parmi cinq (les autres sont dans [Idées](
 1. **Diagnostic, puis remédiation** : après une erreur, comprendre pourquoi et retravailler le point.
 2. **Fiches** : des fiches de cours et de méthode, reliées aux questions.
 
-**Pour qui.** Pas de personas : un niveau déclaré par l'utilisateur suffira ([#25](https://github.com/aigouassel/lemmanade/issues/25)). La première utilisatrice est une personne qui
+**Pour qui.** Pas de personas : un niveau déclaré par l'utilisateur suffira ([#25](https://github.com/aigouassel/terramath/issues/25)). La première utilisatrice est une personne qui
 **reprend les maths** après ses études. On construit pour cet usage, et on verra ensuite ce qui doit
 s'adapter au niveau.
 

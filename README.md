@@ -1,6 +1,6 @@
-# lemmanade 🍋
+# TerraMath 🍋
 
-Étudier les maths, une notion à la fois, du L1 au M1. lemmanade réunit trois choses :
+Étudier les maths, une notion à la fois, du L1 au M1. TerraMath réunit trois choses :
 
 - **une carte** de 347 notions reliées par leurs prérequis, pour se repérer ;
 - **des fiches** de cours et de méthode, une par notion, pour revoir ;
@@ -62,12 +62,12 @@ construit, comment il se lance et comment il se teste.
 | `packages/shared` | Schémas Zod et types partagés entre web et api (le contrat) | [packages/shared](packages/shared/README.md) |
 | `packages/ui` | Design system « Carnet » : tokens, composants, Storybook | [packages/ui](packages/ui/README.md) : règles, composants, tests de stories |
 
-- `@lemmanade/domain`, `@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape
+- `@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
   de build.
 - **Le domaine ne dépend de rien** : ni Drizzle, ni Hono, ni SDK Anthropic.
 - **Le design system** se parcourt avec `pnpm storybook`, ou en ligne sur
-  https://aigouassel.github.io/lemmanade/. Claude Design en a une copie, l'artefact
-  [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9)
+  https://aigouassel.github.io/terramath/. Claude Design en a une copie, l'artefact
+  [TerraMath — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9)
   ([synchronisation](packages/ui/README.md#synchronisation-avec-claude-design)).
 
 ## Démarrer
@@ -76,10 +76,10 @@ construit, comment il se lance et comment il se teste.
 pnpm install
 cp apps/api/.env.example apps/api/.env   # DATABASE_URL + NEON_AUTH_URL (branche Neon dev) + BYOK_MASTER_KEYS
 cp apps/web/.env.example apps/web/.env   # VITE_NEON_AUTH_URL (même branche)
-pnpm --filter @lemmanade/api db:migrate
+pnpm --filter @terramath/api db:migrate
 pnpm dev        # web sur http://localhost:5173, api sur http://localhost:8787/api
 # connecte-toi une première fois dans l'app, puis :
-pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple pour ce compte
+pnpm --filter @terramath/api db:seed toi@exemple.fr   # 3 quiz d'exemple pour ce compte
 ```
 
 Les variables et la base : [apps/api](apps/api/README.md).
@@ -133,4 +133,4 @@ par un tag git** `v*` : pousser sur `main` ne déploie rien. Mise en place, CI, 
 
 La vue d'ensemble est dans [docs/roadmap.md](docs/roadmap.md), les idées mises de côté dans
 [docs/ideas.md](docs/ideas.md). L'avancement est suivi en issues dans le projet GitHub
-[lemmanade](https://github.com/users/aigouassel/projects/5).
+[TerraMath](https://github.com/users/aigouassel/projects/5).

@@ -10,7 +10,7 @@ import {
   type GenerationFailure,
   type Level,
   type SheetKind,
-} from "@lemmanade/shared";
+} from "@terramath/shared";
 
 /*
  * French display labels for the stable English keys of the data contract.

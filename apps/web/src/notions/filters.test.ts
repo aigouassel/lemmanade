@@ -1,4 +1,4 @@
-import type { NotionGraph } from "@lemmanade/shared";
+import type { NotionGraph } from "@terramath/shared";
 import { describe, expect, it } from "vitest";
 import {
   capitalized,

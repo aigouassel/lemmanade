@@ -38,9 +38,9 @@ export const DEFAULT_PREFERENCES: DisplayPreferences = {
   colorBlind: false,
 };
 
-export const DISPLAY_STORAGE_KEY = "lemmanade:display";
+export const DISPLAY_STORAGE_KEY = "terramath:display";
 /** Before the dialog, only the theme was stored, as a bare string under this key. */
-export const LEGACY_COLOR_MODE_KEY = "lemmanade:color-mode";
+export const LEGACY_COLOR_MODE_KEY = "terramath:color-mode";
 
 const THEMES: readonly ThemePreference[] = ["auto", "day", "night"];
 const TEXT_SIZES: readonly TextSizePreference[] = ["small", "normal", "large", "x-large"];

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { apiError, json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
-import { UsageMeter } from "@lemmanade/domain/account";
+import { UsageMeter } from "@terramath/domain/account";
 import { classifyFailure } from "../anthropic/failure.ts";
 import { SdkAnthropicGateway } from "../anthropic/sdk-gateway.ts";
 import { ClaudeQuestionWriter } from "./question-writer.ts";
-import { GenerationError, type Draft, type Slot } from "@lemmanade/domain/quiz";
+import { GenerationError, type Draft, type Slot } from "@terramath/domain/quiz";
 
 /* claude.ts against a fake Anthropic (test/anthropic.ts): no network, no real key. */
 

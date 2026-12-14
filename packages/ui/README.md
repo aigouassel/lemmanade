@@ -1,8 +1,8 @@
-# @lemmanade/ui
+# @terramath/ui
 
-Le design system de lemmanade, direction « Carnet » : une page calme et scolaire, la réponse de l'élève à l'encre bleue, la correction au stylo rouge.
+Le design system de TerraMath, direction « Carnet » : une page calme et scolaire, la réponse de l'élève à l'encre bleue, la correction au stylo rouge.
 
-La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [lemmanade — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX). Claude Design travaille aujourd'hui à partir d'une copie de ce package, l'artefact [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : voir [Synchronisation avec Claude Design](#synchronisation-avec-claude-design).
+La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [TerraMath — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX). Claude Design travaille aujourd'hui à partir d'une copie de ce package, l'artefact [TerraMath — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : voir [Synchronisation avec Claude Design](#synchronisation-avec-claude-design).
 
 ## Storybook
 
@@ -11,26 +11,26 @@ pnpm storybook          # http://localhost:6006 (depuis la racine du monorepo)
 pnpm build-storybook    # build statique dans packages/ui/storybook-static
 ```
 
-- **En ligne** : https://aigouassel.github.io/lemmanade/, republié par `.github/workflows/storybook.yml` quand la CI d'un push sur `main` est verte et que ce package (ou les dépendances) a changé depuis la version en ligne.
+- **En ligne** : https://aigouassel.github.io/terramath/, republié par `.github/workflows/storybook.yml` quand la CI d'un push sur `main` est verte et que ce package (ou les dépendances) a changé depuis la version en ligne.
 
 - **Thème** : le bouton de thème de la barre d'outils (Clair / Sombre) pose `data-theme` sur `<html>`, comme l'app.
 - **Accessibilité** : l'onglet *Accessibility* lance axe sur chaque story ; une violation compte comme une erreur.
 - **Introduction** : la page d'accueil (`src/Introduction.stories.tsx`), construite avec le DS lui-même : aperçu, principes, rubriques et utilisation. Storybook ouvre la première entrée de la barre latérale ; `storySorts` (`.storybook/main.ts`) la place en tête et fixe l'ordre des rubriques.
 - **Rubriques** : *Fondations* (tokens lus en direct), *Composants*, *Composites* (blocs de contenu assemblés, pour le quiz et la lecture), *Carte* (la carte des notions : un guide des niveaux de vue et des effets, `TerraMap`, puis *Lieu*, une page sur la fiche d'un lieu, `PlaceSheet`, et *Filtres*, le panneau `MapFilters`), *Mise en page* (la structure d'un écran : page, en-tête, sections, sommaire), *Exemples* (un écran entier assemblé avec le DS seul).
 - **Barre latérale** : seules *Fondations*, *Carte* et *Exemples* sont ouvertes au chargement, les autres rubriques sont repliées (`sidebar.collapsedRoots` dans `.storybook/manager.ts`). Storybook ne connaît que la liste des rubriques repliées : une nouvelle rubrique doit y être ajoutée pour démarrer fermée.
-- **Tests de stories** : `pnpm test:storybook` (addon `@storybook/addon-vitest`, config `vitest.storybook.config.ts`) lance dans Chromium les stories qui portent le tag `map`, aujourd'hui les trois pages de la rubrique *Carte*. Chacune doit s'afficher, réussir sa fonction `play` (les interactions : survoler une notion, lire sa fiche, changer le niveau du lecteur) et passer axe sans violation. Pour couvrir une autre story, lui donner le tag `map` (ou élargir `tags.include` dans la config) et lui écrire un `play`. Il n'est pas dans `pnpm test`, qui reste sans navigateur. Première fois sur une machine : `pnpm --filter @lemmanade/ui exec playwright install chromium --only-shell`.
+- **Tests de stories** : `pnpm test:storybook` (addon `@storybook/addon-vitest`, config `vitest.storybook.config.ts`) lance dans Chromium les stories qui portent le tag `map`, aujourd'hui les trois pages de la rubrique *Carte*. Chacune doit s'afficher, réussir sa fonction `play` (les interactions : survoler une notion, lire sa fiche, changer le niveau du lecteur) et passer axe sans violation. Pour couvrir une autre story, lui donner le tag `map` (ou élargir `tags.include` dans la config) et lui écrire un `play`. Il n'est pas dans `pnpm test`, qui reste sans navigateur. Première fois sur une machine : `pnpm --filter @terramath/ui exec playwright install chromium --only-shell`.
 - **Tests unitaires** : `pnpm test --project ui`, pour la logique pure du design system (disposition de la carte, niveaux de zoom, notions montrées de loin, coupure des libellés).
 
 ## Utilisation
 
-Le package est consommé **en sources TypeScript**, comme `@lemmanade/shared` : Vite compile les `.tsx` et les CSS Modules du DS avec ceux de l'app, sans étape de build.
+Le package est consommé **en sources TypeScript**, comme `@terramath/shared` : Vite compile les `.tsx` et les CSS Modules du DS avec ceux de l'app, sans étape de build.
 
 ```tsx
 // main.tsx, une seule fois
-import "@lemmanade/ui/styles.css";
+import "@terramath/ui/styles.css";
 
 // n'importe où
-import { Button, Tag, GradeMark } from "@lemmanade/ui";
+import { Button, Tag, GradeMark } from "@terramath/ui";
 ```
 
 `styles.css` charge les polices auto-hébergées (Fontsource), les tokens et quelques règles de base (`body`, focus visible, `prefers-reduced-motion`).
@@ -61,7 +61,7 @@ Ce sont des **adaptations**, pas des simulations : aucune ne reproduit une défi
 
 Le symbole est le « citron troué » (version Volume de la maquette). Les mathématiques derrière ce citron sont racontées dans [docs/citron-mathematique.md](../../docs/citron-mathematique.md). Il existe en trois formes :
 
-- `LemonMark` : le symbole seul, aux tailles d'interface ; `Logo` : le symbole et le mot « lemmanade » (en-tête).
+- `LemonMark` : le symbole seul, aux tailles d'interface ; `Logo` : le symbole et le mot « TerraMath » (en-tête).
 - `AnimatedLogo` : le citron qui se construit (compas, trou, puis somme de Riemann), cycle de 12 s en boucle, pour le hero de la landing. Décoratif par défaut, une `label` en fait une image. Avec `prefers-reduced-motion`, il s'affiche fini, sans mouvement.
   Posé en décor derrière un texte, il prend l'opacité `--opacity-decor` (0,6 en clair, 0,92 en sombre, où le papier foncé l'éteint davantage).
 - `apps/web/public/favicon.svg` : le même dessin pour l'onglet. Un fichier statique ne lit pas les tokens : ses couleurs y sont recopiées, à mettre à jour si les tokens `--color-lemon*` changent.
@@ -92,7 +92,7 @@ Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkB
 
 ```tsx
 import { Link as RouterLink } from "react-router";
-import { LinkProvider, type LinkComponentProps } from "@lemmanade/ui";
+import { LinkProvider, type LinkComponentProps } from "@terramath/ui";
 
 function RouterAnchor({ href, ...rest }: LinkComponentProps) {
   return <RouterLink to={href} {...rest} />;
@@ -209,7 +209,7 @@ Une case cochée ou vide qui dit si quelque chose existe (une fiche de cours pou
 
 ## Principes
 
-- **Agnostique du métier.** Le DS ne dépend ni de `@lemmanade/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
+- **Agnostique du métier.** Le DS ne dépend ni de `@terramath/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
 - **Seulement des tokens.** Les CSS Modules n'utilisent que les variables de `src/styles/tokens.css` : aucune couleur, taille de texte, graisse ni espacement en dur. Les espacements suivent une base de 4 px, avec des demi-crans (`--space-0-5`, `--space-1-5`…) pour l'intérieur serré des composants. Une dimension propre à un composant (taille d'une pastille, largeur du menu) devient une variable locale nommée en tête de sa règle.
 - **Des rôles typographiques, pas des tailles.** Chaque texte prend une paire `--text-<rôle>` / `--leading-<rôle>` : on choisit ce qu'est le texte (titre de page, intertitre, métadonnée…), jamais un nombre de pixels. La page *Fondations/Typographie* les liste, avec leurs valeurs lues en direct. Les titres suivent une **tierce majeure** (×1,25) à partir du texte courant de 16 px : titre de carte 20, intertitre 24, titre de page 32, accroche et chiffre clé 40. L'accroche est fluide : `clamp()` la fait passer de 32 px sur téléphone à 40 px vers 720 px de large. C'est ce rapport qui fait voir la hiérarchie ; un nouveau rôle de titre se place sur cette échelle.
 - **Pas de rouge pour un domaine.** Le rouge veut dire « faux » (et le stylo du correcteur).
@@ -232,7 +232,7 @@ src/
 
 ## Synchronisation avec Claude Design
 
-Claude Design connaît le design system par un artefact Design System, [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : le bundle compilé de ce package, ses tokens, et pour chaque composant synchronisé une fiche d'usage, ses types et un aperçu vérifié contre le Storybook. Sa page est en lecture seule : le code est la source, l'artefact une copie.
+Claude Design connaît le design system par un artefact Design System, [TerraMath — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : le bundle compilé de ce package, ses tokens, et pour chaque composant synchronisé une fiche d'usage, ses types et un aperçu vérifié contre le Storybook. Sa page est en lecture seule : le code est la source, l'artefact une copie.
 
 - **Publier** : `pnpm design-sync`, depuis la racine ou depuis ce package. Le script ouvre une session Claude Code à la racine du repo sur la commande `/design-sync` (qu'on peut aussi taper dans une session déjà ouverte). Elle construit le package, compare chaque aperçu au Storybook, puis demande l'accord avant d'envoyer.
 - **Quand** : après un changement qu'un agent de design doit connaître (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré). Pas après chaque tâche : une publication relit tout ce qu'elle envoie.

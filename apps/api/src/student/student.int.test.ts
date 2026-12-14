@@ -1,4 +1,4 @@
-import { STUDENT_ERRORS } from "@lemmanade/shared";
+import { STUDENT_ERRORS } from "@terramath/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
@@ -48,7 +48,7 @@ async function resetTestAccount(tx: Db) {
 describe("/api/student", () => {
   it("enrolls a user as a student, without a level, on their first authenticated request", async () => {
     await inRolledBackTransaction(async (tx) => {
-      const newcomer = await createThrowawayAccount(tx, "newcomer@lemmanade.local");
+      const newcomer = await createThrowawayAccount(tx, "newcomer@terramath.local");
 
       const res = await call(tx, "GET", undefined, newcomer);
 
@@ -135,7 +135,7 @@ describe("/api/student", () => {
   it("keeps each student's level apart", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const other = await createThrowawayAccount(tx, "other-student@lemmanade.local");
+      const other = await createThrowawayAccount(tx, "other-student@terramath.local");
 
       await call(tx, "PUT", { level: "M1" }, other);
 

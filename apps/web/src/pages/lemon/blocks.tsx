@@ -1,4 +1,4 @@
-import { ReferenceList, type Reference } from "@lemmanade/ui";
+import { ReferenceList, type Reference } from "@terramath/ui";
 
 /* The references of /citron (LemonPage), and the list that shows them at the end of the page. */
 

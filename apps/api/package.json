@@ -1,5 +1,5 @@
 {
-  "name": "@lemmanade/api",
+  "name": "@terramath/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -24,9 +24,9 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@hono/node-server": "^2.1.11",
-    "@lemmanade/claude": "workspace:*",
-    "@lemmanade/domain": "workspace:*",
-    "@lemmanade/shared": "workspace:*",
+    "@terramath/claude": "workspace:*",
+    "@terramath/domain": "workspace:*",
+    "@terramath/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.1",
     "jose": "^6.3.1",

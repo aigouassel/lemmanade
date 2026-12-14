@@ -1,5 +1,5 @@
-import { Link } from "@lemmanade/ui";
-import type { GenerationFailure } from "@lemmanade/shared";
+import { Link } from "@terramath/ui";
+import type { GenerationFailure } from "@terramath/shared";
 import { CONSOLE_BILLING_URL } from "./console.ts";
 
 /**

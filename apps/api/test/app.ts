@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { createApp, type AppDeps } from "../src/app.ts";
 import { createKeyring } from "../src/byok/keyring.ts";
 import type { Db } from "../src/db/client.ts";
-import type { AnswerGrader, QuestionWriter } from "@lemmanade/domain/quiz";
+import type { AnswerGrader, QuestionWriter } from "@terramath/domain/quiz";
 import type { createTestIssuer } from "./jwt.ts";
 
 /** A throwaway master key: tests never touch the real BYOK_MASTER_KEYS. */

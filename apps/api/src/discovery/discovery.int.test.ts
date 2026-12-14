@@ -1,4 +1,4 @@
-import { DISCOVERY_ERRORS } from "@lemmanade/shared";
+import { DISCOVERY_ERRORS } from "@terramath/shared";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
@@ -49,7 +49,7 @@ async function secretQuestion(tx: Db) {
 
 /** Someone's ready quiz, answered: discovery must never show the answers. Its slug. */
 async function someonesQuiz(tx: Db): Promise<string> {
-  const owner = await createThrowawayAccount(tx, "owner@lemmanade.test");
+  const owner = await createThrowawayAccount(tx, "owner@terramath.test");
   await tx.insert(userProfile).values({ id: owner });
   const id = await createQuiz(tx, owner, "2026-12-11", [{ content: "OWNER-ANSWER", grade: "correct" }, null, null]);
   const [row] = await tx.select({ slug: quiz.slug }).from(quiz).where(eq(quiz.id, id));

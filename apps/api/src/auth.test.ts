@@ -13,8 +13,8 @@ beforeAll(async () => {
 
 describe("neonAuthVerifier", () => {
   it("accepts a properly signed token and returns the identity", async () => {
-    const token = await issuer.sign(SUB, { email: "dev@lemmanade.local" });
-    await expect(issuer.verify(token)).resolves.toEqual({ userId: SUB, email: "dev@lemmanade.local" });
+    const token = await issuer.sign(SUB, { email: "dev@terramath.local" });
+    await expect(issuer.verify(token)).resolves.toEqual({ userId: SUB, email: "dev@terramath.local" });
   });
 
   it("rejects a token signed with another key", async () => {
@@ -78,10 +78,10 @@ describe("authenticate middleware", () => {
 
   it("lets a valid token through, creates the profile and exposes the identity", async () => {
     const { app, ensureProfile } = testApp();
-    const token = await issuer.sign(SUB, { email: "dev@lemmanade.local" });
+    const token = await issuer.sign(SUB, { email: "dev@terramath.local" });
     const res = await app.request("/me", { headers: { Authorization: `Bearer ${token}` } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ userId: SUB, email: "dev@lemmanade.local" });
+    expect(await res.json()).toEqual({ userId: SUB, email: "dev@terramath.local" });
     expect(ensureProfile).toHaveBeenCalledExactlyOnceWith(SUB);
   });
 

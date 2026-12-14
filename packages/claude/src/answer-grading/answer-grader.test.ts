@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { json, message, scriptedFetch, type Scripted } from "../../test/anthropic.ts";
-import { GenerationError, type GradingInput } from "@lemmanade/domain/quiz";
-import { UsageMeter } from "@lemmanade/domain/account";
+import { GenerationError, type GradingInput } from "@terramath/domain/quiz";
+import { UsageMeter } from "@terramath/domain/account";
 import { SdkAnthropicGateway } from "../anthropic/sdk-gateway.ts";
 import type { AnthropicGateway, ClaudeMessage, ClaudeRequest } from "../anthropic/gateway.ts";
 import { ClaudeAnswerGrader } from "./answer-grader.ts";

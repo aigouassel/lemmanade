@@ -1,10 +1,10 @@
-import type { Domain } from "@lemmanade/domain/curriculum";
-import { positionOf, type GenerationFailure, type GenerationRepository } from "@lemmanade/domain/quiz";
+import type { Domain } from "@terramath/domain/curriculum";
+import { positionOf, type GenerationFailure, type GenerationRepository } from "@terramath/domain/quiz";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { question, questionSeen, quiz, quizQuestion } from "../../db/schema.ts";
 import { addToBank, markSeen, placeInQuiz } from "../../quiz/bank.ts";
-import type { GeneratedQuestion } from "@lemmanade/domain/quiz";
+import type { GeneratedQuestion } from "@terramath/domain/quiz";
 
 /** The storage side of generations, in Postgres with Drizzle. */
 export class DrizzleGenerationRepository implements GenerationRepository {

@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain } from "@lemmanade/shared";
+import { DOMAINS, LEVELS, type Domain } from "@terramath/shared";
 import {
   Banner,
   Checkbox,
@@ -17,7 +17,7 @@ import {
   VisuallyHidden,
   type DataTableColumn,
   type SelectMenuOption,
-} from "@lemmanade/ui";
+} from "@terramath/ui";
 import { BookOpen } from "lucide-react";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";

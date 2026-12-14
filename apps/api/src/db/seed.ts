@@ -1,6 +1,6 @@
 /**
  * Gives three sample quizzes to an existing Neon Auth account.
- *   pnpm --filter @lemmanade/api db:seed you@example.com
+ *   pnpm --filter @terramath/api db:seed you@example.com
  * The account must have been created through the app (email code or Google).
  * Idempotent: the account's quizzes are deleted and recreated.
  * Run on the Neon `dev` branch only.
@@ -8,7 +8,7 @@
  * No references in the seed: the product never shows an unverified URL.
  * Quiz content stays in French: it is user-facing text.
  */
-import type { Domain, Grade, Level } from "@lemmanade/shared";
+import type { Domain, Grade, Level } from "@terramath/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
 import { addToBank, fillSlots } from "../quiz/bank.ts";
@@ -217,7 +217,7 @@ async function seed(email: string) {
 
 const email = process.argv[2];
 if (!email) {
-  console.error("Usage: pnpm --filter @lemmanade/api db:seed <email>");
+  console.error("Usage: pnpm --filter @terramath/api db:seed <email>");
   process.exit(1);
 }
 

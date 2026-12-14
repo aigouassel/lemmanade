@@ -11,9 +11,9 @@ describe("withWebApp", () => {
 
   beforeAll(() => {
     // A fake build: index.html and one hashed asset.
-    root = mkdtempSync(join(tmpdir(), "lemmanade-web-"));
+    root = mkdtempSync(join(tmpdir(), "terramath-web-"));
     mkdirSync(join(root, "assets"));
-    writeFileSync(join(root, "index.html"), "<!doctype html><title>lemmanade</title>");
+    writeFileSync(join(root, "index.html"), "<!doctype html><title>TerraMath</title>");
     writeFileSync(join(root, "assets", "index-abc123.js"), "console.log('app')");
 
     const api = new Hono().basePath("/api");
@@ -46,7 +46,7 @@ describe("withWebApp", () => {
     for (const path of ["/", "/quiz/88a9dc07-13d7-4d6f-9d8e-a8f0c26f6d38", "/decouverte"]) {
       const res = await server.request(path);
       expect(res.status, path).toBe(200);
-      expect(await res.text(), path).toContain("<title>lemmanade</title>");
+      expect(await res.text(), path).toContain("<title>TerraMath</title>");
       expect(res.headers.get("cache-control"), path).toBe("no-cache");
     }
   });

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-lemmanade : étudier les maths, une notion à la fois, du L1 au M1. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
+TerraMath : étudier les maths, une notion à la fois, du L1 au M1. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
 
 Le [README](README.md) est la vue d'ensemble : les pages, le repo, démarrer, et où trouver le reste. Le comportement du produit est décrit par sujet dans `docs/`, le fonctionnement de chaque workspace dans son README. Ce fichier ne garde que l'essentiel et les règles à respecter.
 
@@ -9,7 +9,7 @@ Le [README](README.md) est la vue d'ensemble : les pages, le repo, démarrer, et
 Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 
 ```
-apps/web         React 19 + Vite : l'interface, construite avec @lemmanade/ui ; lectures de l'API par TanStack Query
+apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories (src/infrastructure/), câblage de Claude
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
@@ -17,7 +17,7 @@ packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; r
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```
 
-`@lemmanade/domain`, `@lemmanade/shared` et `@lemmanade/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend de rien : ni Drizzle, ni Hono, ni SDK Anthropic.
+`@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend de rien : ni Drizzle, ni Hono, ni SDK Anthropic.
 
 ```zsh
 pnpm dev             # web :5173 + api :8787
@@ -40,13 +40,13 @@ pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Cla
 
 ## Design system : règles obligatoires
 
-Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [packages/ui/README.md](packages/ui/README.md).
+Toute l'UI de `apps/web` passe par `@terramath/ui`. Principes et utilisation : [packages/ui/README.md](packages/ui/README.md).
 
 - **Chercher avant d'écrire.** Avant de créer un élément d'interface, vérifier ce qu'exporte `packages/ui/src/index.ts` (ou Storybook). Un bouton, un lien, un champ, un tag, un bandeau, une carte, un menu viennent du DS, jamais d'un `<button>` ou d'un `<input>` stylé à la main.
 - **Pas d'autre librairie d'UI.** Ni Primer, ni MUI, ni Tailwind, ni librairie de composants. Icônes : `lucide-react` uniquement.
 - **Ce qui manque va d'abord dans le DS.** Un composant ou une variante absente s'ajoute dans `packages/ui` (un dossier `components/<Nom>/` avec `.tsx`, `.module.css` et `.stories.tsx`), s'exporte depuis `index.ts`, puis s'utilise dans l'app. Pas de composant local dans `apps/web` qui duplique ou contourne le DS.
 - **Ne pas redessiner un composant du DS depuis l'app.** Pas de `className` qui surcharge ses couleurs, bordures ou typographie. Si le rendu ne convient pas, faire évoluer le composant (ou ajouter une prop) dans le DS.
-- **Le DS reste agnostique du métier.** `packages/ui` n'importe ni `@lemmanade/shared` ni KaTeX, et ne connaît pas React Router (liens via `LinkProvider`). C'est `apps/web` qui fait la correspondance : domaine → `tone`, Markdown/LaTeX → contenu rendu passé en slot.
+- **Le DS reste agnostique du métier.** `packages/ui` n'importe ni `@terramath/shared` ni KaTeX, et ne connaît pas React Router (liens via `LinkProvider`). C'est `apps/web` qui fait la correspondance : domaine → `tone`, Markdown/LaTeX → contenu rendu passé en slot.
 - **Uniquement des tokens dans le CSS.** Partout (`packages/ui` comme `apps/web`), les CSS Modules n'utilisent que les variables de `packages/ui/src/styles/tokens.css` : couleurs, espacements (`--space-*`, demi-crans compris), rayons, polices, graisses (`--weight-*`), approches (`--tracking-*`). Si un token manque, l'ajouter à `tokens.css` (clair **et** sombre si c'est une couleur) plutôt que d'écrire une valeur en dur.
 - **Choisir un rôle typographique, jamais une taille.** Un texte prend une paire `--text-<rôle>` / `--leading-<rôle>` (`title`, `section-title`, `card-title`, `lead`, `body`, `ui-lg`, `ui`, `meta`, `label`…), décrite dans Storybook (*Fondations/Typographie*). Un intertitre de page est un `SectionTitle`, pas un `<h2>` stylé.
 - **Exceptions à la règle des tokens**, et seulement elles :
@@ -57,7 +57,7 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 - **Les CSS Modules de l'app servent à la mise en page** : grille, placement, espacement entre composants du DS.
 - **Accessibilité.** Cibles tactiles de 44 px, focus visible, jamais la couleur seule pour porter un sens, aucune violation axe dans l'onglet *Accessibility* de Storybook. Le rouge est réservé à « faux » et au stylo du correcteur : aucun domaine n'est rouge.
 - **Les deux thèmes.** Tout rendu se vérifie en clair et en sombre (`data-theme` sur `<html>`).
-- **Claude Design suit le code.** L'artefact Design System « lemmanade — Carnet » est une copie de `packages/ui`, publiée par `/design-sync` ([packages/ui/README.md](packages/ui/README.md#synchronisation-avec-claude-design)). Une tâche qui change ce qu'un agent de design doit savoir (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré) se termine en le signalant à Audrey : c'est elle qui lance `/design-sync`, la publication a un coût. Jamais de retouche à la main dans l'artefact.
+- **Claude Design suit le code.** L'artefact Design System « TerraMath — Carnet » est une copie de `packages/ui`, publiée par `/design-sync` ([packages/ui/README.md](packages/ui/README.md#synchronisation-avec-claude-design)). Une tâche qui change ce qu'un agent de design doit savoir (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré) se termine en le signalant à Audrey : c'est elle qui lance `/design-sync`, la publication a un coût. Jamais de retouche à la main dans l'artefact.
 
 ## Langues
 
@@ -71,8 +71,8 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production). Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
-pnpm --filter @lemmanade/api db:migrate:main   # 1. toutes les migrations sur main
-pnpm --filter @lemmanade/api db:copy-bank      # 2. questions + références, dev → main
+pnpm --filter @terramath/api db:migrate:main   # 1. toutes les migrations sur main
+pnpm --filter @terramath/api db:copy-bank      # 2. questions + références, dev → main
 ```
 
 Une session qui a modifié les fichiers de notions (`apps/api/src/db/notions/`), ou copié de nouvelles questions, synchronise aussi le graphe sur les deux branches : `db:seed-notions` puis `db:seed-notions:main`. Une session qui a modifié les fiches écrites à la main (`apps/api/src/db/sheets/`) lance ensuite `db:seed-sheets` puis `db:seed-sheets:main`. Des questions écrites avec leurs notions (`apps/api/src/db/notion-questions/`) se synchronisent dans cet ordre : `db:seed-bank`, `db:migrate:main`, `db:copy-bank`, puis `db:seed-notions` et `db:seed-notions:main`. Le slug d'une notion est figé une fois synchronisé : le choisir assez précis pour ne jamais devenir ambigu ([docs/notions.md](docs/notions.md)).
@@ -98,7 +98,7 @@ Une fonctionnalité, une route, un script ou un composant qui change met à jour
 
 ## Suivi
 
-La feuille de route vit dans `docs/roadmap.md`, les idées mises de côté dans `docs/ideas.md`. L'avancement est suivi en issues dans le projet GitHub lemmanade : une issue par tâche, les idées à investiguer en `[EPIC]`. Un commit cite son issue (`Refs #n`).
+La feuille de route vit dans `docs/roadmap.md`, les idées mises de côté dans `docs/ideas.md`. L'avancement est suivi en issues dans le projet GitHub TerraMath : une issue par tâche, les idées à investiguer en `[EPIC]`. Un commit cite son issue (`Refs #n`).
 
 ## Déploiement
 

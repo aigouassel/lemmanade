@@ -1,6 +1,6 @@
 {
-  "pkg": "@lemmanade/ui",
-  "globalName": "LemmanadeUI",
+  "pkg": "@terramath/ui",
+  "globalName": "TerraMathUI",
   "shape": "storybook",
   "storybookConfigDir": "packages/ui/.storybook",
   "storybookStatic": ".design-sync/sb-reference",

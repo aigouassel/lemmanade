@@ -1,5 +1,5 @@
-import { LEVELS, type Domain } from "@lemmanade/domain/curriculum";
-import type { Level } from "@lemmanade/domain/curriculum";
+import { LEVELS, type Domain } from "@terramath/domain/curriculum";
+import type { Level } from "@terramath/domain/curriculum";
 import {
   Answer,
   positionOf,
@@ -11,7 +11,7 @@ import {
   type QuizRepository,
   type QuizUsage,
   type RegistryEntry,
-} from "@lemmanade/domain/quiz";
+} from "@terramath/domain/quiz";
 import { and, asc, desc, eq, inArray, isNull, notExists, sql, type SQL } from "drizzle-orm";
 import { drawQuizTitle, slugOf } from "../../quiz/title.ts";
 import type { Db } from "../../db/client.ts";
