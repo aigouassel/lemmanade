@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "rootDir": "../packages/ui/src",
+    "outDir": "../packages/ui/dist"
+  },
+  "include": ["../packages/ui/src", "../packages/ui/node_modules/vite/client.d.ts"],
+  "exclude": ["../packages/ui/src/**/*.stories.tsx", "../packages/ui/src/**/*.test.ts", "../packages/ui/src/examples", "../packages/ui/src/stories", "../packages/ui/src/foundations"]
+}

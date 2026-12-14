@@ -225,6 +225,14 @@ export const Introduction = meta.story({
             </Link>{" "}
             (Claude Design). Les détails sont dans <code>packages/ui/README.md</code>.
           </p>
+          <p>
+            Claude Design travaille à partir de l’artefact Design System{" "}
+            <Link href="https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9" external>
+              lemmanade — Carnet
+            </Link>
+            , une copie de ce package publiée par <code>/design-sync</code> : on change le code, puis on la
+            republie.
+          </p>
         </Prose>
       </Section>
     </Page>

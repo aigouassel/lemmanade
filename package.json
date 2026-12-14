@@ -16,7 +16,8 @@
     "build-storybook": "pnpm --filter @lemmanade/ui build-storybook",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:storybook": "pnpm --filter @lemmanade/ui test:storybook"
+    "test:storybook": "pnpm --filter @lemmanade/ui test:storybook",
+    "design-sync": "pnpm --filter @lemmanade/ui design-sync"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",

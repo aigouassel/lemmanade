@@ -2,7 +2,7 @@
 
 Le design system de lemmanade, direction « Carnet » : une page calme et scolaire, la réponse de l'élève à l'encre bleue, la correction au stylo rouge.
 
-La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [lemmanade — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX).
+La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [lemmanade — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX). Claude Design travaille aujourd'hui à partir d'une copie de ce package, l'artefact [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : voir [Synchronisation avec Claude Design](#synchronisation-avec-claude-design).
 
 ## Storybook
 
@@ -229,3 +229,12 @@ src/
   examples/      écrans assemblés avec le DS seul
   stories/       aides réservées aux stories (rendu KaTeX)
 ```
+
+## Synchronisation avec Claude Design
+
+Claude Design connaît le design system par un artefact Design System, [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : le bundle compilé de ce package, ses tokens, et pour chaque composant synchronisé une fiche d'usage, ses types et un aperçu vérifié contre le Storybook. Sa page est en lecture seule : le code est la source, l'artefact une copie.
+
+- **Publier** : `pnpm design-sync`, depuis la racine ou depuis ce package. Le script ouvre une session Claude Code à la racine du repo sur la commande `/design-sync` (qu'on peut aussi taper dans une session déjà ouverte). Elle construit le package, compare chaque aperçu au Storybook, puis demande l'accord avant d'envoyer.
+- **Quand** : après un changement qu'un agent de design doit connaître (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré). Pas après chaque tâche : une publication relit tout ce qu'elle envoie.
+- **La recette** vit dans `.design-sync/` à la racine : l'artefact visé (`artifact.json`), la configuration et la liste des composants synchronisés (`config.json`, où `titleMap` écarte les autres), le build du package (`build-lib.mjs`), les conventions données à l'agent (`conventions.md`) et les notes pour la synchronisation suivante (`NOTES.md`).
+- **`publishConfig.types`** dans `package.json` ne sert qu'à cette commande : elle y trouve les types compilés dans `dist/`. L'app continue de lire les sources.

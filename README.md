@@ -66,7 +66,9 @@ construit, comment il se lance et comment il se teste.
   de build.
 - **Le domaine ne dépend de rien** : ni Drizzle, ni Hono, ni SDK Anthropic.
 - **Le design system** se parcourt avec `pnpm storybook`, ou en ligne sur
-  https://aigouassel.github.io/lemmanade/.
+  https://aigouassel.github.io/lemmanade/. Claude Design en a une copie, l'artefact
+  [lemmanade — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9)
+  ([synchronisation](packages/ui/README.md#synchronisation-avec-claude-design)).
 
 ## Démarrer
 
@@ -94,6 +96,7 @@ Les variables et la base : [apps/api](apps/api/README.md).
 | `pnpm test` / `pnpm test:watch` | tests Vitest (une fois / en continu) |
 | `pnpm test:storybook` | stories de la Carte, dans un navigateur |
 | `pnpm storybook` / `pnpm build-storybook` | le design system sur :6006 / son build statique |
+| `pnpm design-sync` | ouvre Claude Code sur `/design-sync` ([packages/ui](packages/ui/README.md#synchronisation-avec-claude-design)) |
 | `pnpm build` | build de production du front |
 | `pnpm sample-titles` | affiche des titres de quiz d'exemple, pour juger les listes de mots |
 

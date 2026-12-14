@@ -26,6 +26,7 @@ pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une v
 pnpm test            # Vitest (projets domain, claude, shared, ui, web, api:unit, api:int) ; --project <nom> pour filtrer
 pnpm test:storybook  # les stories de la rubrique Carte dans Chromium (hors de pnpm test)
 pnpm storybook       # design system sur :6006
+pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Claude Design ; lancé par Audrey)
 ```
 
 ## Où va quoi
@@ -56,6 +57,7 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 - **Les CSS Modules de l'app servent à la mise en page** : grille, placement, espacement entre composants du DS.
 - **Accessibilité.** Cibles tactiles de 44 px, focus visible, jamais la couleur seule pour porter un sens, aucune violation axe dans l'onglet *Accessibility* de Storybook. Le rouge est réservé à « faux » et au stylo du correcteur : aucun domaine n'est rouge.
 - **Les deux thèmes.** Tout rendu se vérifie en clair et en sombre (`data-theme` sur `<html>`).
+- **Claude Design suit le code.** L'artefact Design System « lemmanade — Carnet » est une copie de `packages/ui`, publiée par `/design-sync` ([packages/ui/README.md](packages/ui/README.md#synchronisation-avec-claude-design)). Une tâche qui change ce qu'un agent de design doit savoir (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré) se termine en le signalant à Audrey : c'est elle qui lance `/design-sync`, la publication a un coût. Jamais de retouche à la main dans l'artefact.
 
 ## Langues
 

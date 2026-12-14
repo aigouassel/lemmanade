@@ -14,3 +14,14 @@ tmp/
 
 # Storybook build output
 storybook-static/
+
+# /design-sync: the recipe in .design-sync/ is committed (target artifact, config, build script,
+# conventions, notes, overrides); what a sync fetches, stages or builds is not.
+.design-sync/.cache/
+.design-sync/sb-reference/
+.design-sync/learnings/
+.design-sync/*.log
+.design-sync/driver.out
+.design-sync/driver.err
+.ds-sync/
+ds-bundle/
