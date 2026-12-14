@@ -1,5 +1,5 @@
 import { unclosedFormulas } from "@terramath/domain/study";
-import { SheetBody } from "@terramath/shared";
+import { SheetBody } from "@terramath/sdk";
 
 export type SheetSource = { notion: string; kind: string; content: unknown };
 

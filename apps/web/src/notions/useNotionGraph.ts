@@ -1,6 +1,6 @@
-import { NotionGraph } from "@terramath/shared";
-import { keys } from "../data/keys.ts";
+import { NotionGraph } from "@terramath/sdk";
 import { usePublicResource } from "../usePublicResource.ts";
+import { keys } from "@terramath/sdk/cache";
 
 export type NotionGraphState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; graph: NotionGraph };
 

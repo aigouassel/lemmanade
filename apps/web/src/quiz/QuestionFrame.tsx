@@ -1,5 +1,5 @@
 import { GradeMark, QuestionCard, Tag, type Grade } from "@terramath/ui";
-import type { Domain, Level } from "@terramath/shared";
+import type { Domain, Level } from "@terramath/sdk";
 import { useState, type ReactNode } from "react";
 import { BADGE_LABELS, DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";

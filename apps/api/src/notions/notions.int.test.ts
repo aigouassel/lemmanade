@@ -1,4 +1,4 @@
-import { NotionDetail, NotionGraph } from "@terramath/shared";
+import { NotionDetail, NotionGraph } from "@terramath/sdk";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction } from "../../test/db.ts";

@@ -1,4 +1,4 @@
-import { ANTHROPIC_KEY_ERRORS } from "@terramath/shared";
+import { ANTHROPIC_KEY_ERRORS } from "@terramath/sdk";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestApp, testKeyring } from "../../test/app.ts";

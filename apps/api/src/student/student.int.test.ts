@@ -1,4 +1,4 @@
-import { STUDENT_ERRORS } from "@terramath/shared";
+import { STUDENT_ERRORS } from "@terramath/sdk";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";

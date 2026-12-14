@@ -1,4 +1,4 @@
-import type { Domain, Level } from "@terramath/shared";
+import type { Domain, Level } from "@terramath/sdk";
 import type { BreadcrumbItem } from "@terramath/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { levelAnchor } from "./domainProgramme.ts";

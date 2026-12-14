@@ -1,4 +1,4 @@
-import type { CourseSheetContent, MethodSheetContent } from "@terramath/shared";
+import type { CourseSheetContent, MethodSheetContent } from "@terramath/sdk";
 import { Banner, Proof, Section, Spinner, Statement } from "@terramath/ui";
 import { Md } from "../math/Md.tsx";
 import { useSheet } from "./useSheet.ts";

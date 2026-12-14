@@ -1,4 +1,4 @@
-import { UsageReport } from "@terramath/shared";
+import { UsageReport } from "@terramath/sdk";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../../test/app.ts";

@@ -1,4 +1,4 @@
-import { LEVELS, programmeOf, type Domain } from '@terramath/shared';
+import { LEVELS, programmeOf, type Domain } from '@terramath/sdk';
 import {
   Banner,
   Breadcrumb,

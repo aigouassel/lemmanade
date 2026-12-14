@@ -1,8 +1,8 @@
 import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
-import type { DiscoveryQuestion, Reveal } from "@terramath/shared";
+import type { DiscoveryQuestion, Reveal } from "@terramath/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { ApiError } from "../api.ts";
+import { ApiError } from "@terramath/sdk";
 import { authClient } from "../auth/client.ts";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";

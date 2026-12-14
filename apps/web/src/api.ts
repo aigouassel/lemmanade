@@ -1,14 +1,5 @@
+import { ApiError } from "@terramath/sdk";
 import { apiToken } from "./auth/client.ts";
-
-/** An API failure: HTTP status plus the API's error code, when it sent one. */
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string | undefined,
-  ) {
-    super(code ?? `HTTP ${status}`);
-  }
-}
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 

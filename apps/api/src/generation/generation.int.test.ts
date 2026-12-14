@@ -1,4 +1,4 @@
-import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@terramath/shared";
+import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@terramath/sdk";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeWriter, testKeyring } from "../../test/app.ts";

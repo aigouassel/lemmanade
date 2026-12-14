@@ -1,4 +1,4 @@
-import { ApiError } from "../api.ts";
+import { ApiError } from "@terramath/sdk";
 import {
   ANTHROPIC_KEY_ERRORS,
   STUDENT_ERRORS,
@@ -10,7 +10,7 @@ import {
   type GenerationFailure,
   type Level,
   type SheetKind,
-} from "@terramath/shared";
+} from "@terramath/sdk";
 
 /*
  * French display labels for the stable English keys of the data contract.

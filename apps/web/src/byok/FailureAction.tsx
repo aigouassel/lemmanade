@@ -1,5 +1,5 @@
 import { Link } from "@terramath/ui";
-import type { GenerationFailure } from "@terramath/shared";
+import type { GenerationFailure } from "@terramath/sdk";
 import { CONSOLE_BILLING_URL } from "./console.ts";
 
 /**

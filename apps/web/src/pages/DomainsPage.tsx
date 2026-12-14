@@ -1,4 +1,4 @@
-import { LEVELS } from "@terramath/shared";
+import { LEVELS } from "@terramath/sdk";
 import { Banner, Link, Page, PageTitle, Spinner, Tag, VisuallyHidden } from "@terramath/ui";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";

@@ -34,4 +34,4 @@ jobs:
       # Web modules load the Neon Auth client, which requires its URL (public: it ships in the bundle).
       - env:
           VITE_NEON_AUTH_URL: ${{ vars.VITE_NEON_AUTH_URL }}
-        run: pnpm exec vitest run --project domain --project claude --project shared --project ui --project web --project api:unit
+        run: pnpm exec vitest run --project kernel --project domain --project claude --project sdk --project ui --project web --project api:unit

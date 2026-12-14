@@ -1,6 +1,6 @@
-import { SheetDetail } from "@terramath/shared";
-import { keys } from "../data/keys.ts";
+import { SheetDetail } from "@terramath/sdk";
 import { usePublicResource } from "../usePublicResource.ts";
+import { keys } from "@terramath/sdk/cache";
 
 /** A sheet of the bank and its notion, from the public API. */
 export function useSheet(id: string) {

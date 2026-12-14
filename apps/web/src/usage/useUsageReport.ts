@@ -1,8 +1,8 @@
-import { UsageReport, type UsagePeriod } from "@terramath/shared";
+import { UsageReport, type UsagePeriod } from "@terramath/sdk";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiGet } from "../api.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 export type UsageReportState =
   | { kind: "loading" }
@@ -20,7 +20,7 @@ export function useUsageReport(period: UsagePeriod): UsageReportState {
     queryFn: async ({ signal }) => UsageReport.parse(await apiGet(`/usage?${new URLSearchParams({ period, tz })}`, signal)),
     placeholderData: keepPreviousData,
   });
-  const state = queryState(query);
+  const state = pageState(query);
   if (state.kind === "ok") return { kind: "ok", report: state.data };
   if (state.kind === "missing") return { kind: "error", message: "Consommation introuvable." };
   return state;

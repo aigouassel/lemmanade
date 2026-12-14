@@ -1,19 +1,26 @@
 {
-  "name": "@terramath/shared",
+  "name": "@terramath/sdk",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./cache": "./src/cache/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
     "@terramath/domain": "workspace:*",
     "zod": "^4.6.7"
   },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
     "typescript": "^7.0.2"
   }
 }

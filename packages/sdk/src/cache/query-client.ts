@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "../api.ts";
+import { ApiError } from "../api-error.ts";
 import { keys } from "./keys.ts";
 
 /** Public data stays fresh as long as the API lets browsers cache it (max-age=300). */

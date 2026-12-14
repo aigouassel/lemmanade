@@ -1,4 +1,4 @@
-import { DOMAINS, type Domain } from "@terramath/shared";
+import { DOMAINS, type Domain } from "@terramath/sdk";
 import { Checkbox, CheckboxGroup, VisuallyHidden } from "@terramath/ui";
 import { DOMAIN_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";

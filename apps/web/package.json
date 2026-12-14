@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@terramath/shared": "workspace:*",
+    "@terramath/sdk": "workspace:*",
     "@terramath/ui": "workspace:*",
     "@neon/neon-js": "^0.10.2",
     "@tanstack/react-query": "^5.108.7",

@@ -1,4 +1,4 @@
-import type { UsagePeriod } from "@terramath/shared";
+import type { UsagePeriod } from "@terramath/sdk";
 
 /**
  * A "nice" axis for costs: about four steps of 1, 2, 2.5 or 5 × 10^k, from 0 up to a top at

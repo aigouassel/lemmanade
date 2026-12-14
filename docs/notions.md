@@ -179,7 +179,7 @@ La page est la seule page de la notion : elle affiche sa fiche de cours, et sa f
 
 ## Le programme d'un domaine
 
-Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule à partir du graphe** (`programmeOf`, dans `packages/domain/src/study/entities/programme.ts`, réexporté par `@terramath/shared`). Ce sont les notions de ce domaine et de ce niveau, chacune après ses prérequis :
+Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule à partir du graphe** (`programmeOf`, dans `packages/domain/src/study/entities/programme.ts`, réexporté par `@terramath/sdk`). Ce sont les notions de ce domaine et de ce niveau, chacune après ses prérequis :
 
 - **Seuls les prérequis internes à la sélection** ordonnent : un prérequis d'un autre domaine ou d'un niveau antérieur est supposé déjà connu. Les liens « à explorer » n'ordonnent rien.
 - **Tri topologique (algorithme de Kahn)** : on prend, parmi les notions dont tous les prérequis sont placés, la première par titre (collation française). Le même graphe donne donc toujours le même programme, quel que soit l'ordre d'arrivée des notions.

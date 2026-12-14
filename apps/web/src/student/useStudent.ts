@@ -1,9 +1,9 @@
-import { StudentOut, type Domain, type Level } from "@terramath/shared";
+import { StudentOut, type Domain, type Level } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { authClient } from "../auth/client.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 const NO_DOMAINS: Domain[] = [];
 
@@ -34,7 +34,7 @@ export function useStudent() {
   if (session.isPending) state = { kind: "loading" };
   else if (!signedIn) state = { kind: "visitor" };
   else {
-    const read = queryState(query);
+    const read = pageState(query);
     state = read.kind === "ok" ? { kind: "ready", student: read.data } : read.kind === "missing" ? { kind: "error", message: "Profil d’étudiant introuvable." } : read;
   }
 

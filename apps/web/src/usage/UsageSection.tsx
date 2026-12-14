@@ -1,5 +1,5 @@
 import { Banner, Card, SectionTitle, SegmentedControl, Spinner } from "@terramath/ui";
-import { addUsage, type UsageAmount, type UsageBucket, type UsagePeriod } from "@terramath/shared";
+import { addUsage, type UsageAmount, type UsageBucket, type UsagePeriod } from "@terramath/sdk";
 import { useState } from "react";
 import { formatCost } from "../quiz/formatUsage.ts";
 import { formatLongDate, longBucketLabel } from "./format.ts";

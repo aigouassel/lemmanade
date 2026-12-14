@@ -10,7 +10,7 @@
 Une **fiche** est écrite pour une notion, en deux types : la **fiche de cours** (définitions, théorèmes avec
 l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, étapes, pièges, exemple traité).
 
-- Son contenu est **structuré** (`packages/shared/src/sheet.ts`), chaque texte en Markdown avec LaTeX.
+- Son contenu est **structuré** (`packages/sdk/src/sheet.ts`), chaque texte en Markdown avec LaTeX.
 - La banque en garde **une par notion et par type**. Elles sont écrites à la main dans
   `apps/api/src/db/sheets/`, un fichier par notion, et synchronisées par `db:seed-sheets` puis
   `db:seed-sheets:main` (validées : schéma du type, notion connue, une par type, formules fermées).
@@ -165,7 +165,7 @@ question_notion  question_id ↔ notion_id               une question touche plu
 sheet            id, notion_id, kind, owner_id?, content (jsonb), created_at, updated_at
 ```
 
-- `content` suit le schéma partagé de son type (`packages/shared/src/sheet.ts`, `SheetBody`) : la base ne sait
+- `content` suit le schéma partagé de son type (`packages/sdk/src/sheet.ts`, `SheetBody`) : la base ne sait
   que c'est du JSON, l'API le valide à chaque écriture et à chaque lecture.
 - La banque garde **une fiche par notion et par type** : index unique partiel sur `(notion_id, kind)` où
   `owner_id` est vide. Une notion qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).

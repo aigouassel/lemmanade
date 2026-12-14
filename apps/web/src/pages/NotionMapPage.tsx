@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/shared";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
 import {
   Banner,
   EmptyState,

@@ -9,7 +9,7 @@ import {
   SCOPES,
   SHEET_KINDS,
   type SheetBody,
-} from "@terramath/shared";
+} from "@terramath/sdk";
 import { drawQuizTitle } from "../quiz/title.ts";
 import { sql } from "drizzle-orm";
 import {
@@ -33,7 +33,7 @@ import {
 
 /*
  * Postgres enums are built from the shared tuples (the same ones behind the Zod schemas): one
- * source of truth. Adding a value to `DOMAINS` in @terramath/shared ⇒ `drizzle-kit generate`
+ * source of truth. Adding a value to `DOMAINS` in @terramath/sdk ⇒ `drizzle-kit generate`
  * emits the matching `ALTER TYPE … ADD VALUE`.
  */
 export const levelEnum = pgEnum("level", LEVELS);

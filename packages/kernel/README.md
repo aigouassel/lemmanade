@@ -1,7 +1,7 @@
 # @terramath/kernel
 
 Les briques du modèle métier, sans aucune connaissance du métier : `Entity`, `Aggregate` et `ValueObject`. Le package ne
-dépend de rien ; `@terramath/domain` s'appuie dessus (`@terramath/shared` ne peut pas les porter : il dépend
+dépend de rien ; `@terramath/domain` s'appuie dessus (`@terramath/sdk` ne peut pas les porter : il dépend
 déjà du domaine).
 
 ```ts

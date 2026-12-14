@@ -3,7 +3,7 @@
 L'API de TerraMath : [Hono](https://hono.dev) sur Node, [Drizzle](https://orm.drizzle.team) sur Postgres
 ([Neon](https://neon.tech)). Elle porte les routes, les repositories et le câblage de Claude. Les règles métier
 sont dans `@terramath/domain`, les appels à Claude dans `@terramath/claude`, le contrat (corps de requête,
-réponses, codes d'erreur) dans `@terramath/shared`.
+réponses, codes d'erreur) dans `@terramath/sdk`.
 
 Ce que font les routes est décrit par sujet dans [`docs/`](../../docs/) ; l'organisation du code dans
 [Architecture](../../docs/architecture.md).

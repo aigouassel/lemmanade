@@ -1,8 +1,8 @@
-import { AnthropicKeyStatus } from "@terramath/shared";
+import { AnthropicKeyStatus } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 export type AnthropicKeyState =
   | { kind: "loading" }
@@ -20,7 +20,7 @@ export function useAnthropicKey() {
     queryKey: keys.anthropicKey(),
     queryFn: async ({ signal }) => AnthropicKeyStatus.parse(await apiGet("/anthropic-key", signal)),
   });
-  const state = queryState(query);
+  const state = pageState(query);
   const key: AnthropicKeyState =
     state.kind === "ok" ? { kind: "ready", status: state.data } : state.kind === "missing" ? { kind: "error", message: "Statut de la clé introuvable." } : state;
 

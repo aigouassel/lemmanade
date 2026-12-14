@@ -16,12 +16,12 @@ implémente.
 packages/kernel   @terramath/kernel    Entity et Aggregate : ne dépend de rien
 packages/domain   @terramath/domain    pur TypeScript : ne dépend que du kernel
 packages/claude   @terramath/claude    implémente les ports « IA » du domaine (SDK Anthropic)
-packages/shared   @terramath/shared    le contrat d'API (schémas Zod), réutilise le vocabulaire du domaine
+packages/sdk   @terramath/sdk    le SDK de l'API : le contrat (schémas Zod) et le cache des lectures, réutilise le vocabulaire du domaine
 apps/api                               implémente les repositories (Drizzle), câble Claude, routes Hono
 ```
 
-Toutes les dépendances vont vers le domaine : `claude → domain`, `shared → domain`, `api → domain, claude,
-shared`, et `domain → kernel`. Le kernel est une brique à part, hors de `shared`, parce que `shared` dépend déjà
+Toutes les dépendances vont vers le domaine : `claude → domain`, `sdk → domain`, `api → domain, claude,
+sdk`, et `domain → kernel`. Le kernel est une brique à part, hors du SDK, parce que `sdk` dépend déjà
 du domaine : y mettre `Entity` et `Aggregate` ferait un cycle. Le domaine ne connaît ni Drizzle, ni Hono, ni Claude.
 
 **Le domaine n'est pas le contrat.** Une entité du domaine (`Quiz`) et un DTO du contrat (`QuizDetail`)
@@ -39,7 +39,7 @@ contexte il parle.
 | `@terramath/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
 | `@terramath/domain/account` | la clé BYOK (`AnthropicKeyRepository`, `replaceKey`), la consommation (`UsageMeter`, `UsageRepository`, le rapport) |
 
-`@terramath/shared` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
+`@terramath/sdk` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
 
 ## Le contexte `study`
 
@@ -81,7 +81,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
   base, où elle a été vérifiée). Ce sont `NotionSlug`, `AnthropicKey` et `Answer`. `Reference`, `Slot`,
   `Grading` et `UsageTotals` restent des types : ils ne portent aucune règle. Les identifiants (`SheetId`,
   `userId`…) restent des `string`, validés par Zod à la frontière. Dans les fichiers de notions, les liens et
-  les URL, un slug voyage comme sa chaîne ; `shared` valide la même forme avec `NOTION_SLUG_PATTERN`, défini
+  les URL, un slug voyage comme sa chaîne ; `sdk` valide la même forme avec `NOTION_SLUG_PATTERN`, défini
   une seule fois dans le domaine.
 - **Les repositories sont des classes** qui implémentent les ports du domaine
   (`class DrizzleSheetRepository implements SheetRepository`). C'est la route qui convertit une entité vers le
@@ -120,7 +120,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
 
 ## L'ordre de migration
 
-1. `packages/domain` et le vocabulaire, réexporté par `shared`. Fait.
+1. `packages/domain` et le vocabulaire, réexporté par `sdk`. Fait.
 2. Le contexte `study` : `Notion`, `NotionGraph` (la validation du graphe), `Sheet` et sa visibilité,
    leurs repositories et leurs implémentations Drizzle. Fait.
 3. `packages/claude` et le contexte `quiz` : la politique de vérification dans le domaine, les étapes
@@ -140,7 +140,7 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 | `repositories/anthropic-key-repository.ts` | le port `AnthropicKeyRepository` |
 | `repositories/usage-repository.ts` | le port `UsageRepository` (`record` ne lève jamais d'erreur, `report`) |
 | `repositories/profile-repository.ts` | le port `ProfileRepository` (`ensure`, à la première requête authentifiée) et `UnknownAccountError` |
-| `types.ts` | `USAGE_PERIODS` et `USAGE_BUCKET_COUNTS` (réexportés par `shared`), la projection `KeyStatus`, le port `KeyVerifier`, `CallUsage`, `UsageTotals`, `UsageTask` et les types du rapport de consommation |
+| `types.ts` | `USAGE_PERIODS` et `USAGE_BUCKET_COUNTS` (réexportés par `sdk`), la projection `KeyStatus`, le port `KeyVerifier`, `CallUsage`, `UsageTotals`, `UsageTask` et les types du rapport de consommation |
 
 Le chiffrement reste un choix d'infrastructure : `drizzleAnthropicKeyRepository(db, keyring)` scelle et
 ouvre la clé (AES-256-GCM, `apps/api/src/byok/keyring.ts`), le domaine ne manipule que la clé en clair

@@ -1,4 +1,4 @@
-import type { Domain } from "@terramath/shared";
+import type { Domain } from "@terramath/sdk";
 import type { NotionSource } from "@terramath/domain/study";
 
 /**

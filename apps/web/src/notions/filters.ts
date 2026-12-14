@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain, type Level, type NotionNode } from "@terramath/shared";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionNode } from "@terramath/sdk";
 import { listLeftOpen, readList, writeList } from "./addressLists.ts";
 
 /** What the notion map shows: the chosen levels and domains. None chosen means all of them. */

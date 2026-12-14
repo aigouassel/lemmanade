@@ -1,8 +1,8 @@
 import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { publicRequest } from "./api.ts";
-import { queryState, type QueryState } from "./data/queryState.ts";
+import { pageState, type PageState } from "./pageState.ts";
 
-export type PublicResource<T> = QueryState<T>;
+export type PublicResource<T> = PageState<T>;
 
 /**
  * A resource of the public API (no account needed), through the shared cache: shown at once
@@ -13,5 +13,5 @@ export function usePublicResource<T>(key: QueryKey, path: string, parse: (body: 
     queryKey: key,
     queryFn: async ({ signal }) => parse(await publicRequest("GET", path, { signal })),
   });
-  return queryState(query);
+  return pageState(query);
 }

@@ -1,4 +1,4 @@
-import type { QuizUsage } from "@terramath/shared";
+import type { QuizUsage } from "@terramath/sdk";
 
 const usd = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
 const count = new Intl.NumberFormat("fr-FR");

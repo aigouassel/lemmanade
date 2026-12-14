@@ -1,8 +1,8 @@
-import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@terramath/shared";
+import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@terramath/sdk";
 import { useQuery } from "@tanstack/react-query";
 import { publicRequest } from "../api.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 export type DiscoveryState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quiz: DiscoveryQuiz };
 
@@ -17,7 +17,7 @@ export function useDiscoveryQuiz(slug: string) {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
-  const state = queryState(query);
+  const state = pageState(query);
   const discovery: DiscoveryState =
     state.kind === "ok" ? { kind: "ok", quiz: state.data } : state.kind === "missing" ? { kind: "error", message: "Ce quiz n’existe pas." } : state;
   return discovery;

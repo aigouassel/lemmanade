@@ -1,4 +1,4 @@
-import type { Level } from "@terramath/shared";
+import type { Level } from "@terramath/sdk";
 
 /*
  * The student's level in the app: the level a user identifies with, declared by them (settings,

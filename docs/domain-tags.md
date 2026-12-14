@@ -1,6 +1,6 @@
 # Tags de domaine
 
-Chaque question d'un quiz porte un domaine (`Domain`, dans `packages/shared/src/quiz.ts`), affiché sous forme de tag :
+Chaque question d'un quiz porte un domaine (`Domain`, dans `packages/sdk/src/quiz.ts`), affiché sous forme de tag :
 
 - dans la **liste des quiz**, sur chaque ligne ;
 - sur la **page d'un quiz**, au-dessus de chaque énoncé.
@@ -29,7 +29,7 @@ Les libellés français viennent de `DOMAIN_LABELS`, dans `apps/web/src/i18n/lab
 
 ## Ajouter un domaine
 
-1. Ajouter la clé dans `DOMAINS` (`packages/shared/src/quiz.ts`), avec la migration de l'enum Postgres correspondante.
+1. Ajouter la clé dans `DOMAINS` (`packages/sdk/src/quiz.ts`), avec la migration de l'enum Postgres correspondante.
 2. Ajouter son libellé dans `DOMAIN_LABELS` (`apps/web/src/i18n/labels.ts`).
 3. Le rattacher à une branche dans `DOMAIN_BRANCH` (`apps/web/src/quiz/domainColors.ts`).
 4. Mettre à jour le tableau ci-dessus.

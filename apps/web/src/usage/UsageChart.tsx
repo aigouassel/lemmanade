@@ -1,4 +1,4 @@
-import { addUsage, type UsageBucket, type UsagePeriod } from "@terramath/shared";
+import { addUsage, type UsageBucket, type UsagePeriod } from "@terramath/sdk";
 import { useState } from "react";
 import { formatCost } from "../quiz/formatUsage.ts";
 import { longBucketLabel, niceScale, shortBucketLabel, tickLabel } from "./format.ts";

@@ -20,7 +20,7 @@ import styles from './App.module.css';
 import { authClient } from './auth/client.ts';
 import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
-import { useAccountCache } from './data/useAccountCache.ts';
+import { useAccountCache } from "@terramath/sdk/cache";
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';

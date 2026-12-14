@@ -1,4 +1,4 @@
-import { QUIZ_ERRORS } from "@terramath/shared";
+import { QUIZ_ERRORS } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeGrader, testKeyring } from "../../test/app.ts";

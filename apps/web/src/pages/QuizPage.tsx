@@ -12,7 +12,7 @@ import {
   Spinner,
   type Grade,
 } from "@terramath/ui";
-import { score, type PublicQuiz, type QuestionDetail } from "@terramath/shared";
+import { score, type PublicQuiz, type QuestionDetail } from "@terramath/sdk";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";

@@ -1,4 +1,4 @@
-import type { Domain, NotionDetail, NotionNode } from '@terramath/shared';
+import type { Domain, NotionDetail, NotionNode } from '@terramath/sdk';
 import {
   Banner,
   Breadcrumb,

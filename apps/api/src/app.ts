@@ -28,7 +28,7 @@ import {
   type StudentOut,
   USAGE_ERRORS,
   UsagePeriod,
-} from "@terramath/shared";
+} from "@terramath/sdk";
 import { ClaudeModule } from "@terramath/claude";
 import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus, type KeyVerifier } from "@terramath/domain/account";
 import {
@@ -340,7 +340,7 @@ function keyStatusOut(status: KeyStatus): AnthropicKeyStatus {
 
 /*
  * Entities keep their state to themselves: what leaves is their `format()`, checked here against
- * the contract of @terramath/shared (a route never serialises an entity as it is).
+ * the contract of @terramath/sdk (a route never serialises an entity as it is).
  */
 
 /** A notion as the API shows it. */

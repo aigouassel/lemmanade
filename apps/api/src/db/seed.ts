@@ -8,7 +8,7 @@
  * No references in the seed: the product never shows an unverified URL.
  * Quiz content stays in French: it is user-facing text.
  */
-import type { Domain, Grade, Level } from "@terramath/shared";
+import type { Domain, Grade, Level } from "@terramath/sdk";
 import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
 import { addToBank, fillSlots } from "../quiz/bank.ts";

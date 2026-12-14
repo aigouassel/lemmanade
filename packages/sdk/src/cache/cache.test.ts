@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "../api.ts";
-import { shouldRetry } from "./queryClient.ts";
-import { queryState } from "./queryState.ts";
+import { ApiError } from "../api-error.ts";
+import { shouldRetry } from "./query-client.ts";
+import { queryState } from "./query-state.ts";
 
 describe("queryState", () => {
   it("shows data, even when a background refresh failed", () => {
@@ -13,12 +13,10 @@ describe("queryState", () => {
     expect(queryState({ status: "pending", data: undefined, error: null })).toEqual({ kind: "loading" });
   });
 
-  it("tells a missing resource from a failure", () => {
+  it("tells a missing resource from a failure, and keeps the error of a failure", () => {
     expect(queryState({ status: "error", data: undefined, error: new ApiError(404, "sheet_not_found") })).toEqual({ kind: "missing" });
-    expect(queryState({ status: "error", data: undefined, error: new ApiError(500, undefined) })).toEqual({
-      kind: "error",
-      message: "Erreur inattendue (HTTP 500).",
-    });
+    const failure = new ApiError(500, undefined);
+    expect(queryState({ status: "error", data: undefined, error: failure })).toEqual({ kind: "error", error: failure });
   });
 });
 

@@ -1,4 +1,4 @@
-import type { UsagePeriod } from "@terramath/shared";
+import type { UsagePeriod } from "../usage.ts";
 
 /*
  * Every cache key of the app, in two families:
@@ -15,7 +15,6 @@ export const keys = {
   library: () => ["public", "sheets"] as const,
   sheet: (id: string) => ["public", "sheets", id] as const,
   discoveryQuiz: (slug: string) => ["public", "discovery", slug] as const,
-
   account: ["account"] as const,
   registry: () => ["account", "quizzes"] as const,
   // Under "account" even when public: what it holds depends on who asks (the owner sees more),

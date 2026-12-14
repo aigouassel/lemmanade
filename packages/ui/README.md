@@ -23,7 +23,7 @@ pnpm build-storybook    # build statique dans packages/ui/storybook-static
 
 ## Utilisation
 
-Le package est consommé **en sources TypeScript**, comme `@terramath/shared` : Vite compile les `.tsx` et les CSS Modules du DS avec ceux de l'app, sans étape de build.
+Le package est consommé **en sources TypeScript**, comme `@terramath/sdk` : Vite compile les `.tsx` et les CSS Modules du DS avec ceux de l'app, sans étape de build.
 
 ```tsx
 // main.tsx, une seule fois
@@ -209,7 +209,7 @@ Une case cochée ou vide qui dit si quelque chose existe (une fiche de cours pou
 
 ## Principes
 
-- **Agnostique du métier.** Le DS ne dépend ni de `@terramath/shared` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
+- **Agnostique du métier.** Le DS ne dépend ni de `@terramath/sdk` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
 - **Seulement des tokens.** Les CSS Modules n'utilisent que les variables de `src/styles/tokens.css` : aucune couleur, taille de texte, graisse ni espacement en dur. Les espacements suivent une base de 4 px, avec des demi-crans (`--space-0-5`, `--space-1-5`…) pour l'intérieur serré des composants. Une dimension propre à un composant (taille d'une pastille, largeur du menu) devient une variable locale nommée en tête de sa règle.
 - **Des rôles typographiques, pas des tailles.** Chaque texte prend une paire `--text-<rôle>` / `--leading-<rôle>` : on choisit ce qu'est le texte (titre de page, intertitre, métadonnée…), jamais un nombre de pixels. La page *Fondations/Typographie* les liste, avec leurs valeurs lues en direct. Les titres suivent une **tierce majeure** (×1,25) à partir du texte courant de 16 px : titre de carte 20, intertitre 24, titre de page 32, accroche et chiffre clé 40. L'accroche est fluide : `clamp()` la fait passer de 32 px sur téléphone à 40 px vers 720 px de large. C'est ce rapport qui fait voir la hiérarchie ; un nouveau rôle de titre se place sur cette échelle.
 - **Pas de rouge pour un domaine.** Le rouge veut dire « faux » (et le stylo du correcteur).

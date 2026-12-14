@@ -1,4 +1,4 @@
-import { DOMAINS, type Domain, type Level, type NotionGraph } from "@terramath/shared";
+import { DOMAINS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
 
 /** The domain named by an address segment, or null: the key is the stable English one. */
 export function parseDomain(segment: string): Domain | null {

@@ -5,3 +5,4 @@ export * from "./discovery.ts";
 export * from "./notion.ts";
 export * from "./sheet.ts";
 export * from "./student.ts";
+export * from "./api-error.ts";

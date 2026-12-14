@@ -1,4 +1,4 @@
-import type { Reference } from "@terramath/shared";
+import type { Reference } from "@terramath/sdk";
 
 /*
  * Reference helpers for hand-written bank questions. Every URL is checked by db:seed-bank

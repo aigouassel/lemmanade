@@ -5,7 +5,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App.tsx";
-import { createQueryClient } from "./data/queryClient.ts";
+import { createQueryClient } from "@terramath/sdk/cache";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found in index.html");

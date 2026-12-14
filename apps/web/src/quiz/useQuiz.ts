@@ -1,8 +1,8 @@
-import { QuizBySlug, QuizDetail, type PublicQuiz } from "@terramath/shared";
+import { QuizBySlug, QuizDetail, type PublicQuiz } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, optionalRequest } from "../api.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 export type QuizState =
   | { kind: "loading" }
@@ -30,7 +30,7 @@ export function useQuiz(slug: string) {
     queryFn: async ({ signal }) => QuizBySlug.parse(await optionalRequest("GET", `/quizzes/by-slug/${slug}`, { signal })),
     refetchInterval: (q) => (isGrading(q.state.data) ? POLL_INTERVAL_MS : false),
   });
-  const state = queryState(query);
+  const state = pageState(query);
   const quiz: QuizState =
     state.kind === "ok"
       ? state.data.access === "owner"

@@ -2,7 +2,7 @@
 
 L'interface de TerraMath : React 19 et [Vite](https://vite.dev), construite avec le design system
 [`@terramath/ui`](../../packages/ui/README.md). Elle lit l'API par TanStack Query et partage son contrat avec elle
-(`@terramath/shared`).
+(`@terramath/sdk`).
 
 Ce que fait chaque page est décrit par sujet dans [`docs/`](../../docs/) ; la liste des pages est dans le
 [README racine](../../README.md#les-pages).
@@ -10,7 +10,7 @@ Ce que fait chaque page est décrit par sujet dans [`docs/`](../../docs/) ; la l
 ```
 src/App.tsx      les routes et la barre du haut
 src/pages/       une page par fichier ; leurs CSS Modules ne font que de la mise en page
-src/data/        le cache : client TanStack Query, clés, état d'une lecture
+src/pageState.ts l'état d'une lecture pour les pages (l'erreur du SDK devient un message français)
 src/auth/ byok/ student/ notions/ quiz/ usage/   par sujet : les hooks de lecture et les utilitaires purs
 src/i18n/        les libellés français des clés stockées
 src/math/        le rendu Markdown + LaTeX
@@ -36,7 +36,7 @@ En dev, Vite relaie `/api/*` vers l'API.
 - **Seul ce que voit l'utilisateur est en français** : les textes, et les adresses des pages (`/bibliotheque`,
   `/parametres`). Les valeurs stockées sont des clés anglaises stables (`series`, `correct`…), traduites pour
   l'affichage dans `src/i18n/labels.ts`. L'API renvoie des codes d'erreur ; c'est ici qu'ils sont traduits.
-- **Une lecture de l'API est un hook** sur TanStack Query, avec sa clé dans `src/data/keys.ts`.
+- **Une lecture de l'API est un hook** sur TanStack Query, avec sa clé dans `packages/sdk/src/cache/keys.ts`.
 
 ## La navigation
 
@@ -51,9 +51,9 @@ Deux anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` v
 
 Toutes les lectures de l'API passent par **TanStack Query**
 ([doc](https://tanstack.com/query/latest/docs/framework/react/overview)) : un seul cache pour l'app
-(`src/data/`). Une page déjà visitée s'affiche tout de suite, puis se met à jour si ses données ont vieilli.
+(`@terramath/sdk/cache`, voir [packages/sdk](../../packages/sdk/README.md)). Une page déjà visitée s'affiche tout de suite, puis se met à jour si ses données ont vieilli.
 
-- **Deux familles de clés** (`data/keys.ts`) :
+- **Deux familles de clés** (`keys`, dans le SDK) :
   - `public` (carte, notions, fiches, bibliothèque, découverte) : fraîches **5 minutes**, comme le
     `Cache-Control: public, max-age=300` de l'API ;
   - `account` (quiz, consommation, clé API, étudiant) : **revalidées à chaque visite**, et **vidées quand
@@ -66,7 +66,9 @@ Toutes les lectures de l'API passent par **TanStack Query**
   affichées restent à l'écran si un rafraîchissement échoue.
 
 Les hooks (`useQuiz`, `useRegistry`, `useNotion`, `useStudent`…) rendent un état
-`{ kind: "loading" | "ok" | … }` : les pages ne voient pas le cache.
+`{ kind: "loading" | "ok" | … }` : les pages ne voient pas le cache. Le SDK fournit `queryState`, qui garde
+l'erreur d'un échec ; `pageState` (`src/pageState.ts`) la traduit en message français, car le SDK ne connaît aucun
+texte d'interface.
 
 ## Le rendu des formules
 

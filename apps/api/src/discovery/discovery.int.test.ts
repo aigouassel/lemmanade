@@ -1,4 +1,4 @@
-import { DISCOVERY_ERRORS } from "@terramath/shared";
+import { DISCOVERY_ERRORS } from "@terramath/sdk";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";

@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain } from "@terramath/shared";
+import { DOMAINS, LEVELS, type Domain } from "@terramath/sdk";
 import {
   Banner,
   Checkbox,

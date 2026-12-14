@@ -1,4 +1,4 @@
-import type { Badge } from "@terramath/shared";
+import type { Badge } from "@terramath/sdk";
 import type { Grade as ShownGrade } from "@terramath/ui";
 
 /**

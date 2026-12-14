@@ -5,7 +5,7 @@ import { configDefaults, defineConfig } from "vitest/config";
  *   kernel    → the Entity and Aggregate building blocks
  *   domain    → pure business rules (no database, no network)
  *   claude    → the Claude adapters against a scripted fake Anthropic (no network)
- *   shared    → pure tests of the data contract
+ *   sdk       → pure tests of the data contract
  *   ui        → pure logic of the design system (map layout)
  *   web       → pure front-end helpers (no DOM)
  *   api:unit  → offline API (locally signed JWTs, injected dependencies)
@@ -39,8 +39,8 @@ export default defineConfig({
       },
       {
         test: {
-          name: "shared",
-          root: "./packages/shared",
+          name: "sdk",
+          root: "./packages/sdk",
           include: ["src/**/*.test.ts"],
         },
       },

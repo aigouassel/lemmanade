@@ -13,7 +13,7 @@ import {
   Tag,
   TextButton,
 } from "@terramath/ui";
-import { type QuizSummary, score } from "@terramath/shared";
+import { type QuizSummary, score } from "@terramath/sdk";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { FailureAction } from "../byok/FailureAction.tsx";

@@ -1,8 +1,8 @@
-import { QuizSummary } from "@terramath/shared";
+import { QuizSummary } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
-import { keys } from "../data/keys.ts";
-import { queryState } from "../data/queryState.ts";
+import { keys } from "@terramath/sdk/cache";
+import { pageState } from "../pageState.ts";
 
 export type RegistryState =
   | { kind: "loading" }
@@ -26,7 +26,7 @@ export function useRegistry() {
     queryFn: async ({ signal }) => QuizSummary.array().parse(await apiGet("/quizzes", signal)),
     refetchInterval: (q) => (isGenerating(q.state.data) ? POLL_INTERVAL_MS : false),
   });
-  const state = queryState(query);
+  const state = pageState(query);
   const registry: RegistryState =
     state.kind === "ok" ? { kind: "ok", quizzes: state.data } : state.kind === "missing" ? { kind: "error", message: "Quiz introuvables." } : state;
 

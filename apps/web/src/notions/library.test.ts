@@ -1,4 +1,4 @@
-import type { SheetListItem } from "@terramath/shared";
+import type { SheetListItem } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
 import {
   facetCounts,

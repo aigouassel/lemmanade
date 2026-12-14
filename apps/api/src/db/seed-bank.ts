@@ -8,7 +8,7 @@
  * loads (HTTP 200): the product never shows a link that does not work.
  * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
  */
-import { LEVELS, Question } from "@terramath/shared";
+import { LEVELS, Question } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
 import { addToBank, type NewQuestion } from "../quiz/bank.ts";
 import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";

@@ -1,4 +1,4 @@
-import { LEVELS, type Level } from "@terramath/shared";
+import { LEVELS, type Level } from "@terramath/sdk";
 import { SegmentedControl } from "@terramath/ui";
 import { LEVEL_LABELS } from "../i18n/labels.ts";
 

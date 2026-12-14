@@ -1,4 +1,4 @@
-import type { Level } from "@terramath/shared";
+import type { Level } from "@terramath/sdk";
 import { Banner, Button, Dialog } from "@terramath/ui";
 import { useState } from "react";
 import { errorMessage } from "../i18n/labels.ts";

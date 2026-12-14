@@ -1,4 +1,4 @@
-import type { Grade } from "@terramath/shared";
+import type { Grade } from "@terramath/sdk";
 import { asc, eq, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
 import { answer, question, questionSeen, quiz, quizQuestion, reference } from "../src/db/schema.ts";

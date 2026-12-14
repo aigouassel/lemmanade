@@ -1,4 +1,4 @@
-import { DOMAINS } from "@terramath/shared";
+import { DOMAINS } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
 import { edgesOf, NotionGraph } from "@terramath/domain/study";
 import { NOTIONS, QUESTION_NOTIONS } from "./index.ts";
