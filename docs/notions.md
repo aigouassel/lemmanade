@@ -215,8 +215,8 @@ La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : 
 questions de la banque sont toutes rattachées, à une ou plusieurs notions : les 72 premières par leur `id`,
 les 90 écrites avec leurs notions (deux pour chacune de 45 notions, trois par domaine) par leur énoncé.
 
-98 notions ont leurs deux fiches, cours et méthode (196 fiches en banque) : voir [Fiches et notions](study-sheets.md).
-Les 249 autres n'en ont pas encore.
+158 notions ont leurs deux fiches, cours et méthode (316 fiches en banque), dont toutes celles de M1 : voir
+[Fiches et notions](study-sheets.md). Les 189 autres n'en ont pas encore (70 en L1-L2, 119 en L3).
 
 - Les fondations (ensembles et applications, relations d'équivalence, récurrence, dénombrabilité) sont
   rangées en combinatoire, faute de domaine dédié.

@@ -128,7 +128,10 @@ l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer 
    Puis les fondations de L1-L2 : les 50 notions sans fiche dont le plus d'autres notions dépendent dans le
    graphe, chacune avec son cours et sa méthode (sans question de quiz), et les deux fiches qui manquaient
    (méthode du théorème des valeurs intermédiaires, cours des développements limités). Chaque lot a été
-   relu par un second rédacteur, calculs refaits : 196 fiches en banque au total, pour 98 notions sur 347.
+   relu par un second rédacteur, calculs refaits.
+   Puis le M1 : les 60 notions de M1 sans fiche, chacune avec son cours et sa méthode (sans question de quiz),
+   chaque fiche relue par un second rédacteur, calculs refaits : 316 fiches en banque au total, pour 158 notions
+   sur 347, dont les 74 de M1.
 4. **La génération d'une fiche en banque**, sur la clé de l'utilisateur, depuis la page d'une notion sans
    fiche (« pas encore de fiche méthode, en générer une ? »).
 5. **Les fiches privées sur mesure**.
