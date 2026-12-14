@@ -124,12 +124,12 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   `localStorage`), et s'ouvre sur le niveau déjà déclaré s'il y en a un. Ensuite, la section **Profil** des Paramètres
   (`/parametres/profil`) permet de le choisir ou de le changer.
 - **Il se change, il ne se retire pas.** Tant qu'aucun niveau n'est déclaré, rien n'est personnalisé.
-- **Ce qu'il change** : sur `/carte`, le filtre par niveau part de ce niveau, donc les notions des autres
-  niveaux sont écartées à l'arrivée ; on l'élargit sur la carte. Les autres pages ne s'en servent pas encore
-  ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
+- **Ce qu'il change** : sur `/carte` et dans `/bibliotheque`, le filtre par niveau part de ce niveau, donc les
+  notions des autres niveaux sont écartées à l'arrivée ; on l'élargit sur place. Les autres pages ne s'en
+  servent pas encore ([#52](https://github.com/aigouassel/lemmanade/issues/52)).
 - **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
   défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
-  « Domaines » de la carte, qu'on élargit sur place.
+  « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place.
 - **API** : `GET /api/student` renvoie `{ level, favouriteDomains }` (`null` sans niveau, liste vide sans
   domaine) ; `PUT /api/student/level` avec `{ level }` déclare ou change le niveau (`400 invalid_level`
   sinon) ; `PUT /api/student/domains` avec `{ domains }` remplace les domaines préférés, une liste vide les
@@ -249,7 +249,15 @@ Conception : [Fiches](docs/study-sheets.md).
   des accents), des cases pour le niveau, et un menu pour choisir un ou plusieurs domaines.
 - **À droite**, une ligne par notion qui a au moins une fiche (notion, cours, méthode, domaine, niveau). Toute la
   ligne mène à la page de la notion.
-- Les filtres sont gardés dans l'adresse (`?q=…&niveau=…&domaine=…`), pour partager une recherche.
+- Les filtres sont gardés dans l'adresse (`?q=…&niveau=…&domaine=…`), pour partager une recherche : ce que
+  l'adresse porte s'impose à tous ceux qui l'ouvrent.
+- Comme sur la carte, un niveau ou des domaines que l'adresse ne dit pas partent de ceux du lecteur : le niveau
+  et les domaines préférés choisis dans les paramètres. La page les inscrit aussitôt dans l'adresse, et `all` y
+  dit « tous les niveaux » ou « tous les domaines ». Pour un visiteur, une adresse nue veut dire « tout ». La
+  recherche par titre repart toujours vide.
+- « Effacer les filtres » retire tout. « Revenir à mes filtres », affiché à un utilisateur connecté qui a un
+  niveau ou des domaines préférés, remet les siens en gardant la recherche ; il est désactivé quand les filtres
+  sont déjà les siens.
 - Données : `GET /api/sheets`, sans le contenu des fiches, regroupées par notion côté front.
 
 ## S'entraîner

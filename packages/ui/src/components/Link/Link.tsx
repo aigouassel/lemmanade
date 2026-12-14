@@ -100,6 +100,7 @@ export type LinkButtonTextProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 /**
  * Looks like an inline link, acts in place: "tires-en un ici" draws a new quiz without leaving
  * the page, so it is a <button> (keyboard and screen readers expect an action, not a navigation).
+ * `disabled` when the action would change nothing: quiet, and no longer underlined.
  */
 export function TextButton({ tone = "default", type = "button", className, children, ...rest }: LinkButtonTextProps) {
   return (

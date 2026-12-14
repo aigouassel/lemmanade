@@ -19,7 +19,7 @@ import {
   type SelectMenuOption,
 } from "@lemmanade/ui";
 import { BookOpen } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
@@ -28,13 +28,20 @@ import {
   filtersFromParams,
   filtersToParams,
   groupByNotion,
+  hasLibraryDefaults,
+  libraryLeavesOpen,
+  matchesDefaults,
   NO_LIBRARY_FILTERS,
   searchNotions,
+  withDefaults,
+  type LibraryDefaults,
   type LibraryFacet,
   type LibraryFilters,
   type LibraryNotion,
 } from "../notions/library.ts";
 import { useLibrary } from "../notions/useLibrary.ts";
+import { startingLevels } from "../student/level.ts";
+import { useStudent } from "../student/useStudent.ts";
 import styles from "./LibraryPage.module.css";
 
 const plural = (n: number) => (n > 1 ? "s" : "");
@@ -65,14 +72,34 @@ const DOMAIN_OPTIONS: Domain[] = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].lo
  * The library (/bibliotheque), open to everyone: every notion that has a sheet in the bank, one
  * per row, ticked for each kind of sheet it has; the row leads to the notion page. A title
  * search and filters by level and domain sit in a column that stays in view while the table
- * scrolls. The filters live in the address.
+ * scrolls. The filters live in the address; what it does not say starts from the reader's level
+ * and favourite domains (set in the settings), which a button brings back.
  */
 export function LibraryPage() {
   const state = useLibrary();
+  const student = useStudent();
+  const { level, favouriteDomains } = student;
+  // What this reader's library starts from: the student's level and favourite domains, as on the
+  // map. Nothing for a visitor.
+  const defaults = useMemo<LibraryDefaults>(
+    () => ({ levels: startingLevels(level), domains: favouriteDomains }),
+    [level, favouriteDomains],
+  );
+  // Until the reader is known, their defaults are not: the page waits, rather than show every
+  // notion and then narrow them.
+  const readerKnown = student.state.kind !== "loading";
   const [params, setParams] = useSearchParams();
-  const filters = useMemo(() => filtersFromParams(params), [params]);
+  const filters = useMemo(() => filtersFromParams(params, defaults), [params, defaults]);
   // `replace`: typing or ticking does not stack history entries; "back" leaves the library.
-  const update = (next: LibraryFilters) => setParams(filtersToParams(next), { replace: true });
+  const update = (next: LibraryFilters) => setParams(filtersToParams(next, defaults), { replace: true });
+  // The address is the only source of truth, the same for whoever opens it. One that left a list
+  // to this reader's defaults gets them written in at once, so that sharing it shares what is on
+  // screen.
+  const open = readerKnown && libraryLeavesOpen(params, defaults);
+  useEffect(() => {
+    if (open) setParams(filtersToParams(filtersFromParams(params, defaults), defaults), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per open address
+  }, [open]);
 
   const sheets = state.kind === "ok" ? state.data.sheets : null;
   const notions = useMemo(() => (sheets ? groupByNotion(sheets) : []), [sheets]);
@@ -82,7 +109,7 @@ export function LibraryPage() {
     [notions, filters],
   );
 
-  if (state.kind === "loading") {
+  if (state.kind === "loading" || !readerKnown) {
     return (
       <div className={styles.status} role="status" aria-label="Chargement de la bibliothèque">
         <Spinner size={24} />
@@ -183,6 +210,12 @@ export function LibraryPage() {
             )}
           </div>
           {filtered && <TextButton onClick={() => update(NO_LIBRARY_FILTERS)}>Effacer les filtres</TextButton>}
+          {/* For a student who set a level or favourite domains: back to them, the search kept. */}
+          {hasLibraryDefaults(defaults) && (
+            <TextButton disabled={matchesDefaults(filters, defaults)} onClick={() => update(withDefaults(filters, defaults))}>
+              Revenir à mes filtres
+            </TextButton>
+          )}
           <Link href="/domaines">Parcourir par domaine</Link>
         </search>
         <DataTable

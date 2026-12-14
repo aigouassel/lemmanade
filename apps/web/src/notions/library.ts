@@ -1,4 +1,5 @@
 import { DOMAINS, LEVELS, type Domain, type Level, type NotionNode, type SheetKind, type SheetListItem } from "@lemmanade/shared";
+import { listLeftOpen, readList, sameChoice, writeList } from "./addressLists.ts";
 
 /** A row of the library: a notion, and the id of each kind of sheet it has in the bank. */
 export type LibraryNotion = { notion: NotionNode; sheets: Partial<Record<SheetKind, string>> };
@@ -65,33 +66,66 @@ export function facetCounts(rows: LibraryNotion[], filters: LibraryFilters, face
   return counts;
 }
 
+/**
+ * What a reader's library starts from when the address does not say: their level and favourite
+ * domains (the student's, on their account, as on the map). The title search is never theirs:
+ * it always starts empty.
+ */
+export type LibraryDefaults = { levels: ReadonlyArray<Level>; domains: ReadonlyArray<Domain> };
+
+/** A visitor's library, and anyone's who set nothing: every level and domain. */
+export const NO_LIBRARY_DEFAULTS: LibraryDefaults = { levels: [], domains: [] };
+
 /*
  * The filters live in the address (?q=…&domaine=…&niveau=…), so a search can be shared and
  * survives "back". Parameter names are French like the route; values are the stable keys. An
  * old address with ?type=… still opens: the parameter is ignored.
+ *
+ * As on the map, the address is the only source of truth and says the same to whoever opens it.
+ * A level or domain list it does not carry is left to its reader and takes their default; the
+ * page writes it in at once (`libraryLeavesOpen`), so that sharing the address shares what is on
+ * screen. `all` says "every level" or "every domain", for a reader whose default is narrower.
  */
 const PARAM = { query: "q", domains: "domaine", levels: "niveau" } as const;
+const ALLOWED = { domains: DOMAINS, levels: LEVELS } as const;
 
-function listParam<T extends string>(params: URLSearchParams, name: string, allowed: readonly T[]): T[] {
-  const values = params.getAll(name).flatMap((v) => v.split(","));
-  return allowed.filter((a) => values.includes(a));
-}
-
-/** The filters an address asks for; unknown values are ignored. */
-export function filtersFromParams(params: URLSearchParams): LibraryFilters {
+/** The filters an address asks for, completed by its reader's defaults; unknown values are ignored. */
+export function filtersFromParams(params: URLSearchParams, defaults: LibraryDefaults = NO_LIBRARY_DEFAULTS): LibraryFilters {
   return {
     query: params.get(PARAM.query) ?? "",
-    domains: listParam(params, PARAM.domains, DOMAINS),
-    levels: listParam(params, PARAM.levels, LEVELS),
+    domains: readList(params, PARAM.domains, DOMAINS, defaults.domains),
+    levels: readList(params, PARAM.levels, LEVELS, defaults.levels),
   };
 }
 
-/** The address of some filters: only what constrains, in a stable order. */
-export function filtersToParams(filters: LibraryFilters): URLSearchParams {
+/** Whether an address leaves to its reader a list their defaults set: the page then writes it in. */
+export function libraryLeavesOpen(params: URLSearchParams, defaults: LibraryDefaults): boolean {
+  return FACETS.some((facet) => listLeftOpen(params, PARAM[facet], defaults[facet]));
+}
+
+/**
+ * The address of some filters for a reader with these defaults, in a stable order: only what
+ * constrains, and `all` where the reader's default would otherwise narrow it.
+ */
+export function filtersToParams(filters: LibraryFilters, defaults: LibraryDefaults = NO_LIBRARY_DEFAULTS): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.query.trim()) params.set(PARAM.query, filters.query);
-  for (const facet of FACETS) {
-    if (filters[facet].length > 0) params.set(PARAM[facet], filters[facet].join(","));
-  }
+  writeList(params, PARAM.domains, filters.domains, ALLOWED.domains, defaults.domains);
+  writeList(params, PARAM.levels, filters.levels, ALLOWED.levels, defaults.levels);
   return params;
+}
+
+/** Whether the reader has defaults to come back to. */
+export function hasLibraryDefaults(defaults: LibraryDefaults): boolean {
+  return FACETS.some((facet) => defaults[facet].length > 0);
+}
+
+/** Whether the levels and domains are the reader's own (the title search aside). */
+export function matchesDefaults(filters: LibraryFilters, defaults: LibraryDefaults): boolean {
+  return sameChoice(filters.domains, defaults.domains) && sameChoice(filters.levels, defaults.levels);
+}
+
+/** The reader's own levels and domains, keeping the title search as it is. */
+export function withDefaults(filters: LibraryFilters, defaults: LibraryDefaults): LibraryFilters {
+  return { query: filters.query, domains: DOMAINS.filter((d) => defaults.domains.includes(d)), levels: LEVELS.filter((l) => defaults.levels.includes(l)) };
 }

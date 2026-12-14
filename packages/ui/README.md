@@ -81,7 +81,7 @@ Trois rôles, une prop `variant` de `Link` (décrits dans *Composants/Link*) :
 
 - Une adresse externe (http, https) ajoute la flèche ↗, `target="_blank"` et `rel="noopener"`, quel que soit le rôle ; `external` ne sert qu'à forcer l'un ou l'autre.
 - **Pourquoi la référence ne va jamais dans une phrase.** Un lien distingué par la seule couleur doit contraster à 3:1 avec le texte autour (WCAG 1.4.1). En clair, `--color-link` y parvient ; en sombre, aucun bleu ne tient à la fois 4,5:1 sur le fond et 3:1 avec le texte clair. Au fil d'une phrase, on prend donc `inline`.
-- Un bouton qui ressemble à un lien et agit sur place est un `TextButton` ; un lien qui ressemble à un bouton, un `LinkButton`.
+- Un bouton qui ressemble à un lien et agit sur place est un `TextButton` (`disabled` quand l'action ne changerait rien : atténué, sans soulignement) ; un lien qui ressemble à un bouton, un `LinkButton`.
 - Dans une carte ou un panneau, un groupe se nomme par un `Eyebrow` (une petite étiquette en capitales, « PRÉREQUIS »), pas par un `SectionTitle`, qui reste l'intertitre d'une page. `as` en fait un titre (`h2` à `h4`) quand il nomme ce qui suit.
 - `Button` et `LinkButton` ont deux tailles : `md` par défaut, et `sm` (`size="sm"`), plus bas et moins large, pour une action posée à côté d'un titre ou dans une ligne dense. Seul le dessin rétrécit : la cible tactile reste haute de 44 px.
 

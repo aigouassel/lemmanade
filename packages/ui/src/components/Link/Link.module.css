@@ -31,6 +31,13 @@
   font-weight: var(--weight-medium);
 }
 
+/* Disabled: quiet and without the underline, so it no longer reads as something to press. */
+.asButton:disabled {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
 /* nav: a navigation entry in a bar. Bare text, as tall as a touch target; underlined on hover
    and on the current page (the underline, not a colour, says where one is). */
 .nav {

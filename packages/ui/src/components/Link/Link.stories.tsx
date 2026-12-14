@@ -103,3 +103,23 @@ export const LooksLikeALink = meta.story({
     </p>
   ),
 });
+
+export const DisabledTextButton = meta.story({
+  name: "Bouton en forme de lien, désactivé",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Un `TextButton` dont l’action ne changerait rien reste affiché, `disabled` : atténué et sans soulignement (ce n’est pas la couleur seule qui le dit).",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "var(--space-2)" }}>
+      <TextButton onClick={fn()}>Effacer les filtres</TextButton>
+      <TextButton disabled onClick={fn()}>
+        Revenir à mes filtres
+      </TextButton>
+    </div>
+  ),
+});

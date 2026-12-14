@@ -5,8 +5,14 @@ import {
   filtersFromParams,
   filtersToParams,
   groupByNotion,
+  hasLibraryDefaults,
+  libraryLeavesOpen,
+  matchesDefaults,
+  NO_LIBRARY_DEFAULTS,
   NO_LIBRARY_FILTERS,
   searchNotions,
+  withDefaults,
+  type LibraryDefaults,
   type LibraryFilters,
   type LibraryNotion,
 } from "./library.ts";
@@ -82,5 +88,60 @@ describe("filters in the address", () => {
 
   it("ignores unknown values, and the old type filter", () => {
     expect(filtersFromParams(new URLSearchParams("type=course&niveau=L9&domaine=topology"))).toEqual(filters({ domains: ["topology"] }));
+  });
+});
+
+describe("filters left to the reader", () => {
+  const reader: LibraryDefaults = { levels: ["L3"], domains: ["topology", "groups"] };
+  const read = (query: string, defaults = reader) => filtersFromParams(new URLSearchParams(query), defaults);
+  const address = (f: Partial<LibraryFilters>, defaults = reader) => filtersToParams(filters(f), defaults).toString();
+  const sorted = (f: LibraryFilters) => ({ ...f, domains: [...f.domains].sort() });
+
+  it("gives a bare address its reader's level and favourite domains, never a title search", () => {
+    expect(sorted(read(""))).toEqual(filters({ levels: ["L3"], domains: ["groups", "topology"] }));
+    expect(read("", NO_LIBRARY_DEFAULTS)).toEqual(NO_LIBRARY_FILTERS);
+  });
+
+  it("lets the address win over the reader, list by list", () => {
+    expect(sorted(read("niveau=L1-L2"))).toEqual(filters({ levels: ["L1-L2"], domains: ["groups", "topology"] }));
+    expect(read("niveau=M1&domaine=series")).toEqual(filters({ levels: ["M1"], domains: ["series"] }));
+  });
+
+  it("reads `all` as no filter, and writes it for a reader whose default is narrower", () => {
+    expect(read("niveau=all&domaine=all")).toEqual(NO_LIBRARY_FILTERS);
+    expect(address({})).toBe("domaine=all&niveau=all");
+    expect(address({ levels: ["L3"] }, { levels: ["L3"], domains: [] })).toBe("niveau=L3");
+    // A visitor's address stays bare.
+    expect(address({}, NO_LIBRARY_DEFAULTS)).toBe("");
+  });
+
+  it("round-trips whatever the reader", () => {
+    for (const f of [filters({}), filters({ query: "diag" }), filters({ levels: ["L1-L2", "M1"] }), filters({ domains: ["series"], levels: ["L3"] })]) {
+      expect(filtersFromParams(filtersToParams(f, reader), reader)).toEqual(f);
+    }
+  });
+
+  it("tells an address that leaves a list to its reader", () => {
+    const open = (query: string, defaults = reader) => libraryLeavesOpen(new URLSearchParams(query), defaults);
+    expect(open("")).toBe(true);
+    expect(open("q=diag&niveau=L3")).toBe(true);
+    expect(open("niveau=all&domaine=all")).toBe(false);
+    expect(open("domaine=series", { levels: [], domains: ["topology"] })).toBe(false);
+    expect(open("", NO_LIBRARY_DEFAULTS)).toBe(false);
+  });
+
+  it("knows the reader's own filters, whatever their order and the title search", () => {
+    expect(hasLibraryDefaults(reader)).toBe(true);
+    expect(hasLibraryDefaults(NO_LIBRARY_DEFAULTS)).toBe(false);
+    expect(matchesDefaults(filters({ query: "diag", levels: ["L3"], domains: ["groups", "topology"] }), reader)).toBe(true);
+    expect(matchesDefaults(filters({ levels: ["L3"], domains: ["topology"] }), reader)).toBe(false);
+    expect(matchesDefaults(NO_LIBRARY_FILTERS, reader)).toBe(false);
+  });
+
+  it("comes back to the reader's filters, keeping the title search", () => {
+    const back = withDefaults(filters({ query: "diag", levels: ["M1"] }), reader);
+    expect(back.query).toBe("diag");
+    expect(matchesDefaults(back, reader)).toBe(true);
+    expect(filtersFromParams(filtersToParams(back, reader), reader)).toEqual(back);
   });
 });
