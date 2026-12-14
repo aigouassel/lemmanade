@@ -32,7 +32,6 @@ export type MapFiltersLabels = {
   reach: string;
   neighbours: string;
   chain: string;
-  focusSetAside: string;
   clearFocus: string;
   reset: string;
 };
@@ -49,7 +48,7 @@ export type MapFiltersProps = {
   onSetAsideChange: (value: "veiled" | "hidden") => void;
   /**
    * The node the map is focused on, if any. The panel then turns over to its back face, the
-   * focus's own controls: how far its paths go, what becomes of the nodes off them, and the way
+   * focus's own controls: how far its paths go, and the way
    * back, which leaves the focus. The filters are out of reach meanwhile.
    */
   focus?:
@@ -57,8 +56,6 @@ export type MapFiltersProps = {
         label: string;
         reach: FocusReach;
         onReachChange: (reach: FocusReach) => void;
-        setAside: "veiled" | "hidden";
-        onSetAsideChange: (value: "veiled" | "hidden") => void;
         onClear: () => void;
       }
     | undefined;
@@ -85,7 +82,6 @@ const DEFAULT_LABELS: MapFiltersLabels = {
   reach: "Portée",
   neighbours: "Voisins",
   chain: "Chaîne",
-  focusSetAside: "Hors de ses chemins",
   clearFocus: "Quitter le focus",
   reset: "Effacer",
 };
@@ -219,16 +215,6 @@ export function MapFilters({
                   options={[
                     { value: "neighbours", label: text.neighbours },
                     { value: "chain", label: text.chain },
-                  ]}
-                />
-                <SegmentedControl
-                  label={text.focusSetAside}
-                  size="sm"
-                  value={shownFocus.setAside}
-                  onChange={shownFocus.onSetAsideChange}
-                  options={[
-                    { value: "veiled", label: text.veiled },
-                    { value: "hidden", label: text.hidden },
                   ]}
                 />
                 <button type="button" className={styles.backButton} onClick={shownFocus.onClear}>

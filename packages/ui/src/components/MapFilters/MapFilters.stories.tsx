@@ -59,7 +59,6 @@ function Alone() {
   const [setAside, setSetAside] = useState<"veiled" | "hidden">("veiled");
   const [focused, setFocused] = useState(true);
   const [reach, setReach] = useState<FocusReach>("neighbours");
-  const [focusSetAside, setFocusSetAside] = useState<"veiled" | "hidden">("veiled");
   return (
     <div className={styles.frame} data-alone>
       <MapFilters
@@ -76,8 +75,6 @@ function Alone() {
                 label: "Diagonalisation",
                 reach,
                 onReachChange: setReach,
-                setAside: focusSetAside,
-                onSetAsideChange: setFocusSetAside,
                 onClear: () => setFocused(false),
               }
             : undefined
@@ -171,7 +168,7 @@ export const Filtres = meta.story({
 
       <Section
         title="Le panneau"
-        intro="Une carte compacte à deux faces de même taille, repliable sur son titre. Ici hors carte, un focus en cours : elle montre sa face arrière, la portée (« Voisins » d’abord, ou « Chaîne »), le réglage « Hors de ses chemins » et la sortie, qui la retourne sur ses filtres."
+        intro="Une carte compacte à deux faces de même taille, repliable sur son titre. Ici hors carte, un focus en cours : elle montre sa face arrière, la portée (« Voisins » d’abord, ou « Chaîne ») et la sortie, qui la retourne sur ses filtres."
       >
         <Alone />
         <DataTable

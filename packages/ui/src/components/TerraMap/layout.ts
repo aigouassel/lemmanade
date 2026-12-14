@@ -13,6 +13,11 @@ import {
  * Lays a grouped graph out as a map: each group is a cell of a grid, its nodes inside.
  * Every cell has the same size (the largest group's), so the map reads as a sheet of squared
  * paper: neighbours on the grid are the groups linked by the most edges.
+ *
+ * When some nodes are not drawn (`drawn`), the map closes in on the rest: a group with no node left
+ * has no cell, a group that lost some shrinks to what it keeps, and the cells that remain are
+ * arranged again, neighbours staying neighbours. The order of the groups comes from the whole graph
+ * whatever is drawn, so a filter never shuffles them.
  * Deterministic: the same input (in the same order) always gives the same map, so a reader
  * finds each cell where they left it. d3-force draws its jitter from a seeded generator,
  * and every initial position below is computed, never random.
@@ -75,11 +80,12 @@ function spiral(i: number, step: number): Point {
 }
 
 /**
- * The groups in a grid of `cell`-sized cells, for a map about MAP_ASPECT wide: as many rows as
- * that shape asks for, filled from top to bottom by the simulated height, each row left to
- * right by the simulated abscissa (so neighbours stay neighbours), centred, `GROUP_GAP` apart.
+ * The groups in a grid, for a map about MAP_ASPECT wide: as many rows as that shape asks for,
+ * filled from top to bottom by the simulated height, each row left to right by the simulated
+ * abscissa (so neighbours stay neighbours), `GROUP_GAP` apart. A row is as tall as its tallest
+ * cell, and rows and cells are centred: equal cells make a regular grid, unequal ones a tighter one.
  */
-function arrangeInGrid(placed: GroupDatum[], cell: { w: number; h: number }): Map<string, Point> {
+function arrangeInGrid(placed: GroupDatum[], size: (id: string) => { w: number; h: number }): Map<string, Point> {
   const rowCount = Math.max(1, Math.round(Math.sqrt(placed.length / MAP_ASPECT)));
   const byHeight = [...placed].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || a.id.localeCompare(b.id));
   const rows: GroupDatum[][] = [];
@@ -89,20 +95,36 @@ function arrangeInGrid(placed: GroupDatum[], cell: { w: number; h: number }): Ma
     rows.push(byHeight.slice(start, end).sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || a.id.localeCompare(b.id)));
   }
 
+  const heights = rows.map((row) => Math.max(0, ...row.map((g) => size(g.id).h)));
+  const totalHeight = heights.reduce((sum, h) => sum + h, 0) + GROUP_GAP * (rows.length - 1);
   const centres = new Map<string, Point>();
-  const stepX = cell.w + GROUP_GAP;
-  const stepY = cell.h + GROUP_GAP;
+  let top = -totalHeight / 2;
   rows.forEach((row, i) => {
-    const y = (i - (rows.length - 1) / 2) * stepY;
-    row.forEach((g, j) => centres.set(g.id, { x: (j - (row.length - 1) / 2) * stepX, y }));
+    const y = top + heights[i]! / 2;
+    top += heights[i]! + GROUP_GAP;
+    const totalWidth = row.reduce((sum, g) => sum + size(g.id).w, 0) + GROUP_GAP * (row.length - 1);
+    let left = -totalWidth / 2;
+    for (const g of row) {
+      const { w } = size(g.id);
+      centres.set(g.id, { x: left + w / 2, y });
+      left += w + GROUP_GAP;
+    }
   });
   return centres;
 }
 
-export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
+/**
+ * The map of a grouped graph. `drawn`, when given, is the set of nodes that are drawn: the others
+ * have no place, and the groups close in on what is left (see the top of this file). Without it,
+ * every node is drawn.
+ */
+export function layoutMap({ groups, nodes, edges }: LayoutInput, drawn?: ReadonlySet<string>): MapLayout {
   const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
   const count = new Map(groups.map((g) => [g.id, 0]));
   for (const n of nodes) count.set(n.group, (count.get(n.group) ?? 0) + 1);
+  const kept = drawn ? nodes.filter((n) => drawn.has(n.id)) : nodes;
+  const keptCount = new Map(groups.map((g) => [g.id, 0]));
+  for (const n of kept) keptCount.set(n.group, (keptCount.get(n.group) ?? 0) + 1);
 
   // 1. The cells: groups linked by many edges are placed side by side.
   const weights = new Map<string, number>();
@@ -133,14 +155,21 @@ export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
     .force("y", forceY<GroupDatum>(0).strength(0.03))
     .stop()
     .tick(TICKS);
-  // The simulation says who neighbours whom; the grid gives the landscape shape.
-  const cell = cellSize(Math.max(0, ...count.values()));
-  const centre = arrangeInGrid(groupData, cell);
+  // The simulation says who neighbours whom; the grid gives the landscape shape. It is made of the
+  // groups that keep a node: a group that lost some shrinks to what it keeps, one that lost none
+  // stays the size of the largest.
+  const fullCell = cellSize(Math.max(0, ...count.values()));
+  const cellOf = (id: string) => ((keptCount.get(id) ?? 0) < (count.get(id) ?? 0) ? cellSize(keptCount.get(id) ?? 0) : fullCell);
+  const visible = drawn ? groups.filter((g) => (keptCount.get(g.id) ?? 0) > 0) : groups;
+  const centre = arrangeInGrid(
+    groupData.filter((g) => visible.some((v) => v.id === g.id)),
+    cellOf,
+  );
 
   // 2. The nodes: pulled towards their cell's centre, kept apart, linked ones close, and held
   // inside the cell (its padding left free) after every step.
   const rank = new Map<string, number>();
-  const nodeData: NodeDatum[] = nodes.map((n) => {
+  const nodeData: NodeDatum[] = kept.map((n) => {
     const i = rank.get(n.group) ?? 0;
     rank.set(n.group, i + 1);
     const c = centre.get(n.group) ?? { x: 0, y: 0 };
@@ -148,10 +177,10 @@ export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
     return { id: n.id, group: n.group, x: c.x + offset.x, y: c.y + offset.y };
   });
   const innerLinks: SimulationLinkDatum<NodeDatum>[] = edges
-    .filter((e) => groupOf.get(e.from) !== undefined && groupOf.get(e.from) === groupOf.get(e.to))
+    .filter((e) => groupOf.get(e.from) !== undefined && groupOf.get(e.from) === groupOf.get(e.to) && (!drawn || (drawn.has(e.from) && drawn.has(e.to))))
     .map((e) => ({ source: e.from, target: e.to }));
-  const halfW = cell.w / 2 - GROUP_PADDING;
-  const halfH = cell.h / 2 - GROUP_PADDING;
+  const halfW = (id: string) => cellOf(id).w / 2 - GROUP_PADDING;
+  const halfH = (id: string) => cellOf(id).h / 2 - GROUP_PADDING;
   const simulation = forceSimulation(nodeData)
     .force("link", forceLink<NodeDatum, SimulationLinkDatum<NodeDatum>>(innerLinks).id((d) => d.id).distance(NODE_SPACING).strength(0.15))
     .force("collide", forceCollide<NodeDatum>(NODE_SPACING / 2).iterations(2))
@@ -162,15 +191,17 @@ export function layoutMap({ groups, nodes, edges }: LayoutInput): MapLayout {
     simulation.tick();
     for (const n of nodeData) {
       const c = centre.get(n.group) ?? { x: 0, y: 0 };
-      n.x = Math.min(c.x + halfW, Math.max(c.x - halfW, n.x!));
-      n.y = Math.min(c.y + halfH, Math.max(c.y - halfH, n.y!));
+      const w = halfW(n.group);
+      const h = halfH(n.group);
+      n.x = Math.min(c.x + w, Math.max(c.x - w, n.x!));
+      n.y = Math.min(c.y + h, Math.max(c.y - h, n.y!));
     }
   }
 
   const regions = new Map<string, Region>();
-  for (const g of groups) {
+  for (const g of visible) {
     const c = centre.get(g.id) ?? { x: 0, y: 0 };
-    regions.set(g.id, { x: c.x, y: c.y, w: cell.w, h: cell.h });
+    regions.set(g.id, { x: c.x, y: c.y, ...cellOf(g.id) });
   }
   const placed = new Map<string, Point>(nodeData.map((n) => [n.id, { x: n.x!, y: n.y! }]));
 

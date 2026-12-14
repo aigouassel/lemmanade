@@ -205,9 +205,8 @@ function MapView({
         setAside={setAside}
         focused={focus?.slug ?? null}
         focusReach={focus?.reach ?? "neighbours"}
-        focusSetAside={focus?.setAside ?? "veiled"}
-        // A new focus starts as the reader set it: its reach, and what becomes of the rest.
-        onFocus={(slug) => setFocus(slug ? { slug, reach: defaults.reach, setAside: defaults.focusSetAside } : null)}
+        // A new focus starts as the reader set it: its reach.
+        onFocus={(slug) => setFocus(slug ? { slug, reach: defaults.reach } : null)}
         framed={filters.domains}
         {...(openOn && { initialFocus: openOn })}
         selected={selected}
@@ -229,8 +228,6 @@ function MapView({
                     label: focusedTitle,
                     reach: focus.reach,
                     onReachChange: (reach) => setFocus({ ...focus, reach }),
-                    setAside: focus.setAside,
-                    onSetAsideChange: (value) => setFocus({ ...focus, setAside: value }),
                     onClear: () => setFocus(null),
                   }
                 : undefined

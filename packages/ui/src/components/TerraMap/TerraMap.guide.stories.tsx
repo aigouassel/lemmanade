@@ -145,12 +145,11 @@ const TOOLS: { title: string; text: ReactNode; code: ReactNode }[] = [
   },
   {
     title: 'Faire le focus sur une notion',
-    text: 'Depuis sa fiche, « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou qui en partent : ses voisins directs d’abord, ou toute la chaîne de proche en proche. Les autres chemins disparaissent, et les notions hors de ces chemins sont écartées, voilées ou masquées selon le réglage propre au focus (« Hors de ses chemins »). Le focus est un mode à part : les filtres sont suspendus tant qu’il dure, donc tout ce qui est sur ses chemins est net, d’un domaine à l’autre, et le panneau se retourne pour montrer ses réglages. Les filtres reprennent tels quels quand on le quitte. Échap ou « Quitter le focus » en sortent.',
+    text: 'Depuis sa fiche, « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou qui en partent : ses voisins directs d’abord, ou toute la chaîne de proche en proche. Les autres chemins disparaissent, et les notions hors de ces chemins sont masquées : les domaines qu’aucun chemin ne traverse disparaissent, et la carte se resserre sur les autres. Le focus est un mode à part : les filtres sont suspendus tant qu’il dure, donc tout ce qui est sur ses chemins est net, d’un domaine à l’autre, et le panneau se retourne pour montrer ses réglages. Les filtres reprennent tels quels quand on le quitte. Échap ou « Quitter le focus » en sortent.',
     code: (
       <>
         <code>focused</code>, <code>focusReach</code> (<code>neighbours</code>{' '}
-        ou <code>chain</code>), <code>focusSetAside</code> et{' '}
-        <code>onFocus</code> ; le calcul est dans <code>focus.ts</code>.
+        ou <code>chain</code>) et <code>onFocus</code> ; le calcul est dans <code>focus.ts</code>.
       </>
     ),
   },

@@ -160,13 +160,6 @@ function MapSection() {
         value={preferences.reach}
         onChange={(reach) => update({ reach })}
       />
-      <SegmentedControl
-        label="Hors des chemins d’un focus"
-        hint="Le reste de la carte pendant un focus : voilé, ou masqué."
-        options={SET_ASIDE_OPTIONS}
-        value={preferences.focusSetAside}
-        onChange={(focusSetAside) => update({ focusSetAside })}
-      />
     </section>
   );
 }

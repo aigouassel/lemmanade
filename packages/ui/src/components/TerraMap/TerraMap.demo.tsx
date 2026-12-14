@@ -15,7 +15,6 @@ export function FilteredMap() {
   const [setAside, setSetAside] = useState<"veiled" | "hidden">("veiled");
   const [focused, setFocused] = useState<string | null>(null);
   const [reach, setReach] = useState<FocusReach>("neighbours");
-  const [focusSetAside, setFocusSetAside] = useState<"veiled" | "hidden">("veiled");
   const filtered = levels.length > 0 || chosen.length > 0;
   // Memoized: the map lays itself out again only when its data change.
   const nodes = useMemo(() => nodesFiltered(levels, chosen), [levels, chosen]);
@@ -36,7 +35,6 @@ export function FilteredMap() {
       edges={edges}
       setAside={setAside}
       focused={focused}
-      focusSetAside={focusSetAside}
       focusReach={reach}
       onFocus={setFocused}
       framed={chosen}
@@ -59,8 +57,6 @@ export function FilteredMap() {
                   label: focusedLabel,
                   reach,
                   onReachChange: setReach,
-                  setAside: focusSetAside,
-                  onSetAsideChange: setFocusSetAside,
                   onClear: () => setFocused(null),
                 }
               : undefined

@@ -69,10 +69,10 @@ describe("the map's view in the address", () => {
     const view: MapView = {
       filters: { levels: ["L3", "L1-L2"], domains: ["topology", "linear-algebra"] },
       setAside: "hidden",
-      focus: { slug: "eigenvalues", reach: "chain", setAside: "hidden" },
+      focus: { slug: "eigenvalues", reach: "chain" },
     };
     expect(address(view)).toBe(
-      "niveau=L1-L2%2CL3&domaine=linear-algebra%2Ctopology&ecarte=hidden&focus=eigenvalues&portee=chain&hors-chemins=hidden",
+      "niveau=L1-L2%2CL3&domaine=linear-algebra%2Ctopology&ecarte=hidden&focus=eigenvalues&portee=chain",
     );
   });
 
@@ -82,18 +82,18 @@ describe("the map's view in the address", () => {
   });
 
   it("writes a factory choice too when the reader's own default differs", () => {
-    const view: MapView = { ...plain, focus: { slug: "a", reach: "neighbours", setAside: "veiled" } };
-    expect(address(view, { setAside: "hidden", reach: "chain", focusSetAside: "hidden" })).toBe(
-      "ecarte=veiled&focus=a&portee=neighbours&hors-chemins=veiled",
+    const view: MapView = { ...plain, focus: { slug: "a", reach: "neighbours" } };
+    expect(address(view, { setAside: "hidden", reach: "chain" })).toBe(
+      "ecarte=veiled&focus=a&portee=neighbours",
     );
   });
 
   it("completes an address with its reader's defaults", () => {
     expect(read("domaine=topology", { levels: ["L3"] }).filters).toEqual({ levels: ["L3"], domains: ["topology"] });
-    expect(read("focus=a", { domains: ["groups"], setAside: "hidden", reach: "chain", focusSetAside: "hidden" })).toEqual({
+    expect(read("focus=a", { domains: ["groups"], setAside: "hidden", reach: "chain" })).toEqual({
       filters: { levels: [], domains: ["groups"] },
       setAside: "hidden",
-      focus: { slug: "a", reach: "chain", setAside: "hidden" },
+      focus: { slug: "a", reach: "chain" },
     });
   });
 
@@ -114,12 +114,12 @@ describe("the map's view in the address", () => {
     expect(read("niveau=L3,L9&domaine=nope&ecarte=x&focus=eigenvalues&portee=chain")).toEqual({
       filters: { levels: ["L3"], domains: [] },
       setAside: "veiled",
-      focus: { slug: "eigenvalues", reach: "chain", setAside: "veiled" },
+      focus: { slug: "eigenvalues", reach: "chain" },
     });
   });
 
   it("round-trips, whatever the reader's defaults", () => {
-    const view: MapView = { filters: { levels: ["M1"], domains: [] }, setAside: "veiled", focus: { slug: "a", reach: "neighbours", setAside: "hidden" } };
+    const view: MapView = { filters: { levels: ["M1"], domains: [] }, setAside: "veiled", focus: { slug: "a", reach: "neighbours" } };
     for (const defaults of [{}, { levels: ["L3" as const], domains: ["topology" as const], setAside: "hidden" as const, reach: "chain" as const }]) {
       expect(mapViewFromParams(mapViewToParams(view, reader(defaults)), reader(defaults))).toEqual(view);
     }

@@ -91,6 +91,76 @@ describe("layoutMap", () => {
   });
 });
 
+describe("layoutMap, with nodes not drawn", () => {
+  /** Everything but the groups' ids in `gone`'s nodes. */
+  const without = (input: LayoutInput, gone: (id: string) => boolean) => new Set(input.nodes.filter((n) => !gone(n.id)).map((n) => n.id));
+
+  it("is the same map when every node is drawn", () => {
+    const input = sample();
+    const all = layoutMap(input, new Set(input.nodes.map((n) => n.id)));
+    expect([...all.nodes]).toEqual([...layoutMap(input).nodes]);
+    expect([...all.groups]).toEqual([...layoutMap(input).groups]);
+  });
+
+  it("gives no cell to a group with no node left, and places only the drawn nodes", () => {
+    const input = sample();
+    const layout = layoutMap(input, without(input, (id) => id.startsWith("b")));
+    expect([...layout.groups.keys()].sort()).toEqual(["a", "c"]);
+    expect(layout.nodes.has("b0")).toBe(false);
+    expect(layout.nodes.size).toBe(32);
+  });
+
+  it("closes in: fewer cells make a smaller map", () => {
+    const input = sample();
+    const area = (b: { x0: number; y0: number; x1: number; y1: number }) => (b.x1 - b.x0) * (b.y1 - b.y0);
+    const full = layoutMap(input).bounds;
+    const closer = layoutMap(input, without(input, (id) => id.startsWith("c"))).bounds;
+    expect(area(closer)).toBeLessThan(area(full));
+  });
+
+  it("shrinks a group that lost nodes, and keeps the others at the largest's size", () => {
+    const input = sample();
+    const layout = layoutMap(input, without(input, (id) => ["a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11"].includes(id)));
+    const a = layout.groups.get("a")!;
+    const b = layout.groups.get("b")!;
+    const c = layout.groups.get("c")!;
+    expect(a.w).toBeLessThan(c.w);
+    expect(b.w).toBe(c.w);
+  });
+
+  it("keeps the drawn nodes inside their (smaller) cell", () => {
+    const input = sample();
+    const drawn = without(input, (id) => id.startsWith("c") && Number(id.slice(1)) > 3);
+    const layout = layoutMap(input, drawn);
+    for (const n of input.nodes.filter((n) => drawn.has(n.id))) {
+      const p = layout.nodes.get(n.id)!;
+      const c = layout.groups.get(n.group)!;
+      expect(Math.abs(p.x - c.x)).toBeLessThanOrEqual(c.w / 2 - GROUP_PADDING + 1e-6);
+      expect(Math.abs(p.y - c.y)).toBeLessThanOrEqual(c.h / 2 - GROUP_PADDING + 1e-6);
+    }
+  });
+
+  it("keeps cells at least a gap apart, unequal as they are", () => {
+    const input = sample();
+    const cells = [...layoutMap(input, without(input, (id) => id.startsWith("a") && Number(id.slice(1)) > 2)).groups.values()];
+    for (let i = 0; i < cells.length; i++) {
+      for (let j = i + 1; j < cells.length; j++) {
+        const a = cells[i]!;
+        const b = cells[j]!;
+        const apartX = Math.abs(a.x - b.x) - (a.w + b.w) / 2;
+        const apartY = Math.abs(a.y - b.y) - (a.h + b.h) / 2;
+        expect(Math.max(apartX, apartY)).toBeGreaterThanOrEqual(GROUP_GAP - 1e-6);
+      }
+    }
+  });
+
+  it("is deterministic", () => {
+    const input = sample();
+    const drawn = without(input, (id) => id.startsWith("b"));
+    expect([...layoutMap(input, drawn).nodes]).toEqual([...layoutMap(input, drawn).nodes]);
+  });
+});
+
 describe("zoom", () => {
   it("opens on the groups, then shows nodes, then room for a sheet", () => {
     expect(levelAt(0.3)).toBe("groups");

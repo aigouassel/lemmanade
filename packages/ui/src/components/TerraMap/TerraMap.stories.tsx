@@ -50,8 +50,13 @@ export const Playground = meta.story({
       await userEvent.click(canvas.getByRole("button", { name: "Masqué" }));
       await expect(node("diagonalization")).toBeNull();
       await expect(node("eigenvalues")).not.toBeNull();
+      // Probabilités has no notion left at this level: its cell is gone, the others have come closer.
+      await expect(canvasElement).not.toHaveTextContent("PROBABILITÉS");
+      await expect(canvasElement).toHaveTextContent("ALGÈBRE LINÉAIRE");
       await userEvent.click(canvas.getByRole("button", { name: "Voilé" }));
       await expect(node("diagonalization")).toHaveAttribute("data-veiled");
+      // Veiled, every cell keeps its place.
+      await expect(canvasElement).toHaveTextContent("PROBABILITÉS");
     });
 
     await step("Choosing a notion opens its sheet: its level, a link to its page in a new tab", async () => {
@@ -68,12 +73,12 @@ export const Playground = meta.story({
       await expect(node("eigenvalues")).toHaveAttribute("data-focused");
       await expect(node("linear-maps")).not.toHaveAttribute("data-veiled");
       await expect(node("characteristic-polynomial")).not.toHaveAttribute("data-veiled");
-      // Not a neighbour, and another domain: set aside.
-      await expect(node("dimension")).toHaveAttribute("data-veiled");
-      await expect(node("sequences")).toHaveAttribute("data-veiled");
-      // The count under each domain follows the focus.
+      // Not a neighbour, and another domain: off the map, and the map closes in on Algèbre linéaire.
+      await expect(node("dimension")).toBeNull();
+      await expect(node("sequences")).toBeNull();
+      await expect(canvasElement).not.toHaveTextContent("ANALYSE RÉELLE");
+      // The count under the domain follows the focus.
       await expect(canvasElement).toHaveTextContent("3 / 8 retenues");
-      await expect(canvasElement).toHaveTextContent("0 / 5 retenues");
     });
 
     await step("Escape lets go of the notion; the focus stays", async () => {
@@ -89,13 +94,6 @@ export const Playground = meta.story({
       await userEvent.click(canvas.getByRole("button", { name: "Chaîne" }));
       await expect(node("diagonalization")).not.toHaveAttribute("data-veiled");
       await expect(node("dimension")).not.toHaveAttribute("data-veiled");
-    });
-
-    await step("Off its paths, the focus has its own mode: veiled, or hidden", async () => {
-      await expect(node("sequences")).toHaveAttribute("data-veiled");
-      await userEvent.click(canvas.getByRole("button", { name: "Masqué" }));
-      await expect(node("sequences")).toBeNull();
-      await expect(node("diagonalization")).not.toBeNull();
     });
 
     await step("Leaving the focus brings the filters back, as they were", async () => {

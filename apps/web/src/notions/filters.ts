@@ -39,7 +39,7 @@ const REACHES: readonly Reach[] = ["neighbours", "chain"];
 export type MapView = {
   filters: NotionFilters;
   setAside: SetAside;
-  focus: { slug: string; reach: Reach; setAside: SetAside } | null;
+  focus: { slug: string; reach: Reach } | null;
 };
 
 /**
@@ -52,11 +52,13 @@ export type MapDefaults = {
   domains: ReadonlyArray<Domain>;
   setAside: SetAside;
   reach: Reach;
-  focusSetAside: SetAside;
 };
 
-/** A visitor's map, and anyone's who set nothing: every level and domain, the rest veiled, a focus on the neighbours. */
-export const FACTORY_DEFAULTS: MapDefaults = { levels: [], domains: [], setAside: "veiled", reach: "neighbours", focusSetAside: "veiled" };
+/**
+ * A visitor's map, and anyone's who set nothing: every level and domain, the rest veiled, a focus on the
+ * neighbours. (A focus always hides the rest of the map: the map closes in on what it keeps.)
+ */
+export const FACTORY_DEFAULTS: MapDefaults = { levels: [], domains: [], setAside: "veiled", reach: "neighbours" };
 
 /*
  * The map's view lives in the address (?niveau=…&domaine=…&ecarte=…&focus=…), so it can be shared
@@ -69,7 +71,7 @@ export const FACTORY_DEFAULTS: MapDefaults = { levels: [], domains: [], setAside
  * says "every level" or "every domain" on purpose, for a reader whose default is narrower. The
  * lists are read and written as the library's are (addressLists.ts).
  */
-const PARAM = { levels: "niveau", domains: "domaine", setAside: "ecarte", focus: "focus", reach: "portee", focusSetAside: "hors-chemins" } as const;
+const PARAM = { levels: "niveau", domains: "domaine", setAside: "ecarte", focus: "focus", reach: "portee" } as const;
 function readChoice<T extends string>(params: URLSearchParams, name: string, allowed: readonly T[], fallback: T): T {
   const asked = params.get(name);
   return allowed.includes(asked as T) ? (asked as T) : fallback;
@@ -88,7 +90,6 @@ export function mapViewFromParams(params: URLSearchParams, defaults: MapDefaults
       ? {
           slug,
           reach: readChoice(params, PARAM.reach, REACHES, defaults.reach),
-          setAside: readChoice(params, PARAM.focusSetAside, SET_ASIDES, defaults.focusSetAside),
         }
       : null,
   };
@@ -101,9 +102,7 @@ export function leavesOpen(params: URLSearchParams, defaults: MapDefaults): bool
     listLeftOpen(params, PARAM.levels, defaults.levels) ||
     listLeftOpen(params, PARAM.domains, defaults.domains) ||
     open(PARAM.setAside, defaults.setAside !== FACTORY_DEFAULTS.setAside) ||
-    (params.has(PARAM.focus) &&
-      (open(PARAM.reach, defaults.reach !== FACTORY_DEFAULTS.reach) ||
-        open(PARAM.focusSetAside, defaults.focusSetAside !== FACTORY_DEFAULTS.focusSetAside)))
+    (params.has(PARAM.focus) && open(PARAM.reach, defaults.reach !== FACTORY_DEFAULTS.reach))
   );
 }
 
@@ -123,7 +122,6 @@ export function mapViewToParams(view: MapView, defaults: MapDefaults = FACTORY_D
   if (view.focus) {
     params.set(PARAM.focus, view.focus.slug);
     choice(PARAM.reach, view.focus.reach, FACTORY_DEFAULTS.reach, defaults.reach);
-    choice(PARAM.focusSetAside, view.focus.setAside, FACTORY_DEFAULTS.focusSetAside, defaults.focusSetAside);
   }
   return params;
 }

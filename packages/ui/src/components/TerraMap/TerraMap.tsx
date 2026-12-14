@@ -50,19 +50,20 @@ export type TerraMapProps = {
   nodes: ReadonlyArray<TerraMapNode>;
   edges: ReadonlyArray<TerraMapEdge>;
   /**
-   * What becomes of the `veiled` nodes. `veiled`: under the fog, ringed with a "?". `hidden`: not
-   * drawn, nor their edges. Either way every node keeps its place: nothing moves when this changes.
+   * What becomes of the `veiled` nodes. `veiled`: under the fog, ringed with a "?"; every node keeps
+   * its place, nothing moves when this changes. `hidden`: not drawn, nor their edges, and the map
+   * closes in on what is left: a group with no node left has no cell, a group that lost some shrinks
+   * to what it keeps, the cells that remain come closer, and the camera frames them.
    */
   setAside?: "veiled" | "hidden";
   /**
    * The node the map is focused on: only the paths that reach it or leave from it are kept, the
    * other edges are removed and the nodes off those paths set aside. A focus is a mode of its
    * own: `veiled` and `setAside` are suspended meanwhile, so the nodes on its paths are all
-   * sharp, wherever they are (a path may cross from one group to another).
+   * sharp, wherever they are (a path may cross from one group to another). The Continent level is
+   * not offered meanwhile: the map stays at the Région level, however far the reader zooms out.
    */
   focused?: string | null;
-  /** What becomes of the nodes off the focus's paths: under the fog (default), or not drawn. */
-  focusSetAside?: "veiled" | "hidden";
   /** How far the kept paths go: the node's own edges (default), or the whole chain. */
   focusReach?: FocusReach;
   /** Lets the reader focus on a node from its sheet, and leave the focus: an id, or `null`. */
@@ -139,6 +140,12 @@ const DETAIL_FOCUS = { x: 0.3, y: 0.42 };
 const NO_GROUPS: ReadonlyArray<string> = [];
 /** Nodes of a group drawn at the Continent level, at most. */
 const OVERVIEW_LIMIT = 8;
+/**
+ * How far the reader can zoom out during a focus, which has no Continent level: the labels of two
+ * neighbours still read (they just clear each other at REVEAL.from, a little above). A focus that
+ * keeps more than fits at this zoom is explored by panning.
+ */
+const FOCUS_MIN_ZOOM = 0.45;
 
 /** The transform that frames `bounds` in a `width` × `height` viewport, with a margin. */
 function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransform {
@@ -148,6 +155,16 @@ function fitTransform(bounds: Bounds, width: number, height: number): ZoomTransf
   return zoomIdentity
     .translate(width / 2, height / 2)
     .scale(k)
+    .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
+}
+
+/** `bounds` framed, but never further than `floor` (a focus is read at the Région level, panned beyond it). */
+function framing(bounds: Bounds, width: number, height: number, floor: number): ZoomTransform {
+  const fit = fitTransform(bounds, width, height);
+  if (fit.k >= floor) return fit;
+  return zoomIdentity
+    .translate(width / 2, height / 2)
+    .scale(floor)
     .translate(-(bounds.x0 + bounds.x1) / 2, -(bounds.y0 + bounds.y1) / 2);
 }
 
@@ -180,7 +197,7 @@ function grow(bounds: Bounds, share: number): Bounds {
  * inside. A node is sharp, an ink dot in a clearing, or `veiled`: ringed with a "?" under a
  * hatched fog. Every edge is a dashed path, greyed when it reaches a veiled node. The nodes set
  * aside can be hidden instead of veiled (`setAside`), and a focus on a node keeps only the paths
- * through it (`focused`), the rest veiled or hidden in its own way (`focusSetAside`). Drag to move,
+ * through it (`focused`), the rest hidden. Drag to move,
  * wheel or pinch to zoom, or the buttons; on keyboard focus, arrows move and + / − / 0 zoom.
  *
  * Two effects tell the passage from one level to the next: the fog lifts as the reader zooms in,
@@ -194,7 +211,6 @@ export function TerraMap({
   edges,
   setAside = "veiled",
   focused = null,
-  focusSetAside = "veiled",
   focusReach = "neighbours",
   onFocus,
   framed = NO_GROUPS,
@@ -218,8 +234,23 @@ export function TerraMap({
     () => JSON.stringify([groups.map((g) => g.id), nodes.map((n) => [n.id, n.group]), edges.map((e) => [e.from, e.to, e.directed])]),
     [groups, nodes, edges],
   );
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `shape` stands for the three
-  const layout = useMemo(() => layoutMap({ groups, nodes, edges }), [shape]);
+  const focus = useMemo(() => (focused ? focusOn(edges, focused, focusReach) : null), [edges, focused, focusReach]);
+  // Two modes, never mixed. Without a focus, the app's `veiled` nodes are set aside, in the way
+  // `setAside` says. During one, only the nodes off its paths are, and always hidden. `aside` is how a node looks (ringed, under the fog); `gone` those not drawn at all.
+  const { aside, gone } = useMemo(() => {
+    const aside = new Set(nodes.filter((n) => (focus ? !focus.nodes.has(n.id) : n.veiled)).map((n) => n.id));
+    const hides = focus !== null || setAside === "hidden";
+    return { aside, gone: hides ? aside : new Set<string>() };
+  }, [nodes, focus, setAside]);
+  /** Whether a node is drawn at all. */
+  const drawn = (id: string) => !gone.has(id);
+  const inFocus = focus !== null;
+  // The map closes in on the nodes that are drawn: laid out again when that set changes, not when a
+  // node is merely veiled (a filter that veils keeps the layout, and the camera where it is).
+  const drawnIds = useMemo(() => nodes.filter((n) => !gone.has(n.id)).map((n) => n.id), [nodes, gone]);
+  const drawnKey = gone.size === 0 || drawnIds.length === 0 ? "" : drawnIds.join("\n");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `shape` stands for the three, `drawnKey` for the drawn nodes
+  const layout = useMemo(() => layoutMap({ groups, nodes, edges }, drawnKey === "" ? undefined : new Set(drawnIds)), [shape, drawnKey]);
   /** Where the reader can pan to. */
   const area = useMemo(() => grow(layout.bounds, 0.25), [layout]);
   /**
@@ -228,17 +259,6 @@ export function TerraMap({
    */
   const fogArea = useMemo(() => grow(layout.bounds, 1), [layout]);
   const inOverview = useMemo(() => overviewNodes(nodes, edges, overviewLimit), [nodes, edges, overviewLimit]);
-  const focus = useMemo(() => (focused ? focusOn(edges, focused, focusReach) : null), [edges, focused, focusReach]);
-  // Two modes, never mixed. Without a focus, the app's `veiled` nodes are set aside, in the way
-  // `setAside` says. During one, only the nodes off its paths are, in the way `focusSetAside`
-  // says. `aside` is how a node looks (ringed, under the fog); `gone` those not drawn at all.
-  const { aside, gone } = useMemo(() => {
-    const aside = new Set(nodes.filter((n) => (focus ? !focus.nodes.has(n.id) : n.veiled)).map((n) => n.id));
-    const hides = (focus ? focusSetAside : setAside) === "hidden";
-    return { aside, gone: hides ? aside : new Set<string>() };
-  }, [nodes, focus, setAside, focusSetAside]);
-  /** Whether a node is drawn at all. */
-  const drawn = (id: string) => !gone.has(id);
   const reducedMotion = typeof window !== "undefined" && prefersReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -248,6 +268,7 @@ export function TerraMap({
   const sheetAnchorRef = useRef<HTMLDivElement>(null);
   const behaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown>>(null);
   const [level, setLevel] = useState<MapLevel>("groups");
+  const opened = useRef(false);
   const hintId = useId();
 
   /** The open sheet follows its node on screen: the anchor moves with every zoom and pan. */
@@ -306,19 +327,26 @@ export function TerraMap({
         const { k } = event.transform;
         scene.setAttribute("transform", event.transform.toString());
         root.style.setProperty("--zoom", String(k));
-        root.style.setProperty("--reveal", String(revealAt(k, prefersReducedMotion())));
+        // A focus has no Continent level: the fog is lifted whatever the zoom.
+        root.style.setProperty("--reveal", String(inFocus ? 1 : revealAt(k, prefersReducedMotion())));
         // The hatching keeps its size on screen.
         hatchRef.current?.setAttribute("patternTransform", `rotate(38) scale(${1 / k})`);
         placeSheet(event.transform);
-        setLevel(levelAt(k));
+        const at = levelAt(k);
+        setLevel(inFocus && at === "groups" ? "nodes" : at);
       });
     behaviorRef.current = behavior;
     const { width, height } = svg.getBoundingClientRect();
+    const floor = inFocus ? FOCUS_MIN_ZOOM : 0;
     const fit = fitTransform(layout.bounds, width, height);
-    const focus = initialFocus !== undefined ? layout.groups.get(initialFocus) : undefined;
-    const opening = focus
+    // The first layout opens where the opening props say; the next ones (the map closing in or
+    // opening up, a focus coming or going) frame what is left.
+    const cell = !opened.current && !inFocus && initialFocus !== undefined ? layout.groups.get(initialFocus) : undefined;
+    const opening = opened.current || inFocus
+      ? framing(layout.bounds, width, height, floor)
+      : cell
       ? openingTransform(
-          { x0: focus.x - focus.w / 2, y0: focus.y - focus.h / 2, x1: focus.x + focus.w / 2, y1: focus.y + focus.h / 2 },
+          { x0: cell.x - cell.w / 2, y0: cell.y - cell.h / 2, x1: cell.x + cell.w / 2, y1: cell.y + cell.h / 2 },
           width,
           height,
           initialLevel ?? "nodes",
@@ -326,18 +354,21 @@ export function TerraMap({
       : openingTransform(layout.bounds, width, height, initialLevel);
     // The opening zoom stays within reach, even below the usual limit (a small map held at Continent).
     behavior
-      .scaleExtent([Math.min(fit.k * MIN_ZOOM_SHARE, opening.k), Math.max(MAX_ZOOM, fit.k, opening.k)])
+      .scaleExtent([Math.min(Math.max(fit.k * MIN_ZOOM_SHARE, floor), opening.k), Math.max(MAX_ZOOM, fit.k, opening.k)])
       .translateExtent([
         [area.x0, area.y0],
         [area.x1, area.y1],
       ]);
     const selection = select(svg);
-    selection.call(behavior).call(behavior.transform, opening);
+    selection.call(behavior);
+    if (!opened.current || prefersReducedMotion()) selection.call(behavior.transform, opening);
+    else selection.transition().duration(300).call(behavior.transform, opening);
+    opened.current = true;
     return () => {
       selection.on(".zoom", null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placeSheet reads refs only
-  }, [layout, area, frozen]);
+  }, [layout, area, frozen, inFocus]);
 
   /** Runs a camera move, animated unless the reader asked for reduced motion. */
   const move = (to: (svg: SVGSVGElement, current: ZoomTransform) => ZoomTransform) => {
@@ -358,7 +389,7 @@ export function TerraMap({
   const reset = () =>
     move((svg) => {
       const { width, height } = svg.getBoundingClientRect();
-      return fitTransform(layout.bounds, width, height);
+      return framing(layout.bounds, width, height, inFocus ? FOCUS_MIN_ZOOM : 0);
     });
   // A step of the same size on screen whatever the zoom.
   const pan = (dx: number, dy: number) => {

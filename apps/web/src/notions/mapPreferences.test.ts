@@ -7,10 +7,9 @@ describe("parseMapPreferences", () => {
   });
 
   it("keeps what is valid, field by field", () => {
-    expect(parseMapPreferences(JSON.stringify({ setAside: "hidden", reach: "everything", focusSetAside: "hidden" }))).toEqual({
+    expect(parseMapPreferences(JSON.stringify({ setAside: "hidden", reach: "everything", focusSetAside: "veiled" }))).toEqual({
       setAside: "hidden",
       reach: "neighbours",
-      focusSetAside: "hidden",
     });
     expect(parseMapPreferences(JSON.stringify({ reach: "chain" }))).toEqual({ ...DEFAULT_MAP_PREFERENCES, reach: "chain" });
   });
