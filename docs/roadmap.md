@@ -20,6 +20,7 @@ L'avancement est désormais suivi dans le projet GitHub [lemmanade](https://gith
 - [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](notions.md)) ([#16](https://github.com/aigouassel/lemmanade/issues/16))
 - [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste ([#17](https://github.com/aigouassel/lemmanade/issues/17))
 - [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/lemmanade/issues/18))
+- [x] Fiches des fondations de L1-L2 : cours et méthode de 50 notions de plus, les plus reliées du graphe, chaque lot relu ; 196 fiches en banque, 98 notions sur 347 ([#57](https://github.com/aigouassel/lemmanade/issues/57))
 - [ ] Fiches générées et relues par Claude, fiches privées sur mesure ([conception](study-sheets.md), [idées](ideas.md)) ([#19](https://github.com/aigouassel/lemmanade/issues/19))
 - [ ] Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives ([#28](https://github.com/aigouassel/lemmanade/issues/28))
 - [ ] Revoir la carte des notions : rendu, clic sur une notion, relecture du graphe, fiches au dernier palier de zoom ([#30](https://github.com/aigouassel/lemmanade/issues/30))

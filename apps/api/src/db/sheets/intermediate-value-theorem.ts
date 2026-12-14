@@ -52,3 +52,69 @@ export const INTERMEDIATE_VALUE_THEOREM_COURSE: HandwrittenSheet = {
     ],
   },
 };
+
+export const INTERMEDIATE_VALUE_THEOREM_METHOD: HandwrittenSheet = {
+  notion: "intermediate-value-theorem",
+  kind: "method",
+  content: {
+    goal: String.raw`Montrer qu'une équation $f(x) = \lambda$ a au moins une solution sur un intervalle, prouver qu'elle est unique, et la localiser.`,
+    whenToUse: String.raw`L'énoncé demande de « montrer qu'il existe $c$ tel que… » ou « montrer que l'équation admet une unique solution », pour une équation qu'on ne sait pas résoudre explicitement ; ou bien il faut étudier une quantité définie implicitement comme solution d'une équation (une suite de racines, un point fixe).`,
+    steps: [
+      {
+        title: "Se ramener à une fonction qui s'annule",
+        detail: String.raw`Tout passer du même côté : l'équation $u(x) = v(x)$ devient $g(x) = 0$ avec $g = u - v$. Pour un point fixe, $g(x) = f(x) - x$. Préciser l'intervalle $I$ sur lequel on travaille.`,
+      },
+      {
+        title: "Justifier la continuité sur un intervalle",
+        detail: String.raw`Écrire explicitement que $g$ est continue sur $I$ (somme, produit, composée de fonctions continues) et que $I$ est bien un **intervalle**. Ce sont les deux hypothèses du théorème.`,
+      },
+      {
+        title: "Trouver un changement de signe",
+        detail: String.raw`Calculer $g$ en deux points $a < b$ de $I$ tels que $g(a)$ et $g(b)$ soient de signes contraires, ou utiliser les limites de $g$ aux bornes de $I$ : si $g$ tend vers $-\infty$ d'un côté et $+\infty$ de l'autre, elle prend des valeurs strictement négatives et strictement positives. Le théorème donne alors $c$ entre $a$ et $b$ tel que $g(c) = 0$ ; si $g(a)\,g(b) < 0$, alors $c \in \, ]a, b[$.`,
+      },
+      {
+        title: "Pour l'unicité : la stricte monotonie",
+        detail: String.raw`Montrer que $g$ est strictement monotone sur $I$ (somme de fonctions strictement croissantes, ou signe de la dérivée) : elle est alors injective et s'annule au plus une fois. On peut aussi invoquer directement le théorème de la bijection.`,
+      },
+      {
+        title: "Localiser par dichotomie",
+        detail: String.raw`Calculer le signe de $g$ au milieu $m$ de $[a, b]$ et garder la moitié aux extrémités de laquelle $g$ change de signe. Chaque étape divise par $2$ la longueur de l'encadrement. Pour comparer la solution $c$ à un réel $t$ quand $g$ est strictement croissante : $g(t) < 0 = g(c)$ équivaut à $t < c$.`,
+      },
+    ],
+    pitfalls: [
+      {
+        statement: String.raw`Appliquer le théorème sans la continuité.`,
+        counterexample: String.raw`La partie entière prend sur $[0, 1]$ les valeurs $\lfloor 0 \rfloor = 0$ et $\lfloor 1 \rfloor = 1$, mais jamais la valeur $\frac{1}{2}$ : elle n'est pas continue en $1$.`,
+      },
+      {
+        statement: String.raw`Croire que l'absence de changement de signe aux extrémités prouve l'absence de solution.`,
+        counterexample: String.raw`$g(x) = x^2 - 1$ vérifie $g(-2) = g(2) = 3 > 0$, et pourtant $g$ s'annule deux fois sur $[-2, 2]$, en $-1$ et en $1$.`,
+      },
+      {
+        statement: String.raw`Annoncer une solution « unique » avec le seul théorème des valeurs intermédiaires : il donne l'existence, jamais l'unicité. Sans stricte monotonie, il peut y avoir plusieurs solutions, comme dans l'exemple précédent.`,
+      },
+    ],
+    workedExample: {
+      statement: String.raw`Pour tout entier $n \ge 1$, on considère l'équation $(E_n)$ : $x^n + x - 1 = 0$, d'inconnue $x \ge 0$.
+
+1. Montrer que $(E_n)$ a une unique solution $x_n$ dans $[0, +\infty[$, et que $x_n \in \, ]0, 1[$.
+
+2. Montrer que la suite $(x_n)$ est strictement croissante.
+
+3. Montrer que $(x_n)$ converge et déterminer sa limite.`,
+      solution: String.raw`Posons $f_n(x) = x^n + x - 1$ pour $x \ge 0$.
+
+**1.** $f_n$ est une fonction polynomiale, donc continue sur l'intervalle $[0, +\infty[$. On a $f_n(0) = -1 < 0$ et $f_n(1) = 1 > 0$ : par le théorème des valeurs intermédiaires, $f_n$ s'annule en un point de $]0, 1[$. De plus, $x \mapsto x^n$ et $x \mapsto x - 1$ sont strictement croissantes sur $[0, +\infty[$, donc $f_n$ aussi : elle est injective et s'annule au plus une fois. L'équation $(E_n)$ a donc une unique solution $x_n \ge 0$, et $0 < x_n < 1$.
+
+**2.** On compare $x_n$ et $x_{n+1}$ en calculant le signe de $f_{n+1}$ au point $x_n$. Comme $x_n^n + x_n - 1 = 0$, on a $x_n - 1 = -x_n^n$, donc
+
+$$f_{n+1}(x_n) = x_n^{n+1} + x_n - 1 = x_n^{n+1} - x_n^n = x_n^n\,(x_n - 1) < 0,$$
+
+puisque $0 < x_n < 1$. Ainsi $f_{n+1}(x_n) < 0 = f_{n+1}(x_{n+1})$. Si l'on avait $x_n \ge x_{n+1}$, la croissance de $f_{n+1}$ donnerait $f_{n+1}(x_n) \ge f_{n+1}(x_{n+1})$ : c'est exclu. Donc $x_n < x_{n+1}$.
+
+**3.** La suite $(x_n)$ est croissante et majorée par $1$ : elle converge vers un réel $\ell$, avec $x_n \le \ell \le 1$ pour tout $n$. Supposons $\ell < 1$. Alors $0 < x_n^n \le \ell^n$, et $\ell^n \to 0$ car $0 \le \ell < 1$ : par encadrement, $x_n^n \to 0$. Mais $x_n = 1 - x_n^n$, donc $x_n \to 1$, c'est-à-dire $\ell = 1$ : contradiction. Donc $\ell = 1$.
+
+On n'a jamais calculé $x_n$ (sauf $x_1 = \frac{1}{2}$) : tout repose sur le signe de $f_{n+1}$ en un point bien choisi et sur la stricte monotonie.`,
+    },
+  },
+};
