@@ -16,43 +16,27 @@
     "node_modules/@fontsource/ibm-plex-mono/500.css"
   ],
   "titleMap": {
-    "AnimatedLogo": null,
-    "CheckIndicator": null,
-    "Dialog": null,
-    "Divider": null,
-    "Dropdown": null,
-    "GradeMark": null,
-    "Logo": null,
-    "Prose": null,
-    "SegmentedControl": null,
-    "SideNav": null,
-    "Skeleton": null,
-    "Spinner": null,
-    "Switch": null,
-    "AnswerField": null,
-    "GradingBlock": null,
-    "ProgressNote": null,
-    "Proof": null,
-    "QuestionCard": null,
-    "ReferenceList": null,
-    "RegistryRow": null,
-    "SolutionBox": null,
-    "Statement": null,
     "Registre": null,
     "Couleurs": null,
     "Espacementsetformes": null,
     "Typographie": null,
     "Introduction": null,
-    "AppHeader": null,
-    "Section": null,
-    "TableOfContents": null,
-    "Filtres": null,
     "Guide": null,
-    "Lieu": null,
-    "TerraMap": null
+    "Filtres": "MapFilters",
+    "Lieu": "PlaceSheet"
   },
   "libOverrides": {
     "story-imports.mjs": ".storybook/preview.tsx imports withThemeByDataAttribute by name from @storybook/addon-themes; the inert stub must materialize it"
   },
-  "readmeHeader": ".design-sync/conventions.md"
+  "readmeHeader": ".design-sync/conventions.md",
+  "overrides": {
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "TableOfContents": {
+      "cardMode": "single",
+      "primaryStory": "Default"
+    }
+  }
 }

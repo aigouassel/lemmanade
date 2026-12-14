@@ -5,7 +5,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -16,6 +16,16 @@ const require = createRequire(resolve(ui, "package.json"));
 const load = async (name) => import(pathToFileURL(require.resolve(name)).href);
 const { build } = await load("vite");
 const react = (await load("@vitejs/plugin-react")).default;
+
+// KaTeX's stylesheet lists each font in three formats and Vite inlines all of them. Only woff2 is
+// ever used (every browser a design runs in reads it): keep that one, in a copy next to the entry.
+const katexCss = resolve(ui, "node_modules/katex/dist/katex.min.css");
+const trimmed = readFileSync(katexCss, "utf8").replace(
+  /url\(fonts\/([^)]+\.woff2)\) format\("woff2"\),url\(fonts\/[^)]+\.woff\) format\("woff"\),url\(fonts\/[^)]+\.ttf\) format\("truetype"\)/g,
+  'url(../../packages/ui/node_modules/katex/dist/fonts/$1) format("woff2")',
+);
+mkdirSync(resolve(here, ".cache"), { recursive: true });
+writeFileSync(resolve(here, ".cache/katex.css"), trimmed);
 
 await build({
   root: ui,
