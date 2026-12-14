@@ -68,3 +68,12 @@ Le logo animé de la page d'accueil, en 2D, rejoue la construction du §2 :
 Le logo dessine donc, rectangle après rectangle, l'intégrale qui donne le volume du §3 :
 
 $$V = \int_{-\ell}^{\ell} \pi\,\Big(\sqrt{r^2 - x^2} - a\Big)^2\,dx$$
+
+## La page `/citron`
+
+`/citron` présente le citron comme objet mathématique remarquable : définition, angle des pointes, vesica piscis,
+volume, courbure totale (Gauss-Bonnet), ombilics et topologie. Chaque énoncé est encadré, sa preuve repliée.
+
+- **Code** : `apps/web/src/pages/lemon/`. Sections, énoncés et preuves sont des composants du design system
+  (`Section`, `Statement`, `Proof`, `CardGrid`), avec un sommaire flottant (`TableOfContents`).
+- Cette note reste la référence, indépendante de la page.

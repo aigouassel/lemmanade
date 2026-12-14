@@ -6,7 +6,11 @@ intermédiaires »… Plus fine qu'un domaine, plus large qu'une question. Les n
 le socle des fiches à venir (voir [Fiches et notions](study-sheets.md)).
 
 Le graphe est **partagé par tous les utilisateurs**, comme la banque de questions, et **écrit à la main**
-dans le dépôt. La page publique `/carte` le montre (voir [La carte](#la-carte)).
+dans le dépôt : 347 notions sur les 15 domaines, de L1 à M1.
+
+Ce document décrit le graphe (modèle, slugs, fichiers sources, validation, synchronisation), puis les pages
+publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines),
+[la page d'une notion](#la-page-notion) et [la bibliothèque](#la-bibliothèque). Aucune ne demande de compte.
 
 ## Modèle de données
 
@@ -112,6 +116,32 @@ Il est idempotent : relancé, il ne change rien.
 
 ## La carte
 
+`/carte` dessine le graphe sur toute la hauteur de la fenêtre.
+
+### Ce qu'on y fait
+
+- **Trois niveaux de vue**, selon le zoom. De loin, le *Continent* : les 15 domaines en grille, chacun avec ses 8
+  notions les plus reliées. Plus près, la *Région* : les notions, leurs titres et leurs liens (une dépendance
+  porte une pointe à mi-chemin). Enfin le *Lieu* : la fiche d'une notion.
+- **La fiche d'une notion** s'ouvre au survol, à partir de la Région, ou au clic (le seul moyen au doigt) : son
+  nom, son niveau, un lien vers sa page dans un nouvel onglet, et « Voir ses chemins ».
+- **Filtres**, dans un panneau posé sur la carte (repliable) : un ou plusieurs **niveaux**, un ou plusieurs
+  **domaines** (la caméra vient sur le domaine choisi). Aucun choix veut dire « tout ». Le niveau part de
+  celui de l'étudiant et les domaines de ses domaines préférés ([Comptes](accounts.md)) ; sans rien de déclaré,
+  et pour un visiteur, rien n'est filtré. « Effacer » retire tous les filtres.
+- **Ce qui est écarté** est au choix **voilé** (sous la brume, un anneau « ? ») ou **masqué** (retiré de la
+  carte avec ses chemins). Rien ne se déplace. La valeur de départ de ce réglage, comme la portée d'un focus et
+  ce qui reste hors de ses chemins, se choisit dans Paramètres › Carte.
+- **Focus sur une notion** : « Voir ses chemins » ne garde que les chemins qui arrivent à la notion ou en
+  partent, ses voisins directs ou toute la chaîne. Le panneau se retourne sur les réglages du focus, les
+  filtres sont suspendus tant qu'il dure, et le reste de la carte est voilé ou masqué.
+- **Dans l'adresse** : les filtres et le focus y sont gardés
+  (`?niveau=…&domaine=…&ecarte=hidden&focus=…&portee=chain&hors-chemins=hidden`), pour partager une vue ou la
+  retrouver après un rechargement. Les règles sont au point « Les filtres » ci-dessous.
+- **Navigation** : glisser, molette, pincement, clavier.
+
+### Comment elle est faite
+
 `/carte` est publique, comme `/citron`. Elle lit `GET /api/notions` (sans compte, `Cache-Control: public, max-age=300`) : les notions triées par slug et les liens par (`from`, `to`), pour que le même graphe arrive toujours dans le même ordre et se dispose toujours de la même façon.
 
 - **Le composant** est `TerraMap`, dans le DS (`packages/ui/src/components/TerraMap/`), générique : des groupes, des nœuds, des arêtes. `apps/web/src/pages/NotionMapPage.tsx` fait la correspondance : domaine → zone nommée par une étiquette, notion → point, prérequis → chemin en pointillés avec une pointe à mi-chemin, « à explorer » → le même chemin, sans pointe. Elle donne aussi à chaque domaine sa légende (son nombre de notions) et à chaque notion sa fiche (`placeOf` : son niveau et le lien vers `/notions/:slug`), ouverte au survol dès la vue Région ou au clic.
@@ -119,8 +149,19 @@ Il est idempotent : relancé, il ne change rien.
 - **Le zoom sémantique** (`detail.ts`) : sous 0,8, les domaines et leurs noms ; à partir de 0,8, le titre de chaque notion et les liens ; à partir de 2, un niveau réservé aux fiches.
 - **Terra incognita.** Une notion est nette (un point à l'encre) ou voilée (`veiled` : un anneau et un « ? » sous la brume). La brume ne dit rien des quiz : une notion voilée est une notion que les filtres écartent. Le filtre par domaine part de ses domaines préférés, et le filtre par niveau du niveau auquel l'utilisateur s'identifie (`GET /api/student`, choisi dans la modale d'accueil ou les paramètres ; `startingLevels`, `apps/web/src/student/level.ts`), et de lui seul : en L3, les notions de L1–L2 sont écartées aussi tant qu'on ne coche pas leur niveau. Chaque domaine affiche ce qu'il garde (« 6 / 8 notions »). Sans niveau déclaré, et pour un visiteur non connecté, rien n'est filtré : la carte est entièrement nette et chaque domaine affiche son nombre de notions. Vue de loin, chaque domaine ne montre que ses 8 notions les plus reliées (`overviewLimit`), pour que 347 notions ne fassent pas un nuage de points. La carte a trois niveaux de vue, **Continent** (les domaines), **Région** (les notions) et **Lieu** (la fiche d'une notion). Effets et niveaux : guide *Carte/Guide* du Storybook et [README du DS](../packages/ui/README.md#carte-dun-graphe-terramap).
 - **Sur un téléphone tenu à la verticale** (portrait, moins de 720 px de large), la carte n'est pas montée : une invitation à tourner le téléphone la remplace, avec un lien vers la bibliothèque. Une page web ne peut pas verrouiller l'orientation (`screen.orientation.lock` ne marche qu'en plein écran, sur Android). Dès qu'on tourne le téléphone, la carte apparaît, cadrée sur la taille qu'elle reçoit.
-- **Les filtres** (`apps/web/src/notions/filters.ts`) : des niveaux et des domaines, aucun choisi voulant dire « tous ». Sur la carte, ils vivent dans le panneau `MapFilters` du design system, posé dans son coin haut gauche ; la page en déduit `veiled` sur chaque notion et passe les domaines choisis à `framed`, qui y amène la caméra. « Ce qui est écarté » choisit entre voiler et masquer (`setAside`). Depuis la fiche d'une notion, « Voir ses chemins » fait le focus sur elle (`focused`) : seuls ses chemins restent, voisins directs ou toute la chaîne, les filtres sont suspendus et le panneau se retourne sur les réglages du focus. Toute la vue est gardée dans l'adresse (`mapViewFromParams` / `mapViewToParams`, dans `filters.ts`) : `niveau`, `domaine`, `ecarte`, `focus`, `portee`, `hors-chemins`, avec les clés stables pour valeurs. L'adresse est la seule source de vérité (aucun état React ne double les filtres) et se lit pareil pour tous : ce qu'elle porte veut dire la même chose pour chacun, `all` disant « tous les niveaux » ou « tous les domaines ». Un paramètre absent prend la valeur de départ de son lecteur (`MapDefaults`) : le niveau et les domaines préférés de l'étudiant (sur son compte), et pour le reste ses réglages de Paramètres › Carte (`mapPreferences.ts`, gardés dans le `localStorage` sous `lemmanade:map`). La page inscrit aussitôt dans l'adresse ce qui diffère des valeurs d'usine (`leavesOpen`), puis chaque choix ; un paramètre n'est omis que si le choix et la valeur de départ du lecteur sont ceux d'usine. Pour un visiteur, une adresse nue veut dire « tout ». « Effacer », dans le panneau, retire tous les filtres (il ne revient pas aux domaines préférés). La bibliothèque lit et écrit ses niveaux et ses domaines de la même façon (`addressLists.ts`, partagé par `filters.ts` et `library.ts`) : mêmes valeurs de départ, même `all`, et un bouton « Revenir à mes filtres » pour retrouver celles du lecteur. Une adresse qui nomme un seul domaine ouvre la carte cadrée sur lui (`initialFocus`), et un `focus` sur une notion inconnue est ignoré. La page n'a plus de vue liste ni de barre d'outils : la carte occupe toute la page avec son panneau, et renvoie les lecteurs d'écran vers la bibliothèque, qui liste les mêmes notions en texte.
+- **Les filtres** (`apps/web/src/notions/filters.ts`) : des niveaux et des domaines, aucun choisi voulant dire « tous ». Sur la carte, ils vivent dans le panneau `MapFilters` du design system, posé dans son coin haut gauche ; la page en déduit `veiled` sur chaque notion et passe les domaines choisis à `framed`, qui y amène la caméra. « Ce qui est écarté » choisit entre voiler et masquer (`setAside`). Depuis la fiche d'une notion, « Voir ses chemins » fait le focus sur elle (`focused`) : seuls ses chemins restent, voisins directs ou toute la chaîne, les filtres sont suspendus et le panneau se retourne sur les réglages du focus. Toute la vue est gardée dans l'adresse (`mapViewFromParams` / `mapViewToParams`, dans `filters.ts`) : `niveau`, `domaine`, `ecarte`, `focus`, `portee`, `hors-chemins`, avec les clés stables pour valeurs. L'adresse est la seule source de vérité (aucun état React ne double les filtres) et se lit pareil pour tous : ce qu'elle porte veut dire la même chose pour chacun, `all` disant « tous les niveaux » ou « tous les domaines ». Un paramètre absent prend la valeur de départ de son lecteur (`MapDefaults`) : le niveau et les domaines préférés de l'étudiant (sur son compte), et pour le reste ses réglages de Paramètres › Carte (`mapPreferences.ts`, gardés dans le `localStorage` sous `lemmanade:map`). La page inscrit aussitôt dans l'adresse ce qui diffère des valeurs d'usine (`leavesOpen`), puis chaque choix ; un paramètre n'est omis que si le choix et la valeur de départ du lecteur sont ceux d'usine. Pour un visiteur, une adresse nue veut dire « tout ». « Effacer », dans le panneau, retire tous les filtres (il ne revient pas aux domaines préférés). La bibliothèque lit et écrit ses niveaux et ses domaines de la même façon (`addressLists.ts`, partagé par `filters.ts` et `library.ts`) : voir [La bibliothèque](#la-bibliothèque). Une adresse qui nomme un seul domaine ouvre la carte cadrée sur lui (`initialFocus`), et un `focus` sur une notion inconnue est ignoré. La page n'a plus de vue liste ni de barre d'outils : la carte occupe toute la page avec son panneau, et renvoie les lecteurs d'écran vers la bibliothèque, qui liste les mêmes notions en texte.
 - **Les titres sont du texte brut** : la carte les dessine en texte SVG, où KaTeX ne passe pas. La validation refuse un `$` dans un titre (ℤ, pas `$\mathbb{Z}$`).
+
+## Les domaines
+
+- **`/domaines`** liste les quinze domaines en trois colonnes de cinq, par ordre alphabétique, chacun avec son
+  nombre de notions par niveau. La page n'a pas d'en-tête visible.
+- **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
+  à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des
+  prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un bouton
+  « Voir ce domaine sur la carte », en face du titre, ouvre `/carte?domaine=…`, cadrée sur le domaine.
+- **Fil d'Ariane** : les pages d'un domaine et d'une notion commencent par le même fil, toujours
+  enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation).
 
 ## La page notion
 
@@ -139,6 +180,26 @@ Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule
 Le front le calcule à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
 
 La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : `/carte?domaine=<clé>`. La carte s'ouvre cadrée sur ce domaine, les autres domaines écartés (et, pour un étudiant, les autres niveaux que le sien) ; le panneau de filtres permet d'élargir.
+
+## La bibliothèque
+
+`/bibliotheque` est une page de recherche dans les fiches ([Fiches et notions](study-sheets.md)).
+
+- **À gauche**, une colonne qui reste en vue : une recherche sur le titre (sans tenir compte des majuscules ni
+  des accents), des cases pour le niveau, et un menu pour choisir un ou plusieurs domaines.
+- **À droite**, une ligne par notion qui a au moins une fiche (notion, cours, méthode, domaine, niveau). Toute la
+  ligne mène à la page de la notion.
+- Les filtres sont gardés dans l'adresse (`?q=…&niveau=…&domaine=…`), pour partager une recherche : ce que
+  l'adresse porte s'impose à tous ceux qui l'ouvrent.
+- Comme sur la carte, un niveau ou des domaines que l'adresse ne dit pas partent de ceux du lecteur : le niveau
+  et les domaines préférés choisis dans les paramètres. La page les inscrit aussitôt dans l'adresse, et `all` y
+  dit « tous les niveaux » ou « tous les domaines ». Pour un visiteur, une adresse nue veut dire « tout ». La
+  recherche par titre repart toujours vide.
+- « Effacer les filtres » retire tout. « Revenir à mes filtres », affiché à un utilisateur connecté qui a un
+  niveau ou des domaines préférés, remet les siens en gardant la recherche ; il est désactivé quand les filtres
+  sont déjà les siens.
+- Données : `GET /api/sheets`, sans le contenu des fiches, regroupées par notion côté front
+  (`apps/web/src/notions/library.ts`).
 
 ## État actuel
 

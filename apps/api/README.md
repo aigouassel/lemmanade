@@ -1,0 +1,112 @@
+# @lemmanade/api
+
+L'API de lemmanade : [Hono](https://hono.dev) sur Node, [Drizzle](https://orm.drizzle.team) sur Postgres
+([Neon](https://neon.tech)). Elle porte les routes, les repositories et le câblage de Claude. Les règles métier
+sont dans `@lemmanade/domain`, les appels à Claude dans `@lemmanade/claude`, le contrat (corps de requête,
+réponses, codes d'erreur) dans `@lemmanade/shared`.
+
+Ce que font les routes est décrit par sujet dans [`docs/`](../../docs/) ; l'organisation du code dans
+[Architecture](../../docs/architecture.md).
+
+```
+src/app.ts             les routes, montées sur leurs dépendances (AppDeps)
+src/index.ts           le démarrage : branche Claude et les repositories, sert le front en prod
+src/auth.ts            vérification du JWT de session
+src/byok/              la clé Anthropic de l'utilisateur, chiffrée
+src/student/ notions/ sheets/ quiz/ generation/ grading/ discovery/   une famille de routes par dossier
+src/infrastructure/    les repositories Drizzle, par contexte (account, quiz, study)
+src/db/                schéma, client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
+drizzle/               les migrations SQL
+test/                  de quoi tester : app, base, jetons
+```
+
+## Lancer
+
+```zsh
+cp apps/api/.env.example apps/api/.env
+pnpm --filter @lemmanade/api db:migrate
+pnpm dev                                              # depuis la racine : api sur http://localhost:8787/api
+pnpm --filter @lemmanade/api db:seed toi@exemple.fr   # 3 quiz d'exemple, après une première connexion dans l'app
+```
+
+`apps/api/.env` :
+
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL` | la branche Neon `dev`, URL de connexion **directe** (sans `-pooler`) |
+| `NEON_AUTH_URL` | l'URL Neon Auth de la même branche |
+| `BYOK_MASTER_KEYS` | les clés maîtresses qui chiffrent les clés Anthropic ([Comptes](../../docs/accounts.md#clé-api-anthropic-byok)) |
+| `MAIN_DATABASE_URL` | URL directe de la branche `main`, pour les commandes `:main` et `db:copy-bank` ; jamais commitée |
+| `DEV_TEST_PASSWORD` | le mot de passe du compte de test |
+| `PORT` | 8787 par défaut |
+
+## Base de données
+
+Postgres sur Neon, projet `lemmanade` (`aws-eu-central-1`, Postgres 18) :
+
+| Branche Neon | Usage |
+| --- | --- |
+| `main` | la production : Neon Auth activé, migrations à jour, reçoit la banque de questions de `dev` |
+| `dev` | développement local et tests d'intégration |
+
+Schéma et migrations : `src/db/schema.ts` → `drizzle/*.sql`.
+
+> Neon Auth doit être activé sur une branche avant d'y appliquer les migrations (la `0002` référence
+> `neon_auth.user`). `db:migrate` le vérifie d'abord (`src/db/check-neon-auth.ts`) et s'arrête avec un message
+> explicite sinon.
+
+### Règle : rien de ce qui est payé en dev n'est perdu
+
+Chaque question de la banque est vérifiée et payée sur une clé Anthropic. **Quand une session a introduit une
+migration ou généré des questions en `dev`, avant sa fin :**
+
+```zsh
+pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main
+pnpm --filter @lemmanade/api db:copy-bank      # puis : questions + références, dev → main
+```
+
+- `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
+- La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
+  énoncé) est ignorée.
+- Seule la banque est copiée (`question`, `reference`) : quiz, réponses et questions vues dépendent des comptes,
+  propres à chaque branche.
+- **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
+  `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).
+- **Fiches** : après les notions, `db:seed-sheets` puis `db:seed-sheets:main`.
+- Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
+
+## Scripts
+
+`pnpm --filter @lemmanade/api <commande>` :
+
+| Commande | Effet |
+| --- | --- |
+| `dev` | lance l'API avec rechargement (c'est ce que fait `pnpm dev` à la racine) |
+| `start` | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
+| `db:generate` | génère une migration SQL depuis le schéma |
+| `db:migrate` / `db:migrate:main` | applique les migrations en attente sur `dev` / sur `main` |
+| `db:copy-bank` | copie la banque de questions de `dev` vers `main` |
+| `db:seed <email>` | (ré)initialise 3 quiz d'exemple pour un compte |
+| `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` |
+| `db:seed-notions` / `db:seed-notions:main` | synchronise le graphe de notions de `src/db/notions/` |
+| `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/` |
+| `db:backfill-quiz-titles` (`:main`) | donne un titre aux quiz qui n'en ont pas |
+| `db:studio` | explorateur Drizzle Studio |
+
+## Tests
+
+```zsh
+pnpm test --project api:unit   # sans base
+pnpm test --project api:int    # contre la branche dev
+```
+
+| Projet | Ce qui est testé | Besoins |
+| --- | --- | --- |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel. | aucun (clés générées en test) |
+| `api:int` | Les routes contre la vraie base : quiz, réponses, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
+
+- **Compte de test** de la branche `dev` : `dev@lemmanade.local`, mot de passe dans `apps/api/.env`
+  (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.
+- Chaque test d'intégration s'exécute dans une **transaction annulée** : la branche `dev` n'est jamais modifiée.
+- **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : le vérificateur et les étapes de génération sont
+  remplacés par des faux, et la clé maîtresse par une clé jetable.

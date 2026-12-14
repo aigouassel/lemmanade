@@ -4,7 +4,7 @@ import { db, type Db } from "../src/db/client.ts";
 import { answer, question, questionSeen, quiz, quizQuestion, reference } from "../src/db/schema.ts";
 import { addToBank, fillSlots } from "../src/quiz/bank.ts";
 
-/** Neon Auth test account of the dev branch (created once, see the README). */
+/** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
 export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@lemmanade.local";
 
 /**
@@ -24,7 +24,7 @@ export async function inRolledBackTransaction(fn: (tx: Db) => Promise<void>): Pr
 
 export async function testAccountId(): Promise<string> {
   const [account] = await db.execute<{ id: string }>(sql`select id from neon_auth."user" where email = ${TEST_EMAIL}`);
-  if (!account) throw new Error(`Test account ${TEST_EMAIL} missing from neon_auth.user (dev branch): see the README.`);
+  if (!account) throw new Error(`Test account ${TEST_EMAIL} missing from neon_auth.user (dev branch): see apps/api/README.md.`);
   return account.id;
 }
 

@@ -72,7 +72,7 @@ générée pour lui est créée **après** (`takenFromBank`, `apps/api/src/infra
 ## Ne jamais perdre une question générée en dev
 
 Règle du projet : avant la fin de chaque session de développement, la banque de la branche `dev` est
-copiée sur `main`. Voir la section « Base de données » du [README](../README.md).
+copiée sur `main`. Voir la section « Base de données » du [README de l'API](../apps/api/README.md#règle--rien-de-ce-qui-est-payé-en-dev-nest-perdu).
 
 ```sh
 pnpm --filter @lemmanade/api db:migrate:main   # d'abord : toutes les migrations sur main

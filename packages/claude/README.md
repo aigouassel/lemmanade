@@ -1,0 +1,59 @@
+# @lemmanade/claude
+
+Tout ce qui parle à Claude. C'est le **seul** package qui importe le SDK Anthropic : ni `apps/api` ni
+`@lemmanade/domain` ne le font.
+
+Le package exporte une seule classe, `ClaudeModule`, qui implémente les ports « IA » définis par le domaine
+(`QuestionWriter`, `AnswerGrader`). Sa structure, module par module, et les deux inversions de dépendance sont
+décrites dans [Architecture](../../docs/architecture.md#lemmanadeclaude--un-module-par-besoin-métier). Ce que
+l'utilisateur en voit est dans [Quiz](../../docs/quiz.md).
+
+```
+src/claude-module.ts     la façade : une méthode par besoin métier
+src/question-writing/    rédiger une question, la vérifier, lui trouver des références
+src/answer-grading/      corriger une réponse
+src/anthropic/           la passerelle sur le SDK, la vérification d'une clé, les erreurs, les prix
+test/                    de quoi simuler les réponses d'Anthropic
+```
+
+## Générer une question
+
+Le domaine décide de la politique (`packages/domain/src/quiz/` : quels domaines, combien d'essais) ; ce package
+fait les appels. Pour un niveau à générer :
+
+1. **Domaine choisi par le code**, pas par Claude : les moins récemment vus par l'utilisateur, hors domaines
+   déjà dans le quiz (`pickSlots`, dans le domaine).
+2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés déjà posés dans
+   le domaine.
+3. **Vérification à l'aveugle** : dans une conversation neuve, Claude résout l'énoncé *sans voir* la solution,
+   puis compare. En cas de désaccord, la question est régénérée (3 essais au plus, sinon échec `unverified`).
+4. **Références** via `web_search` et `web_fetch` : seules les URL renvoyées par les serveurs d'Anthropic sont
+   gardées. Une question sans référence reste publiée.
+
+## Corriger une réponse
+
+`ClaudeAnswerGrader` (Opus 5.5, effort `high`) reçoit l'énoncé, la solution de référence et la réponse, et
+renvoie une note, un verdict et une correction. Ses prompts, et le refus fixé d'une réponse hors sujet
+(`OFF_TOPIC`), sont dans `src/answer-grading/prompts.ts`.
+
+## Prix et consommation
+
+Chaque réponse de Claude passe par la passerelle (`anthropic/gateway.ts`), qui la chiffre : tokens, recherches
+web, coût en micro-dollars. Les prix par modèle sont dans `src/anthropic/pricing.ts`, **à mettre à jour si
+Anthropic change ses prix** ; un coût déjà enregistré reste figé au prix du jour de l'appel.
+
+## Clé de l'utilisateur
+
+`ClaudeModule.verifyKey` dit si une clé est valide, refusée ou invérifiable, par `GET /v1/models`, sans
+consommer de token. Le chiffrement et le stockage de la clé sont dans l'API
+([Comptes](../../docs/accounts.md#clé-api-anthropic-byok)).
+
+## Tests
+
+```zsh
+pnpm test --project claude
+```
+
+Rédaction, vérification à l'aveugle, références, correction, vérification des clés, tarification. **Aucun test
+n'appelle Anthropic** : les classes métier reçoivent une fausse passerelle, ou la vraie sur un `fetch` simulé
+(`test/anthropic.ts`).

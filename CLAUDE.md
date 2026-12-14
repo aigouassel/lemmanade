@@ -2,7 +2,7 @@
 
 lemmanade : étudier les maths, une notion à la fois, du L1 au M1. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
 
-Le [README](README.md) décrit le fonctionnement complet (pages, comptes, notions, fiches, quiz, base, tests, déploiement). Ce fichier ne garde que l'essentiel et les règles à respecter.
+Le [README](README.md) est la vue d'ensemble : les pages, le repo, démarrer, et où trouver le reste. Le comportement du produit est décrit par sujet dans `docs/`, le fonctionnement de chaque workspace dans son README. Ce fichier ne garde que l'essentiel et les règles à respecter.
 
 ## Le repo
 
@@ -62,7 +62,7 @@ Toute l'UI de `apps/web` passe par `@lemmanade/ui`. Principes et utilisation : [
 - **Le code est en anglais** : fichiers, identifiants, tables et colonnes SQL, routes, commentaires, tests, messages de commit.
 - **Seul ce que voit l'utilisateur est en français.** Les valeurs stockées sont des clés anglaises stables, traduites pour l'affichage dans `apps/web/src/i18n/labels.ts`.
 - L'API renvoie des codes d'erreur (`{ "error": "invalid_token" }`) ; c'est le front qui les traduit.
-- La documentation (`README.md`, `docs/`, `packages/ui/README.md`, ce fichier) est en français.
+- La documentation (`README.md`, `docs/`, les README des workspaces, ce fichier) est en français.
 
 ## Base de données : dev → main
 
@@ -86,7 +86,13 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 
 ## Documentation à jour
 
-Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche : `README.md` (fonctionnement, pages, scripts), `docs/` pour les détails, `packages/ui/README.md` et la story pour le design system. Ce fichier se met à jour quand une règle ou la structure du repo change.
+Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche, **là où l'information vit**. Une information vit à un seul endroit ; les autres fichiers y renvoient par un lien, sans la répéter.
+
+- **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `discovery-mode.md`, `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
+- **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `packages/claude`, `packages/domain`, `packages/shared`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
+- **Le `README.md` racine reste une synthèse.** Il ne décrit aucune fonctionnalité : il ne change que si la liste des pages, la liste des workspaces ou des documents, les commandes de démarrage ou les commandes à la racine changent. Ne jamais y ajouter le détail d'une fonctionnalité, même en une ligne : mettre un lien.
+- **Vérifier ce que le changement rend faux ailleurs** : les autres documents du sujet, `docs/roadmap.md`, `docs/ideas.md`, et les liens vers une section renommée ou déplacée.
+- Ce fichier se met à jour quand une règle ou la structure du repo change.
 
 ## Suivi
 

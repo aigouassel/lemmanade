@@ -5,6 +5,21 @@
 > relecture et les fiches privées pas encore. Ce document consigne les décisions prises et les
 > questions encore ouvertes.
 
+## Dans l'app aujourd'hui
+
+Une **fiche** est écrite pour une notion, en deux types : la **fiche de cours** (définitions, théorèmes avec
+l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, étapes, pièges, exemple traité).
+
+- Son contenu est **structuré** (`packages/shared/src/sheet.ts`), chaque texte en Markdown avec LaTeX.
+- La banque en garde **une par notion et par type**. Elles sont écrites à la main dans
+  `apps/api/src/db/sheets/`, un fichier par notion, et synchronisées par `db:seed-sheets` puis
+  `db:seed-sheets:main` (validées : schéma du type, notion connue, une par type, formules fermées).
+- Une fiche se lit sur la page de sa notion (`/notions/:slug`, voir [Notions](notions.md#la-page-notion)), qui
+  la charge par `GET /api/sheets/:id` ; elle n'a pas de page à elle. Une fiche privée d'un autre répond comme
+  une fiche absente, `404`.
+- La [bibliothèque](notions.md#la-bibliothèque) cherche parmi les notions qui ont une fiche.
+- **À venir** : génération et relecture critique par Claude, fiches privées sur mesure.
+
 ## Pourquoi
 
 Aujourd'hui, lemmanade **évalue** : trois questions, une réponse, une correction. L'objectif est qu'elle

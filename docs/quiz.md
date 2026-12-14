@@ -1,0 +1,80 @@
+# Quiz : pages, génération, correction, consommation
+
+Un **quiz** a trois questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents. Claude le
+prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz demandent un compte et une
+[clé Anthropic](accounts.md#clé-api-anthropic-byok).
+
+À lire avec :
+
+- [Banque de questions](question-bank.md) : comment un quiz est composé, ce qui compte comme « vu », ce qui
+  se passe quand une génération échoue, le coût affiché ;
+- [Mode découverte](discovery-mode.md) : essayer un quiz existant sans compte et sans Claude ;
+- [README de `@lemmanade/claude`](../packages/claude/README.md) : les appels à Claude eux-mêmes (rédaction,
+  vérification à l'aveugle, références, modèles, prix) ;
+- [Architecture](architecture.md#le-contexte-quiz-et-lemmanadeclaude) : où vit chaque règle dans le code.
+
+## Les pages
+
+- **`/quiz`** liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun. Chaque quiz porte un
+  titre tiré au hasard à sa création ([faker](https://fakerjs.dev/), un adjectif et un nom anglais : « Silent
+  Orbit »).
+- **`/quiz/:slug`** est la page d'un quiz, le slug étant son titre en minuscules et tirets (`silent-orbit`),
+  unique. Elle est **publique**, pour qu'un quiz se partage par son adresse :
+  `GET /api/quizzes/by-slug/:slug` (jeton facultatif) donne à son auteur la page complète, et à tout autre **les
+  énoncés seuls**, avec un lien pour l'essayer en mode découverte. Seuls les quiz prêts ont une page.
+- **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier
+  une réponse efface sa correction ; renvoyer le même texte la garde.
+- **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce
+  n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
+- **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques. Voir
+  [Tags de domaine](domain-tags.md).
+
+## Génération d'un quiz
+
+« Nouveau quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la
+[banque de questions](question-bank.md#composer-un-quiz), partagée par tous les utilisateurs.
+
+- **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
+- **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les niveaux
+  manquants**. Le quiz passe ensuite `ready` ou `failed` (avec une raison).
+
+Pour chaque niveau à générer, le code choisit le domaine, puis Claude rédige la question, la vérifie à
+l'aveugle et lui cherche des références : ces étapes sont décrites dans le
+[README de `@lemmanade/claude`](../packages/claude/README.md#générer-une-question). La politique (combien
+d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
+
+À savoir :
+
+- **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
+- **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée
+  dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour. Une
+  génération échouée est comptée aussi. Une question reprise de la banque ne coûte rien.
+
+## Correction d'une réponse
+
+- **Déclenchement** : « Faire corriger » sur une réponse enregistrée,
+  `POST /api/quizzes/:id/answers/:position/grading` (`202`). Une correction par version de la réponse.
+- **Ce que lit Claude** : l'énoncé, la solution de référence vérifiée, et la réponse. La réponse peut contenir
+  une demande (« rappelle-moi la définition… ») : Claude y répond. Une demande d'aide sans tentative compte
+  comme « faux ».
+- **Ce qu'il renvoie** : une note (juste, partiel, faux), un verdict court et une correction détaillée qui nomme
+  les théorèmes utilisés.
+- **Hors sujet** : ce qui n'a rien à voir avec l'exercice reçoit la note `off_topic`. Claude n'y répond pas ; le
+  texte affiché est un refus fixé par l'app (`OFF_TOPIC` dans `packages/claude/src/answer-grading/prompts.ts`). Le
+  web l'affiche pour l'instant comme « faux » ([#50](https://github.com/aigouassel/lemmanade/issues/50)).
+- **Tâche de fond** : `answer.grading_status` vaut `grading` pendant la correction, `failed` en cas d'échec. Le
+  résultat n'est écrit que si le texte corrigé est toujours celui de la réponse. Au démarrage, une correction
+  restée en cours est marquée `interrupted`.
+- **Coût** : enregistré dans `claude_usage` avec `purpose = 'grading'`, et compté dans le coût du quiz.
+
+## Consommation
+
+- **Où** : la section **Consommation** des Paramètres (`/parametres/consommation`). En tête, le total depuis la
+  création du compte, puis la part de la génération et celle de la correction.
+- **Par période** : `GET /api/usage?period=day|week|month&tz=<fuseau IANA>` renvoie les 30 derniers jours, 12
+  dernières semaines ou 12 derniers mois, périodes vides incluses. Le découpage se fait dans le **fuseau du
+  navigateur** ; les semaines commencent le lundi.
+- **Affichage** : un histogramme empilé dessiné en HTML/CSS, sans librairie de graphiques, avec le même détail en
+  tableau. Les deux couleurs viennent d'une palette vérifiée pour les daltonismes, dans les deux thèmes.
+- **Montants** : une estimation, calculée avec la grille de prix figée à chaque appel
+  (`packages/claude/src/anthropic/pricing.ts`). Le montant facturé fait foi dans la Console Anthropic.
