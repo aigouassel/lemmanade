@@ -45,7 +45,7 @@ import {
   type QuestionWriter,
   type QuizUnavailable,
 } from "@terramath/domain/quiz";
-import { listLibrary, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
+import { listLibrary, NotionSlug as NotionSlugValue, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { slugOf } from "./quiz/title.ts";
@@ -139,7 +139,7 @@ export function createApp(deps: AppDeps) {
 
   app.get("/notions/:slug", async (c) => {
     const slug = NotionSlug.safeParse(c.req.param("slug"));
-    const detail = slug.success ? await notions.neighbourhood(slug.data) : null;
+    const detail = slug.success ? await notions.neighbourhood(NotionSlugValue.restore(slug.data)) : null;
     if (!detail) return c.json({ error: NOTION_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
     return c.json(neighbourhoodOut(detail));

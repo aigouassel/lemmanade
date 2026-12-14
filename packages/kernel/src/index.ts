@@ -4,3 +4,4 @@
  */
 export * from "./entity.ts";
 export * from "./aggregate.ts";
+export * from "./value-object.ts";

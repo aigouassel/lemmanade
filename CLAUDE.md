@@ -12,7 +12,7 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories (src/infrastructure/), câblage de Claude
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
-packages/kernel  Entity et Aggregate, les briques du modèle métier (ne dépend de rien)
+packages/kernel  Entity, Aggregate et ValueObject, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
 packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; réutilise le vocabulaire du domaine)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
@@ -34,6 +34,7 @@ pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Cla
 
 - **Une règle métier** (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) va dans `packages/domain`, dans son contexte, avec son test en mémoire. Pas dans une route, ni dans une clause `WHERE`.
 - **Une entité ou un agrégat** étend `Entity<T, F>` ou `Aggregate<T, F>` de `@terramath/kernel`, avec un type générique `<Nom>Properties`, défini dans le fichier de l'entité (`class Quiz extends Aggregate<QuizProperties, QuizFormat>`). Son état (`props`) est privé : ce qu'elle expose, c'est `format()`, et chaque entité décide de ce qui reste dedans. Une entité n'est jamais sérialisée telle quelle : la route renvoie son `format()` (`notionOut`, `sheetOut`).
+- **Une valeur sans identité** (un slug, une clé, une réponse) étend `ValueObject<T, F>` de `@terramath/kernel`, dans `value-objects/` : immuable, égale par ses valeurs, avec `create` et `restore`. Une valeur sans règle reste un type.
 - **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories/<nom>-repository.ts`, son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`.
 - **Un appel à Claude** passe par `packages/claude`. Ni `apps/api` ni le domaine n'importent le SDK Anthropic.
 - **Ce qui traverse le réseau** (corps de requête, réponse, codes d'erreur) est un schéma Zod de `packages/shared`.

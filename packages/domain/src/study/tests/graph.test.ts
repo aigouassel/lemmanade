@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NotionGraph, edgesOf, findCycle } from "../entities/notion-graph.ts";
 import { InvalidNotionError, Notion } from "../entities/notion.ts";
+import { InvalidNotionSlugError, NotionSlug } from "../value-objects/notion-slug.ts";
 import type { NotionSource } from "../types.ts";
 
 const notion = (slug: string, extra: Partial<NotionSource> = {}): NotionSource => ({
@@ -110,12 +111,25 @@ describe("NotionGraph.validate", () => {
 
 describe("Notion.create", () => {
   it("refuses a notion that breaks its own rules", () => {
-    expect(() => Notion.create({ slug: "Bad Slug", domain: "groups", level: "L3", title: "$G$" })).toThrow(InvalidNotionError);
+    expect(() => NotionSlug.create("Bad Slug")).toThrow(InvalidNotionSlugError);
+    expect(() => Notion.create({ slug: NotionSlug.create("group"), domain: "groups", level: "L3", title: "$G$" })).toThrow(InvalidNotionError);
   });
 
   it("only lets a notion precede one introduced at the same level or later", () => {
-    const rank = Notion.create({ slug: "rank", domain: "linear-algebra", level: "L1-L2", title: "Rang" });
+    const rank = Notion.create({ slug: NotionSlug.create("rank"), domain: "linear-algebra", level: "L1-L2", title: "Rang" });
     expect(rank.mayPrecede({ level: "M1" }, ["L1-L2", "L3", "M1"])).toBe(true);
-    expect(Notion.create({ slug: "jordan", domain: "linear-algebra", level: "M1", title: "Jordan" }).mayPrecede(rank.format(), ["L1-L2", "L3", "M1"])).toBe(false);
+    expect(Notion.create({ slug: NotionSlug.create("jordan"), domain: "linear-algebra", level: "M1", title: "Jordan" }).mayPrecede(rank.format(), ["L1-L2", "L3", "M1"])).toBe(false);
+  });
+});
+
+describe("NotionSlug", () => {
+  it("is a value: two slugs with the same text are equal", () => {
+    expect(NotionSlug.create("rank").equals(NotionSlug.restore("rank"))).toBe(true);
+    expect(NotionSlug.create("rank").equals(NotionSlug.create("jordan"))).toBe(false);
+  });
+
+  it("reads as its plain text", () => {
+    expect(`${NotionSlug.create("jordan-form")}`).toBe("jordan-form");
+    expect(NotionSlug.create("jordan-form").format()).toBe("jordan-form");
   });
 });

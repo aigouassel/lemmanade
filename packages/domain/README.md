@@ -25,6 +25,7 @@ Chaque contexte (`study`, `quiz`, `account`) est rangé de la même façon, et s
 | Élément | Contenu |
 | --- | --- |
 | `entities/` | un fichier par entité : la classe qui porte ses règles (elle étend `Entity<…>` ou `Aggregate<…>` du kernel ; ses types `…Properties` et `…Format` sont dans le même fichier), son erreur, et les règles pures qui s'y rattachent |
+| `value-objects/` | un fichier par objet valeur : une valeur sans identité, immuable, qui étend `ValueObject<…>` du kernel (`NotionSlug`, `AnthropicKey`, `Answer`) |
 | `usecases/` | un fichier par cas d'usage : une fonction qui orchestre des repositories et applique les règles |
 | `repositories/` | un fichier par port d'accès aux données (interface) : `<nom>-repository.ts` |
 | `types.ts` | le vocabulaire, les types, les projections de lecture et les ports vers Claude |

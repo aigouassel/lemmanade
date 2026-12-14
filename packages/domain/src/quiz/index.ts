@@ -3,12 +3,12 @@
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
 export * from "./types.ts";
-export * from "./entities/answer.ts";
 export * from "./entities/choose-bank-slots.ts";
 export * from "./entities/generation-error.ts";
 export * from "./entities/pick-slots.ts";
 export * from "./entities/question.ts";
 export * from "./entities/quiz.ts";
+export * from "./value-objects/answer.ts";
 export * from "./repositories/bank-repository.ts";
 export * from "./repositories/generation-repository.ts";
 export * from "./repositories/grading-repository.ts";

@@ -4,9 +4,10 @@ import { Sheet, closesFormulas, libraryOrder, sheetTexts } from "../entities/she
 import type { SheetRepository } from "../repositories/sheet-repository.ts";
 import { listLibrary } from "../usecases/list-library.ts";
 import { readSheet } from "../usecases/read-sheet.ts";
+import { NotionSlug } from "../value-objects/notion-slug.ts";
 import type { SheetSummary } from "../types.ts";
 
-const notion = (title: string) => Notion.restore({ slug: title.toLowerCase(), domain: "groups", level: "L3", title });
+const notion = (title: string) => Notion.restore({ slug: NotionSlug.restore(title.toLowerCase()), domain: "groups", level: "L3", title });
 
 const method = (id: string, ownerId: string | null) =>
   Sheet.restore({ id, notion: notion("Sylow"), ownerId, body: methodBody });

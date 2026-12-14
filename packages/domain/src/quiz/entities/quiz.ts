@@ -1,4 +1,5 @@
 import { Aggregate } from "@terramath/kernel";
+import { Answer } from "../value-objects/answer.ts";
 import type {
   AnswerDecision,
   GenerationFailure,
@@ -10,7 +11,6 @@ import type {
   QuizUnavailable,
   Solution,
 } from "../types.ts";
-import { Answer } from "./answer.ts";
 
 export type QuizProperties = {
   id: string;

@@ -1,8 +1,9 @@
-import { Notion, Sheet, type SheetId, type SheetRepository, type SheetSummary } from "@terramath/domain/study";
+import { Sheet, type SheetId, type SheetRepository, type SheetSummary } from "@terramath/domain/study";
 import { SheetBody } from "@terramath/shared";
 import { eq, isNull } from "drizzle-orm";
 import type { Db } from "../../db/client.ts";
 import { notion, sheet } from "../../db/schema.ts";
+import { restoreNotion } from "./restore-notion.ts";
 
 const notionColumns = { slug: notion.slug, domain: notion.domain, level: notion.level, title: notion.title };
 
@@ -19,7 +20,7 @@ export class DrizzleSheetRepository implements SheetRepository {
     if (!row) return null;
     // The database only knows JSON: the shared schema ties the content to its kind.
     const body = SheetBody.parse({ kind: row.kind, content: row.content });
-    return Sheet.restore({ id: row.id, ownerId: row.ownerId, notion: Notion.restore(row.notion), body });
+    return Sheet.restore({ id: row.id, ownerId: row.ownerId, notion: restoreNotion(row.notion), body });
   }
 
   async listBank(): Promise<SheetSummary[]> {
@@ -28,6 +29,6 @@ export class DrizzleSheetRepository implements SheetRepository {
       .from(sheet)
       .innerJoin(notion, eq(notion.id, sheet.notionId))
       .where(isNull(sheet.ownerId));
-    return rows.map((r) => ({ ...r, notion: Notion.restore(r.notion) }));
+    return rows.map((r) => ({ ...r, notion: restoreNotion(r.notion) }));
   }
 }

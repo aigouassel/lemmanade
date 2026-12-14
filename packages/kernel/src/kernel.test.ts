@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Aggregate } from "./aggregate.ts";
 import { Entity } from "./entity.ts";
+import { ValueObject } from "./value-object.ts";
 
 type PointProperties = { id: string; x: number; secret: string };
 type PointFormat = Omit<PointProperties, "secret">;
@@ -66,5 +67,58 @@ describe("Aggregate", () => {
     const group = new Group({ id: "g" });
     expect(group).toBeInstanceOf(Entity);
     expect(group.equals(new Group({ id: "g" }))).toBe(true);
+  });
+});
+
+type MoneyProperties = { amount: number; at: Date; tags: string[] };
+
+class Money extends ValueObject<MoneyProperties, string> {
+  constructor(props: MoneyProperties) {
+    super(props);
+  }
+  format() {
+    return `${this.props.amount}`;
+  }
+}
+
+class Other2 extends ValueObject<MoneyProperties, string> {
+  constructor(props: MoneyProperties) {
+    super(props);
+  }
+  format() {
+    return "";
+  }
+}
+
+const money = (amount: number, at = 0, tags: string[] = ["a"]) => new Money({ amount, at: new Date(at), tags });
+
+describe("ValueObject", () => {
+  it("is equal to another value of its class with the same properties, compared by value", () => {
+    expect(money(1).equals(money(1))).toBe(true);
+    expect(money(1).equals(money(2))).toBe(false);
+    expect(money(1, 0).equals(money(1, 5))).toBe(false);
+    expect(money(1, 0, ["a", "b"]).equals(money(1, 0, ["a", "b"]))).toBe(true);
+    expect(money(1, 0, ["a"]).equals(money(1, 0, ["b"]))).toBe(false);
+  });
+
+  it("is never equal to a value of another class, nor to nothing", () => {
+    expect(money(1).equals(new Other2({ amount: 1, at: new Date(0), tags: ["a"] }))).toBe(false);
+    expect(money(1).equals(undefined)).toBe(false);
+  });
+
+  it("shows what its format decides", () => {
+    expect(money(3).format()).toBe("3");
+  });
+
+  it("does not show its properties when serialised or logged", () => {
+    expect(JSON.stringify(money(1))).toBe("{}");
+    expect(Object.keys(money(1))).toEqual([]);
+  });
+
+  it("does not change: its properties are frozen", () => {
+    const value = money(1) as unknown as { props: { amount: number } };
+    expect(() => {
+      value.props.amount = 2;
+    }).toThrow();
   });
 });

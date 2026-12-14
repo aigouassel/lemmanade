@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { Answer } from "../entities/answer.ts";
 import { Question } from "../entities/question.ts";
 import { Quiz } from "../entities/quiz.ts";
 import type { GradingRepository } from "../repositories/grading-repository.ts";
@@ -8,6 +7,7 @@ import { answerQuestion } from "../usecases/answer-question.ts";
 import { readQuiz, readQuizBySlug } from "../usecases/read-quiz.ts";
 import { removeQuiz } from "../usecases/remove-quiz.ts";
 import { startGrading } from "../usecases/start-grading.ts";
+import { Answer } from "../value-objects/answer.ts";
 import type { AnswerDecision, QuizSlot, QuizStatus, QuizUsage } from "../types.ts";
 
 const T0 = new Date("2026-12-01T10:00:00Z");

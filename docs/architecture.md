@@ -45,7 +45,8 @@ contexte il parle.
 
 | Fichier (`packages/domain/src/study/`) | Contenu |
 | --- | --- |
-| `entities/notion.ts` | `Notion` (`create` vérifie le slug et le titre, `restore`, `byTitle`, `mayPrecede`), `InvalidNotionError`, le motif de slug |
+| `entities/notion.ts` | `Notion` (`create` vérifie le titre, `restore`, `byTitle`, `mayPrecede`), `InvalidNotionError` |
+| `value-objects/notion-slug.ts` | `NotionSlug` (`create` vérifie le motif, `restore`, `problemOf`), `NOTION_SLUG_PATTERN`, `InvalidNotionSlugError` |
 | `entities/notion-graph.ts` | `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `edgesOf`, `findCycle` |
 | `entities/programme.ts` | `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
 | `entities/sheet.ts` | `Sheet` (`isInBank`, `isReadableBy`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
@@ -70,10 +71,18 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
   comportement, et `format()`, une version JSON-friendly où chaque entité décide ce qui reste dedans (une
   `Question` ne montre jamais sa solution : `solutionFor(answer)` reste la seule porte). Sont des
   entités `Notion` (identité : son slug), `Sheet` et `Question` ; l'agrégat est `Quiz`. Ne le sont pas :
-  `Answer` (une valeur : elle n'a pas d'identité hors de son emplacement dans le quiz), `AnthropicKey` (une
-  valeur), `NotionGraph` (une vue de lecture) et `UsageMeter` (un compteur). Les projections de
+  `NotionGraph` (une vue de lecture) et `UsageMeter` (un compteur), et les **objets valeur**, ci-dessous. Les projections de
   lecture (registre, page d'un quiz, voisinage d'une notion, rapport de consommation) restent des types : elles
   servent l'affichage et n'ont pas de comportement.
+- **Les objets valeur étendent `ValueObject<T, F>`** (#61) : ce qui se définit par ses valeurs, sans identité, et
+  ne change jamais (une nouvelle valeur remplace l'ancienne). `equals` compare les valeurs, `props` est privé
+  et non énumérable (une clé n'apparaît jamais par accident dans un journal), `format()` dit ce qu'ils
+  montrent. Comme une entité, un objet valeur a `create` (vérifie les règles) et `restore` (une valeur lue en
+  base, où elle a été vérifiée). Ce sont `NotionSlug`, `AnthropicKey` et `Answer`. `Reference`, `Slot`,
+  `Grading` et `UsageTotals` restent des types : ils ne portent aucune règle. Les identifiants (`SheetId`,
+  `userId`…) restent des `string`, validés par Zod à la frontière. Dans les fichiers de notions, les liens et
+  les URL, un slug voyage comme sa chaîne ; `shared` valide la même forme avec `NOTION_SLUG_PATTERN`, défini
+  une seule fois dans le domaine.
 - **Les repositories sont des classes** qui implémentent les ports du domaine
   (`class DrizzleSheetRepository implements SheetRepository`). C'est la route qui convertit une entité vers le
   contrat de l'API (`sheetOut`, `notionOut`) : une entité garde son état privé, la route renvoie son `format()` : le domaine n'est pas le contrat.
@@ -124,7 +133,7 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 
 | Domaine (`packages/domain/src/account/`) | Contenu |
 | --- | --- |
-| `entities/anthropic-key.ts` | `AnthropicKey` (forme vérifiée par `create`, `lastFour` ; elle ne se montre jamais : journalisée, sérialisée ou interpolée, elle s'affiche masquée, et seul `reveal` donne le secret pour un appel à Anthropic), `InvalidAnthropicKeyError` |
+| `value-objects/anthropic-key.ts` | `AnthropicKey` (forme vérifiée par `create`, `lastFour` ; elle ne se montre jamais : journalisée, sérialisée ou interpolée, elle s'affiche masquée, et seul `reveal` donne le secret pour un appel à Anthropic), `InvalidAnthropicKeyError` |
 | `entities/usage-meter.ts` | le compteur `UsageMeter` |
 | `entities/time-zone.ts` | `isValidTimeZone` |
 | `usecases/replace-key.ts` | `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
@@ -143,7 +152,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | Domaine (`packages/domain/src/quiz/`) | Contenu |
 | --- | --- |
 | `entities/question.ts` | `Question` : `solutionFor(answer)` (« pas de solution avant une réponse »), `gradingInput` |
-| `entities/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
+| `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
 | `entities/generation-error.ts` | `GenerationError` |
 | `entities/pick-slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |

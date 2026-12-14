@@ -1,9 +1,6 @@
 import { Entity } from "@terramath/kernel";
 import type { Domain, Level } from "../../curriculum.ts";
-import type { NotionSlug } from "../types.ts";
-
-/** The shape of a notion slug: lowercase words joined by hyphens. */
-export const NOTION_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+import { NotionSlug } from "../value-objects/notion-slug.ts";
 
 /** A notion that breaks the rules of its own definition. */
 export class InvalidNotionError extends Error {
@@ -22,8 +19,8 @@ export type NotionProperties = {
   title: string;
 };
 
-/** What a notion shows of itself (`Notion.format`): all its properties. */
-export type NotionFormat = NotionProperties;
+/** What a notion shows of itself (`Notion.format`): its properties, its slug as a plain string. */
+export type NotionFormat = Omit<NotionProperties, "slug"> & { slug: string };
 
 /**
  * A notion: the unit of study (see docs/notions.md). It has one home domain and one level, the
@@ -35,17 +32,17 @@ export class Notion extends Entity<NotionProperties, NotionFormat> {
     super(props);
   }
 
-  get id(): NotionSlug {
-    return this.props.slug;
+  get id(): string {
+    return this.props.slug.value;
   }
 
   format(): NotionFormat {
-    return { ...this.props };
+    return { ...this.props, slug: this.props.slug.value };
   }
 
   /** A new notion, checked against the rules of a notion. */
   static create(properties: NotionProperties): Notion {
-    const problems = Notion.problemsOf(properties);
+    const problems = Notion.problemsOf({ slug: properties.slug.value, title: properties.title });
     if (problems.length > 0) throw new InvalidNotionError(problems);
     return Notion.restore(properties);
   }
@@ -56,9 +53,10 @@ export class Notion extends Entity<NotionProperties, NotionFormat> {
   }
 
   /** What breaks the rules of a notion in these props, as readable messages. */
-  static problemsOf({ slug, title }: Pick<NotionProperties, "slug" | "title">): string[] {
+  static problemsOf({ slug, title }: { slug: string; title: string }): string[] {
     const problems: string[] = [];
-    if (!NOTION_SLUG_PATTERN.test(slug)) problems.push(`invalid slug "${slug}"`);
+    const slugProblem = NotionSlug.problemOf(slug);
+    if (slugProblem) problems.push(slugProblem);
     if (title.trim() === "") problems.push(`"${slug}" has no title`);
     // Plain text: the map draws titles as SVG text, where LaTeX cannot be rendered (ℤ, not $\mathbb{Z}$).
     if (title.includes("$")) problems.push(`"${slug}" has LaTeX in its title: use Unicode`);

@@ -57,7 +57,7 @@ construit, comment il se lance et comment il se teste.
 | --- | --- | --- |
 | `apps/web` | React 19 + Vite : l'interface, construite avec le design system | [apps/web](apps/web/README.md) : navigation, cache, rendu des formules, affichage |
 | `apps/api` | Hono sur Node + Drizzle (Postgres Neon) : routes, repositories, câblage de Claude | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
-| `packages/kernel` | Les briques du modèle métier : `Entity` et `Aggregate` | [packages/kernel](packages/kernel/README.md) |
+| `packages/kernel` | Les briques du modèle métier : `Entity`, `Aggregate` et `ValueObject` | [packages/kernel](packages/kernel/README.md) |
 | `packages/domain` | Le modèle métier en TypeScript pur, une entrée par contexte | [packages/domain](packages/domain/README.md) |
 | `packages/claude` | Tout ce qui parle à Claude, derrière une seule classe `ClaudeModule` | [packages/claude](packages/claude/README.md) : génération, correction, prix |
 | `packages/shared` | Schémas Zod et types partagés entre web et api (le contrat) | [packages/shared](packages/shared/README.md) |

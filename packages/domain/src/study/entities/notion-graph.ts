@@ -1,4 +1,5 @@
 import { LEVELS } from "../../curriculum.ts";
+import { NotionSlug } from "../value-objects/notion-slug.ts";
 import type { NotionEdge, NotionLink, NotionSource, QuestionNotions } from "../types.ts";
 import { Notion } from "./notion.ts";
 
@@ -125,7 +126,7 @@ function validateNotions(notions: NotionSource[], questionNotions: QuestionNotio
         errors.push(`two links between "${n.slug}" and "${other}": ${previous} and ${label}`);
       }
       pairs.set(pair, label);
-      if (kind === "prerequisite" && !Notion.restore(target).mayPrecede(n, LEVELS)) {
+      if (kind === "prerequisite" && !Notion.restore({ ...target, slug: NotionSlug.restore(target.slug) }).mayPrecede(n, LEVELS)) {
         errors.push(`"${other}" (${target.level}) cannot be a prerequisite of "${n.slug}" (${n.level})`);
       }
     }

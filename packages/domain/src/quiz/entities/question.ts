@@ -1,7 +1,7 @@
 import { Entity } from "@terramath/kernel";
 import type { Domain, Level } from "../../curriculum.ts";
+import type { Answer } from "../value-objects/answer.ts";
 import type { GradingInput, Reference, Solution } from "../types.ts";
-import type { Answer } from "./answer.ts";
 
 export type QuestionProperties = {
   id: string;

@@ -9,6 +9,7 @@ export * from "./entities/notion.ts";
 export * from "./entities/programme.ts";
 export * from "./entities/sheet.ts";
 export * from "./entities/student.ts";
+export * from "./value-objects/notion-slug.ts";
 export * from "./repositories/notion-repository.ts";
 export * from "./repositories/sheet-repository.ts";
 export * from "./repositories/student-repository.ts";

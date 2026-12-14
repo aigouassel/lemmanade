@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { AnthropicKey, InvalidAnthropicKeyError } from "../entities/anthropic-key.ts";
 import type { AnthropicKeyRepository } from "../repositories/anthropic-key-repository.ts";
 import { replaceKey } from "../usecases/replace-key.ts";
+import { AnthropicKey, InvalidAnthropicKeyError } from "../value-objects/anthropic-key.ts";
 import type { KeyStatus } from "../types.ts";
 
 const KEY = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz-abcd";

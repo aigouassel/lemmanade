@@ -1,4 +1,4 @@
-import type { AnthropicKey } from "../entities/anthropic-key.ts";
+import type { AnthropicKey } from "../value-objects/anthropic-key.ts";
 import type { KeyStatus } from "../types.ts";
 
 /** The users' keys, stored encrypted. */

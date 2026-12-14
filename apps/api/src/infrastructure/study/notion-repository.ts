@@ -9,6 +9,7 @@ import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../db/client.ts";
 import { notion, notionLink, questionNotion, sheet } from "../../db/schema.ts";
+import { restoreNotion } from "./restore-notion.ts";
 
 const columns = { slug: notion.slug, domain: notion.domain, level: notion.level, title: notion.title };
 
@@ -26,11 +27,11 @@ export class DrizzleNotionRepository implements NotionRepository {
       .innerJoin(source, eq(source.id, notionLink.fromNotionId))
       .innerJoin(target, eq(target.id, notionLink.toNotionId))
       .orderBy(asc(source.slug), asc(target.slug));
-    return NotionGraph.restore(rows.map((r) => Notion.restore(r)), links);
+    return NotionGraph.restore(rows.map((r) => restoreNotion(r)), links);
   }
 
   async neighbourhood(slug: NotionSlug): Promise<NotionNeighbourhood | null> {
-    const [found] = await this.db.select({ id: notion.id, ...columns }).from(notion).where(eq(notion.slug, slug));
+    const [found] = await this.db.select({ id: notion.id, ...columns }).from(notion).where(eq(notion.slug, slug.value));
     if (!found) return null;
     const { id, ...self } = found;
 
@@ -65,9 +66,9 @@ export class DrizzleNotionRepository implements NotionRepository {
 
     const incoming = (l: (typeof links)[number]) => l.toNotionId === id;
     const pick = (keep: (l: (typeof links)[number]) => boolean): Notion[] =>
-      links.filter(keep).map((l) => Notion.restore(l)).sort(Notion.byTitle);
+      links.filter(keep).map((l) => restoreNotion(l)).sort(Notion.byTitle);
     return {
-      notion: Notion.restore(self),
+      notion: restoreNotion(self),
       prerequisites: pick((l) => l.kind === "prerequisite" && incoming(l)),
       leadsTo: pick((l) => l.kind === "prerequisite" && !incoming(l)),
       related: pick((l) => l.kind === "related"),

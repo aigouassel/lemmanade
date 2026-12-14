@@ -1,5 +1,5 @@
-import type { AnthropicKey } from "../entities/anthropic-key.ts";
 import type { AnthropicKeyRepository } from "../repositories/anthropic-key-repository.ts";
+import type { AnthropicKey } from "../value-objects/anthropic-key.ts";
 import type { KeyStatus, KeyVerdict, KeyVerifier } from "../types.ts";
 
 /**

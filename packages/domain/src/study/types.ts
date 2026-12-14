@@ -17,18 +17,15 @@ export type NotionLinkKind = (typeof NOTION_LINK_KINDS)[number];
 export const SHEET_KINDS = ["course", "method"] as const;
 export type SheetKind = (typeof SHEET_KINDS)[number];
 
-/** Stable English identifier of a notion: lowercase words joined by hyphens. */
-export type NotionSlug = string;
-
 /** An edge of the graph, by slug: see NOTION_LINK_KINDS for its direction. */
-export type NotionLink = { from: NotionSlug; to: NotionSlug; kind: NotionLinkKind };
+export type NotionLink = { from: string; to: string; kind: NotionLinkKind };
 
 /**
  * A notion as it is defined, with its links named by slug (apps/api/src/db/notions/ writes
  * them; db:seed-notions checks them with validateNotions, then stores them).
  */
 export type NotionSource = {
-  slug: NotionSlug;
+  slug: string;
   domain: Domain;
   level: Level;
   /** User-facing, in French. */

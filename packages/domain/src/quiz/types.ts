@@ -1,6 +1,6 @@
 import type { Domain, Level } from "../curriculum.ts";
-import type { Answer } from "./entities/answer.ts";
 import type { Question, QuestionFormat } from "./entities/question.ts";
+import type { Answer } from "./value-objects/answer.ts";
 
 /*
  * The quiz context: bank questions, quizzes of three levels, answers and their grading.
@@ -101,14 +101,6 @@ export type Solution = { solution: string; explanation: string; references: Refe
 
 /** Claude's correction of one version of an answer. */
 export type Grading = { grade: Grade; verdict: string; feedback: string; gradedAt: Date };
-
-export type AnswerProps = {
-  content: string;
-  updatedAt: Date;
-  grading: Grading | null;
-  gradingStatus: GradingStatus | null;
-  gradingFailure: GenerationFailure | null;
-};
 
 /** Why a correction can't start on an answer that exists. */
 export type AnswerGradingRefusal = "already_graded" | "grading_in_progress";
