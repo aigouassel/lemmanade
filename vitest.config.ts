@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 /*
  * A single `pnpm test` for the whole monorepo, split into Vitest projects:
+ *   kernel    → the Entity and Aggregate building blocks
  *   domain    → pure business rules (no database, no network)
  *   claude    → the Claude adapters against a scripted fake Anthropic (no network)
  *   shared    → pure tests of the data contract
@@ -14,6 +15,13 @@ import { configDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     projects: [
+      {
+        test: {
+          name: "kernel",
+          root: "./packages/kernel",
+          include: ["src/**/*.test.ts"],
+        },
+      },
       {
         test: {
           name: "domain",

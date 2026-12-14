@@ -13,14 +13,16 @@ implémente.
 ## Les packages et leurs dépendances
 
 ```
-packages/domain   @terramath/domain    pur TypeScript : ne dépend de rien
+packages/kernel   @terramath/kernel    Entity et Aggregate : ne dépend de rien
+packages/domain   @terramath/domain    pur TypeScript : ne dépend que du kernel
 packages/claude   @terramath/claude    implémente les ports « IA » du domaine (SDK Anthropic)
 packages/shared   @terramath/shared    le contrat d'API (schémas Zod), réutilise le vocabulaire du domaine
 apps/api                               implémente les repositories (Drizzle), câble Claude, routes Hono
 ```
 
 Toutes les dépendances vont vers le domaine : `claude → domain`, `shared → domain`, `api → domain, claude,
-shared`. Le domaine ne connaît ni Drizzle, ni Hono, ni Claude.
+shared`, et `domain → kernel`. Le kernel est une brique à part, hors de `shared`, parce que `shared` dépend déjà
+du domaine : y mettre `Entity` et `Aggregate` ferait un cycle. Le domaine ne connaît ni Drizzle, ni Hono, ni Claude.
 
 **Le domaine n'est pas le contrat.** Une entité du domaine (`Quiz`) et un DTO du contrat (`QuizDetail`)
 évoluent pour des raisons différentes ; l'API fait la correspondance à sa frontière.
@@ -43,27 +45,38 @@ contexte il parle.
 
 | Fichier (`packages/domain/src/study/`) | Contenu |
 | --- | --- |
-| `notion.ts` | la classe `Notion` (`create` vérifie le slug et le titre, `restore`, `byTitle`, `mayPrecede`), `NotionSlug` et son motif, `InvalidNotionError` |
-| `graph.ts` | la classe `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `NotionLink`, `NotionSource` (une notion telle qu'on la définit), `edgesOf`, `findCycle` |
-| `sheet.ts` | la classe `Sheet` (`isInBank`, `isReadableBy`, `unclosedFormulas`), son contenu, la projection `SheetSummary`, `libraryOrder`, `closesFormulas` |
-| `repositories.ts` | les ports `NotionRepository` (`graph`, `neighbourhood`) et `SheetRepository` (`findById`, `listBank`) |
-| `student.ts` | `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) et le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
-| `reading.ts` | les cas d'usage `readSheet` (applique `isReadableBy`) et `listLibrary` (applique l'ordre de la bibliothèque) |
+| `entities/notion.ts` | `Notion` (`create` vérifie le slug et le titre, `restore`, `byTitle`, `mayPrecede`), `InvalidNotionError`, le motif de slug |
+| `entities/notion-graph.ts` | `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `edgesOf`, `findCycle` |
+| `entities/programme.ts` | `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
+| `entities/sheet.ts` | `Sheet` (`isInBank`, `isReadableBy`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
+| `entities/student.ts` | `favouriteDomainsOf` |
+| `usecases/` | `read-sheet.ts` (`readSheet` applique `isReadableBy`), `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) |
+| `repositories/notion-repository.ts` | le port `NotionRepository` (`graph`, `neighbourhood`) |
+| `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`) |
+| `repositories/student-repository.ts` | le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
+| `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`), `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
 
 Leurs implémentations Drizzle sont dans `apps/api/src/infrastructure/study/`. La règle « une fiche privée
 n'est lisible que par son auteur » n'est plus une clause `WHERE` : le repository rend la fiche avec son
-propriétaire, et `readSheet` décide. Elle se teste en mémoire (`sheet.test.ts`), sans base.
+propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.test.ts`), sans base.
 
 ## Les décisions
 
-- **Les entités sont des classes qui portent leurs règles** (#27). Leur constructeur est privé : `create`
-  fabrique une entité nouvelle en vérifiant ses invariants, `restore` reconstruit une entité lue en base, où
-  elle a été vérifiée à l'écriture. Leurs propriétés sont publiques et en lecture seule. Les projections de
+- **Les entités sont des classes qui portent leurs règles** (#27). Elles étendent `Entity<T, F>`
+  (ou `Aggregate<T, F>` pour la racine d'un agrégat : `Quiz`) de `@terramath/kernel`, où `T` est leur type
+  `<Nom>Properties` (défini dans le fichier de l'entité) et `F` ce que renvoie leur `format()`. Leur constructeur est privé : `create` fabrique une entité nouvelle en vérifiant ses
+  invariants, `restore` reconstruit une entité lue en base, où elle a été vérifiée à l'écriture. Leur état est
+  dans `props`, **privé** : le dehors voit leur identité (`id`, `equals` compare la classe et l'identité), leur
+  comportement, et `format()`, une version JSON-friendly où chaque entité décide ce qui reste dedans (une
+  `Question` ne montre jamais sa solution : `solutionFor(answer)` reste la seule porte). Sont des
+  entités `Notion` (identité : son slug), `Sheet` et `Question` ; l'agrégat est `Quiz`. Ne le sont pas :
+  `Answer` (une valeur : elle n'a pas d'identité hors de son emplacement dans le quiz), `AnthropicKey` (une
+  valeur), `NotionGraph` (une vue de lecture) et `UsageMeter` (un compteur). Les projections de
   lecture (registre, page d'un quiz, voisinage d'une notion, rapport de consommation) restent des types : elles
   servent l'affichage et n'ont pas de comportement.
 - **Les repositories sont des classes** qui implémentent les ports du domaine
   (`class DrizzleSheetRepository implements SheetRepository`). C'est la route qui convertit une entité vers le
-  contrat de l'API (`sheetOut`) : le domaine n'est pas le contrat.
+  contrat de l'API (`sheetOut`, `notionOut`) : une entité garde son état privé, la route renvoie son `format()` : le domaine n'est pas le contrat.
 
 - **La concurrence se règle à la sauvegarde, les règles sur les entités.** Un cas d'usage charge l'agrégat,
   le laisse décider, puis sauvegarde **sous condition** que l'état stocké soit encore celui qu'il a lu
@@ -111,11 +124,14 @@ Chaque étape garde le comportement identique, avec typage et tests au vert.
 
 | Domaine (`packages/domain/src/account/`) | Contenu |
 | --- | --- |
-| `key.ts` | la classe `AnthropicKey` (forme vérifiée par `create`, `lastFour` ; elle ne se montre jamais : journalisée, sérialisée ou interpolée, elle s'affiche masquée, et seul `reveal` donne le secret pour un appel à Anthropic), la projection `KeyStatus`, le port `KeyVerifier`, le port `AnthropicKeyRepository` et le cas d'usage `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
-| `usage.ts` | `CallUsage`, `UsageTotals`, le compteur `UsageMeter` |
-| `report.ts` | les types du rapport de consommation, `isValidTimeZone` |
-| `repositories.ts` | le port `UsageRepository` : `record` (ne lève jamais d'erreur), `report` ; le port `ProfileRepository` (`ensure`, à la première requête authentifiée) et `UnknownAccountError` |
-| `vocabulary.ts` | `USAGE_PERIODS`, `USAGE_BUCKET_COUNTS`, réexportés par `shared` |
+| `entities/anthropic-key.ts` | `AnthropicKey` (forme vérifiée par `create`, `lastFour` ; elle ne se montre jamais : journalisée, sérialisée ou interpolée, elle s'affiche masquée, et seul `reveal` donne le secret pour un appel à Anthropic), `InvalidAnthropicKeyError` |
+| `entities/usage-meter.ts` | le compteur `UsageMeter` |
+| `entities/time-zone.ts` | `isValidTimeZone` |
+| `usecases/replace-key.ts` | `replaceKey` : une clé non vérifiée n'est jamais enregistrée |
+| `repositories/anthropic-key-repository.ts` | le port `AnthropicKeyRepository` |
+| `repositories/usage-repository.ts` | le port `UsageRepository` (`record` ne lève jamais d'erreur, `report`) |
+| `repositories/profile-repository.ts` | le port `ProfileRepository` (`ensure`, à la première requête authentifiée) et `UnknownAccountError` |
+| `types.ts` | `USAGE_PERIODS` et `USAGE_BUCKET_COUNTS` (réexportés par `shared`), la projection `KeyStatus`, le port `KeyVerifier`, `CallUsage`, `UsageTotals`, `UsageTask` et les types du rapport de consommation |
 
 Le chiffrement reste un choix d'infrastructure : `drizzleAnthropicKeyRepository(db, keyring)` scelle et
 ouvre la clé (AES-256-GCM, `apps/api/src/byok/keyring.ts`), le domaine ne manipule que la clé en clair
@@ -126,23 +142,27 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 
 | Domaine (`packages/domain/src/quiz/`) | Contenu |
 | --- | --- |
-| `generation.ts` | `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GenerationError` et le port `QuestionWriter` (`write`, `check`, `findReferences`) |
-| `verification.ts` | la politique : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
-| `slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
-| `grading.ts` | `GradingInput`, `GradingResult` et le port `AnswerGrader` |
-| `composition.ts` | `positionOf`, `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `todayInParis`, le cas d'usage `composeQuiz` |
-| `question.ts` | la classe `Question` : `solutionFor(answer)` (« pas de solution avant une réponse »), `gradingInput` |
-| `answer.ts` | la classe `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
-| `quiz.ts` | l'agrégat `Quiz` et ses emplacements (`QuizSlot`) : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
-| `projections.ts` | les projections de lecture `RegistryEntry` et `QuizPage`, de simples types |
-| `answering.ts` | les cas d'usage `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, énoncés seuls pour les autres), `answerQuestion`, `startGrading`, `removeQuiz` : charger l'agrégat, le laisser décider, sauvegarder sous condition |
-| `repositories.ts` | le port `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
-| `generation-run.ts` | le port `GenerationRepository` et la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
-| `discovery.ts` | le port `BankRepository` (les solutions, en lecture seule) et `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
-| `grading.ts` (suite) | le port `GradingRepository` (`markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé) et la tâche `runGrading` |
+| `entities/question.ts` | `Question` : `solutionFor(answer)` (« pas de solution avant une réponse »), `gradingInput` |
+| `entities/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
+| `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
+| `entities/generation-error.ts` | `GenerationError` |
+| `entities/pick-slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
+| `entities/choose-bank-slots.ts` | `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `positionOf` |
+| `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, énoncés seuls pour les autres) |
+| `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |
+| `usecases/compose-quiz.ts` | `composeQuiz`, `todayInParis` |
+| `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
+| `usecases/generate-questions.ts` | la politique de vérification : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
+| `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
+| `usecases/run-grading.ts` | la tâche `runGrading` |
+| `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
+| `repositories/bank-repository.ts` | `BankRepository` : les solutions, en lecture seule |
+| `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
+| `repositories/generation-repository.ts` | `GenerationRepository` |
+| `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 
 Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
-qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tasks.test.ts`) :
+qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tests/tasks.test.ts`) :
 l'ordre des écritures y est vérifié.
 
 ### `@terramath/claude` : un module par besoin métier

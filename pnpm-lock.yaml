@@ -142,6 +142,16 @@ importers:
         version: 7.0.2
 
   packages/domain:
+    dependencies:
+      '@terramath/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/kernel:
     devDependencies:
       typescript:
         specifier: ^7.0.2

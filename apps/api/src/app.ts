@@ -17,7 +17,11 @@ import {
   QuizSlug,
   type QuizBySlug,
   type QuizSummary,
+  type NotionDetail,
+  type NotionGraph as NotionGraphOut,
+  type NotionNode,
   type SheetDetail,
+  type SheetLibrary,
   STUDENT_ERRORS,
   StudentDomainsInput,
   StudentLevelInput,
@@ -41,7 +45,7 @@ import {
   type QuestionWriter,
   type QuizUnavailable,
 } from "@terramath/domain/quiz";
-import { listLibrary, readSheet, type Sheet } from "@terramath/domain/study";
+import { listLibrary, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { slugOf } from "./quiz/title.ts";
@@ -130,7 +134,7 @@ export function createApp(deps: AppDeps) {
   // browser may keep it a few minutes.
   app.get("/notions", async (c) => {
     c.header("Cache-Control", "public, max-age=300");
-    return c.json(await notions.graph());
+    return c.json(graphOut(await notions.graph()));
   });
 
   app.get("/notions/:slug", async (c) => {
@@ -138,13 +142,13 @@ export function createApp(deps: AppDeps) {
     const detail = slug.success ? await notions.neighbourhood(slug.data) : null;
     if (!detail) return c.json({ error: NOTION_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
-    return c.json(detail);
+    return c.json(neighbourhoodOut(detail));
   });
 
   // The library: every bank sheet, without content.
   app.get("/sheets", async (c) => {
     c.header("Cache-Control", "public, max-age=300");
-    return c.json({ sheets: await listLibrary(sheets) });
+    return c.json({ sheets: libraryOut(await listLibrary(sheets)) } satisfies SheetLibrary);
   });
 
   // Public for now: bank sheets only. Private sheets will need the reader's account.
@@ -334,7 +338,39 @@ function keyStatusOut(status: KeyStatus): AnthropicKeyStatus {
   return { present: true, hint: maskAnthropicKey(status.lastFour), verifiedAt: status.verifiedAt.toISOString() };
 }
 
-/** A sheet as the API shows it: its notion and its content. The owner stays inside the API. */
+/*
+ * Entities keep their state to themselves: what leaves is their `format()`, checked here against
+ * the contract of @terramath/shared (a route never serialises an entity as it is).
+ */
+
+/** A notion as the API shows it. */
+function notionOut(notion: Notion): NotionNode {
+  return notion.format();
+}
+
+/** The whole notion graph as the API shows it. */
+function graphOut(graph: NotionGraph): NotionGraphOut {
+  return { notions: graph.notions.map(notionOut), links: graph.links };
+}
+
+/** A notion and its neighbours as the API shows them. */
+function neighbourhoodOut(detail: NotionNeighbourhood): NotionDetail {
+  return {
+    notion: notionOut(detail.notion),
+    prerequisites: detail.prerequisites.map(notionOut),
+    leadsTo: detail.leadsTo.map(notionOut),
+    related: detail.related.map(notionOut),
+    questionCount: detail.questionCount,
+    sheets: detail.sheets,
+  };
+}
+
+/** The library as the API shows it: each sheet's kind and notion, not its content. */
+function libraryOut(summaries: SheetSummary[]): SheetLibrary["sheets"] {
+  return summaries.map(({ id, kind, notion }) => ({ id, kind, notion: notionOut(notion) }));
+}
+
+/** A sheet as the API shows it: its notion and its content. The owner stays inside the domain. */
 function sheetOut(sheet: Sheet): SheetDetail {
-  return { id: sheet.id, notion: sheet.notion, ...sheet.body };
+  return sheet.format();
 }

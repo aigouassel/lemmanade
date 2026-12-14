@@ -23,7 +23,7 @@ Schéma : `apps/api/src/db/schema.ts`. Migration qui a introduit la banque en co
 
 ## Composer un quiz
 
-`POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/composition.ts` ; la transaction dans `QuizRepository.compose`) :
+`POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/usecases/compose-quiz.ts` ; la transaction dans `QuizRepository.compose`) :
 
 1. **Pour chaque niveau**, une question de la banque que l'utilisateur n'a **jamais vue**, tirée au hasard.
    Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
@@ -81,7 +81,7 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 
 ## Tests
 
-- `packages/domain/src/quiz/composition.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
+- `packages/domain/src/quiz/tests/composition.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
 - `apps/api/src/generation/generation.int.test.ts`, « composing a quiz from the bank » : quiz entièrement issu
   de la banque, quiz mixte, questions déjà vues, deux quiz sans question commune, échecs.
 - Les tests d'intégration tournent sur la branche `dev`, dont la banque contient de vraies questions :

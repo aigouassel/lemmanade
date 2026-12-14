@@ -12,18 +12,19 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories (src/infrastructure/), câblage de Claude
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
+packages/kernel  Entity et Aggregate, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
 packages/shared  Schémas Zod + types partagés entre web et api (le contrat ; réutilise le vocabulaire du domaine)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```
 
-`@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend de rien : ni Drizzle, ni Hono, ni SDK Anthropic.
+`@terramath/kernel`, `@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend que de `@terramath/kernel` : ni Drizzle, ni Hono, ni SDK Anthropic.
 
 ```zsh
 pnpm dev             # web :5173 + api :8787
 pnpm typecheck       # tous les packages
 pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une variable inconnue sans rien dire)
-pnpm test            # Vitest (projets domain, claude, shared, ui, web, api:unit, api:int) ; --project <nom> pour filtrer
+pnpm test            # Vitest (projets kernel, domain, claude, shared, ui, web, api:unit, api:int) ; --project <nom> pour filtrer
 pnpm test:storybook  # les stories de la rubrique Carte dans Chromium (hors de pnpm test)
 pnpm storybook       # design system sur :6006
 pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Claude Design ; lancé par Audrey)
@@ -32,7 +33,8 @@ pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Cla
 ## Où va quoi
 
 - **Une règle métier** (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) va dans `packages/domain`, dans son contexte, avec son test en mémoire. Pas dans une route, ni dans une clause `WHERE`.
-- **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories.ts` (ou à côté de son entité), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`.
+- **Une entité ou un agrégat** étend `Entity<T, F>` ou `Aggregate<T, F>` de `@terramath/kernel`, avec un type générique `<Nom>Properties`, défini dans le fichier de l'entité (`class Quiz extends Aggregate<QuizProperties, QuizFormat>`). Son état (`props`) est privé : ce qu'elle expose, c'est `format()`, et chaque entité décide de ce qui reste dedans. Une entité n'est jamais sérialisée telle quelle : la route renvoie son `format()` (`notionOut`, `sheetOut`).
+- **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories/<nom>-repository.ts`, son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`.
 - **Un appel à Claude** passe par `packages/claude`. Ni `apps/api` ni le domaine n'importent le SDK Anthropic.
 - **Ce qui traverse le réseau** (corps de requête, réponse, codes d'erreur) est un schéma Zod de `packages/shared`.
 - **Une lecture de l'API côté web** est un hook sur TanStack Query, avec sa clé dans `apps/web/src/data/keys.ts` : `public` pour ce qui est le même pour tous, `account` pour ce qui dépend de l'utilisateur (vidé à la déconnexion).

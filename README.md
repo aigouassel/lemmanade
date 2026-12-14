@@ -57,14 +57,15 @@ construit, comment il se lance et comment il se teste.
 | --- | --- | --- |
 | `apps/web` | React 19 + Vite : l'interface, construite avec le design system | [apps/web](apps/web/README.md) : navigation, cache, rendu des formules, affichage |
 | `apps/api` | Hono sur Node + Drizzle (Postgres Neon) : routes, repositories, câblage de Claude | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
+| `packages/kernel` | Les briques du modèle métier : `Entity` et `Aggregate` | [packages/kernel](packages/kernel/README.md) |
 | `packages/domain` | Le modèle métier en TypeScript pur, une entrée par contexte | [packages/domain](packages/domain/README.md) |
 | `packages/claude` | Tout ce qui parle à Claude, derrière une seule classe `ClaudeModule` | [packages/claude](packages/claude/README.md) : génération, correction, prix |
 | `packages/shared` | Schémas Zod et types partagés entre web et api (le contrat) | [packages/shared](packages/shared/README.md) |
 | `packages/ui` | Design system « Carnet » : tokens, composants, Storybook | [packages/ui](packages/ui/README.md) : règles, composants, tests de stories |
 
-- `@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
+- `@terramath/kernel`, `@terramath/domain`, `@terramath/shared` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
   de build.
-- **Le domaine ne dépend de rien** : ni Drizzle, ni Hono, ni SDK Anthropic.
+- **Le domaine ne dépend que de `@terramath/kernel`** : ni Drizzle, ni Hono, ni SDK Anthropic.
 - **Le design system** se parcourt avec `pnpm storybook`, ou en ligne sur
   https://aigouassel.github.io/terramath/. Claude Design en a une copie, l'artefact
   [TerraMath — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9)
@@ -104,7 +105,7 @@ Les commandes de la base (`db:*`) sont dans [apps/api](apps/api/README.md#script
 
 ## Tests
 
-[Vitest](https://vitest.dev), un seul `pnpm test` à la racine, découpé en projets : `domain`, `claude`, `shared`,
+[Vitest](https://vitest.dev), un seul `pnpm test` à la racine, découpé en projets : `kernel`, `domain`, `claude`, `shared`,
 `ui`, `web`, `api:unit` et `api:int` (`pnpm test --project web` pour en filtrer un). Ce que couvre chacun est
 dans le README de son workspace.
 

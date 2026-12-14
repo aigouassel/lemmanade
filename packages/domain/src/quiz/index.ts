@@ -2,17 +2,23 @@
  * @terramath/domain/quiz: bank questions, quizzes of three levels, answers and their grading.
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
-export * from "./vocabulary.ts";
-export * from "./generation.ts";
-export * from "./verification.ts";
-export * from "./slots.ts";
-export * from "./grading.ts";
-export * from "./composition.ts";
-export * from "./question.ts";
-export * from "./answer.ts";
-export * from "./quiz.ts";
-export * from "./projections.ts";
-export * from "./answering.ts";
-export * from "./repositories.ts";
-export * from "./generation-run.ts";
-export * from "./discovery.ts";
+export * from "./types.ts";
+export * from "./entities/answer.ts";
+export * from "./entities/choose-bank-slots.ts";
+export * from "./entities/generation-error.ts";
+export * from "./entities/pick-slots.ts";
+export * from "./entities/question.ts";
+export * from "./entities/quiz.ts";
+export * from "./repositories/bank-repository.ts";
+export * from "./repositories/generation-repository.ts";
+export * from "./repositories/grading-repository.ts";
+export * from "./repositories/quiz-repository.ts";
+export * from "./usecases/answer-question.ts";
+export * from "./usecases/compose-quiz.ts";
+export * from "./usecases/discovery-quiz.ts";
+export * from "./usecases/generate-questions.ts";
+export * from "./usecases/read-quiz.ts";
+export * from "./usecases/remove-quiz.ts";
+export * from "./usecases/run-generation.ts";
+export * from "./usecases/run-grading.ts";
+export * from "./usecases/start-grading.ts";

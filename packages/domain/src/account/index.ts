@@ -2,8 +2,11 @@
  * @terramath/domain/account: what belongs to a user's account: their own Anthropic key
  * (BYOK) and what Claude cost them on it. See docs/architecture.md.
  */
-export * from "./vocabulary.ts";
-export * from "./key.ts";
-export * from "./usage.ts";
-export * from "./report.ts";
-export * from "./repositories.ts";
+export * from "./types.ts";
+export * from "./entities/anthropic-key.ts";
+export * from "./entities/time-zone.ts";
+export * from "./entities/usage-meter.ts";
+export * from "./repositories/anthropic-key-repository.ts";
+export * from "./repositories/profile-repository.ts";
+export * from "./repositories/usage-repository.ts";
+export * from "./usecases/replace-key.ts";

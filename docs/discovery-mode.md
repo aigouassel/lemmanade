@@ -35,7 +35,7 @@ les réponses de son auteur.
 
 ## API
 
-Trois routes **publiques**, sans authentification (la lecture dans `packages/domain/src/quiz/discovery.ts`, les quiz dans `apps/api/src/infrastructure/quiz/quiz-repository.ts`, les solutions dans `bank-repository.ts`) :
+Trois routes **publiques**, sans authentification (la lecture dans `discoveryQuiz` dans `packages/domain/src/quiz/usecases/discovery-quiz.ts`, les quiz dans `apps/api/src/infrastructure/quiz/quiz-repository.ts`, les solutions dans `bank-repository.ts`) :
 
 - **`GET /api/discovery`** : `{ slug }`, celui d'un quiz prêt tiré au hasard ; `404 discovery_quiz_not_found`
   quand aucun quiz n'est encore prêt.

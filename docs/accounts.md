@@ -6,7 +6,7 @@ fiches se lisent sans compte ; les quiz en demandent un.
 
 Le code : `apps/api/src/auth.ts`, `apps/api/src/student/`, `apps/api/src/byok/` côté API ;
 `apps/web/src/auth/`, `apps/web/src/student/`, `apps/web/src/byok/` côté front ; les règles dans
-`packages/domain/src/account/` et `packages/domain/src/study/student.ts`.
+`packages/domain/src/account/` et, pour l'étudiant, `packages/domain/src/study/`.
 
 ## Authentification
 

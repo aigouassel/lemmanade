@@ -3,11 +3,14 @@
  * student who studies them.
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
-export * from "./vocabulary.ts";
-export * from "./notion.ts";
-export * from "./graph.ts";
-export * from "./sheet.ts";
-export * from "./repositories.ts";
-export * from "./reading.ts";
-export * from "./programme.ts";
-export * from "./student.ts";
+export * from "./types.ts";
+export * from "./entities/notion-graph.ts";
+export * from "./entities/notion.ts";
+export * from "./entities/programme.ts";
+export * from "./entities/sheet.ts";
+export * from "./entities/student.ts";
+export * from "./repositories/notion-repository.ts";
+export * from "./repositories/sheet-repository.ts";
+export * from "./repositories/student-repository.ts";
+export * from "./usecases/list-library.ts";
+export * from "./usecases/read-sheet.ts";

@@ -1,0 +1,235 @@
+import type { Domain, Level } from "../curriculum.ts";
+import type { Answer } from "./entities/answer.ts";
+import type { Question, QuestionFormat } from "./entities/question.ts";
+
+/*
+ * The quiz context: bank questions, quizzes of three levels, answers and their grading.
+ */
+
+/** Whether a reference covers the whole topic or this question only. */
+export const REFERENCE_SCOPES = ["topic", "question"] as const;
+export type ReferenceScope = (typeof REFERENCE_SCOPES)[number];
+
+/**
+ * How a graded answer is judged. `off_topic`: what the user wrote has nothing to do with the
+ * exercise or the notions it uses ("quel temps fait-il ?"); the grader refuses it.
+ */
+export const GRADES = ["correct", "partial", "incorrect", "off_topic"] as const;
+export type Grade = (typeof GRADES)[number];
+
+/** What the registry shows per question: a grade, an answer awaiting grading, or no answer. */
+export const BADGES = [...GRADES, "ungraded", "empty"] as const;
+export type Badge = (typeof BADGES)[number];
+
+/**
+ * Lifecycle of a quiz. Its missing questions are generated in the background: the quiz exists
+ * as soon as the user asks for it (`generating`), then gets its questions (`ready`) or a failure
+ * reason (`failed`).
+ */
+export const QUIZ_STATUSES = ["generating", "ready", "failed"] as const;
+export type QuizStatus = (typeof QUIZ_STATUSES)[number];
+
+/** Why a generation failed. Stable keys: the web app shows a French message for each. */
+export const GENERATION_FAILURES = [
+  /** Anthropic refused the user's key (revoked since it was saved). */
+  "key_rejected",
+  /** The user's Anthropic account has no credit left. */
+  "insufficient_credit",
+  /** Anthropic was unreachable, overloaded or rate-limited the key. */
+  "unavailable",
+  /** Claude declined the request (safety stop). */
+  "refused",
+  /** No question survived the independent check, even after regenerating. */
+  "unverified",
+  /** The API stopped during the generation (restart, crash). */
+  "interrupted",
+  /** Anything else: a bug on our side. */
+  "internal",
+] as const;
+export type GenerationFailure = (typeof GENERATION_FAILURES)[number];
+
+/** A correction under way (graded in the background), or one that failed. */
+export const GRADING_STATUSES = ["grading", "failed"] as const;
+export type GradingStatus = (typeof GRADING_STATUSES)[number];
+
+/*
+ * Generating a question: the port between the verification policy (verification.ts) and
+ * whoever writes (@terramath/claude, or a fake in tests). The policy only knows these three
+ * steps.
+ */
+
+/** A reading reference shown with a question's solution. Its URL was seen, never invented. */
+export type Reference = { title: string; url: string; source: string; scope: ReferenceScope; note?: string | undefined };
+
+/** One of the three questions to write: its domain and level are chosen by code, not by Claude. */
+export type Slot = { domain: Domain; level: Level };
+
+/** A question as Claude writes it, before any check. Plain text with LaTeX between `$…$`. */
+export type Draft = { statement: string; solution: string; explanation: string };
+
+/** A draft the independent check refused, fed back to the writer so it doesn't repeat it. */
+export type Rejection = { statement: string; issue: string };
+
+export type CheckResult = { agrees: true } | { agrees: false; issue: string };
+
+export type QuestionWriter = {
+  /** Writes a new question for the slot, avoiding questions already asked and rejected drafts. */
+  write(slot: Slot, avoid: readonly string[], rejected: readonly Rejection[], signal: AbortSignal): Promise<Draft>;
+  /** Solves the statement without seeing the draft's answer, then compares. */
+  check(slot: Slot, draft: Draft, signal: AbortSignal): Promise<CheckResult>;
+  /** Finds 2 to 4 reading references with a real web search. Only URLs actually seen are kept. */
+  findReferences(slot: Slot, draft: Draft, signal: AbortSignal): Promise<Reference[]>;
+};
+
+export type GeneratedQuestion = Slot & Draft & { references: Reference[] };
+
+/**
+ * What a generation produced: the questions completed (written, verified, referenced), in
+ * slot order, and the first failure if a slot failed. A failed generation can still have
+ * completed questions: they are worth keeping in the bank, the user has paid for them.
+ */
+export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unknown };
+
+/** A quiz question as a visitor sees it, before revealing its solution. */
+export type DiscoveryQuestion = { id: string; position: number; domain: Domain; level: Level; statement: string };
+
+/** A quiz as discovery shows it: its title, its day and its statements. */
+export type DiscoveryQuiz = { title: string; slug: string; date: string; questions: DiscoveryQuestion[] };
+
+/** What a bank question's solution unlocks. */
+export type Solution = { solution: string; explanation: string; references: Reference[] };
+
+/** Claude's correction of one version of an answer. */
+export type Grading = { grade: Grade; verdict: string; feedback: string; gradedAt: Date };
+
+export type AnswerProps = {
+  content: string;
+  updatedAt: Date;
+  grading: Grading | null;
+  gradingStatus: GradingStatus | null;
+  gradingFailure: GenerationFailure | null;
+};
+
+/** Why a correction can't start on an answer that exists. */
+export type AnswerGradingRefusal = "already_graded" | "grading_in_progress";
+
+/** A bank question the user has never seen. */
+export type BankCandidate = { id: string; level: Level; domain: Domain };
+
+/** A new quiz, and the levels Claude still has to generate (none: the quiz is ready). */
+export type Composition = { id: string; date: string; title: string; missing: Level[] };
+
+/** What the grader needs: the question, its expected solution, and the user's answer. */
+export type GradingInput = {
+  domain: Domain;
+  level: Level;
+  statement: string;
+  solution: string;
+  explanation: string;
+  answer: string;
+};
+
+export type GradingResult = { grade: Grade; verdict: string; feedback: string };
+
+/**
+ * Grades one answer: a port, implemented with Claude by @terramath/claude and by a fake in
+ * tests. It throws a GenerationError for a known failure (a refusal).
+ */
+export type AnswerGrader = { grade(input: GradingInput): Promise<GradingResult> };
+
+/** A correction ready to run: who asked, which answer, and what the grader will read. */
+export type GradingJob = { userId: string; quizId: string; position: number; input: GradingInput };
+
+/** Why a correction can't start. */
+export type GradingRefusal = "not_found" | "not_ready" | "answer_required" | "already_graded" | "grading_in_progress";
+
+/** Maps whatever stopped a task to the reason shown to the user (the adapter knows its errors). */
+export type ClassifyFailure = (e: unknown) => GenerationFailure;
+
+/*
+ * Read projections: a quiz as the user sees it, in the registry (one line per quiz) and on
+ * its own page. Plain types without behaviour; the rules live on the entities (Quiz, Question,
+ * Answer). Dates are ISO strings (`YYYY-MM-DD` for a quiz's day, full date-times otherwise).
+ */
+
+/** What Claude calls cost the quiz's owner, all tasks together. Cached tokens count as input. */
+export type QuizUsage = { costUsd: number; inputTokens: number; outputTokens: number; webSearches: number };
+
+/** One line of the registry. Every quiz has a title, drawn at creation, to tell apart a day's quizzes. */
+export type RegistryEntry =
+  | { id: string; date: string; title: string; slug: string; status: "generating" }
+  | {
+      id: string;
+      date: string;
+      title: string;
+      slug: string;
+      status: "ready";
+      usage: QuizUsage | null;
+      /** How many of its questions came from the bank (free) rather than generated for it. */
+      fromBank: number;
+      domains: Domain[];
+      badges: Badge[];
+    }
+  | { id: string; date: string; title: string; slug: string; status: "failed"; failure: GenerationFailure; usage: QuizUsage | null };
+
+/** A correction as the page shows it. */
+export type GradingView = { grade: Grade; verdict: string; feedback: string; gradedAt: string };
+
+export type AnswerState = {
+  content: string;
+  updatedAt: string;
+  /** `null` until graded, and again as soon as the answer changes. */
+  grading: GradingView | null;
+  gradingStatus: GradingStatus | null;
+  gradingFailure: GenerationFailure | null;
+};
+
+export type QuestionPage = {
+  position: number;
+  domain: Domain;
+  level: Level;
+  statement: string;
+  answer: AnswerState | null;
+  /** The solution, withheld until the user has answered (see `Question.solutionFor`). */
+  reveal: { solution: string; explanation: string; references: Reference[] } | null;
+};
+
+/** One slot of a quiz as it shows itself: its question without solution, and the answer to it. */
+export type QuizSlotFormat = { position: number; fromBank: boolean; question: QuestionFormat; answer: AnswerState | null };
+
+/** A ready quiz, for its owner's page. */
+export type QuizPage = {
+  id: string;
+  title: string;
+  slug: string;
+  date: string;
+  usage: QuizUsage | null;
+  fromBank: number;
+  questions: QuestionPage[];
+};
+
+/** A ready quiz as anyone but its owner sees it: statements only, never answers or solutions. */
+export type PublicQuizPage = {
+  title: string;
+  slug: string;
+  date: string;
+  questions: { position: number; domain: Domain; level: Level; statement: string }[];
+};
+
+/** A quiz page found by its slug: the owner's full page, or the public one. */
+export type QuizPageBySlug = { access: "owner"; quiz: QuizPage } | { access: "public"; quiz: PublicQuizPage };
+
+/** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
+export type QuizUnavailable = "not_found" | "not_ready";
+
+/** One question of a quiz, in its slot (1 to 3, one per level), with the user's answer. */
+export type QuizSlot = {
+  position: number;
+  question: Question;
+  answer: Answer | null;
+  /** Taken from the bank (free) rather than generated for this quiz. */
+  fromBank: boolean;
+};
+
+/** An answer the quiz decided on: the slot's answer before and after (`next === previous`: nothing changes). */
+export type AnswerDecision = { previous: Answer | null; next: Answer };

@@ -1,7 +1,7 @@
 # @terramath/domain
 
-Le modèle métier de TerraMath, en TypeScript pur. **Il ne dépend de rien** : ni Drizzle, ni Hono, ni SDK
-Anthropic. Les autres packages dépendent de lui, jamais l'inverse.
+Le modèle métier de TerraMath, en TypeScript pur. **Il ne dépend que de `@terramath/kernel`** (`Entity`, `Aggregate`) :
+ni Drizzle, ni Hono, ni SDK Anthropic. Les autres packages dépendent de lui, jamais l'inverse.
 
 Une règle métier (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) vit ici, dans son
 contexte, avec son test en mémoire. Pas dans une route, ni dans une clause `WHERE`.
@@ -15,9 +15,21 @@ Le package n'a pas de point d'entrée global : un import dit de quel contexte il
 | `@terramath/domain/quiz` | questions de la banque, quiz, réponses, génération, correction |
 | `@terramath/domain/account` | la clé Anthropic, la consommation |
 
-Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories.ts`, ou à côté de son
-entité), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`. Les appels à Claude sont des
+Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories/<nom>-repository.ts`), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`. Les appels à Claude sont des
 ports aussi, implémentés par `@terramath/claude`.
+
+## Un contexte, quatre éléments
+
+Chaque contexte (`study`, `quiz`, `account`) est rangé de la même façon, et son `index.ts` réexporte tout :
+
+| Élément | Contenu |
+| --- | --- |
+| `entities/` | un fichier par entité : la classe qui porte ses règles (elle étend `Entity<…>` ou `Aggregate<…>` du kernel ; ses types `…Properties` et `…Format` sont dans le même fichier), son erreur, et les règles pures qui s'y rattachent |
+| `usecases/` | un fichier par cas d'usage : une fonction qui orchestre des repositories et applique les règles |
+| `repositories/` | un fichier par port d'accès aux données (interface) : `<nom>-repository.ts` |
+| `types.ts` | le vocabulaire, les types, les projections de lecture et les ports vers Claude |
+
+Les tests sont dans `src/<contexte>/tests/`.
 
 Le détail de chaque contexte et les décisions prises : [Architecture](../../docs/architecture.md).
 
