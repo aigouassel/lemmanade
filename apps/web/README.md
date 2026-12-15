@@ -67,8 +67,9 @@ Ce que voit l'utilisateur (retour après connexion, session expirée) :
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
 trouve aussi « La carte » et « Les quiz » ; un visiteur, sur les pages publiques, « La carte » et « Le citron ». Le
-**menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. Hors de l'accueil, le lien de
-gauche y ramène.
+**menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. À gauche, un utilisateur
+connecté trouve toujours le logo, qui mène à l'accueil ; un visiteur le trouve sur l'accueil, et ailleurs un lien
+« Accueil » qui y ramène.
 
 Deux anciennes adresses redirigent : `/registre` vers `/quiz`, `/consommation` vers `/parametres/consommation`.
 

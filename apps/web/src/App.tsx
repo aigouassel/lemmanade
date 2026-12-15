@@ -85,9 +85,10 @@ export function App() {
     pathname.startsWith('/notions/');
   const showVisitorNav = visitor && publicPage;
 
-  // Home shows the logo; every other page leads back to it.
+  // A signed-in user always finds the logo there. For a visitor, the landing page shows the logo
+  // and every other page leads back to it.
   const start =
-    pathname === '/' ? (
+    signedIn || pathname === '/' ? (
       <RouterLink to="/" aria-label="TerraMath, accueil">
         {/* With the centre links, only the lemon on a phone: the bar would be too crowded. */}
         <Logo wordmark="wide" />
