@@ -185,8 +185,8 @@ Il est idempotent : relancé, il ne change rien.
 
 - **`/domaines`** est l'index des quinze domaines, ouvert à tous ; c'est aussi l'accueil de l'étudiant
   connecté, sur `/`. Une grille (`IndexGrid`, `IndexCard` du design system) : chaque cellule montre le nombre
-  de notions du domaine et son nom, et mène tout entière à la page du domaine. Les
-  domaines préférés d'un étudiant viennent en tête, avec leur marque et leur niveau (`indexRows`) : voir
+  de notions du domaine et son nom, et mène tout entière à la page du domaine. L'ordre
+  est alphabétique pour tous ; un domaine préféré d'un étudiant porte le citron et son niveau (`indexRows`) : voir
   [Domaines en focus](domain-focus.md#laccueil-et-lindex-des-domaines).
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
   à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des

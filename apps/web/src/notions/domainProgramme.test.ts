@@ -47,10 +47,10 @@ describe("indexRows", () => {
     expect(index.every((r) => !r.favourite && r.level === null)).toBe(true);
   });
 
-  it("puts the favoured domains first, each group in the order it was given", () => {
+  it("keeps the order of the rows for a student too: a favoured domain does not move", () => {
     const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: {} });
-    expect(index.slice(0, 2).map((r) => r.domain)).toEqual(["groups", "topology"]);
-    expect(index.slice(2).map((r) => r.domain)).toEqual(rows.map((r) => r.domain).filter((d) => d !== "groups" && d !== "topology"));
+    expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
+    expect(index.filter((r) => r.favourite).map((r) => r.domain)).toEqual(["groups", "topology"]);
   });
 
   it("gives a favoured domain its own level, else the student's, else none", () => {
@@ -60,7 +60,7 @@ describe("indexRows", () => {
     // A level kept for a domain that is no longer favoured is not shown.
     expect(index.find((r) => r.domain === "probability")!.level).toBeNull();
     const noLevel = indexRows(rows, { level: null, favouriteDomains: ["topology"], domainLevels: {} });
-    expect(noLevel[0]).toMatchObject({ domain: "topology", favourite: true, level: null });
+    expect(noLevel.find((r) => r.domain === "topology")).toMatchObject({ favourite: true, level: null });
   });
 });
 

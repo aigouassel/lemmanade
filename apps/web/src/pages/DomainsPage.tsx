@@ -24,13 +24,13 @@ import styles from './DomainsPage.module.css';
 /**
  * The index of the domains, open to everyone at /domaines and the home of a signed-in student
  * at "/" (docs/domain-focus.md): the fifteen domains in a grid, each leading to its programme.
- * The domains a student favours come first; the others follow in alphabetical order.
+ * In alphabetical order for everyone; a domain a student favours carries the lemon.
  */
 export function DomainsPage() {
   const graph = useNotionGraph();
   const { state: student } = useStudent();
 
-  // Who reads decides the order: until the student is known, no grid is drawn, so it never reshuffles.
+  // Who reads decides the marks: until the student is known, no grid is drawn, so none appears late.
   if (graph.kind === 'loading' || student.kind === 'loading') {
     return (
       <div
@@ -73,7 +73,7 @@ export function DomainsPage() {
             <p className={styles.hint}>
               Tu travailles un domaine en ce moment ? Ajoute-le à tes domaines
               préférés depuis sa page : elle s'ouvrira sur ton niveau, et il
-              passera en tête de cette liste.
+              portera le citron dans cette liste.
             </p>
           )}
         </div>

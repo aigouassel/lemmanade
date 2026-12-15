@@ -152,10 +152,9 @@ L'index est une grille des quinze domaines. Chacun y montre son nombre de notion
 plus : la cellule entière mène à la page du domaine, où se lisent sa présentation et son programme par
 niveau.
 
-- **Les domaines préférés viennent en tête**, les autres suivent par ordre alphabétique : c'est le seul
-  endroit qui les rassemble. Un domaine préféré porte le citron du logo, lu « Domaine préféré » par un lecteur
-  d'écran, avec son niveau quand il en a un (celui du domaine, sinon le niveau global).
-- **Un visiteur**, ou un étudiant sans domaine préféré, voit les quinze domaines par ordre alphabétique.
+- **L'ordre est alphabétique pour tous**, et ne change pas : préférer un domaine ne le déplace pas.
+- **Un domaine préféré porte le citron du logo**, lu « Domaine préféré » par un lecteur d'écran, avec son
+  niveau quand il en a un (celui du domaine, sinon le niveau global).
 - **Aucun ajout depuis l'index** : c'est le rôle de la page du domaine, qui explique ce que l'ajout change.
 - **Un étudiant connecté sans domaine préféré** lit, dans l'en-tête, une phrase qui dit ce qu'est un domaine
   préféré et qu'il s'ajoute depuis la page d'un domaine. Il n'y a pas de bouton.
