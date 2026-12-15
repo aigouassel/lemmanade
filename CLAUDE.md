@@ -11,6 +11,7 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base, scripts de données
+apps/functions   Les fonctions Neon : `bank`, par laquelle les tâches Claude planifiées alimentent la banque (docs/question-workshop.md)
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/kernel  Entity, Aggregate et ValueObject, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
@@ -25,7 +26,7 @@ packages/ui      Design system « Carnet » : tokens, composants, Storybook
 pnpm dev             # web :5173 + api :8787
 pnpm typecheck       # tous les packages
 pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une variable inconnue sans rien dire)
-pnpm test            # Vitest (projets kernel, domain, claude, sdk, ui, web, db, api:unit, api:int) ; --project <nom> pour filtrer
+pnpm test            # Vitest (projets kernel, domain, claude, sdk, ui, web, db, api:unit, api:int, functions:unit, functions:int) ; --project <nom> pour filtrer
 pnpm test:storybook  # les stories de la rubrique Carte dans Chromium (hors de pnpm test)
 pnpm storybook       # design system sur :6006
 pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Claude Design ; lancé par Audrey)
@@ -87,7 +88,7 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 
 ## Tests
 
-- Les tests d'intégration (`api:int`) tournent chacun dans une **transaction annulée** : ils ne doivent jamais modifier la branche `dev`.
+- Les tests d'intégration (`api:int`, `functions:int`) tournent chacun dans une **transaction annulée** : ils ne doivent jamais modifier la branche `dev`.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé : vérificateur et étapes de génération sont remplacés par des faux, la clé maîtresse par une clé jetable.
 - Avant de considérer une tâche terminée : `pnpm typecheck`, `pnpm check:css-vars` et `pnpm test` au vert.
 - Une tâche qui touche `TerraMap`, `PlaceSheet` ou leurs stories lance aussi `pnpm test:storybook`.
@@ -96,8 +97,8 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 
 Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche, **là où l'information vit**. Une information vit à un seul endroit ; les autres fichiers y renvoient par un lien, sans la répéter.
 
-- **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `discovery-mode.md`, `domain-focus.md` (domaines en focus, niveau par domaine), `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
-- **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `packages/claude`, `packages/db`, `packages/domain`, `packages/sdk`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
+- **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `question-workshop.md` (les tâches Claude qui alimentent la banque, la fonction Neon), `discovery-mode.md`, `domain-focus.md` (domaines en focus, niveau par domaine), `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
+- **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `apps/functions`, `packages/claude`, `packages/db`, `packages/domain`, `packages/sdk`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
 - **Le `README.md` racine reste une synthèse.** Il ne décrit aucune fonctionnalité : il ne change que si la liste des pages, la liste des workspaces ou des documents, les commandes de démarrage ou les commandes à la racine changent. Ne jamais y ajouter le détail d'une fonctionnalité, même en une ligne : mettre un lien.
 - **Vérifier ce que le changement rend faux ailleurs** : les autres documents du sujet, `docs/roadmap.md`, `docs/ideas.md`, et les liens vers une section renommée ou déplacée.
 - Ce fichier se met à jour quand une règle ou la structure du repo change.

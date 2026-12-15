@@ -11,6 +11,8 @@ import { configDefaults, defineConfig } from "vitest/config";
  *   db        → pure helpers of the database layer (quiz titles)
  *   api:unit  → offline API (locally signed JWTs, injected dependencies)
  *   api:int   → API + real database (Neon `dev` branch), each test in a rolled-back transaction
+ *   functions:unit → the Neon Function offline, on an in-memory bank
+ *   functions:int  → the Neon Function + real database (Neon `dev` branch), rolled back too
  * Filter: `pnpm test --project api:unit`.
  */
 export default defineConfig({
@@ -84,6 +86,25 @@ export default defineConfig({
           testTimeout: 30_000,
           hookTimeout: 30_000,
           // One test connection at a time: files do not run in parallel.
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "functions:unit",
+          root: "./apps/functions",
+          include: ["bank/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, "bank/**/*.int.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "functions:int",
+          root: "./apps/functions",
+          include: ["bank/**/*.int.test.ts"],
+          setupFiles: ["./test/env.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
           fileParallelism: false,
         },
       },

@@ -42,6 +42,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | Les fiches de cours et de méthode | [Fiches et notions](docs/study-sheets.md) |
 | Les pages des quiz, la génération, la correction, la consommation | [Quiz](docs/quiz.md) |
 | La composition d'un quiz à partir de la banque partagée | [Banque de questions](docs/question-bank.md) |
+| Les tâches Claude qui rédigent et vérifient des questions | [Atelier de questions](docs/question-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
 | La couleur des domaines | [Tags de domaine](docs/domain-tags.md) |
 | Le citron, et sa page | [Le citron, objet mathématique](docs/citron-mathematique.md) |
@@ -58,6 +59,7 @@ construit, comment il se lance et comment il se teste.
 | --- | --- | --- |
 | `apps/web` | React 19 + Vite : l'interface, construite avec le design system | [apps/web](apps/web/README.md) : navigation, cache, rendu des formules, affichage |
 | `apps/api` | Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
+| `apps/functions` | Les fonctions Neon : `bank`, la porte d'entrée de la banque pour les tâches Claude | [apps/functions](apps/functions/README.md) : variables, déploiement |
 | `packages/kernel` | Les briques du modèle métier : `Entity`, `Aggregate` et `ValueObject` | [packages/kernel](packages/kernel/README.md) |
 | `packages/domain` | Le modèle métier en TypeScript pur, une entrée par contexte | [packages/domain](packages/domain/README.md) |
 | `packages/claude` | Tout ce qui parle à Claude, derrière une seule classe `ClaudeModule` | [packages/claude](packages/claude/README.md) : génération, correction, prix |
@@ -108,10 +110,10 @@ Les commandes de la base (`db:*`) sont dans [apps/api](apps/api/README.md#script
 ## Tests
 
 [Vitest](https://vitest.dev), un seul `pnpm test` à la racine, découpé en projets : `kernel`, `domain`, `claude`, `sdk`,
-`ui`, `web`, `db`, `api:unit` et `api:int` (`pnpm test --project web` pour en filtrer un). Ce que couvre chacun est
+`ui`, `web`, `db`, `api:unit`, `api:int`, `functions:unit` et `functions:int` (`pnpm test --project web` pour en filtrer un). Ce que couvre chacun est
 dans le README de son workspace.
 
-- Seul `api:int` a besoin de la base : il tourne contre la branche Neon `dev`, chaque test dans une
+- Seuls `api:int` et `functions:int` ont besoin de la base : ils tournent contre la branche Neon `dev`, chaque test dans une
   transaction annulée.
 - **Aucun test n'appelle Anthropic** ni n'utilise de vraie clé.
 - `pnpm test:storybook` est à part : il lance des stories dans un vrai navigateur

@@ -233,3 +233,63 @@ export type QuizSlot = {
 
 /** An answer the quiz decided on: the slot's answer before and after (`next === previous`: nothing changes). */
 export type AnswerDecision = { previous: Answer | null; next: Answer };
+
+/*
+ * The question workshop: questions written outside the API (a scheduled Claude task) enter the
+ * bank `pending`, and a second, independent solver makes each of them `verified` or `refused`.
+ */
+
+/** A cell of the bank: one level of one domain. */
+export type BankCell = { level: Level; domain: Domain };
+
+/** How many questions a cell of the curriculum holds: served ones, and those awaiting their check. */
+export type CellCoverage = BankCell & { verified: number; pending: number };
+
+/** A notion as the brief names it, for the writer to pick from. */
+export type BriefNotion = BankCell & { slug: string; title: string };
+
+/** A statement already in the bank, whatever its status: the writer must not write it again. */
+export type KnownStatement = BankCell & { statement: string };
+
+/** What the writer reads before writing: where the bank is thin, and what is already there. */
+export type Brief = {
+  /** How many more questions the workshop accepts before the pending ones are checked. */
+  room: number;
+  coverage: CellCoverage[];
+  /** The thinnest cells, the ones to write for first. */
+  thinnest: BankCell[];
+  /** The notions of the thinnest cells, those without any question first. */
+  notions: (BriefNotion & { questions: number })[];
+  /** Every statement of the thinnest cells. */
+  statements: KnownStatement[];
+};
+
+/** A question as the writing task submits it: with its references and the notions it works on. */
+export type SubmittedQuestion = GeneratedQuestion & { notions: string[] };
+
+/** Why a submitted question was not accepted. Stable keys: the task reads them and fixes its batch. */
+export const SUBMISSION_REJECTIONS = [
+  /** Same level, domain and statement as a question of the bank, or of this batch. */
+  "duplicate",
+  /** One of its notion slugs does not exist. */
+  "unknown_notion",
+  /** One of its reference URLs does not load. */
+  "broken_reference",
+  /** Too many questions are awaiting their check: nothing more until the verifier has run. */
+  "backlog_full",
+] as const;
+export type SubmissionRejection = (typeof SUBMISSION_REJECTIONS)[number];
+
+/** What became of each submitted question, in the order they were sent. */
+export type SubmissionResult =
+  | { accepted: true; id: string }
+  | { accepted: false; reason: SubmissionRejection; detail?: string };
+
+/** A pending question as the verifier first sees it: no solution. */
+export type PendingQuestion = BankCell & { id: string; statement: string };
+
+/** The reference answer of a pending question, shown to the verifier once it has answered. */
+export type ReferenceAnswer = { solution: string; explanation: string };
+
+/** The verifier's judgement, after comparing its own answer with the reference. */
+export type Verdict = { agrees: true } | { agrees: false; reason: string };

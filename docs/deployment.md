@@ -30,6 +30,12 @@ Côté code (`apps/api/src/web/serve-web.ts`), quand `WEB_DIST_DIR` est défini 
 
 En dev, `WEB_DIST_DIR` n'est pas défini : rien ne change, Vite sert le front.
 
+## La fonction Neon
+
+La fonction `bank` ([Atelier de questions](question-workshop.md)) ne passe pas par Render : elle est déployée
+sur une branche Neon, à la main, avec la CLI Neon. Variables et commandes :
+[apps/functions](../apps/functions/README.md#déployer).
+
 ## Variables d'environnement (Render)
 
 | Variable | Valeur | Secret |

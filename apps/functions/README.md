@@ -1,0 +1,62 @@
+# @terramath/functions
+
+Les [fonctions Neon](https://neon.com/docs/compute/functions/overview) de TerraMath : du code déployé sur
+une branche Neon, à côté de la base. Il y en a une, `bank`, la porte d'entrée de la banque de questions pour
+les tâches Claude planifiées. Ce qu'elle fait est décrit dans
+[Atelier de questions](../../docs/question-workshop.md).
+
+```
+bank/index.ts        l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
+bank/app.ts          les routes (Hono), montées sur leurs dépendances (BankDeps)
+bank/tickets.ts      les jetons de verdict (HMAC) et la comparaison en temps constant
+bank/check-url.ts    un lien de référence répond-il 200 ?
+scripts/deploy.mjs   le déploiement sur une branche
+test/                de quoi tester contre la base
+```
+
+La fonction ne contient aucune règle : elle branche `@terramath/domain` (les règles),
+`@terramath/db` (la base) et `@terramath/sdk` (le contrat), comme le fait `apps/api`.
+
+## Variables d'un déploiement
+
+Une fonction est déployée **par branche**, chacune avec ses propres variables. Elles sont dans
+`.env.dev` et `.env.main` (jamais commitées ; modèle : `.env.example`).
+
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL` | la branche visée, base `terramath`. Neon injecte une `DATABASE_URL` par défaut, mais vers la base `neondb` : celle-ci la remplace |
+| `WRITER_KEY` | la clé de la tâche de rédaction |
+| `VERIFIER_KEY` | la clé de la tâche de vérification, différente de la première |
+| `TICKET_SECRET` | signe les jetons de verdict ; n'est donnée à aucune tâche |
+
+Chaque secret fait au moins 32 caractères (`openssl rand -hex 32`) ; la fonction refuse de démarrer sinon.
+
+## Déployer
+
+Il faut la CLI Neon (`brew install neonctl`, puis `neon auth`).
+
+```zsh
+pnpm --filter @terramath/functions deploy:dev    # branche dev, variables de .env.dev
+pnpm --filter @terramath/functions deploy:main   # branche main, variables de .env.main
+```
+
+- La CLI assemble le code (esbuild) et l'envoie ; le premier déploiement crée la fonction.
+- **L'URL d'une fonction dépend de sa branche** : `https://<id-de-branche>-bank.compute.<cellule>.aws.neon.tech/`.
+  `neon functions get bank --branch dev` la donne.
+- **Une tâche Claude n'atteint que les domaines autorisés du compte** (claude.ai, Paramètres > Capacités) :
+  l'hôte de chaque déploiement doit y être ajouté.
+- Changer une clé, c'est redéployer avec sa nouvelle valeur. L'ancienne version peut encore répondre pendant
+  une minute environ.
+
+`pnpm --filter @terramath/functions build` fabrique le même assemblage dans `dist/`, pour le vérifier sans
+déployer.
+
+## Tests
+
+```zsh
+pnpm test --project functions:unit   # les rôles et les routes, sur une banque en mémoire
+pnpm test --project functions:int    # le parcours complet contre la branche dev
+```
+
+`functions:int` lit `apps/api/.env` (la branche `dev`) et tourne dans une transaction annulée : il ne laisse
+rien dans la banque. Aucun test n'appelle une vraie URL de référence.

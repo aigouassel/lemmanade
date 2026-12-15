@@ -1,0 +1,107 @@
+# Atelier de questions
+
+Deux tâches Claude planifiées alimentent la [banque de questions](question-bank.md) sans passer par une clé
+d'API : l'une **rédige**, l'autre **vérifie**. Elles ne touchent jamais à la base : elles appellent une
+fonction Neon, `bank`, qui applique les règles et écrit. Une question n'est servie dans un quiz qu'une fois
+vérifiée ([statut d'une question](question-bank.md#le-statut-dune-question)).
+
+```
+Tâche « rédaction »                    Tâche « vérification »
+  GET  /brief                            GET  /pending
+  POST /questions      → pending         POST /pending/:id/answer   → la solution, et un jeton
+                                         POST /pending/:id/verdict  → verified, ou refused
+                 └──────── fonction Neon `bank` ────────┘
+```
+
+La fonction ne génère rien et n'appelle pas Claude : tout le jugement (rédiger, résoudre, comparer) est dans
+les tâches, toutes les règles mécaniques dans la fonction. Son code et son déploiement :
+[apps/functions](../apps/functions/README.md).
+
+## Qui appelle
+
+Chaque tâche a sa clé, envoyée en `Authorization: Bearer …`, et chaque clé a un rôle :
+
+| Clé | Routes | Ce qu'elle ne peut pas faire |
+| --- | --- | --- |
+| rédaction (`WRITER_KEY`) | `/brief`, `/questions` | vérifier : elle ne valide pas ses propres questions |
+| vérification (`VERIFIER_KEY`) | `/pending…` | déposer une question |
+
+Sans clé, ou avec une clé inconnue : `401 unauthorized`. Avec la clé de l'autre rôle : `403 wrong_role`.
+
+## Rédiger
+
+### `GET /brief`
+
+Ce que la tâche lit avant d'écrire :
+
+- **`room`** : combien de questions l'atelier accepte encore (voir [le frein](#le-frein)).
+- **`coverage`** : pour chaque case du programme, le nombre de questions vérifiées et en attente. Une case
+  est un niveau d'un domaine **qui a au moins une notion** : l'analyse fonctionnelle n'en a pas en L1–L2.
+- **`thinnest`** : les six cases les moins fournies, vides d'abord. C'est pour elles qu'il faut écrire.
+- **`notions`** : les notions de ces cases, celles sans aucune question d'abord.
+- **`statements`** : tous les énoncés déjà présents dans ces cases, quel que soit leur statut.
+
+Le doublon **de sens** se traite ici : c'est la tâche qui juge, à partir de ces énoncés, qu'elle n'écrit pas
+la même question avec d'autres mots. La fonction ne sait reconnaître qu'un doublon exact.
+
+### `POST /questions`
+
+Un lot de 1 à 6 questions : `{ "questions": [ … ] }`. Chaque question a un niveau, un domaine, un énoncé, une
+solution, une explication, 1 à 4 références et au moins une notion (son slug). Un corps qui ne respecte pas
+ce format est refusé en bloc (`400 invalid_body`).
+
+Sinon **chaque question est jugée seule** : une question refusée ne fait pas perdre les autres. La réponse
+donne un résultat par question, dans l'ordre d'envoi : `{ "accepted": true, "id": … }`, ou
+`{ "accepted": false, "reason": …, "detail": … }` avec l'une de ces raisons :
+
+| Raison | Ce que ça veut dire |
+| --- | --- |
+| `duplicate` | même niveau, même domaine et même énoncé qu'une question de la banque, ou du lot |
+| `unknown_notion` | un des slugs ne désigne aucune notion (`detail` : le slug) |
+| `broken_reference` | un des liens ne répond pas 200 en https (`detail` : l'URL) |
+| `backlog_full` | trop de questions attendent leur vérification |
+
+Les questions acceptées entrent dans la banque en `pending`, avec leurs références et leurs notions, en une
+seule transaction. La tâche lit les refus, corrige et renvoie : un énoncé déjà accepté serait un doublon, donc
+renvoyer le même lot ne crée rien en double.
+
+### Le frein
+
+Au plus **12 questions** attendent leur vérification à la fois. Au-delà, tout dépôt est refusé
+(`backlog_full`) : si la tâche de vérification ne tourne plus, la rédaction s'arrête d'elle-même.
+
+## Vérifier, à l'aveugle
+
+La tâche de vérification ne voit pas la solution avant d'avoir répondu. C'est la fonction qui le garantit,
+pas son prompt :
+
+1. **`GET /pending`** : les questions en attente, les plus anciennes d'abord, **sans leur solution**.
+2. **`POST /pending/:id/answer`** avec `{ "answer": … }` : la tâche dépose sa propre réponse. En échange,
+   elle reçoit la solution de référence, l'explication, et un **jeton** propre à cette question.
+3. **`POST /pending/:id/verdict`** avec le jeton : `{ "agrees": true, "ticket": … }` rend la question
+   `verified` ; `{ "agrees": false, "ticket": …, "reason": … }` la rend `refused`, et le motif est gardé
+   (`question.refusal_reason`).
+
+- **Le jeton** est une signature (HMAC) de l'identifiant de la question, faite avec un secret que seule la
+  fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une question sans y
+  avoir d'abord répondu.
+- **La réponse de la tâche n'est pas conservée.** Seul le motif d'un refus l'est.
+- **Une question se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
+  (`404 question_not_pending`).
+- **Une question refusée reste dans la banque**, jamais servie. Son énoncé compte toujours comme connu : elle
+  n'est pas réécrite à l'identique.
+
+## Où est le code
+
+| Quoi | Où |
+| --- | --- |
+| Les règles : le brief, le dépôt, le frein, la vérification à l'aveugle | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`) |
+| Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
+| Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
+| Les routes, les clés, les jetons, la vérification des liens | `apps/functions/bank/` |
+
+## Tests
+
+- `packages/domain/src/quiz/tests/workshop.test.ts` : les règles, sur une banque en mémoire.
+- `apps/functions/bank/app.test.ts` : les rôles et les routes, hors base.
+- `apps/functions/bank/bank.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée.

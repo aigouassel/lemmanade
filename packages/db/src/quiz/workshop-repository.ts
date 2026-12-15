@@ -1,0 +1,127 @@
+import type {
+  BankCell,
+  BriefNotion,
+  CellCoverage,
+  KnownStatement,
+  PendingQuestion,
+  ReferenceAnswer,
+  SubmittedQuestion,
+  Verdict,
+  WorkshopRepository,
+} from "@terramath/domain/quiz";
+import { and, asc, count, eq, inArray, or, sql } from "drizzle-orm";
+import type { Db } from "../client.ts";
+import { notion, question, questionNotion } from "../schema.ts";
+import { addToBank } from "./bank.ts";
+
+/** The bank as the question workshop uses it, in Postgres with Drizzle. */
+export class DrizzleWorkshopRepository implements WorkshopRepository {
+  constructor(private readonly db: Db) {}
+
+  async coverage(): Promise<CellCoverage[]> {
+    const [cells, counts] = await Promise.all([
+      this.db.selectDistinct({ level: notion.level, domain: notion.domain }).from(notion),
+      this.db
+        .select({
+          level: question.level,
+          domain: question.domain,
+          verified: sql<number>`(count(*) filter (where ${question.status} = 'verified'))::int`,
+          pending: sql<number>`(count(*) filter (where ${question.status} = 'pending'))::int`,
+        })
+        .from(question)
+        .groupBy(question.level, question.domain),
+    ]);
+    const held = new Map(counts.map((c) => [`${c.level}/${c.domain}`, c]));
+    return cells
+      .map((cell) => held.get(`${cell.level}/${cell.domain}`) ?? { ...cell, verified: 0, pending: 0 })
+      .sort((a, b) => a.domain.localeCompare(b.domain) || a.level.localeCompare(b.level));
+  }
+
+  async notionsOf(cells: BankCell[]): Promise<(BriefNotion & { questions: number })[]> {
+    if (cells.length === 0) return [];
+    return this.db
+      .select({
+        slug: notion.slug,
+        title: notion.title,
+        level: notion.level,
+        domain: notion.domain,
+        questions: count(questionNotion.questionId),
+      })
+      .from(notion)
+      .leftJoin(questionNotion, eq(questionNotion.notionId, notion.id))
+      .where(or(...cells.map((c) => and(eq(notion.level, c.level), eq(notion.domain, c.domain)))))
+      .groupBy(notion.id)
+      .orderBy(asc(notion.slug));
+  }
+
+  async statementsOf(cells: BankCell[]): Promise<KnownStatement[]> {
+    if (cells.length === 0) return [];
+    return this.db
+      .select({ level: question.level, domain: question.domain, statement: question.statement })
+      .from(question)
+      .where(or(...cells.map((c) => and(eq(question.level, c.level), eq(question.domain, c.domain)))))
+      .orderBy(asc(question.createdAt));
+  }
+
+  async unknownNotions(slugs: string[]): Promise<string[]> {
+    if (slugs.length === 0) return [];
+    const known = await this.db.select({ slug: notion.slug }).from(notion).where(inArray(notion.slug, slugs));
+    const found = new Set(known.map((n) => n.slug));
+    return slugs.filter((slug) => !found.has(slug));
+  }
+
+  countPending(): Promise<number> {
+    return this.db.$count(question, eq(question.status, "pending"));
+  }
+
+  async addPending(questions: SubmittedQuestion[]): Promise<string[]> {
+    if (questions.length === 0) return [];
+    return this.db.transaction(async (tx) => {
+      const ids = await addToBank(
+        tx,
+        questions.map(({ notions: _, ...q }) => q),
+        "pending",
+      );
+      const slugs = [...new Set(questions.flatMap((q) => q.notions))];
+      const notions = await tx.select({ id: notion.id, slug: notion.slug }).from(notion).where(inArray(notion.slug, slugs));
+      const idOf = new Map(notions.map((n) => [n.slug, n.id]));
+      await tx.insert(questionNotion).values(
+        questions.flatMap((q, i) =>
+          [...new Set(q.notions)].map((slug) => {
+            const notionId = idOf.get(slug);
+            // The use case refuses unknown slugs first: reaching this is a bug, and rolls back.
+            if (!notionId) throw new Error(`Unknown notion: ${slug}`);
+            return { questionId: ids[i]!, notionId };
+          }),
+        ),
+      );
+      return ids;
+    });
+  }
+
+  pending(): Promise<PendingQuestion[]> {
+    return this.db
+      .select({ id: question.id, level: question.level, domain: question.domain, statement: question.statement })
+      .from(question)
+      .where(eq(question.status, "pending"))
+      .orderBy(asc(question.createdAt), asc(question.id));
+  }
+
+  async referenceAnswer(questionId: string): Promise<ReferenceAnswer | null> {
+    const [found] = await this.db
+      .select({ solution: question.solution, explanation: question.explanation })
+      .from(question)
+      .where(and(eq(question.id, questionId), eq(question.status, "pending")));
+    return found ?? null;
+  }
+
+  async settle(questionId: string, verdict: Verdict): Promise<boolean> {
+    // One statement: two verdicts on the same question cannot both find it pending.
+    const settled = await this.db
+      .update(question)
+      .set(verdict.agrees ? { status: "verified" } : { status: "refused", refusalReason: verdict.reason })
+      .where(and(eq(question.id, questionId), eq(question.status, "pending")))
+      .returning({ id: question.id });
+    return settled.length === 1;
+  }
+}

@@ -4,7 +4,7 @@ Le **contrat** entre le front et l'API : tout ce qui traverse le réseau (corps 
 d'erreur) est un schéma [Zod](https://zod.dev) de ce package, avec le type qui en est déduit.
 
 - Un fichier par sujet dans `src/` : `quiz.ts`, `notion.ts`, `sheet.ts`, `student.ts`, `usage.ts`,
-  `anthropic-key.ts`, `discovery.ts`.
+  `anthropic-key.ts`, `discovery.ts`, et `workshop.ts` pour la fonction Neon de l'[atelier de questions](../../docs/question-workshop.md).
 - Il **réexporte le vocabulaire du domaine** (niveaux, domaines, notes…) : le front n'importe que
   `@terramath/sdk`, jamais `@terramath/domain`.
 - **Le contrat n'est pas le domaine** : un DTO (`QuizDetail`) et une entité (`Quiz`) évoluent pour des raisons

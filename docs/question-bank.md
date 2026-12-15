@@ -34,6 +34,8 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 
 - **Ce qui écrit `verified`** : la génération d'un quiz par l'API, dont chaque question passe la
   vérification à l'aveugle, et les questions écrites à la main (`db:seed-bank`).
+- **Ce qui écrit `pending`, puis `verified` ou `refused`** : l'[atelier de questions](question-workshop.md),
+  deux tâches Claude planifiées, l'une qui rédige, l'autre qui vérifie.
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
   question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
   (`packages/db/src/quiz/bank.ts`) demande le statut à chaque appel.
