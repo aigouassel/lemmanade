@@ -24,7 +24,7 @@ qu'elle a besoin de React : la racine du SDK (le contrat) reste importable par `
 | `keys` | toutes les clés de cache, en deux familles : `public` (le même pour tous) et `account` (dépend de l'utilisateur) |
 | `createQueryClient`, `shouldRetry`, `PUBLIC_STALE_MS` | le client : données publiques fraîches 5 minutes, données du compte revalidées à chaque visite, une erreur 4xx n'est pas retentée |
 | `queryState`, `QueryState` | une lecture comme une page la lit : `loading`, `missing` (404), `error` (avec l'erreur) ou `ok` ; des données déjà là l'emportent sur un rafraîchissement raté |
-| `useAccountCache` | vide les données du compte quand l'utilisateur change |
+| `useAccountCache`, `accountChanged` | vide les données du compte quand l'utilisateur change ; `accountChanged` est la règle, pure et testée |
 
 Le SDK ne contient aucun texte d'interface : l'état d'erreur porte l'erreur, et l'app la traduit en message
 (`apps/web/src/pageState.ts`). Comportement côté app : [apps/web](../../apps/web/README.md#le-cache).

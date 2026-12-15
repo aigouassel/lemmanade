@@ -39,6 +39,7 @@ pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Cla
 - **Un appel à Claude** passe par `packages/claude`. Ni `apps/api` ni le domaine n'importent le SDK Anthropic.
 - **Ce qui traverse le réseau** (corps de requête, réponse, codes d'erreur) est un schéma Zod de `packages/sdk`.
 - **Une lecture de l'API côté web** est un hook sur TanStack Query, avec sa clé dans `packages/sdk/src/cache/keys.ts` : `public` pour ce qui est le même pour tous, `account` pour ce qui dépend de l'utilisateur (vidé à la déconnexion).
+- **Savoir qui est connecté côté web** passe par `useCurrentUser()` (`apps/web/src/auth/`) : aucun `authClient.useSession()` ailleurs.
 - **Une route publique ne demande pas de jeton** : carte, domaines, notions, fiches, bibliothèque, découverte, page d'un quiz. Ne pas mettre une de ces pages derrière la connexion.
 
 ## Design system : règles obligatoires

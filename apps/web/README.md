@@ -37,6 +37,31 @@ En dev, Vite relaie `/api/*` vers l'API.
   `/parametres`). Les valeurs stockées sont des clés anglaises stables (`series`, `correct`…), traduites pour
   l'affichage dans `src/i18n/labels.ts`. L'API renvoie des codes d'erreur ; c'est ici qu'ils sont traduits.
 - **Une lecture de l'API est un hook** sur TanStack Query, avec sa clé dans `packages/sdk/src/cache/keys.ts`.
+- **Une page demande qui est connecté à `useCurrentUser()`**, jamais au client d'authentification : voir
+  [L'utilisateur connecté](#lutilisateur-connecté).
+
+## L'utilisateur connecté
+
+Tout ce que l'app sait de la session vit dans `src/auth/`, derrière un contexte React.
+
+| Fichier | Rôle |
+| --- | --- |
+| `client.ts` | l'adaptateur Neon Auth, seul fichier qui connaît `@neon/neon-js` : envoyer un code, se connecter, le jeton pour l'API |
+| `CurrentUserProvider.tsx` | le provider, monté dans `main.tsx` : **seul à lire la session**, il vide le cache du compte quand l'utilisateur change, remarque une session expirée et porte la déconnexion |
+| `useCurrentUser.ts` | le hook des pages : `{ current, expired, signOut }` |
+| `currentUser.ts` | l'état `CurrentUser` (`loading`, `visitor`, `signedIn` avec `{ id, email }`) et ses règles pures |
+| `sessionRefused.ts` | le signal par lequel `api.ts` prévient le provider qu'un appel a été refusé (`401`) |
+| `returnPath.ts` | l'adresse de connexion qui ramène à une page (`?retour=`), et sa validation |
+
+- **Aucun `authClient.useSession()` hors de `src/auth/`.** Une page lit `useCurrentUser().current.kind`.
+- **L'étudiant reste une lecture du cache** : `useStudent` s'appuie sur `useCurrentUser` et n'interroge l'API
+  que pour un utilisateur connecté. Pas de second contexte.
+- **Les règles sont des fonctions pures**, testées sans DOM (`currentUserState`, `sessionExpired`,
+  `isSessionRefusal`, `returnPath`) ; le provider et le hook ne font que les brancher.
+- Un lien vers la connexion qui doit ramener quelque part se construit avec `signInPath(chemin)`.
+
+Ce que voit l'utilisateur (retour après connexion, session expirée) :
+[Comptes](../../docs/accounts.md#authentification).
 
 ## La navigation
 
@@ -57,7 +82,8 @@ Toutes les lectures de l'API passent par **TanStack Query**
   - `public` (carte, notions, fiches, bibliothèque, découverte) : fraîches **5 minutes**, comme le
     `Cache-Control: public, max-age=300` de l'API ;
   - `account` (quiz, consommation, clé API, étudiant) : **revalidées à chaque visite**, et **vidées quand
-    l'utilisateur change** (déconnexion, session expirée, autre compte), par `useAccountCache`.
+    l'utilisateur change** (déconnexion, session expirée, autre compte), par `useAccountCache`, appelé par
+    `CurrentUserProvider`.
 - **Polling** : la liste des quiz se recharge toutes les 5 secondes tant qu'un quiz est en préparation, un quiz
   toutes les 3 secondes tant qu'une correction tourne.
 - **Après une action** : la réponse de l'API est écrite directement dans le cache ; ce qu'elle rend périmé est

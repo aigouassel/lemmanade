@@ -20,6 +20,32 @@ Le code : `apps/api/src/auth.ts`, `apps/api/src/student/`, `apps/api/src/byok/` 
 Le compte de test de la branche `dev` et l'activation de Neon Auth sur une branche sont décrits dans le
 [README de l'API](../apps/api/README.md).
 
+### Visiteur ou connecté
+
+Pour l'interface, celui qui utilise l'app est dans l'un de trois états : la session est **en cours de lecture**,
+c'est un **visiteur**, ou il est **connecté** (avec l'id et l'adresse de sa session). L'étudiant (niveau, domaines
+préférés) est une autre lecture, faite seulement pour un utilisateur connecté. Comment le front le sait :
+[README du web](../apps/web/README.md#lutilisateur-connecté).
+
+### Le retour après la connexion
+
+Une page réservée aux utilisateurs connectés (`/quiz`, `/parametres`) envoie un visiteur vers
+`/connexion?retour=<page demandée>`. Une fois connecté, par code ou par Google, il arrive sur cette page ; sans
+`retour`, sur l'accueil. Seul un chemin de l'app est suivi : une adresse qui mène ailleurs est ignorée, et on
+arrive sur l'accueil.
+
+### La session qui expire
+
+Quand l'API refuse la session (`401 authentication_required` ou `invalid_token`), le front la relit :
+
+- si elle est toujours valide, rien ne change : l'action échoue avec son message ;
+- si elle a disparu, l'interface repasse en visiteur, les données du compte quittent le cache, et un bandeau
+  « Ta session a expiré » propose de se reconnecter, avec retour à la même page.
+
+La page n'est pas quittée d'office. Une page réservée aux utilisateurs connectés, elle, renvoie à la connexion
+comme pour tout visiteur. Une réponse de quiz déjà enregistrée est retrouvée après la reconnexion ; un brouillon
+qui ne l'était pas est perdu. Une déconnexion voulue n'affiche pas ce bandeau.
+
 ## L'étudiant : son niveau, ses domaines préférés
 
 Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par profil, créée avec lui), qui porte le
