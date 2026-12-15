@@ -17,6 +17,7 @@ import {
   useLocation,
 } from 'react-router';
 import styles from './App.module.css';
+import { signInPath } from './auth/returnPath.ts';
 import { useCurrentUser } from './auth/useCurrentUser.ts';
 import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
@@ -52,11 +53,15 @@ function Home() {
   return current.kind === 'signedIn' ? <HomePage /> : <LandingPage />;
 }
 
-/** Pages for signed-in users only: signed-out visitors are sent to the sign-in page. */
+/**
+ * Pages for signed-in users only: signed-out visitors are sent to the sign-in page, which
+ * brings them back here once signed in.
+ */
 function RequireSession({ children }: { children: ReactNode }) {
   const { current } = useCurrentUser();
+  const { pathname, search } = useLocation();
   if (current.kind === 'loading') return <Loading />;
-  return current.kind === 'signedIn' ? children : <Navigate to="/connexion" replace />;
+  return current.kind === 'signedIn' ? children : <Navigate to={signInPath(pathname + search)} replace />;
 }
 
 export function App() {

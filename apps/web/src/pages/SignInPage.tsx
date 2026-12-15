@@ -3,6 +3,7 @@ import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { sendCode, signInWithCode, signInWithGoogle as startGoogleSignIn } from "../auth/client.ts";
+import { returnPath } from "../auth/returnPath.ts";
 import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import styles from "./SignInPage.module.css";
 
@@ -14,7 +15,10 @@ export function SignInPage() {
   const navigate = useNavigate();
   // `/connexion?inscription`: the "Créer un compte" buttons. Same page (an email code creates
   // the account if needed), only the title changes.
-  const signUp = useSearchParams()[0].has("inscription");
+  const [params] = useSearchParams();
+  const signUp = params.has("inscription");
+  // The page that sent the visitor here (`?retour=`), home otherwise.
+  const back = returnPath(params);
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -23,7 +27,7 @@ export function SignInPage() {
   // After too many wrong codes, the only way forward is a new code.
   const [locked, setLocked] = useState(false);
 
-  if (current.kind === "signedIn") return <Navigate to="/" replace />;
+  if (current.kind === "signedIn") return <Navigate to={back} replace />;
 
   async function requestCode(address: string) {
     setPending(true);
@@ -56,12 +60,12 @@ export function SignInPage() {
       }
       return setError("Code invalide ou expiré.");
     }
-    navigate("/", { replace: true });
+    navigate(back, { replace: true });
   }
 
   async function signInWithGoogle() {
     setError(null);
-    const { error } = await startGoogleSignIn("/");
+    const { error } = await startGoogleSignIn(back);
     if (error) setError(error.message ?? "Connexion Google impossible.");
   }
 
