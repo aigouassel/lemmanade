@@ -1,5 +1,6 @@
 # Deploys to Render when a version tag is pushed: git tag v1.0.0 && git push origin v1.0.0
-# Pushes to main never deploy (render.yaml: autoDeployTrigger: off).
+# Pushes to main never deploy (render.yaml: autoDeployTrigger: off). A deploy can also be started
+# by hand in the Render dashboard, without this workflow: see docs/deployment.md.
 name: Deploy
 
 on:

@@ -105,4 +105,4 @@ La feuille de route vit dans `docs/roadmap.md`, les idées mises de côté dans 
 
 ## Déploiement
 
-On ne déploie que par un tag git `v*` (Render, branche Neon `main`) : pousser sur `main` ne déploie rien. Voir [docs/deployment.md](docs/deployment.md).
+On déploie de deux façons (Render, branche Neon `main`) : à la main depuis le dashboard Render, l'usage courant, ou par un tag git `v*`. Pousser sur `main` ne déploie rien. C'est Audrey qui déploie. Voir [docs/deployment.md](docs/deployment.md).

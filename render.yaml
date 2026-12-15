@@ -10,8 +10,8 @@ services:
     # Same region as the Neon project (aws eu-central-1). Cannot be changed after creation.
     region: frankfurt
     branch: main
-    # No deploy on push: deploys come only from a git tag v*, through
-    # .github/workflows/deploy.yml and the service's deploy hook.
+    # No deploy on push: a deploy is started by hand in the dashboard (Manual Deploy), or by a
+    # git tag v* through .github/workflows/deploy.yml and the service's deploy hook.
     autoDeployTrigger: off
     # Node version: .nvmrc (24).
     # pnpm runs through corepack, at the exact version of package.json's packageManager field.

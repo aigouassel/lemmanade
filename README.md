@@ -126,8 +126,8 @@ dans le README de son workspace.
 
 ## Déploiement
 
-En prod, un seul service Render sert l'API et le front compilé (branche Neon `main`). **On déploie uniquement
-par un tag git** `v*` : pousser sur `main` ne déploie rien. Mise en place, CI, variables et limites :
+En prod, un seul service Render sert l'API et le front compilé (branche Neon `main`). **On déploie à la main
+depuis Render ou par un tag git** `v*` : pousser sur `main` ne déploie rien. Mise en place, CI, variables et limites :
 [Déploiement](docs/deployment.md).
 
 ## Feuille de route
