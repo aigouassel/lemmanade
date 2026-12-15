@@ -188,7 +188,7 @@ Il est idempotent : relancé, il ne change rien.
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
   à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des
   prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un bouton
-  « Voir ce domaine sur la carte », en face du titre, ouvre `/carte?domaine=…`, cadrée sur le domaine.
+  « Voir ce domaine sur la carte », en face de la présentation du domaine, ouvre `/carte?domaine=…`, cadrée sur le domaine.
   Pour un étudiant dont ce domaine est préféré, la page s'ouvre sur un seul niveau, le sien, avec de quoi
   le travailler : voir [Domaines en focus](domain-focus.md).
 - **Fil d'Ariane** : les pages d'un domaine et d'une notion commencent par le même fil, toujours

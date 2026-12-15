@@ -22,6 +22,7 @@ import {
   Prose,
   Section,
   Spinner,
+  TextButton,
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -158,20 +159,14 @@ function DomainProgramme({ domain }: { domain: Domain }) {
           domain={domain}
           level={view.level}
           graph={graph.graph}
+          failure={failure}
           removal={
-            <>
-              {failure}
-              <div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={change === 'saving'}
-                  onClick={() => void setFavourite(false)}
-                >
-                  Retirer des préférés
-                </Button>
-              </div>
-            </>
+            <TextButton
+              disabled={change === 'saving'}
+              onClick={() => void setFavourite(false)}
+            >
+              Retirer des préférés
+            </TextButton>
           }
         />
       </Page>
@@ -189,7 +184,7 @@ function DomainProgramme({ domain }: { domain: Domain }) {
             favourites && (
               <>
                 {failure}
-                <Card tone="sunk" className={styles.invitation}>
+                <Card tone="sunk" className={styles.suggestion}>
                   <Prose>
                     <p>
                       <strong>
@@ -200,15 +195,13 @@ function DomainProgramme({ domain }: { domain: Domain }) {
                       ton niveau, avec de quoi le travailler.
                     </p>
                   </Prose>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="secondary"
-                      loading={change === 'saving'}
-                      onClick={() => void setFavourite(true)}
-                    >
-                      Ajouter à mes domaines préférés
-                    </Button>
-                  </div>
+                  <Button
+                    variant="secondary"
+                    loading={change === 'saving'}
+                    onClick={() => void setFavourite(true)}
+                  >
+                    Ajouter à mes domaines préférés
+                  </Button>
                 </Card>
               </>
             )
@@ -242,6 +235,52 @@ function libraryHref(domain: Domain, level: Level): string {
 }
 
 /**
+ * The header of a domain's page, in both modes: the level the page is set on (focus only), a
+ * small label over the domain's name, then what the domain is, as a lead. `aside` sits across
+ * from the title (the note on the level) or across from the lead (the way to the map).
+ */
+function DomainHeader({
+  domain,
+  eyebrow,
+  level,
+  aside,
+  asideBeside,
+}: {
+  domain: Domain;
+  eyebrow: string;
+  level?: Level | null;
+  aside?: ReactNode;
+  asideBeside?: 'title' | 'lead';
+}) {
+  return (
+    <header className={styles.header}>
+      <div className={styles.identity}>
+        {level && (
+          <Card tone="sunk" className={styles.level}>
+            <Eyebrow>Ton niveau</Eyebrow>
+            <p className={styles.levelName}>{LEVEL_LABELS[level]}</p>
+          </Card>
+        )}
+        <div>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <PageTitle size="hero">{capitalized(DOMAIN_LABELS[domain])}</PageTitle>
+        </div>
+      </div>
+      <p className={styles.lead}>{DOMAIN_DESCRIPTIONS[domain]}</p>
+      {aside && (
+        <div
+          className={
+            asideBeside === 'title' ? styles.besideTitle : styles.besideLead
+          }
+        >
+          {aside}
+        </div>
+      )}
+    </header>
+  );
+}
+
+/**
  * The normal mode: what the domain is, and its programme at each level. `notice` is said under
  * the title to a student who came from their level.
  */
@@ -257,17 +296,20 @@ function FullProgramme({
   const counts = countsByLevel(graph, domain);
   return (
     <>
-      {/* The title, and across from it the way to the map framed on the domain. */}
-      <div className={styles.heading}>
-        <PageTitle>{capitalized(DOMAIN_LABELS[domain])}</PageTitle>
-        <LinkButton size="sm" variant="primary" href={mapHref(domain, null)}>
-          Voir ce domaine sur la carte
-        </LinkButton>
-      </div>
+      {/* What the domain is, and across from it the way to the map framed on it. */}
+      <DomainHeader
+        domain={domain}
+        eyebrow="Domaine"
+        asideBeside="lead"
+        aside={
+          <LinkButton size="sm" variant="primary" href={mapHref(domain, null)}>
+            Voir ce domaine sur la carte
+          </LinkButton>
+        }
+      />
       {notice && <div className={styles.notice}>{notice}</div>}
       <div className={styles.intro}>
         <Prose>
-          <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
           <p>
             Chaque programme vient dans l'ordre des prérequis : chaque notion
             vient après celles qu'elle demande.
@@ -333,31 +375,41 @@ function FocusedDomain({
   level,
   graph,
   removal,
+  failure,
 }: {
   domain: Domain;
   level: Level | null;
   graph: NotionGraph;
-  /** Under the introduction: the way to take the domain out of the favourites. */
+  /** Across from the title: the way to take the domain out of the favourites. */
   removal: ReactNode;
+  /** Under the header: what is said when that did not work. */
+  failure: ReactNode;
 }) {
   const label = DOMAIN_LABELS[domain];
-  const title = (
-    <div>
-      <Eyebrow>Domaine préféré</Eyebrow>
-      <PageTitle>{capitalized(label)}</PageTitle>
-    </div>
-  );
-  // The title, and across from it the level the page is set on, when there is one.
-  const heading = level ? (
-    <div className={styles.heading}>
-      {title}
-      <Card tone="sunk" className={styles.level}>
-        <Eyebrow>Ton niveau</Eyebrow>
-        <p className={styles.levelName}>{LEVEL_LABELS[level]}</p>
-      </Card>
-    </div>
-  ) : (
-    <div className={styles.title}>{title}</div>
+  // The header; across from the title, where the level comes from and the way out of the
+  // favourites.
+  const heading = (
+    <>
+      <DomainHeader
+        domain={domain}
+        eyebrow="Domaine préféré"
+        level={level}
+        asideBeside="title"
+        aside={
+          <div className={styles.aside}>
+            {removal}
+            {level && (
+              <p className={styles.note}>
+                Ce niveau est celui de ton profil.
+                <br />
+                <Link href={PROFILE}>Le modifier dans ton profil</Link>
+              </p>
+            )}
+          </div>
+        }
+      />
+      {failure && <div className={styles.notice}>{failure}</div>}
+    </>
   );
   const fullProgramme = (
     <Section
@@ -384,12 +436,6 @@ function FocusedDomain({
     return (
       <>
         {heading}
-        <div className={styles.intro}>
-          <Prose>
-            <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
-          </Prose>
-          {removal}
-        </div>
         <Card className={styles.invitation}>
           <Prose>
             <p>
@@ -414,24 +460,10 @@ function FocusedDomain({
   const notions = programmeOf(graph.notions, graph.links, domain, level);
   const assumed = assumedBy(graph.notions, graph.links, domain, level);
   const levelLabel = LEVEL_LABELS[level];
-  const intro = (
-    <div className={styles.intro}>
-      <Prose>
-        <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
-        <p>
-          Cette page est réglée sur le niveau {levelLabel}, celui de ton profil.{' '}
-          <Link href={PROFILE}>Le modifier dans ton profil</Link>
-        </p>
-      </Prose>
-      {removal}
-    </div>
-  );
-
   if (notions.length === 0) {
     return (
       <>
         {heading}
-        {intro}
         <Section variant="default" id="programme" title="Ton programme">
           <Prose>
             <p>
@@ -448,7 +480,6 @@ function FocusedDomain({
   return (
     <>
       {heading}
-      {intro}
       {/* The programme and what it assumes, seen together on a wide screen. */}
       <div className={styles.study}>
         <Section

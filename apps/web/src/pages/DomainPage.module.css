@@ -47,46 +47,102 @@
 }
 
 /*
- * The title on the left, its action on the right, on the title's first line. A long title wraps
- * in its own room and never pushes the action down; on a phone the action goes under it.
+ * The header: the domain's name, what it is, and something across from one of them. One column
+ * on a phone (name, lead, aside); from 840 px the aside goes to the right of the title or of the
+ * lead.
  */
-.heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
-  /* Room under the title, the same on a domain's page and a notion's. */
-  margin-bottom: var(--space-4);
+.header {
+  display: grid;
+  gap: var(--space-4) var(--space-8);
+  margin: var(--space-6) 0;
 }
 
-.heading > :first-child {
-  flex: 1;
+/* The level, then the label and the name. */
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.heading > :last-child {
-  flex: none;
+/* What the domain is: the role of a sentence set apart. */
+.lead {
+  --lead-measure: 44rem;
+
+  max-width: var(--lead-measure);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-serif);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
 }
 
-@media (width < 544px) {
-  .heading {
-    flex-wrap: wrap;
+@media (width >= 840px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 
-  .heading > :first-child {
-    flex-basis: 100%;
+  .lead {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .besideTitle {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .besideLead {
+    grid-row: 2;
+    grid-column: 2;
   }
 }
 
-
-/* The title alone, with the same room under it. */
-.title {
-  margin-bottom: var(--space-4);
+/* Across from the title: the way out of the favourites, then the note on the level, side by
+   side; they wrap when the room runs out. */
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
 }
 
-/* The level the focus is set on, across from the title. */
+/* Where the level comes from, behind a rule: a note, not a title. */
+.note {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+/* The suggestion to favour the domain: its text, and its action across from it from 840 px. */
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+@media (width >= 840px) {
+  .suggestion {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .suggestion > :last-child {
+    flex: none;
+  }
+}
+
+/* The level the focus is set on, before the title. */
 .level {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: var(--space-1);
 }

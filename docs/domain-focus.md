@@ -73,10 +73,11 @@ un niveau. Il est donc utile dès la première visite, sans aucun quiz fait.
 
 La page se lit de haut en bas, comme une séance de travail :
 
-1. **L'en-tête** : le niveau du domaine, mis en évidence (« Ton niveau »), le surtitre « Domaine préféré »,
-   le titre et la présentation du domaine (celle de la page d'aujourd'hui, `DOMAIN_DESCRIPTIONS`). À côté,
-   une ligne dit que ce niveau est celui réglé pour ce domaine, avec un lien pour le changer dans le
-   profil : il ne se règle pas sur la page. Dessous, « Retirer des préférés ».
+1. **L'en-tête** : à gauche, le niveau du domaine dans un cadre (« Ton niveau ») ; puis le surtitre « Domaine
+   préféré » et le nom du domaine, en grand ; dessous, la présentation du domaine en chapeau
+   (`DOMAIN_DESCRIPTIONS`). En face du titre, derrière un trait, une note dit d'où vient ce niveau, avec un
+   lien pour le changer dans le profil : il ne se règle pas sur la page. « Retirer des préférés » est à
+   gauche de cette note, hors du trait. Sur un téléphone, tout s'empile : le nom, le chapeau, la note.
 2. **« Ton programme »** : les notions du niveau, numérotées dans l'ordre des prérequis
    ([Le programme d'un domaine](notions.md#le-programme-dun-domaine)), chacune liée à sa page. Aucune
    pastille de fiche : les fiches de cours et de méthode se lisent sur la page de la notion.
@@ -112,8 +113,9 @@ dans `apps/web/src/notions/domainProgramme.ts`.
 
 ## Le mode normal
 
-C'est la page d'aujourd'hui : le titre, la présentation du domaine, « Voir ce domaine sur la carte », puis
-le programme aux trois niveaux, une colonne par niveau, les notions numérotées. Comme en mode focus, une
+Son en-tête est celui du mode focus, sans le niveau : le surtitre « Domaine », le nom en grand, la
+présentation en chapeau et, en face d'elle, « Voir ce domaine sur la carte ». Puis le programme aux trois
+niveaux, une colonne par niveau, les notions numérotées. Comme en mode focus, une
 notion n'y porte aucune pastille de fiche.
 
 Pour un étudiant connecté dont le domaine n'est pas préféré, un encart s'y ajoute, sous l'en-tête : « Tu
