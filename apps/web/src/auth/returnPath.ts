@@ -5,15 +5,21 @@
  */
 const SIGN_IN = "/connexion";
 const PARAM = "retour";
+// `/connexion?inscription`: the same page under the title "Créer un compte".
+const SIGN_UP = "inscription";
 const HOME = "/";
 
 // Any origin will do: it only serves to tell a path of this app from an address elsewhere.
 const BASE = "https://app.invalid";
 
-/** The address of the sign-in page that leads back to `from` (a path of this app, with its query). */
-export function signInPath(from: string): string {
+/**
+ * The address of the sign-in page that leads back to `from` (a path of this app, with its
+ * query). `signUp` opens it as "Créer un compte".
+ */
+export function signInPath(from: string, { signUp = false }: { signUp?: boolean } = {}): string {
   const back = internalPath(from);
-  return back === HOME ? SIGN_IN : `${SIGN_IN}?${new URLSearchParams({ [PARAM]: back })}`;
+  const query = [signUp ? SIGN_UP : "", back === HOME ? "" : new URLSearchParams({ [PARAM]: back }).toString()].filter(Boolean);
+  return query.length > 0 ? `${SIGN_IN}?${query.join("&")}` : SIGN_IN;
 }
 
 /** The page to open after signing in: the one asked for, or home. */

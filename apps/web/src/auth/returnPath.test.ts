@@ -9,6 +9,15 @@ describe("signInPath", () => {
     expect(after(signInPath("/carte?niveau=l3&domaine=algebra").split("?")[1] ?? "")).toBe("/carte?niveau=l3&domaine=algebra");
   });
 
+  it("opens as a sign-up, and still leads back", () => {
+    expect(signInPath("/", { signUp: true })).toBe("/connexion?inscription");
+    const path = signInPath("/decouverte/suites", { signUp: true });
+    expect(path).toBe("/connexion?inscription&retour=%2Fdecouverte%2Fsuites");
+    const params = new URLSearchParams(path.split("?")[1]);
+    expect(params.has("inscription")).toBe(true);
+    expect(returnPath(params)).toBe("/decouverte/suites");
+  });
+
   it("asks for nothing when home is where sign-in leads anyway", () => {
     expect(signInPath("/")).toBe("/connexion");
     expect(signInPath("/connexion?inscription")).toBe("/connexion");

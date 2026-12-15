@@ -7,7 +7,8 @@ import {
   LinkButton,
 } from "@terramath/ui";
 import { CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
+import { signInPath } from "./returnPath.ts";
 import { useCurrentUser } from "./useCurrentUser.ts";
 import styles from "./UserMenu.module.css";
 
@@ -25,16 +26,19 @@ type Props = {
 export function UserMenu({ signUp = false }: Props) {
   const { current, signOut } = useCurrentUser();
   const navigate = useNavigate();
+  // Signing in from a page leads back to it.
+  const { pathname, search } = useLocation();
+  const here = pathname + search;
 
   if (current.kind === "loading") return null;
   if (current.kind === "visitor") {
     return (
       <>
-        <LinkButton variant="invisible" href="/connexion" className={signUp ? styles.hideNarrow : undefined}>
+        <LinkButton variant="invisible" href={signInPath(here)} className={signUp ? styles.hideNarrow : undefined}>
           Se connecter
         </LinkButton>
         {signUp && (
-          <LinkButton variant="primary" href="/connexion?inscription">
+          <LinkButton variant="primary" href={signInPath(here, { signUp: true })}>
             Créer un compte
           </LinkButton>
         )}

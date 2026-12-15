@@ -1,8 +1,9 @@
 import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
 import type { DiscoveryQuestion, Reveal } from "@terramath/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@terramath/sdk";
+import { signInPath } from "../auth/returnPath.ts";
 import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
@@ -96,12 +97,13 @@ function useDrawQuiz({ replace }: { replace: boolean }) {
 
 function DiscoveryBanner() {
   const visitor = useCurrentUser().current.kind === "visitor";
+  const { pathname, search } = useLocation();
   const draw = useDrawQuiz({ replace: false });
   return (
     <Banner variant="info" title="Mode découverte : rien n’est enregistré.">
       {visitor && (
         <>
-          <Link href="/connexion?inscription" tone="inherit">
+          <Link href={signInPath(pathname + search, { signUp: true })} tone="inherit">
             Créer un compte
           </Link>
           {" · "}
