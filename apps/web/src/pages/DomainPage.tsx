@@ -1,8 +1,19 @@
-import { LEVELS, programmeOf, type Domain } from '@terramath/sdk';
+import {
+  LEVELS,
+  assumedBy,
+  programmeOf,
+  type Domain,
+  type Level,
+  type NotionGraph,
+} from '@terramath/sdk';
 import {
   Banner,
   Breadcrumb,
+  Card,
+  CardGrid,
+  CardGridItem,
   EmptyState,
+  Eyebrow,
   Link,
   LinkButton,
   Page,
@@ -12,8 +23,8 @@ import {
   Spinner,
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
-import { useEffect } from 'react';
-import { useLocation, useParams } from 'react-router';
+import { useEffect, type ReactNode } from 'react';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 import {
   DOMAIN_DESCRIPTIONS,
   DOMAIN_LABELS,
@@ -21,17 +32,23 @@ import {
 } from '../i18n/labels.ts';
 import { domainBreadcrumb } from '../notions/breadcrumb.ts';
 import {
+  asksFullProgramme,
   countsByLevel,
+  domainHref,
+  domainView,
   levelAnchor,
   parseDomain,
 } from '../notions/domainProgramme.ts';
 import { capitalized, mapViewToParams } from '../notions/filters.ts';
+import { filtersToParams } from '../notions/library.ts';
 import { useNotionGraph } from '../notions/useNotionGraph.ts';
+import { useStudent } from '../student/useStudent.ts';
 import styles from './DomainPage.module.css';
 
 /**
- * The page of a domain (/domaines/:domain), open to everyone: what it is, and its programme at
- * each level, one column per level. It leads to the map framed on the domain.
+ * The page of a domain (/domaines/:domain), open to everyone. Two presentations
+ * (docs/domain-focus.md): the programme at each level, one column per level; and, for a student
+ * who favours the domain, one level only, with what it takes to study it.
  */
 export function DomainPage() {
   const domain = parseDomain(useParams().domain ?? '');
@@ -51,40 +68,30 @@ export function DomainPage() {
   return <DomainProgramme domain={domain} />;
 }
 
+const PROFILE = '/parametres/profil';
+
 function DomainProgramme({ domain }: { domain: Domain }) {
   const graph = useNotionGraph();
+  const { state: student } = useStudent();
+  const [params] = useSearchParams();
   // A link to one level (a breadcrumb's "L3") lands on its column, once the programme is drawn.
   const { hash } = useLocation();
-  const ready = graph.kind === 'ok';
+  const ready = graph.kind === 'ok' && student.kind !== 'loading';
   useEffect(() => {
     if (ready && hash)
       document
         .getElementById(decodeURIComponent(hash.slice(1)))
         ?.scrollIntoView();
   }, [ready, hash]);
-  const label = DOMAIN_LABELS[domain];
+  const label = capitalized(DOMAIN_LABELS[domain]);
+  const breadcrumb = <Breadcrumb items={domainBreadcrumb(domain)} />;
 
-  const title = (
-    <>
-      <Breadcrumb items={domainBreadcrumb(domain)} />
-      {/* The title, and across from it the way to the map framed on the domain. */}
-      <div className={styles.heading}>
-        <PageTitle>{capitalized(label)}</PageTitle>
-        <LinkButton
-          size="sm"
-          variant="primary"
-          href={`/carte?${mapViewToParams({ filters: { levels: [], domains: [domain] }, setAside: 'veiled', focus: null })}`}
-        >
-          Voir ce domaine sur la carte
-        </LinkButton>
-      </div>
-    </>
-  );
-
-  if (graph.kind === 'loading') {
+  // Who reads decides the view: until the student is known, nothing of the programme is drawn.
+  if (graph.kind === 'loading' || student.kind === 'loading') {
     return (
       <Page width="wide">
-        {title}
+        {breadcrumb}
+        <PageTitle>{label}</PageTitle>
         <div
           className={styles.status}
           role="status"
@@ -98,7 +105,8 @@ function DomainProgramme({ domain }: { domain: Domain }) {
   if (graph.kind === 'error') {
     return (
       <Page width="wide">
-        {title}
+        {breadcrumb}
+        <PageTitle>{label}</PageTitle>
         <Banner variant="critical" title="Le programme n'a pas pu être chargé.">
           {graph.message}
         </Banner>
@@ -106,11 +114,81 @@ function DomainProgramme({ domain }: { domain: Domain }) {
     );
   }
 
-  const counts = countsByLevel(graph.graph, domain);
+  // A student whose profile did not load reads the page as a visitor does.
+  const view = domainView(
+    student.kind === 'ready' ? student.student : null,
+    domain,
+    asksFullProgramme(params, hash)
+  );
 
+  if (view.kind === 'focus') {
+    return (
+      <Page width="wider">
+        {breadcrumb}
+        <FocusedDomain domain={domain} level={view.level} graph={graph.graph} />
+      </Page>
+    );
+  }
   return (
     <Page width="wider">
-      {title}
+      {breadcrumb}
+      <FullProgramme
+        domain={domain}
+        graph={graph.graph}
+        notice={
+          view.kind === 'full' && (
+            <Banner
+              title="Tu vois le programme complet."
+              action={
+                <Link href={domainHref(domain)} tone="inherit">
+                  {view.level
+                    ? `Revenir à ton niveau (${LEVEL_LABELS[view.level]})`
+                    : 'Revenir à ta page'}
+                </Link>
+              }
+            >
+              {label} reste dans tes domaines préférés.
+            </Banner>
+          )
+        }
+      />
+    </Page>
+  );
+}
+
+/** The map and the library opened on a domain, at one level when there is one. */
+function mapHref(domain: Domain, level: Level | null): string {
+  return `/carte?${mapViewToParams({ filters: { levels: level ? [level] : [], domains: [domain] }, setAside: 'veiled', focus: null })}`;
+}
+
+function libraryHref(domain: Domain, level: Level): string {
+  return `/bibliotheque?${filtersToParams({ query: '', domains: [domain], levels: [level] })}`;
+}
+
+/**
+ * The normal mode: what the domain is, and its programme at each level. `notice` is said under
+ * the title to a student who came from their level.
+ */
+function FullProgramme({
+  domain,
+  graph,
+  notice,
+}: {
+  domain: Domain;
+  graph: NotionGraph;
+  notice?: ReactNode;
+}) {
+  const counts = countsByLevel(graph, domain);
+  return (
+    <>
+      {/* The title, and across from it the way to the map framed on the domain. */}
+      <div className={styles.heading}>
+        <PageTitle>{capitalized(DOMAIN_LABELS[domain])}</PageTitle>
+        <LinkButton size="sm" variant="primary" href={mapHref(domain, null)}>
+          Voir ce domaine sur la carte
+        </LinkButton>
+      </div>
+      {notice && <div className={styles.notice}>{notice}</div>}
       <div className={styles.intro}>
         <Prose>
           <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
@@ -124,8 +202,8 @@ function DomainProgramme({ domain }: { domain: Domain }) {
       <div className={styles.levels}>
         {LEVELS.map((level) => {
           const notions = programmeOf(
-            graph.graph.notions,
-            graph.graph.links,
+            graph.notions,
+            graph.links,
             domain,
             level
           );
@@ -137,18 +215,7 @@ function DomainProgramme({ domain }: { domain: Domain }) {
               title={`${LEVEL_LABELS[level]} (${counts[level]})`}
             >
               {notions.length > 0 ? (
-                <ol className={styles.programme}>
-                  {notions.map((notion) => (
-                    <li key={notion.slug} className={styles.step}>
-                      <Link
-                        href={`/notions/${notion.slug}`}
-                        variant="reference"
-                      >
-                        {notion.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
+                <Programme notions={notions} />
               ) : (
                 <Prose>
                   <p>Pas encore de notion à ce niveau.</p>
@@ -158,6 +225,230 @@ function DomainProgramme({ domain }: { domain: Domain }) {
           );
         })}
       </div>
-    </Page>
+    </>
+  );
+}
+
+/** Notions in the order to learn them, numbered: the order is the point. */
+function Programme({
+  notions,
+}: {
+  notions: { slug: string; title: string }[];
+}) {
+  return (
+    <ol className={styles.programme}>
+      {notions.map((notion) => (
+        <li key={notion.slug} className={styles.step}>
+          <Link href={`/notions/${notion.slug}`} variant="reference">
+            {notion.title}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * The focus mode: the domain at the student's level, read from top to bottom like a study
+ * session. It measures nothing: it gathers what exists, framed on one level.
+ */
+function FocusedDomain({
+  domain,
+  level,
+  graph,
+}: {
+  domain: Domain;
+  level: Level | null;
+  graph: NotionGraph;
+}) {
+  const label = DOMAIN_LABELS[domain];
+  const title = (
+    <div>
+      <Eyebrow>Domaine préféré</Eyebrow>
+      <PageTitle>{capitalized(label)}</PageTitle>
+    </div>
+  );
+  // The title, and across from it the level the page is set on, when there is one.
+  const heading = level ? (
+    <div className={styles.heading}>
+      {title}
+      <Card tone="sunk" className={styles.level}>
+        <Eyebrow>Ton niveau</Eyebrow>
+        <p className={styles.levelName}>{LEVEL_LABELS[level]}</p>
+      </Card>
+    </div>
+  ) : (
+    <div className={styles.title}>{title}</div>
+  );
+  const fullProgramme = (
+    <Section
+      variant="default"
+      id="recul"
+      title="Pour prendre du recul"
+      subtitle="Voir tout le domaine."
+    >
+      <Prose>
+        <p>
+          Le programme aux trois niveaux, côte à côte. {capitalized(label)}{' '}
+          reste dans tes domaines préférés.
+        </p>
+      </Prose>
+      <div>
+        <LinkButton variant="secondary" href={domainHref(domain, 'full')}>
+          Voir les 3 niveaux
+        </LinkButton>
+      </div>
+    </Section>
+  );
+
+  if (!level) {
+    return (
+      <>
+        {heading}
+        <div className={styles.intro}>
+          <Prose>
+            <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
+          </Prose>
+        </div>
+        <Card className={styles.invitation}>
+          <Prose>
+            <p>
+              Cette page se règle sur ton niveau, et tu n'en as pas encore
+              choisi. Choisis-le dans ton profil pour voir ton programme, ou
+              regarde le programme complet en attendant.
+            </p>
+          </Prose>
+          <div className={styles.actions}>
+            <LinkButton variant="primary" href={PROFILE}>
+              Choisir mon niveau
+            </LinkButton>
+            <LinkButton variant="secondary" href={domainHref(domain, 'full')}>
+              Voir les 3 niveaux
+            </LinkButton>
+          </div>
+        </Card>
+      </>
+    );
+  }
+
+  const notions = programmeOf(graph.notions, graph.links, domain, level);
+  const assumed = assumedBy(graph.notions, graph.links, domain, level);
+  const levelLabel = LEVEL_LABELS[level];
+  const intro = (
+    <div className={styles.intro}>
+      <Prose>
+        <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
+        <p>
+          Cette page est réglée sur le niveau {levelLabel}, celui de ton profil.{' '}
+          <Link href={PROFILE}>Le modifier dans ton profil</Link>
+        </p>
+      </Prose>
+    </div>
+  );
+
+  if (notions.length === 0) {
+    return (
+      <>
+        {heading}
+        {intro}
+        <Section variant="default" id="programme" title="Ton programme">
+          <Prose>
+            <p>
+              Pas encore de notion au niveau {levelLabel} dans ce domaine. Le
+              programme complet montre ce qu'il contient aux autres niveaux.
+            </p>
+          </Prose>
+        </Section>
+        {fullProgramme}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {heading}
+      {intro}
+      {/* The programme and what it assumes, seen together on a wide screen. */}
+      <div className={styles.study}>
+        <Section
+          variant="default"
+          id="programme"
+          title="Ton programme"
+          subtitle={
+            notions.length === 1
+              ? `La notion du niveau ${levelLabel}.`
+              : `Les ${notions.length} notions du niveau ${levelLabel}, chacune après celles qu'elle demande.`
+          }
+        >
+          <Programme notions={notions} />
+        </Section>
+        <Section
+          variant="default"
+          id="prerequis"
+          title="Avant de commencer"
+          subtitle="Ce que ce programme suppose."
+        >
+          {assumed.length > 0 ? (
+            <>
+              <Prose>
+                <p>
+                  Des notions qui n'y sont pas, et sur lesquelles il s'appuie.
+                </p>
+              </Prose>
+              {assumed.map((group) => (
+                <div key={group.domain} className={styles.assumed}>
+                  <Eyebrow as="h3">
+                    {group.domain === domain
+                      ? `${capitalized(label)}, autres niveaux`
+                      : capitalized(DOMAIN_LABELS[group.domain])}
+                  </Eyebrow>
+                  <ul className={styles.assumedList}>
+                    {group.notions.map((notion) => (
+                      <li key={notion.slug}>
+                        <Link
+                          href={`/notions/${notion.slug}`}
+                          variant="reference"
+                        >
+                          {notion.title}
+                        </Link>{' '}
+                        ({LEVEL_LABELS[notion.level]})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </>
+          ) : (
+            <Prose>
+              <p>
+                Ce programme ne suppose aucune notion d'un autre niveau ni d'un
+                autre domaine.
+              </p>
+            </Prose>
+          )}
+        </Section>
+      </div>
+
+      <Section variant="default" id="travailler" title="Pour travailler">
+        <CardGrid>
+          <CardGridItem title="Lire les fiches">
+            <Prose>
+              <p>
+                Les fiches de cours et de méthode de ce programme, dans la
+                bibliothèque.
+              </p>
+            </Prose>
+            <Link href={libraryHref(domain, level)}>Ouvrir la bibliothèque</Link>
+          </CardGridItem>
+          <CardGridItem title="Se repérer sur la carte">
+            <Prose>
+              <p>Les notions de ce programme, et ce qui les relie aux autres.</p>
+            </Prose>
+            <Link href={mapHref(domain, level)}>Ouvrir la carte</Link>
+          </CardGridItem>
+        </CardGrid>
+      </Section>
+      {fullProgramme}
+    </>
   );
 }

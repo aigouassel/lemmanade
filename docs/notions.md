@@ -189,6 +189,8 @@ Il est idempotent : relancé, il ne change rien.
   à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des
   prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un bouton
   « Voir ce domaine sur la carte », en face du titre, ouvre `/carte?domaine=…`, cadrée sur le domaine.
+  Pour un étudiant dont ce domaine est préféré, la page s'ouvre sur un seul niveau, le sien, avec de quoi
+  le travailler : voir [Domaines en focus](domain-focus.md).
 - **Fil d'Ariane** : les pages d'un domaine et d'une notion commencent par le même fil, toujours
   enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation).
 
@@ -206,7 +208,13 @@ Le programme d'un domaine à un niveau n'est écrit nulle part : il se **calcule
 - **Tri topologique (algorithme de Kahn)** : on prend, parmi les notions dont tous les prérequis sont placés, la première par titre (collation française). Le même graphe donne donc toujours le même programme, quel que soit l'ordre d'arrivée des notions.
 - La validation interdit les cycles ; si l'un passait quand même, ses notions seraient ajoutées à la fin, par titre, plutôt que perdues.
 
-Le front le calcule à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
+**Ce qu'un programme suppose** se calcule de la même façon (`assumedBy`, même fichier) : ce sont les
+prérequis directs de ses notions qui n'en font pas partie, ceux que `programmeOf` tient pour connus. Ils sont
+groupés par provenance, le domaine lui-même d'abord (à un autre niveau), puis les autres domaines dans l'ordre
+du cursus ; dans un groupe, par niveau puis par titre. Les prérequis des prérequis n'y sont pas. Le mode focus
+de la page d'un domaine les affiche ([Domaines en focus](domain-focus.md)).
+
+Le front calcule les deux à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
 
 La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : `/carte?domaine=<clé>`. La carte s'ouvre cadrée sur ce domaine, les autres domaines écartés (et, pour un étudiant, les autres niveaux que le sien) ; le panneau de filtres permet d'élargir.
 

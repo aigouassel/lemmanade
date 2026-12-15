@@ -1,4 +1,4 @@
-import { DOMAINS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
 
 /** The domain named by an address segment, or null: the key is the stable English one. */
 export function parseDomain(segment: string): Domain | null {
@@ -26,4 +26,39 @@ export function domainRows(graph: NotionGraph, label: (domain: Domain) => string
       const counts = countsByLevel(graph, domain);
       return { domain, counts, total: counts["L1-L2"] + counts.L3 + counts.M1 };
     });
+}
+
+/**
+ * How a domain's page shows itself (docs/domain-focus.md). `normal`: the three levels, for a
+ * visitor or a student who does not favour the domain. `focus`: one level, for a student who
+ * does; no level when they declared none. `full`: the three levels for that same student, who
+ * asked for them and can go back to their level.
+ */
+export type DomainView = { kind: "normal" } | { kind: "focus"; level: Level | null } | { kind: "full"; level: Level | null };
+
+/** What the view needs of a student: the level they study the domain at, and what they favour. */
+type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain> };
+
+/** The view of a domain's page for this reader (`null`: a visitor), who may ask for the full programme. */
+export function domainView(student: FocusStudent | null, domain: Domain, asksFull: boolean): DomainView {
+  if (!student || !student.favouriteDomains.includes(domain)) return { kind: "normal" };
+  return { kind: asksFull ? "full" : "focus", level: student.level };
+}
+
+/*
+ * The full programme is asked for in the address (?vue=full), so it survives a reload and "back"
+ * leads to the focus. A link to one level's column (#L3, a breadcrumb's) asks for it too: the
+ * column only exists there. Any other anchor (a section of the focus) asks for nothing.
+ */
+const VIEW_PARAM = "vue";
+const FULL_VIEW = "full";
+
+export function asksFullProgramme(params: URLSearchParams, hash: string): boolean {
+  const anchor = decodeURIComponent(hash.slice(1));
+  return params.get(VIEW_PARAM) === FULL_VIEW || LEVELS.some((level) => levelAnchor(level) === anchor);
+}
+
+/** The address of a domain's page, in its full programme when asked. */
+export function domainHref(domain: Domain, view?: "full"): string {
+  return view ? `/domaines/${domain}?${VIEW_PARAM}=${FULL_VIEW}` : `/domaines/${domain}`;
 }

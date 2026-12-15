@@ -9,6 +9,11 @@
   margin-bottom: var(--space-4);
 }
 
+/* What is said to a student who came from their level, under the title. */
+.notice {
+  margin-bottom: var(--space-4);
+}
+
 /* One column per level from 840 px; stacked below. */
 .levels {
   display: grid;
@@ -67,3 +72,67 @@
   }
 }
 
+
+/* The title alone, with the same room under it. */
+.title {
+  margin-bottom: var(--space-4);
+}
+
+/* The level the focus is set on, across from the title. */
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* The level's name: the role of a heading inside a page. */
+.levelName {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-section-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-section-title);
+}
+
+/* No level to look at: one card, its text then its two ways out. */
+.invitation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The programme, and beside it what it assumes from 840 px; one after the other below. */
+.study {
+  display: grid;
+  gap: 0 var(--space-8);
+  align-items: start;
+}
+
+@media (width >= 840px) {
+  .study {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* What the programme assumes from one domain: its name, then its notions. */
+.assumed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.assumedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

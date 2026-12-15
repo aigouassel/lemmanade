@@ -1,7 +1,7 @@
 import { NOTION_LINK_KINDS, NOTION_SLUG_PATTERN } from "@terramath/domain/study";
 import { z } from "zod";
 
-export { NOTION_LINK_KINDS, NOTION_SLUG_PATTERN, programmeOf } from "@terramath/domain/study";
+export { NOTION_LINK_KINDS, NOTION_SLUG_PATTERN, assumedBy, programmeOf, type AssumedGroup } from "@terramath/domain/study";
 import { Domain, Level } from "./quiz.ts";
 
 /**

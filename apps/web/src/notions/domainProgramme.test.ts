@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
-import { countsByLevel, domainRows, parseDomain } from "./domainProgramme.ts";
+import { asksFullProgramme, countsByLevel, domainHref, domainRows, domainView, parseDomain } from "./domainProgramme.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -35,5 +35,45 @@ describe("domainRows", () => {
       counts: { "L1-L2": 2, L3: 1, M1: 0 },
       total: 3,
     });
+  });
+});
+
+describe("domainView", () => {
+  const student = { level: "L3", favouriteDomains: ["probability"] } as const;
+
+  it("is normal for a visitor and for a domain the student does not favour", () => {
+    expect(domainView(null, "probability", false)).toEqual({ kind: "normal" });
+    expect(domainView(student, "groups", false)).toEqual({ kind: "normal" });
+    expect(domainView(student, "groups", true)).toEqual({ kind: "normal" });
+  });
+
+  it("focuses a favourite domain on the student's level", () => {
+    expect(domainView(student, "probability", false)).toEqual({ kind: "focus", level: "L3" });
+  });
+
+  it("focuses without a level when none is declared", () => {
+    expect(domainView({ level: null, favouriteDomains: ["probability"] }, "probability", false)).toEqual({ kind: "focus", level: null });
+  });
+
+  it("shows the full programme when asked, and keeps the level to go back to", () => {
+    expect(domainView(student, "probability", true)).toEqual({ kind: "full", level: "L3" });
+  });
+});
+
+describe("asksFullProgramme", () => {
+  it("reads the view in the address, and takes a level's anchor as asking for it", () => {
+    expect(asksFullProgramme(new URLSearchParams(), "")).toBe(false);
+    expect(asksFullProgramme(new URLSearchParams("vue=full"), "")).toBe(true);
+    expect(asksFullProgramme(new URLSearchParams("vue=other"), "")).toBe(false);
+    expect(asksFullProgramme(new URLSearchParams(), "#L3")).toBe(true);
+    expect(asksFullProgramme(new URLSearchParams(), "#L1-L2")).toBe(true);
+    expect(asksFullProgramme(new URLSearchParams(), "#programme")).toBe(false);
+  });
+
+  it("is what domainHref writes", () => {
+    const [path, query] = domainHref("probability", "full").split("?");
+    expect(path).toBe("/domaines/probability");
+    expect(asksFullProgramme(new URLSearchParams(query), "")).toBe(true);
+    expect(domainHref("probability")).toBe("/domaines/probability");
   });
 });

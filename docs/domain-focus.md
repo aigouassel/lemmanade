@@ -4,9 +4,15 @@ Un étudiant ne travaille pas quinze domaines à la fois. Ses **domaines préfé
 précis : ce sont les domaines **sur lesquels il se concentre en ce moment**. La page d'un tel domaine
 s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le travailler.
 
-> **À construire.** Ce document décrit ce qui a été décidé, pas ce qui est en place. Aujourd'hui, la page
-> d'un domaine est la même pour tous ([Notions](notions.md#les-domaines)), et les domaines préférés ne
-> servent qu'aux filtres de départ de la carte et de la bibliothèque ([Comptes](accounts.md#létudiant--son-niveau-ses-domaines-préférés)).
+> **En construction.** Ce document décrit ce qui a été décidé ; tout n'est pas en place.
+>
+> | | Où ça en est |
+> | --- | --- |
+> | Le mode focus de la page d'un domaine, sur le niveau global | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
+> | Ajouter et retirer un domaine depuis sa page | à faire ([#69](https://github.com/aigouassel/terramath/issues/69)) : aujourd'hui dans Paramètres › Profil seulement |
+> | Le niveau par domaine | à faire ([#70](https://github.com/aigouassel/terramath/issues/70)) : le niveau d'un domaine est le niveau global |
+> | Le quiz du mode focus | à faire ([#71](https://github.com/aigouassel/terramath/issues/71)), après le quiz sur mesure |
+> | L'accueil, l'index des domaines | à dessiner |
 >
 > Suivi : [#67](https://github.com/aigouassel/terramath/issues/67)
 
@@ -35,7 +41,9 @@ les trois niveaux, le mode focus n'en regarde qu'un**.
   domaine de ses domaines en focus change la présentation de sa page, jamais ce que l'étudiant y a réglé.
 - **Le focus est une vue de départ, pas un verrou.** Depuis le mode focus, un lien mène au programme
   complet, sans avoir à retirer le domaine de ses domaines en focus. La vue est gardée dans l'adresse,
-  comme les filtres de la carte.
+  comme les filtres de la carte : `/domaines/probability?vue=full`. Le programme complet dit alors d'où l'on
+  vient, et ramène à son niveau. Un lien vers la colonne d'un niveau (`#L3`, celui du fil d'Ariane d'une
+  notion) ouvre aussi le programme complet : la colonne n'existe que là.
 - **La page reste publique.** Un visiteur voit toujours le mode normal : le focus est une couche pour
   l'étudiant connecté, pas une page derrière la connexion.
 
@@ -86,11 +94,21 @@ La page se lit de haut en bas, comme une séance de travail :
 5. **« Pour prendre du recul » : voir tout le domaine.** Le passage au programme complet, qui rappelle que
    le domaine reste dans les préférés. Il n'est proposé qu'ici, une fois, en bas de page.
 
+Chaque bloc est une `Section variant="default"` du design system : son titre est le surtitre du prototype
+(« Avant de commencer »), son sous-titre dit ce qu'il contient (« Ce que ce programme suppose. »).
+
 Chaque bloc mène à une action : ouvrir une notion, lancer un quiz, ouvrir la carte. Un bloc qui ne mène à
 rien n'a pas sa place.
 
 **Sans niveau à regarder** (ni niveau global, ni niveau réglé pour ce domaine), la page ne montre qu'une
 invitation : choisir son niveau dans le profil, ou voir le programme complet en attendant.
+
+**Sans notion à ce niveau** (l'analyse réelle n'a que du L1–L2 : en L3, son programme est vide), la page le
+dit et propose le programme complet. Elle ne choisit pas un autre niveau à la place de l'étudiant.
+
+Ce que le programme suppose se calcule à partir du graphe, comme le programme
+([Le programme d'un domaine](notions.md#le-programme-dun-domaine)). Le choix de la vue (`domainView`) est
+dans `apps/web/src/notions/domainProgramme.ts`.
 
 ## Le mode normal
 

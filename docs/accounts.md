@@ -63,7 +63,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   ([#52](https://github.com/aigouassel/terramath/issues/52)).
 - **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
   défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
-  « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place.
+  « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place. La page d'un domaine préféré
+  s'ouvre en mode focus, sur le niveau de l'étudiant ([Domaines en focus](domain-focus.md)).
 - **API** : `GET /api/student` renvoie `{ level, favouriteDomains }` (`null` sans niveau, liste vide sans
   domaine) ; `PUT /api/student/level` avec `{ level }` déclare ou change le niveau (`400 invalid_level`
   sinon) ; `PUT /api/student/domains` avec `{ domains }` remplace les domaines préférés, une liste vide les

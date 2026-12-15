@@ -1,4 +1,4 @@
-import type { Domain, Level } from "../../curriculum.ts";
+import { DOMAINS, LEVELS, type Domain, type Level } from "../../curriculum.ts";
 
 /** What the programme needs of a notion: any shape carrying these (a stored notion, an API node). */
 type ProgrammeNotion = { slug: string; domain: Domain; level: Level; title: string };
@@ -44,4 +44,29 @@ export function programmeOf<N extends ProgrammeNotion>(notions: N[], links: Prog
     order.push(...[...selected.values()].filter((n) => !placed.has(n)).sort(compare));
   }
   return order;
+}
+
+/** What a programme assumes from one domain: notions to know beforehand, from the earliest level on. */
+export type AssumedGroup<N> = { domain: Domain; notions: N[] };
+
+/**
+ * What the programme of a domain at a level assumes: the direct prerequisites of its notions that
+ * are not in it (another domain, or another level of the same one). They are what `programmeOf`
+ * takes as known beforehand. Grouped by where they come from: the domain itself first, then the
+ * others in the order of the curriculum; in a group, by level then by title.
+ */
+export function assumedBy<N extends ProgrammeNotion>(notions: N[], links: ProgrammeLink[], domain: Domain, level: Level): AssumedGroup<N>[] {
+  const bySlug = new Map(notions.map((n) => [n.slug, n]));
+  const inProgramme = (n: N | undefined) => n !== undefined && n.domain === domain && n.level === level;
+  const assumed = new Map<string, N>();
+  for (const { from, to, kind } of links) {
+    const prerequisite = bySlug.get(from);
+    if (kind !== "prerequisite" || !prerequisite || !inProgramme(bySlug.get(to)) || inProgramme(prerequisite)) continue;
+    assumed.set(from, prerequisite);
+  }
+
+  const compare = (a: N, b: N) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || titleCollator.compare(a.title, b.title) || (a.slug < b.slug ? -1 : 1);
+  return [domain, ...DOMAINS.filter((d) => d !== domain)]
+    .map((from) => ({ domain: from, notions: [...assumed.values()].filter((n) => n.domain === from).sort(compare) }))
+    .filter((group) => group.notions.length > 0);
 }

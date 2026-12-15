@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Domain, Level } from "../../curriculum.ts";
-import { programmeOf } from "../entities/programme.ts";
+import { assumedBy, programmeOf } from "../entities/programme.ts";
 
 const n = (slug: string, title = slug, domain: Domain = "linear-algebra", level: Level = "L1-L2") => ({ slug, domain, level, title });
 const pre = (from: string, to: string) => ({ from, to, kind: "prerequisite" });
@@ -42,5 +42,46 @@ describe("programmeOf", () => {
     const notions = [n("a", "A"), n("b", "B"), n("c", "C")];
     const links = [pre("a", "b"), pre("b", "a")];
     expect(slugs(programmeOf(notions, links, "linear-algebra", "L1-L2"))).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("assumedBy", () => {
+  const groups = (list: { domain: Domain; notions: { slug: string }[] }[]) => list.map((g) => [g.domain, slugs(g.notions)]);
+
+  it("names the prerequisites outside the programme, its own domain first", () => {
+    const notions = [
+      n("density", "Densité", "probability", "L3"),
+      n("discrete", "Variables discrètes", "probability", "L1-L2"),
+      n("improper", "Intégrales impropres", "real-analysis", "L1-L2"),
+      n("measurable", "Fonctions mesurables", "measure-and-integration", "L3"),
+    ];
+    const links = [pre("measurable", "density"), pre("improper", "density"), pre("discrete", "density")];
+    expect(groups(assumedBy(notions, links, "probability", "L3"))).toEqual([
+      ["probability", ["discrete"]],
+      ["real-analysis", ["improper"]],
+      ["measure-and-integration", ["measurable"]],
+    ]);
+  });
+
+  it("leaves out what the programme holds, related links, and prerequisites of prerequisites", () => {
+    const notions = [n("a", "A"), n("b", "B"), n("near", "Proche", "groups"), n("far", "Loin", "groups"), n("kin", "Parent", "groups")];
+    const links = [pre("a", "b"), pre("near", "a"), pre("far", "near"), { from: "kin", to: "a", kind: "related" }];
+    expect(groups(assumedBy(notions, links, "linear-algebra", "L1-L2"))).toEqual([["groups", ["near"]]]);
+  });
+
+  it("names a notion once, and orders a group by level then title", () => {
+    const notions = [
+      n("x", "X"),
+      n("y", "Y"),
+      n("late", "Avant", "groups", "L3"),
+      n("zeta", "Zêta", "groups"),
+      n("alpha", "Alpha", "groups"),
+    ];
+    const links = [pre("late", "x"), pre("zeta", "x"), pre("zeta", "y"), pre("alpha", "y")];
+    expect(groups(assumedBy(notions, links, "linear-algebra", "L1-L2"))).toEqual([["groups", ["alpha", "zeta", "late"]]]);
+  });
+
+  it("assumes nothing for a programme that stands alone", () => {
+    expect(assumedBy([n("a"), n("b")], [pre("a", "b")], "linear-algebra", "L1-L2")).toEqual([]);
   });
 });
