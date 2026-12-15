@@ -38,7 +38,28 @@ Schéma : `apps/api/src/db/schema.ts`. Migration : `apps/api/drizzle/0009_notion
 - « Mène à » est le sens inverse d'un prérequis : il n'est pas stocké une seconde fois.
 - Un lien `related` est stocké une seule fois par paire (du plus petit slug vers le plus grand), qu'il soit
   déclaré d'un côté ou des deux.
-- Au plus un lien par paire de notions. La base refuse un lien d'une notion vers elle-même (`check`).
+
+### Combien de liens : plusieurs par notion, un seul par paire
+
+La relation entre notions est **N:N** : `notion_link` est une table de jointure de `notion` vers elle-même.
+
+- **Aucun plafond par notion.** Une notion a autant de prérequis, de notions auxquelles elle mène et de liens
+  « à explorer » que le graphe en demande. Dans les données, une notion a de 1 à 4 prérequis : c'est un
+  constat, pas une règle.
+- **Au plus un lien par paire de notions.** Entre deux notions données il y a un prérequis dans un sens, ou
+  un lien « à explorer », ou rien : jamais deux liens.
+
+Cette seconde règle est tenue à deux endroits, parce qu'aucun des deux ne suffit seul :
+
+| Ce qui est refusé                                              | Par quoi                                                             |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Deux liens de A vers B (un prérequis **et** un « à explorer ») | La clé primaire `(from_notion_id, to_notion_id)` ; `kind` n'en fait pas partie |
+| Un lien d'une notion vers elle-même                            | Le `check` `notion_link_not_self_check`                              |
+| Un prérequis dans chaque sens (A → B et B → A)                 | `validateNotions` : pour la base ce sont deux lignes distinctes      |
+| Un prérequis dans un sens et un « à explorer » dans l'autre    | `validateNotions`, pour la même raison                               |
+
+La clé primaire garantit l'unicité de la paire **ordonnée** ; c'est [la validation](#la-validation) qui
+garantit celle de la paire tout court, avant toute écriture en base.
 
 ## Le slug : l'identité d'une notion
 
