@@ -4,3 +4,17 @@
   padding: var(--space-12) 0;
   color: var(--color-text-muted);
 }
+
+/* A notice above the page, in its reading column. */
+.notice {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6) 0;
+}
+
+@media (width < 544px) {
+  .notice {
+    padding-inline: var(--space-4);
+  }
+}

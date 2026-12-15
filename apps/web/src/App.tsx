@@ -1,5 +1,6 @@
 import {
   AppHeader,
+  Banner,
   IconButton,
   Link,
   LinkProvider,
@@ -68,8 +69,8 @@ export function App() {
   const display = useDisplayPreferences();
   const [displayOpen, setDisplayOpen] = useState(false);
   const openDisplay = () => setDisplayOpen(true);
-  const { current } = useCurrentUser();
-  const { pathname } = useLocation();
+  const { current, expired } = useCurrentUser();
+  const { pathname, search } = useLocation();
   const signedIn = current.kind === 'signedIn';
   const visitor = current.kind === 'visitor';
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
@@ -172,6 +173,23 @@ export function App() {
         onChange={display.update}
         onReset={display.reset}
       />
+      {/* A session that ended on its own: the page stays as it was, and signing in again leads
+          back to it. Not on the sign-in page, which is already the answer. */}
+      {expired && pathname !== '/connexion' && (
+        <div className={styles.notice}>
+          <Banner
+            variant="warning"
+            title="Ta session a expiré."
+            action={
+              <Link href={signInPath(pathname + search)} tone="inherit">
+                Se reconnecter
+              </Link>
+            }
+          >
+            Reconnecte-toi pour reprendre où tu en étais.
+          </Banner>
+        </div>
+      )}
       {/* A student's first sign-in: asks their level, once per browser. */}
       {signedIn && <WelcomeDialog />}
       <Routes>
