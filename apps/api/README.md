@@ -57,8 +57,10 @@ d'ici délèguent à ce package.
 
 ### Règle : rien de ce qui est payé en dev n'est perdu
 
-Chaque question de la banque est vérifiée et payée sur une clé Anthropic. **Quand une session a introduit une
-migration ou généré des questions en `dev`, avant sa fin :**
+`main` est la source de la banque : l'API en production et les tâches Claude de l'atelier
+([Atelier de questions](../../docs/question-workshop.md)) y écrivent directement. `dev`, branche enfant de `main`,
+n'en a qu'une copie. Chaque question est vérifiée et payée, sur une clé Anthropic ou sur un abonnement Claude.
+**Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
 pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
@@ -74,6 +76,19 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
   `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).
 - **Fiches** : après les notions, `db:seed-sheets` puis `db:seed-sheets:main`.
 - Ne jamais réinitialiser ni supprimer `dev` sans avoir fait cette copie.
+
+### Remettre dev à jour depuis main
+
+Les questions écrites sur `main` (production, atelier) n'arrivent pas seules sur `dev`. Pour les y retrouver,
+réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branches reset dev --parent`
+([Reset from parent](https://neon.com/docs/guides/reset-from-parent)). Dans cet ordre :
+
+1. `db:migrate:main` puis `db:copy-bank` : la réinitialisation remplace tout `dev`, données et schéma. Ce qui
+   n'existe que sur `dev` est perdu : questions non copiées, mais aussi comptes, quiz et réponses de test.
+2. La réinitialisation.
+3. `db:migrate` : une migration appliquée seulement sur `dev` a disparu avec le reste.
+
+`main` ne se réinitialise jamais.
 
 ## Scripts
 

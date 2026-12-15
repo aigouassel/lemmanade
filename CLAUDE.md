@@ -73,9 +73,11 @@ Toute l'UI de `apps/web` passe par `@terramath/ui`. Principes et utilisation : [
 - L'API renvoie des codes d'erreur (`{ "error": "invalid_token" }`) ; c'est le front qui les traduit.
 - La documentation (`README.md`, `docs/`, les README des workspaces, ce fichier) est en français.
 
-## Base de données : dev → main
+## Base de données : dev et main
 
-Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production). Chaque question de la banque a été vérifiée et payée sur une clé Anthropic : aucune ne doit être perdue. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
+Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production), dont `dev` est l'enfant. **`main` est la source de la banque** : l'API en production et les tâches Claude de l'atelier ([docs/question-workshop.md](docs/question-workshop.md)) y écrivent directement, et `dev` n'en a qu'une copie, qui prend du retard. Aucune question ne doit être perdue : chacune a été vérifiée, et payée sur une clé Anthropic ou sur l'abonnement Claude d'Audrey.
+
+Ce qui naît en `dev` monte toujours vers `main`. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
 ```zsh
 pnpm --filter @terramath/api db:migrate:main   # 1. toutes les migrations sur main
@@ -84,7 +86,9 @@ pnpm --filter @terramath/api db:copy-bank      # 2. questions + références, de
 
 Une session qui a modifié les fichiers de notions (`apps/api/src/db/notions/`), ou copié de nouvelles questions, synchronise aussi le graphe sur les deux branches : `db:seed-notions` puis `db:seed-notions:main`. Une session qui a modifié les fiches écrites à la main (`apps/api/src/db/sheets/`) lance ensuite `db:seed-sheets` puis `db:seed-sheets:main`. Des questions écrites avec leurs notions (`apps/api/src/db/notion-questions/`) se synchronisent dans cet ordre : `db:seed-bank`, `db:migrate:main`, `db:copy-bank`, puis `db:seed-notions` et `db:seed-notions:main`. Le slug d'une notion est figé une fois synchronisé : le choisir assez précis pour ne jamais devenir ambigu ([docs/notions.md](docs/notions.md)).
 
-Une session qui n'a introduit ni migration ni question (interface, design system, doc) ne lance ni ne propose ces commandes. Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir fait cette copie.
+Une session qui n'a introduit ni migration ni question (interface, design system, doc) ne lance ni ne propose ces commandes.
+
+Dans l'autre sens, `dev` se remet à jour depuis `main` par une réinitialisation depuis le parent, qui remplace tout `dev`, schéma compris ([apps/api/README.md](apps/api/README.md#remettre-dev-à-jour-depuis-main)). C'est Audrey qui la lance. Ne jamais réinitialiser ni supprimer la branche Neon `dev` sans avoir d'abord fait cette copie ; ne jamais réinitialiser ni supprimer `main`.
 
 ## Tests
 

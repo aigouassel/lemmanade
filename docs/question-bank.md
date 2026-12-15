@@ -93,8 +93,9 @@ générée pour lui est créée **après** (`takenFromBank`, `packages/db/src/qu
 
 ## Ne jamais perdre une question générée en dev
 
-Règle du projet : avant la fin de chaque session de développement, la banque de la branche `dev` est
-copiée sur `main`. Voir la section « Base de données » du [README de l'API](../apps/api/README.md#règle--rien-de-ce-qui-est-payé-en-dev-nest-perdu).
+`main` est la source de la banque : la production et l'[atelier de questions](question-workshop.md) y écrivent
+directement. Règle du projet : une session de développement qui a généré des questions en `dev` les copie
+sur `main` avant sa fin. Dans l'autre sens, `dev` se remet à jour depuis `main` par une réinitialisation. Voir la section « Base de données » du [README de l'API](../apps/api/README.md#règle--rien-de-ce-qui-est-payé-en-dev-nest-perdu).
 
 ```sh
 pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main

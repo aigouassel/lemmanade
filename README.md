@@ -58,7 +58,7 @@ construit, comment il se lance et comment il se teste.
 | Workspace | Rôle | README |
 | --- | --- | --- |
 | `apps/web` | React 19 + Vite : l'interface, construite avec le design system | [apps/web](apps/web/README.md) : navigation, cache, rendu des formules, affichage |
-| `apps/api` | Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
+| `apps/api` | Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base | [apps/api](apps/api/README.md) : variables, base de données, branches dev et main, scripts `db:*` |
 | `apps/functions` | Les fonctions Neon : `bank`, la porte d'entrée de la banque pour les tâches Claude | [apps/functions](apps/functions/README.md) : variables, déploiement |
 | `packages/kernel` | Les briques du modèle métier : `Entity`, `Aggregate` et `ValueObject` | [packages/kernel](packages/kernel/README.md) |
 | `packages/domain` | Le modèle métier en TypeScript pur, une entrée par contexte | [packages/domain](packages/domain/README.md) |
