@@ -1,5 +1,5 @@
 import { AnimatedLogo, CardGrid, CardGridItem, Divider, LinkButton, Page, PageTitle, Proof, Prose, Section, Statement, TableOfContents, Tag } from "@terramath/ui";
-import { authClient } from "../../auth/client.ts";
+import { useCurrentUser } from "../../auth/useCurrentUser.ts";
 import { Md } from "../../math/Md.tsx";
 import styles from "./Lemon.module.css";
 import {
@@ -54,8 +54,7 @@ const FAMILY = [
 ];
 
 export function LemonPage() {
-  const session = authClient.useSession();
-  const visitor = !session.isPending && !session.data;
+  const visitor = useCurrentUser().current.kind === "visitor";
   return (
     <Page className={styles.page}>
       <div className={styles.hero}>

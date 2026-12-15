@@ -3,7 +3,7 @@ import type { DiscoveryQuestion, Reveal } from "@terramath/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ApiError } from "@terramath/sdk";
-import { authClient } from "../auth/client.ts";
+import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
@@ -95,8 +95,7 @@ function useDrawQuiz({ replace }: { replace: boolean }) {
 }
 
 function DiscoveryBanner() {
-  const session = authClient.useSession();
-  const visitor = !session.isPending && !session.data;
+  const visitor = useCurrentUser().current.kind === "visitor";
   const draw = useDrawQuiz({ replace: false });
   return (
     <Banner variant="info" title="Mode découverte : rien n’est enregistré.">

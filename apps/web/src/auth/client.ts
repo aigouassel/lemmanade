@@ -1,6 +1,7 @@
 /*
  * Neon Auth adapter layer: the only file of the app that knows about @neon/neon-js.
- * The rest of the web app only uses `authClient`, `sendCode`, `signInWithCode`, `apiToken`.
+ * The session is read in one place, `CurrentUserProvider`: pages ask `useCurrentUser()`. The
+ * rest of the app only uses `sendCode`, `signInWithCode`, `signInWithGoogle` and `apiToken`.
  */
 import { createAuthClient } from "@neon/neon-js/auth";
 import { BetterAuthReactAdapter } from "@neon/neon-js/auth/react/adapters";
@@ -44,6 +45,11 @@ export function sendCode(email: string) {
 
 export function signInWithCode(email: string, code: string) {
   return authClient.signIn.emailOtp({ email, otp: code });
+}
+
+/** Leaves for Google, which sends the browser back to `path` (a path of this app) once signed in. */
+export function signInWithGoogle(path: string) {
+  return authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}${path}` });
 }
 
 /**

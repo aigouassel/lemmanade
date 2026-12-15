@@ -17,10 +17,9 @@ import {
   useLocation,
 } from 'react-router';
 import styles from './App.module.css';
-import { authClient } from './auth/client.ts';
+import { useCurrentUser } from './auth/useCurrentUser.ts';
 import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
-import { useAccountCache } from "@terramath/sdk/cache";
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
@@ -48,29 +47,26 @@ function Loading() {
 
 /** "/": the signed-in home (a placeholder for now), the landing page otherwise. */
 function Home() {
-  const session = authClient.useSession();
-  if (session.isPending) return <Loading />;
-  return session.data ? <HomePage /> : <LandingPage />;
+  const { current } = useCurrentUser();
+  if (current.kind === 'loading') return <Loading />;
+  return current.kind === 'signedIn' ? <HomePage /> : <LandingPage />;
 }
 
 /** Pages for signed-in users only: signed-out visitors are sent to the sign-in page. */
 function RequireSession({ children }: { children: ReactNode }) {
-  const session = authClient.useSession();
-  if (session.isPending) return <Loading />;
-  return session.data ? children : <Navigate to="/connexion" replace />;
+  const { current } = useCurrentUser();
+  if (current.kind === 'loading') return <Loading />;
+  return current.kind === 'signedIn' ? children : <Navigate to="/connexion" replace />;
 }
 
 export function App() {
   const display = useDisplayPreferences();
   const [displayOpen, setDisplayOpen] = useState(false);
   const openDisplay = () => setDisplayOpen(true);
-  const session = authClient.useSession();
+  const { current } = useCurrentUser();
   const { pathname } = useLocation();
-  const signedIn = !session.isPending && Boolean(session.data);
-  const visitor = !session.isPending && !session.data;
-  useAccountCache(
-    session.isPending ? undefined : (session.data?.user.id ?? null)
-  );
+  const signedIn = current.kind === 'signedIn';
+  const visitor = current.kind === 'visitor';
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
   const offerSignUp = visitor && (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));

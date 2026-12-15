@@ -2,14 +2,15 @@ import { Banner, Button, Divider, Page, PageTitle, TextButton, TextField } from 
 import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { authClient, sendCode, signInWithCode } from "../auth/client.ts";
+import { sendCode, signInWithCode, signInWithGoogle as startGoogleSignIn } from "../auth/client.ts";
+import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import styles from "./SignInPage.module.css";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
 
 /** Passwordless sign-in: one-time code by email, or Google. */
 export function SignInPage() {
-  const session = authClient.useSession();
+  const { current } = useCurrentUser();
   const navigate = useNavigate();
   // `/connexion?inscription`: the "Créer un compte" buttons. Same page (an email code creates
   // the account if needed), only the title changes.
@@ -22,7 +23,7 @@ export function SignInPage() {
   // After too many wrong codes, the only way forward is a new code.
   const [locked, setLocked] = useState(false);
 
-  if (session.data) return <Navigate to="/" replace />;
+  if (current.kind === "signedIn") return <Navigate to="/" replace />;
 
   async function requestCode(address: string) {
     setPending(true);
@@ -60,7 +61,7 @@ export function SignInPage() {
 
   async function signInWithGoogle() {
     setError(null);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/` });
+    const { error } = await startGoogleSignIn("/");
     if (error) setError(error.message ?? "Connexion Google impossible.");
   }
 

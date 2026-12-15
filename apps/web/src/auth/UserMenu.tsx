@@ -8,7 +8,7 @@ import {
 } from "@terramath/ui";
 import { CircleUserRound, Citrus, LogOut, Settings } from "lucide-react";
 import { useNavigate } from "react-router";
-import { authClient } from "./client.ts";
+import { useCurrentUser } from "./useCurrentUser.ts";
 import styles from "./UserMenu.module.css";
 
 const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -23,11 +23,11 @@ type Props = {
  * settings, the lemon page, sign out). Usage and display are reached from the settings.
  */
 export function UserMenu({ signUp = false }: Props) {
-  const session = authClient.useSession();
+  const { current, signOut } = useCurrentUser();
   const navigate = useNavigate();
 
-  if (session.isPending) return null;
-  if (!session.data) {
+  if (current.kind === "loading") return null;
+  if (current.kind === "visitor") {
     return (
       <>
         <LinkButton variant="invisible" href="/connexion" className={signUp ? styles.hideNarrow : undefined}>
@@ -42,10 +42,10 @@ export function UserMenu({ signUp = false }: Props) {
     );
   }
 
-  const { user } = session.data;
+  const { user } = current;
 
-  async function signOut() {
-    await authClient.signOut();
+  async function leave() {
+    await signOut();
     navigate("/", { replace: true });
   }
 
@@ -76,7 +76,7 @@ export function UserMenu({ signUp = false }: Props) {
           <DropdownItem
             onClick={() => {
               close();
-              void signOut();
+              void leave();
             }}
             icon={<LogOut {...icon} />}
           >

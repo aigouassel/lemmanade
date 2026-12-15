@@ -1,7 +1,7 @@
 import { StudentOut, type Domain, type Level } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
-import { authClient } from "../auth/client.ts";
+import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import { keys } from "@terramath/sdk/cache";
 import { pageState } from "../pageState.ts";
 
@@ -22,8 +22,8 @@ export type StudentState =
  */
 export function useStudent() {
   const client = useQueryClient();
-  const session = authClient.useSession();
-  const signedIn = !session.isPending && Boolean(session.data);
+  const { current } = useCurrentUser();
+  const signedIn = current.kind === "signedIn";
   const query = useQuery({
     queryKey: keys.student(),
     queryFn: async ({ signal }) => StudentOut.parse(await apiGet("/student", signal)),
@@ -31,8 +31,8 @@ export function useStudent() {
   });
 
   let state: StudentState;
-  if (session.isPending) state = { kind: "loading" };
-  else if (!signedIn) state = { kind: "visitor" };
+  if (current.kind === "loading") state = { kind: "loading" };
+  else if (current.kind === "visitor") state = { kind: "visitor" };
   else {
     const read = pageState(query);
     state = read.kind === "ok" ? { kind: "ready", student: read.data } : read.kind === "missing" ? { kind: "error", message: "Profil d’étudiant introuvable." } : read;

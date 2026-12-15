@@ -2,7 +2,7 @@ import { Banner, Button, Card, Link, Page, PageTitle, SectionTitle, SegmentedCon
 import { CircleCheck, KeyRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router";
-import { authClient } from "../auth/client.ts";
+import { useCurrentUser } from "../auth/useCurrentUser.ts";
 import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
@@ -166,8 +166,8 @@ function MapSection() {
 
 /** The account: the address the user signs in with, their Anthropic API key (BYOK), and the display. */
 function AccountSection({ onOpenDisplay }: SectionProps) {
-  const session = authClient.useSession();
-  const email = session.data?.user.email;
+  const { current } = useCurrentUser();
+  const email = current.kind === "signedIn" ? current.user.email : undefined;
 
   return (
     <div className={styles.blocks}>
