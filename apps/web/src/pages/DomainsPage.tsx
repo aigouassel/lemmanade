@@ -1,69 +1,108 @@
-import { LEVELS } from "@terramath/sdk";
-import { Banner, Link, Page, PageTitle, Spinner, Tag, VisuallyHidden } from "@terramath/ui";
-import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
-import { capitalized } from "../notions/filters.ts";
-import { domainRows, type DomainRow } from "../notions/domainProgramme.ts";
-import { useNotionGraph } from "../notions/useNotionGraph.ts";
-import { domainTone } from "../quiz/domainColors.ts";
-import styles from "./DomainsPage.module.css";
+import {
+  Banner,
+  IndexCard,
+  IndexGrid,
+  Page,
+  PageTitle,
+  Spinner,
+  Tag,
+} from '@terramath/ui';
+import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
+import {
+  domainRows,
+  indexRows,
+  type IndexRow,
+} from '../notions/domainProgramme.ts';
+import { capitalized } from '../notions/filters.ts';
+import { useNotionGraph } from '../notions/useNotionGraph.ts';
+import { domainTone } from '../quiz/domainColors.ts';
+import { useStudent } from '../student/useStudent.ts';
+import styles from './DomainsPage.module.css';
 
 /**
- * The index of the domains (/domaines), open to everyone: the fifteen domains in three columns of
- * five, in alphabetical order down each column, each leading to its programme. No visible header.
+ * The index of the domains, open to everyone at /domaines and the home of a signed-in student
+ * at "/" (docs/domain-focus.md): the fifteen domains in a grid, each leading to its programme.
+ * The domains a student favours come first; the others follow in alphabetical order.
  */
 export function DomainsPage() {
-  const state = useNotionGraph();
+  const graph = useNotionGraph();
+  const { state: student } = useStudent();
 
-  if (state.kind === "loading") {
+  // Who reads decides the order: until the student is known, no grid is drawn, so it never reshuffles.
+  if (graph.kind === 'loading' || student.kind === 'loading') {
     return (
-      <div className={styles.status} role="status" aria-label="Chargement des domaines">
+      <div
+        className={styles.status}
+        role="status"
+        aria-label="Chargement des domaines"
+      >
         <Spinner size={24} />
       </div>
     );
   }
-  if (state.kind === "error") {
+  if (graph.kind === 'error') {
     return (
       <Page>
-        <PageTitle>Les domaines</PageTitle>
-        <Banner variant="critical" title="Les domaines n'ont pas pu être chargés.">
-          {state.message}
+        <PageTitle>Domaines</PageTitle>
+        <Banner
+          variant="critical"
+          title="Les domaines n'ont pas pu être chargés."
+        >
+          {graph.message}
         </Banner>
       </Page>
     );
   }
 
+  // A student whose profile did not load reads the index as a visitor does.
+  const reader = student.kind === 'ready' ? student.student : null;
+  const rows = indexRows(
+    domainRows(graph.graph, (d) => DOMAIN_LABELS[d]),
+    reader
+  );
+
   return (
     <Page width="wide">
-      {/* No visible header: the page is its list. Screen readers still land on a heading. */}
-      <VisuallyHidden>
-        <h1>Les domaines</h1>
-      </VisuallyHidden>
-      <ul className={styles.list}>
-        {domainRows(state.graph, (d) => DOMAIN_LABELS[d]).map((row) => (
-          <DomainItem key={row.domain} row={row} />
+      <header className={styles.header}>
+        <PageTitle size="hero">Domaines</PageTitle>
+
+        <div className={styles.intro}>
+          {reader && reader.favouriteDomains.length === 0 && (
+            <p className={styles.hint}>
+              Tu travailles un domaine en ce moment ? Ajoute-le à tes domaines
+              préférés depuis sa page : elle s'ouvrira sur ton niveau, et il
+              passera en tête de cette liste.
+            </p>
+          )}
+        </div>
+      </header>
+      <IndexGrid>
+        {rows.map((row) => (
+          <DomainCard key={row.domain} row={row} />
         ))}
-      </ul>
+      </IndexGrid>
     </Page>
   );
 }
 
-/** A domain: its colour, its name as a link, then its notions per level ("L1–L2 22 · L3 10"). */
-function DomainItem({ row }: { row: DomainRow }) {
-  const { domain, counts } = row;
-  const levels = LEVELS.filter((l) => counts[l] > 0)
-    .map((l) => `${LEVEL_LABELS[l]} ${counts[l]}`)
-    .join(" · ");
+/** A domain: its number of notions, its name, and its mark when the student favours it. */
+function DomainCard({ row }: { row: IndexRow }) {
+  const { domain, total, favourite, level } = row;
   return (
-    <li className={styles.item}>
-      <Tag tone={domainTone(domain)}>{row.total}</Tag>
-      <span className={styles.text}>
-        <span className={styles.name}>
-          <Link href={`/domaines/${domain}`} variant="reference">
-            {capitalized(DOMAIN_LABELS[domain])}
-          </Link>
-        </span>
-        <span className={styles.levels}>{levels}</span>
-      </span>
-    </li>
+    <IndexCard
+      href={`/domaines/${domain}`}
+      title={capitalized(DOMAIN_LABELS[domain])}
+      tone={domainTone(domain)}
+      eyebrow={`${total} notions`}
+      mark={
+        favourite ? (
+          <Tag>
+            {level
+              ? `Domaine préféré · ${LEVEL_LABELS[level]}`
+              : 'Domaine préféré'}
+          </Tag>
+        ) : undefined
+      }
+    />
   );
 }

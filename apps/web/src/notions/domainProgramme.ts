@@ -28,6 +28,23 @@ export function domainRows(graph: NotionGraph, label: (domain: Domain) => string
     });
 }
 
+/** A domain in the index: whether the reader favours it, and the level they study it at (docs/domain-focus.md). */
+export type IndexRow = DomainRow & { favourite: boolean; level: Level | null };
+
+/**
+ * The index of the domains for this reader (`null`: a visitor). The domains a student favours
+ * come first, then the others; each group in the order of its French names. A favoured domain
+ * carries its level: the one set for it, else the student's, else none.
+ */
+export function indexRows(rows: ReadonlyArray<DomainRow>, student: FocusStudent | null): IndexRow[] {
+  const indexed = rows.map((row) => {
+    const favourite = student?.favouriteDomains.includes(row.domain) ?? false;
+    return { ...row, favourite, level: student && favourite ? levelOf(student, row.domain) : null };
+  });
+  // A stable sort: each group keeps the order of the rows it was given.
+  return indexed.sort((a, b) => Number(b.favourite) - Number(a.favourite));
+}
+
 /**
  * How a domain's page shows itself (docs/domain-focus.md). `normal`: the three levels, for a
  * visitor or a student who does not favour the domain. `focus`: one level, for a student who

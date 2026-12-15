@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
-import { asksFullProgramme, countsByLevel, domainHref, domainRows, domainView, parseDomain } from "./domainProgramme.ts";
+import { asksFullProgramme, countsByLevel, domainHref, domainRows, domainView, indexRows, parseDomain } from "./domainProgramme.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -35,6 +35,32 @@ describe("domainRows", () => {
       counts: { "L1-L2": 2, L3: 1, M1: 0 },
       total: 3,
     });
+  });
+});
+
+describe("indexRows", () => {
+  const rows = domainRows(graph, (d) => d);
+
+  it("keeps the order of the rows for a visitor, none favoured", () => {
+    const index = indexRows(rows, null);
+    expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
+    expect(index.every((r) => !r.favourite && r.level === null)).toBe(true);
+  });
+
+  it("puts the favoured domains first, each group in the order it was given", () => {
+    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: {} });
+    expect(index.slice(0, 2).map((r) => r.domain)).toEqual(["groups", "topology"]);
+    expect(index.slice(2).map((r) => r.domain)).toEqual(rows.map((r) => r.domain).filter((d) => d !== "groups" && d !== "topology"));
+  });
+
+  it("gives a favoured domain its own level, else the student's, else none", () => {
+    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: { groups: "M1", probability: "M1" } });
+    expect(index.find((r) => r.domain === "groups")!.level).toBe("M1");
+    expect(index.find((r) => r.domain === "topology")!.level).toBe("L3");
+    // A level kept for a domain that is no longer favoured is not shown.
+    expect(index.find((r) => r.domain === "probability")!.level).toBeNull();
+    const noLevel = indexRows(rows, { level: null, favouriteDomains: ["topology"], domainLevels: {} });
+    expect(noLevel[0]).toMatchObject({ domain: "topology", favourite: true, level: null });
   });
 });
 

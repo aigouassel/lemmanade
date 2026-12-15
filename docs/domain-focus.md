@@ -12,7 +12,7 @@ s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le 
 > | Ajouter et retirer un domaine depuis sa page | en place ([#69](https://github.com/aigouassel/terramath/issues/69)) |
 > | Le niveau par domaine | en place ([#70](https://github.com/aigouassel/terramath/issues/70)) |
 > | Le quiz du mode focus | à faire ([#71](https://github.com/aigouassel/terramath/issues/71)), après le quiz sur mesure |
-> | L'accueil, l'index des domaines | à dessiner |
+> | L'index des domaines, qui devient l'accueil de l'étudiant connecté | en place ([#73](https://github.com/aigouassel/terramath/issues/73)) |
 >
 > Suivi : [#67](https://github.com/aigouassel/terramath/issues/67)
 
@@ -137,25 +137,32 @@ Un prototype d'expérience fait avec Figma Make, sans le design system, a fixé 
 surtitres et leurs textes. La page se construit avec le design system « Carnet » : le prototype est une
 référence d'expérience, pas une maquette.
 
-## L'accueil : les domaines en focus rassemblés
+## L'accueil et l'index des domaines
 
-L'accueil de l'étudiant connecté, qui dit aujourd'hui « Ton accueil arrive bientôt. », devient le tableau
-de bord qui **rassemble ses domaines en focus**. Comme celui d'un domaine, il ne mesure rien : c'est un
-sommaire de ses domaines, qui s'enrichira avec le parcours par notion.
+Il n'y a pas de tableau de bord qui rassemble les domaines en focus : sans mesure, il n'aurait été qu'une
+liste de liens vers des pages que l'index montre déjà. **L'accueil de l'étudiant connecté est l'index des
+domaines.**
 
-- **Une entrée par domaine en focus** : son nom, son niveau, le nombre de notions de son programme, et un
-  lien vers sa page en mode focus.
-- **Une seule action principale** : préparer un quiz sur ses domaines préférés
-  ([#66](https://github.com/aigouassel/terramath/issues/66)).
-- **Sans aucun domaine préféré** : une invitation à en choisir, qui mène à `/domaines`.
+- **`/`** : un visiteur y voit la présentation de l'app, comme aujourd'hui ; un étudiant connecté y voit
+  l'index des domaines, à la place de « Ton accueil arrive bientôt. ».
+- **`/domaines`** reste l'adresse de l'index pour tous, visiteur compris : la page reste publique, et aucun
+  lien existant ne change.
 
-C'est le rassemblement des domaines en focus : il ne se répète pas ailleurs.
+L'index est une grille des quinze domaines. Chacun y montre son nombre de notions et son nom, rien de
+plus : la cellule entière mène à la page du domaine, où se lisent sa présentation et son programme par
+niveau.
 
-## L'index des domaines
+- **Les domaines préférés viennent en tête**, les autres suivent par ordre alphabétique : c'est le seul
+  endroit qui les rassemble. Un domaine préféré porte une marque « Domaine préféré », avec son niveau quand
+  il en a un (celui du domaine, sinon le niveau global).
+- **Un visiteur**, ou un étudiant sans domaine préféré, voit les quinze domaines par ordre alphabétique.
+- **Aucun ajout depuis l'index** : c'est le rôle de la page du domaine, qui explique ce que l'ajout change.
+- **Un étudiant connecté sans domaine préféré** lit, dans l'en-tête, une phrase qui dit ce qu'est un domaine
+  préféré et qu'il s'ajoute depuis la page d'un domaine. Il n'y a pas de bouton.
 
-`/domaines` reste la grille des quinze domaines par ordre alphabétique. Un domaine préféré y porte une
-marque, avec son niveau. Il n'y a ni section « préférés » en tête (c'est le rôle de l'accueil), ni ajout
-depuis l'index (c'est le rôle de la page du domaine, qui explique ce que l'ajout change).
+L'expérience vient d'un [prototype Figma Make](https://pencil-rust-70999616.figma.site/) ; la page se
+construit avec « Carnet », et on n'en a gardé ni la phrase de présentation ni le décompte par niveau dans
+chaque cellule. Un second prototype, celui d'un tableau de bord d'accueil, a été écarté.
 
 ## Ce que ça ne change pas
 
@@ -179,11 +186,3 @@ de cette épopée, pour trois raisons :
 - les seules mesures viennent des quiz, et un quiz restreint à un domaine épuise vite la banque, donc
   génère sur la clé de l'étudiant : une jauge à remplir pousse à dépenser ;
 - un état par notion est déjà le début du parcours par notion.
-
-## À définir en maquette
-
-Les règles sont décidées ; deux pages restent à dessiner, d'abord en prototype d'expérience (Figma Make),
-puis avec le design system :
-
-- **L'accueil** : la forme d'une entrée de domaine, la place du quiz, l'état sans domaine préféré.
-- **`/domaines`** : la page est à repenser, avec la marque des domaines préférés.

@@ -183,8 +183,11 @@ Il est idempotent : relancé, il ne change rien.
 
 ## Les domaines
 
-- **`/domaines`** liste les quinze domaines en trois colonnes de cinq, par ordre alphabétique, chacun avec son
-  nombre de notions par niveau. La page n'a pas d'en-tête visible.
+- **`/domaines`** est l'index des quinze domaines, ouvert à tous ; c'est aussi l'accueil de l'étudiant
+  connecté, sur `/`. Une grille (`IndexGrid`, `IndexCard` du design system) : chaque cellule montre le nombre
+  de notions du domaine et son nom, et mène tout entière à la page du domaine. Les
+  domaines préférés d'un étudiant viennent en tête, avec leur marque et leur niveau (`indexRows`) : voir
+  [Domaines en focus](domain-focus.md#laccueil-et-lindex-des-domaines).
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
   à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des
   prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un bouton

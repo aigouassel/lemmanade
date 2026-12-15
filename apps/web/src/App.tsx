@@ -23,7 +23,6 @@ import { useCurrentUser } from './auth/useCurrentUser.ts';
 import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
-import { HomePage } from './pages/HomePage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { LemonPage } from './pages/lemon/LemonPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
@@ -47,11 +46,11 @@ function Loading() {
   );
 }
 
-/** "/": the signed-in home (a placeholder for now), the landing page otherwise. */
+/** "/": the index of the domains for a signed-in student, the landing page otherwise. */
 function Home() {
   const { current } = useCurrentUser();
   if (current.kind === 'loading') return <Loading />;
-  return current.kind === 'signedIn' ? <HomePage /> : <LandingPage />;
+  return current.kind === 'signedIn' ? <DomainsPage /> : <LandingPage />;
 }
 
 /**
