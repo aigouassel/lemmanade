@@ -25,7 +25,7 @@ const mono = "var(--font-mono)";
 
 const ROLES: Role[] = [
   { name: "Chiffre clé", usage: "Total de la consommation", text: "--text-figure", leading: "--leading-figure", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)", fontVariantNumeric: "tabular-nums" }, sample: "4,27 $US" },
-  { name: "Accroche", usage: "Landing uniquement", text: "--text-display", leading: "--leading-display", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)", letterSpacing: "var(--tracking-tight)" }, sample: "Garder la main, un lemme à la fois." },
+  { name: "Accroche", usage: "Landing, nom d’un domaine sur sa page", text: "--text-display", leading: "--leading-display", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)", letterSpacing: "var(--tracking-tight)" }, sample: "Garder la main, un lemme à la fois." },
   { name: "Titre de page", usage: "Registre, date du quiz", text: "--text-title", leading: "--leading-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)", letterSpacing: "var(--tracking-tight)" }, sample: "Jeudi 10 décembre" },
   { name: "Titre de partie", usage: "Une partie d’une page (Section, variant default)", text: "--text-part-title", leading: "--leading-part-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Ton programme" },
   { name: "Intertitre", usage: "Une section d’une page (SectionTitle)", text: "--text-section-title", leading: "--leading-section-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Clé API Anthropic" },

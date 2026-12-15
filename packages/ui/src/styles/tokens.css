@@ -96,7 +96,7 @@
   --text-scale: 1;
   --text-figure: calc(40px * var(--text-scale)); /* a key figure: the usage total */
   --leading-figure: 1.1;
-  /* The landing headline: 32px on a phone, growing with the width up to 40px (reached ~720px). */
+  /* A headline (the landing's, a domain's name on its page): 32px on a phone, growing with the width up to 40px (reached ~720px). */
   --text-display: clamp(calc(32px * var(--text-scale)), calc((25.6px + 2vw) * var(--text-scale)), calc(40px * var(--text-scale)));
   --leading-display: 1.1;
   --text-title: calc(32px * var(--text-scale)); /* page title */

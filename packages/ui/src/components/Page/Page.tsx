@@ -25,7 +25,10 @@ export type PageTitleProps = {
   children: ReactNode;
   /** A line of metadata under the title (the registry's totals, a quiz's grades). */
   meta?: ReactNode;
-  /** `hero` is the landing page's headline (`--text-display`, 32 to 40 px with the width). */
+  /**
+   * `hero` is a headline (`--text-display`, 32 to 40 px with the width): the landing page's, or
+   * the name of a page that introduces itself (a domain).
+   */
   size?: "page" | "hero";
 };
 

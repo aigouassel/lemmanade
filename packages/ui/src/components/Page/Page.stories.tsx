@@ -75,7 +75,7 @@ export const Hero = meta.story({
     docs: {
       description: {
         story:
-          "`width=\"wide\"` et `PageTitle size=\"hero\"` : la page de présentation (landing). L’accroche passe de 32 px sur téléphone à 40 px vers 720 px de large.",
+          "`width=\"wide\"` et `PageTitle size=\"hero\"` : la page de présentation (landing). L’accroche passe de 32 px sur téléphone à 40 px vers 720 px de large. `size=\"hero\"` sert aussi au nom d’une page qui se présente, comme celle d’un domaine.",
       },
     },
   },
