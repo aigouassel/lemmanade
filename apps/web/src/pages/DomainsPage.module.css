@@ -33,3 +33,10 @@
   font-size: var(--text-meta);
   line-height: var(--leading-meta);
 }
+
+/* A favourite domain's mark: its level, then the lemon. */
+.favourite {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}

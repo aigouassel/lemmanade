@@ -2,10 +2,12 @@ import {
   Banner,
   IndexCard,
   IndexGrid,
+  LemonMark,
   Page,
   PageTitle,
   Spinner,
   Tag,
+  VisuallyHidden,
 } from '@terramath/ui';
 import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
 import {
@@ -85,7 +87,7 @@ export function DomainsPage() {
   );
 }
 
-/** A domain: its number of notions, its name, and its mark when the student favours it. */
+/** A domain: its number of notions, its name, and, when the student favours it, the lemon and its level. */
 function DomainCard({ row }: { row: IndexRow }) {
   const { domain, total, favourite, level } = row;
   return (
@@ -96,11 +98,11 @@ function DomainCard({ row }: { row: IndexRow }) {
       eyebrow={`${total} notions`}
       mark={
         favourite ? (
-          <Tag>
-            {level
-              ? `Domaine préféré · ${LEVEL_LABELS[level]}`
-              : 'Domaine préféré'}
-          </Tag>
+          <span className={styles.favourite}>
+            {level && <Tag>{LEVEL_LABELS[level]}</Tag>}
+            <LemonMark size={20} />
+            <VisuallyHidden>Domaine préféré</VisuallyHidden>
+          </span>
         ) : undefined
       }
     />

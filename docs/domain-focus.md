@@ -153,8 +153,8 @@ plus : la cellule entière mène à la page du domaine, où se lisent sa présen
 niveau.
 
 - **Les domaines préférés viennent en tête**, les autres suivent par ordre alphabétique : c'est le seul
-  endroit qui les rassemble. Un domaine préféré porte une marque « Domaine préféré », avec son niveau quand
-  il en a un (celui du domaine, sinon le niveau global).
+  endroit qui les rassemble. Un domaine préféré porte le citron du logo, lu « Domaine préféré » par un lecteur
+  d'écran, avec son niveau quand il en a un (celui du domaine, sinon le niveau global).
 - **Un visiteur**, ou un étudiant sans domaine préféré, voit les quinze domaines par ordre alphabétique.
 - **Aucun ajout depuis l'index** : c'est le rôle de la page du domaine, qui explique ce que l'ajout change.
 - **Un étudiant connecté sans domaine préféré** lit, dans l'en-tête, une phrase qui dit ce qu'est un domaine
