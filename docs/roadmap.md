@@ -40,6 +40,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Filtres de la carte réglés par défaut : domaines préférés de l'étudiant (Paramètres › Profil), voilé ou masqué et portée du focus (Paramètres › Carte, dans le navigateur) ([#56](https://github.com/aigouassel/terramath/issues/56))
 - [x] Pages des domaines : l'index en trois colonnes sans en-tête ; un domaine avec ses trois programmes côte à côte et un bouton vers la carte ([#54](https://github.com/aigouassel/terramath/issues/54))
 - [ ] Page « L'approche » : publique, présente les notions, les règles de leurs relations et les fiches de cours et de méthode ([#64](https://github.com/aigouassel/terramath/issues/64))
+- [ ] Domaines en focus : la page d'un domaine préféré s'ouvre sur un seul niveau, en tableau de bord ; un niveau par domaine ; l'accueil rassemble les domaines en focus ([conception](domain-focus.md)) ([#67](https://github.com/aigouassel/terramath/issues/67))
 
 ## Épopées à investiguer
 
