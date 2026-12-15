@@ -1,8 +1,8 @@
 import type { Grade } from "@terramath/sdk";
 import { asc, eq, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { answer, question, questionSeen, quiz, quizQuestion, reference } from "../src/db/schema.ts";
-import { addToBank, fillSlots } from "../src/quiz/bank.ts";
+import { answer, question, questionSeen, quiz, quizQuestion, reference } from "@terramath/db/schema";
+import { addToBank, fillSlots } from "@terramath/db/quiz";
 
 /** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
 export const TEST_EMAIL = process.env.DEV_TEST_EMAIL ?? "dev@terramath.local";

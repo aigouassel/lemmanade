@@ -7,8 +7,7 @@ import { neonAuthVerifier } from "./auth.ts";
 import { createKeyring } from "./byok/keyring.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
-import { DrizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
-import { DrizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
+import { DrizzleGenerationRepository, DrizzleGradingRepository } from "@terramath/db/quiz";
 import { withWebApp } from "./web/serve-web.ts";
 
 // Generations and corrections run inside this process: those of a previous process will never finish.

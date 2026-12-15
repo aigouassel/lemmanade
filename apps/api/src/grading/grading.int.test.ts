@@ -6,13 +6,13 @@ import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { AnthropicKey } from "@terramath/domain/account";
-import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
+import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 import { sqlClient, type Db } from "../db/client.ts";
-import { answer, claudeUsage, quiz, userProfile } from "../db/schema.ts";
+import { answer, claudeUsage, quiz, userProfile } from "@terramath/db/schema";
 import { ClaudeModule } from "@terramath/claude";
 import { UsageMeter } from "@terramath/domain/account";
 import { GenerationError, type AnswerGrader } from "@terramath/domain/quiz";
-import { DrizzleGradingRepository } from "../infrastructure/quiz/grading-repository.ts";
+import { DrizzleGradingRepository } from "@terramath/db/quiz";
 
 /*
  * Grading through the API, against the real database (Neon dev branch), with a fake grader:

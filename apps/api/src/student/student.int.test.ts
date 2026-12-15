@@ -5,7 +5,7 @@ import { createTestApp } from "../../test/app.ts";
 import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { student, studentDomainLevel, userProfile } from "../db/schema.ts";
+import { student, studentDomainLevel, userProfile } from "@terramath/db/schema";
 
 /*
  * /api/student against the real database (Neon dev branch). Each test runs in a rolled-back

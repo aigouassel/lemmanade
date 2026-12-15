@@ -10,11 +10,11 @@
  */
 import { LEVELS, Question } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
-import { addToBank, type NewQuestion } from "../quiz/bank.ts";
+import { addToBank, type NewQuestion } from "@terramath/db/quiz";
 import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";
 import { db, sqlClient } from "./client.ts";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
-import { question } from "./schema.ts";
+import { question } from "@terramath/db/schema";
 
 // The notions of a notion question are linked by db:seed-notions, not stored with the question.
 const BANK_QUESTIONS: NewQuestion[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.map(({ notions: _, ...q }) => q)];

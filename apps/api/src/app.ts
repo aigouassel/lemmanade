@@ -50,20 +50,18 @@ import {
 import { listLibrary, NotionSlug as NotionSlugValue, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { slugOf } from "./quiz/title.ts";
 import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
 import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
-import { DrizzleAnthropicKeyRepository } from "./infrastructure/account/anthropic-key-repository.ts";
-import { DrizzleProfileRepository } from "./infrastructure/account/profile-repository.ts";
-import { DrizzleUsageRepository } from "./infrastructure/account/usage-repository.ts";
-import { DrizzleBankRepository } from "./infrastructure/quiz/bank-repository.ts";
-import { DrizzleGenerationRepository } from "./infrastructure/quiz/generation-repository.ts";
-import { DrizzleGradingRepository } from "./infrastructure/quiz/grading-repository.ts";
-import { DrizzleQuizRepository } from "./infrastructure/quiz/quiz-repository.ts";
-import { DrizzleNotionRepository } from "./infrastructure/study/notion-repository.ts";
-import { DrizzleSheetRepository } from "./infrastructure/study/sheet-repository.ts";
-import { DrizzleStudentRepository } from "./infrastructure/study/student-repository.ts";
+import { DrizzleAnthropicKeyRepository, DrizzleProfileRepository, DrizzleUsageRepository } from "@terramath/db/account";
+import {
+  DrizzleBankRepository,
+  DrizzleGenerationRepository,
+  DrizzleGradingRepository,
+  DrizzleQuizRepository,
+  slugOf,
+} from "@terramath/db/quiz";
+import { DrizzleNotionRepository, DrizzleSheetRepository, DrizzleStudentRepository } from "@terramath/db/study";
 
 export type AppDeps = {
   db: Db;

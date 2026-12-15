@@ -19,8 +19,8 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 - **Une question ne disparaît pas avec son quiz** : `quiz_question → question` est en `ON DELETE RESTRICT`.
 - **`question_seen` est un journal, pas un état** : retirer un quiz n'efface pas ce que l'utilisateur a vu.
 
-Schéma : `apps/api/src/db/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
-`apps/api/drizzle/0008_question_bank.sql`.
+Schéma : `packages/db/src/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
+`packages/db/drizzle/0008_question_bank.sql`.
 
 ## Le statut d'une question
 
@@ -36,7 +36,7 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
   vérification à l'aveugle, et les questions écrites à la main (`db:seed-bank`).
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
   question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
-  (`apps/api/src/quiz/bank.ts`) demande le statut à chaque appel.
+  (`packages/db/src/quiz/bank.ts`) demande le statut à chaque appel.
 - **Un motif de refus n'existe que sur une question refusée** (contrainte `question_refusal_reason_check`).
 - **Seules les `verified` comptent** : la composition d'un quiz ne pioche que parmi elles, et le nombre de
   questions affiché sur la page d'une notion ne compte qu'elles.
@@ -87,7 +87,7 @@ d'un quiz indiquent combien de ses questions viennent de la banque (`fromBank`) 
 - **Quiz mixte** : le coût de ce qui a été généré, et « N question(s) issue(s) de la banque, sans coût ».
 
 `fromBank` n'est pas stocké : une question tirée de la banque existait **avant** son quiz, une question
-générée pour lui est créée **après** (`takenFromBank`, `apps/api/src/infrastructure/quiz/quiz-repository.ts`).
+générée pour lui est créée **après** (`takenFromBank`, `packages/db/src/quiz/quiz-repository.ts`).
 
 ## Ne jamais perdre une question générée en dev
 

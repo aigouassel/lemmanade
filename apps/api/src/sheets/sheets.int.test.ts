@@ -6,7 +6,7 @@ import { inRolledBackTransaction, testAccountId } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { Db } from "../db/client.ts";
 import { sqlClient } from "../db/client.ts";
-import { notion, sheet, userProfile } from "../db/schema.ts";
+import { notion, sheet, userProfile } from "@terramath/db/schema";
 import { TAYLOR_EXPANSIONS_METHOD } from "../db/sheets/taylor-expansions.ts";
 
 /* Bank sheets, public, against the real database (Neon dev branch); each test inserts its own. */

@@ -6,14 +6,14 @@ import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { AnthropicKey } from "@terramath/domain/account";
-import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
+import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 import { sqlClient, type Db } from "../db/client.ts";
-import { claudeUsage, question, questionSeen, quiz, userProfile } from "../db/schema.ts";
-import { addToBank, fillSlots, markSeen } from "../quiz/bank.ts";
+import { claudeUsage, question, questionSeen, quiz, userProfile } from "@terramath/db/schema";
+import { addToBank, fillSlots, markSeen } from "@terramath/db/quiz";
 import type { Slot } from "@terramath/domain/quiz";
 import { ClaudeModule } from "@terramath/claude";
 import { UsageMeter } from "@terramath/domain/account";
-import { DrizzleGenerationRepository } from "../infrastructure/quiz/generation-repository.ts";
+import { DrizzleGenerationRepository } from "@terramath/db/quiz";
 
 /*
  * Quiz generation through the API, against the real database (Neon dev branch), with fake

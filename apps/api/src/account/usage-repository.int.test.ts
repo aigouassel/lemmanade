@@ -1,12 +1,12 @@
 import { UsageReport } from "@terramath/sdk";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestApp } from "../../../test/app.ts";
-import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../../test/db.ts";
-import { createTestIssuer } from "../../../test/jwt.ts";
-import { sqlClient, type Db } from "../../db/client.ts";
-import { claudeUsage, userProfile } from "../../db/schema.ts";
-import { DrizzleUsageRepository } from "./usage-repository.ts";
+import { createTestApp } from "../../test/app.ts";
+import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
+import { createTestIssuer } from "../../test/jwt.ts";
+import { sqlClient, type Db } from "../db/client.ts";
+import { claudeUsage, userProfile } from "@terramath/db/schema";
+import { DrizzleUsageRepository } from "@terramath/db/account";
 
 /*
  * Usage report against the real database (Neon dev branch), in rolled-back transactions.

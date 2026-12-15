@@ -9,8 +9,8 @@ import {
   type UsageTotals,
 } from "@terramath/domain/account";
 import { sql } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { claudeUsage } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { claudeUsage } from "../schema.ts";
 
 type Row = {
   start: string;

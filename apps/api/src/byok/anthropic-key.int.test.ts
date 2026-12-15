@@ -6,8 +6,8 @@ import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccoun
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { AppDeps } from "../app.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { anthropicKey, userProfile } from "../db/schema.ts";
-import { DrizzleAnthropicKeyRepository } from "../infrastructure/account/anthropic-key-repository.ts";
+import { anthropicKey, userProfile } from "@terramath/db/schema";
+import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 
 /*
  * /api/anthropic-key against the real database (Neon dev branch), with a fake Anthropic

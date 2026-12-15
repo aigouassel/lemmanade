@@ -1,8 +1,8 @@
 import { Sheet, type SheetId, type SheetRepository, type SheetSummary } from "@terramath/domain/study";
 import { SheetBody } from "@terramath/sdk";
 import { eq, isNull } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { notion, sheet } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { notion, sheet } from "../schema.ts";
 import { restoreNotion } from "./restore-notion.ts";
 
 const notionColumns = { slug: notion.slug, domain: notion.domain, level: notion.level, title: notion.title };

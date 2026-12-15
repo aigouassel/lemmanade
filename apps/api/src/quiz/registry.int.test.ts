@@ -5,7 +5,7 @@ import { createTestApp } from "../../test/app.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { AUTH_ERRORS } from "../auth.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { claudeUsage, quiz, userProfile } from "../db/schema.ts";
+import { claudeUsage, quiz, userProfile } from "@terramath/db/schema";
 
 /*
  * GET /api/quizzes against the real database (Neon dev branch), with the test account

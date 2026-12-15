@@ -7,8 +7,8 @@ import {
 } from "@terramath/domain/study";
 import { and, asc, count, eq, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Db } from "../../db/client.ts";
-import { notion, notionLink, question, questionNotion, sheet } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { notion, notionLink, question, questionNotion, sheet } from "../schema.ts";
 import { restoreNotion } from "./restore-notion.ts";
 
 const columns = { slug: notion.slug, domain: notion.domain, level: notion.level, title: notion.title };

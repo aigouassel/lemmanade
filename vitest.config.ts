@@ -8,6 +8,7 @@ import { configDefaults, defineConfig } from "vitest/config";
  *   sdk       → pure tests of the data contract
  *   ui        → pure logic of the design system (map layout)
  *   web       → pure front-end helpers (no DOM)
+ *   db        → pure helpers of the database layer (quiz titles)
  *   api:unit  → offline API (locally signed JWTs, injected dependencies)
  *   api:int   → API + real database (Neon `dev` branch), each test in a rolled-back transaction
  * Filter: `pnpm test --project api:unit`.
@@ -55,6 +56,13 @@ export default defineConfig({
         test: {
           name: "web",
           root: "./apps/web",
+          include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "db",
+          root: "./packages/db",
           include: ["src/**/*.test.ts"],
         },
       },

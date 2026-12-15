@@ -7,9 +7,9 @@
     "dev": "tsx watch --env-file=.env src/index.ts",
     "start": "tsx --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file=.env src/db/check-neon-auth.ts && drizzle-kit migrate",
-    "db:migrate:main": "DB_TARGET=main pnpm db:migrate",
+    "db:generate": "pnpm --filter @terramath/db generate",
+    "db:migrate": "pnpm --filter @terramath/db migrate",
+    "db:migrate:main": "pnpm --filter @terramath/db migrate:main",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "db:seed-bank": "tsx --env-file=.env src/db/seed-bank.ts",
     "db:seed-notions": "tsx --env-file=.env src/db/seed-notions.ts",
@@ -18,13 +18,13 @@
     "db:seed-sheets:main": "DB_TARGET=main pnpm db:seed-sheets",
     "db:backfill-quiz-titles": "tsx --env-file=.env scripts/backfill-quiz-titles.ts",
     "db:backfill-quiz-titles:main": "DB_TARGET=main pnpm db:backfill-quiz-titles",
-    "db:studio": "drizzle-kit studio",
+    "db:studio": "pnpm --filter @terramath/db studio",
     "db:copy-bank": "tsx --env-file=.env src/db/copy-bank.ts"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.6.0",
     "@hono/node-server": "^2.1.11",
     "@terramath/claude": "workspace:*",
+    "@terramath/db": "workspace:*",
     "@terramath/domain": "workspace:*",
     "@terramath/sdk": "workspace:*",
     "drizzle-orm": "^0.45.4",
@@ -36,7 +36,6 @@
   },
   "devDependencies": {
     "@types/node": "^24",
-    "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   }
 }

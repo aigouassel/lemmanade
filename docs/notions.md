@@ -26,7 +26,7 @@ publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines)
 - **`question_notion → notion` est en `ON DELETE RESTRICT`** : une notion encore utilisée par une question
   ne peut pas être supprimée.
 
-Schéma : `apps/api/src/db/schema.ts`. Migration : `apps/api/drizzle/0009_notions.sql`.
+Schéma : `packages/db/src/schema.ts`. Migration : `packages/db/drizzle/0009_notions.sql`.
 
 ### Les deux types de liens
 

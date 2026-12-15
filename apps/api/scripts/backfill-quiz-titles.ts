@@ -6,7 +6,7 @@
  * Idempotent: only quizzes without a title are touched. One transaction.
  */
 import postgres from "postgres";
-import { drawQuizTitle } from "../src/quiz/title.ts";
+import { drawQuizTitle } from "@terramath/db/quiz";
 
 // Its own connection to the branch DB_TARGET names: the shared client always aims at dev.
 const variable = process.env.DB_TARGET === "main" ? "MAIN_DATABASE_URL" : "DATABASE_URL";

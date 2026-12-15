@@ -1,3 +1,4 @@
+import type { Keyring } from "@terramath/db/account";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 /*
@@ -17,20 +18,7 @@ const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const AUTH_TAG_BYTES = 16;
 
-export type SealedSecret = {
-  ciphertext: Buffer;
-  iv: Buffer;
-  authTag: Buffer;
-  keyVersion: number;
-};
-
-export type Keyring = {
-  /** Encrypts `plaintext` with the current master key, bound to `context` (e.g. the user id). */
-  seal(plaintext: string, context: string): SealedSecret;
-  /** Decrypts a sealed secret. Throws if it was tampered with, bound to another context, or uses an unknown key version. */
-  open(sealed: SealedSecret, context: string): string;
-  readonly currentVersion: number;
-};
+export type { Keyring, SealedSecret } from "@terramath/db/account";
 
 /**
  * Parses a keyring spec: comma-separated `version:base64key` entries, e.g. `1:AbC…=,2:XyZ…=`.

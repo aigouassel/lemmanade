@@ -13,7 +13,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { validateSheets } from "../sheets/validate.ts";
 import { NOTIONS } from "./notions/index.ts";
-import { notion, sheet } from "./schema.ts";
+import { notion, sheet } from "@terramath/db/schema";
 import { HANDWRITTEN_SHEETS } from "./sheets/index.ts";
 
 // Its own connection to the branch DB_TARGET names: the shared client always aims at dev.

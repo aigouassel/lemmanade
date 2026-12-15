@@ -1,8 +1,8 @@
 import { AnthropicKey, type AnthropicKeyRepository, type KeyStatus } from "@terramath/domain/account";
 import { eq, sql } from "drizzle-orm";
-import type { Keyring } from "../../byok/keyring.ts";
-import type { Db } from "../../db/client.ts";
-import { anthropicKey } from "../../db/schema.ts";
+import type { Keyring } from "./keyring.ts";
+import type { Db } from "../client.ts";
+import { anthropicKey } from "../schema.ts";
 
 /**
  * The users' Anthropic keys in Postgres, sealed with the keyring (AES-256-GCM, the user id as

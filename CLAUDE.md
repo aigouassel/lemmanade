@@ -10,21 +10,22 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
-apps/api         Hono sur Node + Drizzle (Postgres Neon) : routes, repositories (src/infrastructure/), câblage de Claude
+apps/api         Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base, scripts de données
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/kernel  Entity, Aggregate et ValueObject, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
+packages/db      La base, avec Drizzle : schéma, migrations (drizzle/), repositories par contexte, écritures de la banque
 packages/sdk  Le SDK de l'API : le contrat (schémas Zod + types, réutilise le vocabulaire du domaine) et le cache des lectures (TanStack Query, `@terramath/sdk/cache`)
 packages/ui      Design system « Carnet » : tokens, composants, Storybook
 ```
 
-`@terramath/kernel`, `@terramath/domain`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend que de `@terramath/kernel` : ni Drizzle, ni Hono, ni SDK Anthropic.
+`@terramath/kernel`, `@terramath/domain`, `@terramath/db`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape de build. Le domaine ne dépend que de `@terramath/kernel` : ni Drizzle, ni Hono, ni SDK Anthropic.
 
 ```zsh
 pnpm dev             # web :5173 + api :8787
 pnpm typecheck       # tous les packages
 pnpm check:css-vars  # toute var(--…) utilisée est définie (CSS ignore une variable inconnue sans rien dire)
-pnpm test            # Vitest (projets kernel, domain, claude, sdk, ui, web, api:unit, api:int) ; --project <nom> pour filtrer
+pnpm test            # Vitest (projets kernel, domain, claude, sdk, ui, web, db, api:unit, api:int) ; --project <nom> pour filtrer
 pnpm test:storybook  # les stories de la rubrique Carte dans Chromium (hors de pnpm test)
 pnpm storybook       # design system sur :6006
 pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Claude Design ; lancé par Audrey)
@@ -35,7 +36,7 @@ pnpm design-sync     # ouvre Claude Code sur /design-sync (publie le DS vers Cla
 - **Une règle métier** (ce qu'est une notion, qui peut lire une fiche, comment se compose un quiz) va dans `packages/domain`, dans son contexte, avec son test en mémoire. Pas dans une route, ni dans une clause `WHERE`.
 - **Une entité ou un agrégat** étend `Entity<T, F>` ou `Aggregate<T, F>` de `@terramath/kernel`, avec un type générique `<Nom>Properties`, défini dans le fichier de l'entité (`class Quiz extends Aggregate<QuizProperties, QuizFormat>`). Son état (`props`) est privé : ce qu'elle expose, c'est `format()`, et chaque entité décide de ce qui reste dedans. Une entité n'est jamais sérialisée telle quelle : la route renvoie son `format()` (`notionOut`, `sheetOut`).
 - **Une valeur sans identité** (un slug, une clé, une réponse) étend `ValueObject<T, F>` de `@terramath/kernel`, dans `value-objects/` : immuable, égale par ses valeurs, avec `create` et `restore`. Une valeur sans règle reste un type.
-- **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories/<nom>-repository.ts`, son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`.
+- **Un accès à la base** est un repository : son interface dans `packages/domain/src/<contexte>/repositories/<nom>-repository.ts`, son implémentation Drizzle dans `packages/db/src/<contexte>/`.
 - **Un appel à Claude** passe par `packages/claude`. Ni `apps/api` ni le domaine n'importent le SDK Anthropic.
 - **Ce qui traverse le réseau** (corps de requête, réponse, codes d'erreur) est un schéma Zod de `packages/sdk`.
 - **Une lecture de l'API côté web** est un hook sur TanStack Query, avec sa clé dans `packages/sdk/src/cache/keys.ts` : `public` pour ce qui est le même pour tous, `account` pour ce qui dépend de l'utilisateur (vidé à la déconnexion).
@@ -96,7 +97,7 @@ Une session qui n'a introduit ni migration ni question (interface, design system
 Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche, **là où l'information vit**. Une information vit à un seul endroit ; les autres fichiers y renvoient par un lien, sans la répéter.
 
 - **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `discovery-mode.md`, `domain-focus.md` (domaines en focus, niveau par domaine), `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
-- **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `packages/claude`, `packages/domain`, `packages/sdk`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
+- **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `packages/claude`, `packages/db`, `packages/domain`, `packages/sdk`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
 - **Le `README.md` racine reste une synthèse.** Il ne décrit aucune fonctionnalité : il ne change que si la liste des pages, la liste des workspaces ou des documents, les commandes de démarrage ou les commandes à la racine changent. Ne jamais y ajouter le détail d'une fonctionnalité, même en une ligne : mettre un lien.
 - **Vérifier ce que le changement rend faux ailleurs** : les autres documents du sujet, `docs/roadmap.md`, `docs/ideas.md`, et les liens vers une section renommée ou déplacée.
 - Ce fichier se met à jour quand une règle ou la structure du repo change.

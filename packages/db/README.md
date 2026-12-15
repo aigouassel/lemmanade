@@ -1,0 +1,60 @@
+# @terramath/db
+
+La base de TerraMath, avec Drizzle : le schéma, les migrations, et les implémentations des repositories
+que le domaine définit. Le package est consommé **en sources TypeScript**, sans étape de build, par tout ce
+qui lit ou écrit en base : `apps/api` aujourd'hui.
+
+Il existe pour qu'une application n'en importe pas une autre : ce qui doit écrire dans la banque de
+questions avec les mêmes règles que l'API dépend de ce package, pas de `apps/api`.
+
+```
+src/schema.ts          les tables et les enums (construits depuis le vocabulaire du domaine)
+src/client.ts          createDb(url, { max }) et le type Db (la base, ou une transaction ouverte)
+src/migrations.ts      latestMigration() : la dernière migration du dépôt
+src/check-neon-auth.ts le préalable de `migrate` : Neon Auth est activé sur la branche visée
+src/account/           clé Anthropic, profil, consommation ; le type Keyring
+src/quiz/              banque, quiz, génération, correction ; écritures de la banque (bank.ts), titres des quiz (title.ts)
+src/study/             notions, fiches, étudiant
+drizzle/               les migrations SQL et leur journal
+```
+
+## Ce qu'il exporte
+
+| Entrée | Contenu |
+| --- | --- |
+| `@terramath/db` | `createDb`, `Db`, `latestMigration` |
+| `@terramath/db/schema` | les tables et les enums |
+| `@terramath/db/account` | `DrizzleAnthropicKeyRepository`, `DrizzleProfileRepository`, `DrizzleUsageRepository`, `Keyring`, `SealedSecret` |
+| `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleQuizRepository`, `DrizzleGenerationRepository`, `DrizzleGradingRepository`, `addToBank`, `placeInQuiz`, `markSeen`, `fillSlots`, `drawQuizTitle`, `slugOf` |
+| `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleStudentRepository` |
+
+## Conventions
+
+- **Un repository implémente un port du domaine** (`packages/domain/src/<contexte>/repositories/`) et reçoit
+  un `Db` par son constructeur : la base, ou la transaction d'un test.
+- **Chaque application ouvre sa propre connexion** avec `createDb` et choisit la taille de son pool. Le
+  package ne lit aucune variable d'environnement à l'exécution.
+- **Le chiffrement n'est pas ici** : `DrizzleAnthropicKeyRepository` reçoit un `Keyring`, que l'application
+  construit depuis ses clés maîtresses (`apps/api/src/byok/keyring.ts`).
+
+## Migrations
+
+```zsh
+pnpm --filter @terramath/db generate       # une migration SQL depuis src/schema.ts
+pnpm --filter @terramath/db migrate        # sur la branche dev
+pnpm --filter @terramath/db migrate:main   # sur la branche main
+pnpm --filter @terramath/db studio         # Drizzle Studio
+```
+
+- Les commandes `db:generate`, `db:migrate`, `db:migrate:main` et `db:studio` de `@terramath/api` font la
+  même chose : elles délèguent ici.
+- **Une seule configuration de base** : ces commandes lisent `apps/api/.env` (`DATABASE_URL` pour `dev`,
+  `MAIN_DATABASE_URL` pour `main`). Les branches et la règle de synchronisation sont décrites dans le
+  [README de l'API](../../apps/api/README.md#base-de-données).
+- Une migration générée peut se compléter à la main, quand il faut dire ce que valent les lignes déjà là
+  (`0018_question_status.sql`).
+
+## Tests
+
+`pnpm test --project db` : les titres des quiz, sans base. Les repositories se testent à travers les routes,
+contre la branche `dev`, dans le projet `api:int` de [`apps/api`](../../apps/api/README.md#tests).

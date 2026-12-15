@@ -11,8 +11,8 @@
 import type { Domain, Grade, Level } from "@terramath/sdk";
 import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
-import { addToBank, fillSlots } from "../quiz/bank.ts";
-import { answer, question, questionSeen, quiz, userProfile } from "./schema.ts";
+import { addToBank, fillSlots } from "@terramath/db/quiz";
+import { answer, question, questionSeen, quiz, userProfile } from "@terramath/db/schema";
 
 type SeedQuestion = {
   domain: Domain;

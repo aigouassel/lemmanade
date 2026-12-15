@@ -1,7 +1,7 @@
 import type { BankRepository, Solution } from "@terramath/domain/quiz";
 import { asc, eq } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { question, reference } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { question, reference } from "../schema.ts";
 
 /** The shared bank, read-only, in Postgres with Drizzle. */
 export class DrizzleBankRepository implements BankRepository {

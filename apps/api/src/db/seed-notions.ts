@@ -18,7 +18,7 @@ import postgres from "postgres";
 import { edgesOf, NotionGraph } from "@terramath/domain/study";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
 import { NOTIONS, QUESTION_NOTIONS as MAPPED_BY_ID } from "./notions/index.ts";
-import { notion, notionLink, question, questionNotion } from "./schema.ts";
+import { notion, notionLink, question, questionNotion } from "@terramath/db/schema";
 
 const target = process.env.DB_TARGET === "main" ? "main" : "dev";
 const variable = target === "main" ? "MAIN_DATABASE_URL" : "DATABASE_URL";

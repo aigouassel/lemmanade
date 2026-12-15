@@ -1,4 +1,4 @@
-import type { NewQuestion } from "../../quiz/bank.ts";
+import type { NewQuestion } from "@terramath/db/quiz";
 
 /**
  * A hand-written bank question that names the notions it works on, by slug. Inserted by

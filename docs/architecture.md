@@ -17,7 +17,8 @@ packages/kernel   @terramath/kernel    Entity et Aggregate : ne dépend de rien
 packages/domain   @terramath/domain    pur TypeScript : ne dépend que du kernel
 packages/claude   @terramath/claude    implémente les ports « IA » du domaine (SDK Anthropic)
 packages/sdk   @terramath/sdk    le SDK de l'API : le contrat (schémas Zod) et le cache des lectures, réutilise le vocabulaire du domaine
-apps/api                               implémente les repositories (Drizzle), câble Claude, routes Hono
+packages/db       @terramath/db        implémente les repositories du domaine (Drizzle) : schéma, migrations
+apps/api                               câble Claude et la base, routes Hono
 ```
 
 Toutes les dépendances vont vers le domaine : `claude → domain`, `sdk → domain`, `api → domain, claude,
@@ -57,7 +58,7 @@ contexte il parle.
 | `repositories/student-repository.ts` | le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
 | `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`), `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
 
-Leurs implémentations Drizzle sont dans `apps/api/src/infrastructure/study/`. La règle « une fiche privée
+Leurs implémentations Drizzle sont dans `packages/db/src/study/`. La règle « une fiche privée
 n'est lisible que par son auteur » n'est plus une clause `WHERE` : le repository rend la fiche avec son
 propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.test.ts`), sans base.
 
@@ -203,6 +204,6 @@ leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur 
 
 `apps/api` dépend des ports (`createWriter`, `createGrader` dans `AppDeps`) : `index.ts` y branche
 `new ClaudeModule({ apiKey, meter }).questionWriting()` et `.answerGrading()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
-`apps/api/src/infrastructure/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
+`packages/db/src/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
 `GenerationRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
-`infrastructure/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.
+`packages/db/src/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

@@ -1,9 +1,9 @@
 import type { Domain } from "@terramath/domain/curriculum";
 import { positionOf, type GenerationFailure, type GenerationRepository } from "@terramath/domain/quiz";
 import { and, desc, eq, inArray, max } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { question, questionSeen, quiz, quizQuestion } from "../../db/schema.ts";
-import { addToBank, markSeen, placeInQuiz } from "../../quiz/bank.ts";
+import type { Db } from "../client.ts";
+import { question, questionSeen, quiz, quizQuestion } from "../schema.ts";
+import { addToBank, markSeen, placeInQuiz } from "./bank.ts";
 import type { GeneratedQuestion } from "@terramath/domain/quiz";
 
 /** The storage side of generations, in Postgres with Drizzle. */

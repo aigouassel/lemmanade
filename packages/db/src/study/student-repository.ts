@@ -1,8 +1,8 @@
 import { DOMAINS, type Domain, type Level } from "@terramath/domain/curriculum";
 import { favouriteDomainsOf, type Student, type StudentRepository } from "@terramath/domain/study";
 import { and, eq } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { student, studentDomainLevel } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { student, studentDomainLevel } from "../schema.ts";
 
 const columns = { level: student.level, favouriteDomains: student.favouriteDomains };
 

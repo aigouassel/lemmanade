@@ -5,8 +5,8 @@ import { createTestApp } from "../../test/app.ts";
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { quiz, userProfile } from "../db/schema.ts";
-import { addToBank } from "../quiz/bank.ts";
+import { quiz, userProfile } from "@terramath/db/schema";
+import { addToBank } from "@terramath/db/quiz";
 
 /*
  * Discovery mode through the API, against the real database (Neon dev branch): public

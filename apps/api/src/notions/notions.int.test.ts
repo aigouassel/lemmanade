@@ -4,7 +4,7 @@ import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient } from "../db/client.ts";
-import { notion, notionLink } from "../db/schema.ts";
+import { notion, notionLink } from "@terramath/db/schema";
 
 /* The public notion graph, against the real database (Neon dev branch, synced by db:seed-notions). */
 

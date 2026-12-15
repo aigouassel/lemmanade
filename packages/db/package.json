@@ -1,0 +1,33 @@
+{
+  "name": "@terramath/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./account": "./src/account/index.ts",
+    "./quiz": "./src/quiz/index.ts",
+    "./study": "./src/study/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx --env-file=../../apps/api/.env src/check-neon-auth.ts && drizzle-kit migrate",
+    "migrate:main": "DB_TARGET=main pnpm migrate",
+    "studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@terramath/domain": "workspace:*",
+    "@terramath/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

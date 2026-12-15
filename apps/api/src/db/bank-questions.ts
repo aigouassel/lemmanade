@@ -1,4 +1,4 @@
-import type { NewQuestion } from "../quiz/bank.ts";
+import type { NewQuestion } from "@terramath/db/quiz";
 import { exo7, wp } from "./references.ts";
 
 /*

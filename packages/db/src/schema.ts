@@ -11,7 +11,7 @@ import {
   SHEET_KINDS,
   type SheetBody,
 } from "@terramath/sdk";
-import { drawQuizTitle } from "../quiz/title.ts";
+import { drawQuizTitle } from "./quiz/title.ts";
 import { sql } from "drizzle-orm";
 import {
   bigint,

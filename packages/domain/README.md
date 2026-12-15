@@ -15,7 +15,7 @@ Le package n'a pas de point d'entrée global : un import dit de quel contexte il
 | `@terramath/domain/quiz` | questions de la banque, quiz, réponses, génération, correction |
 | `@terramath/domain/account` | la clé Anthropic, la consommation |
 
-Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories/<nom>-repository.ts`), son implémentation Drizzle dans `apps/api/src/infrastructure/<contexte>/`. Les appels à Claude sont des
+Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories/<nom>-repository.ts`), son implémentation Drizzle dans `packages/db/src/<contexte>/`. Les appels à Claude sont des
 ports aussi, implémentés par `@terramath/claude`.
 
 ## Un contexte, quatre éléments

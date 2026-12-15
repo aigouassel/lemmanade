@@ -1,6 +1,6 @@
 import { UnknownAccountError, type ProfileRepository } from "@terramath/domain/account";
-import type { Db } from "../../db/client.ts";
-import { userProfile } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { userProfile } from "../schema.ts";
 
 /** SQLSTATE 23503: here, `user_profile.id` missing from `neon_auth.user`. Drizzle wraps the driver error in `cause`. */
 function isForeignKeyViolation(e: unknown): boolean {

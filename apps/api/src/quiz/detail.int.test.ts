@@ -5,7 +5,7 @@ import { createTestApp } from "../../test/app.ts";
 import { createQuiz, createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId, clearHistory, quizQuestions } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { answer, question, quiz, reference, userProfile } from "../db/schema.ts";
+import { answer, question, quiz, reference, userProfile } from "@terramath/db/schema";
 
 /*
  * The quiz page routes against the real database (Neon dev branch), with the test account.

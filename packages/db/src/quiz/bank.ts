@@ -1,6 +1,6 @@
 import type { Domain, Level, QuestionStatus, Reference } from "@terramath/sdk";
-import type { Db } from "../db/client.ts";
-import { question, questionSeen, quizQuestion, reference } from "../db/schema.ts";
+import type { Db } from "../client.ts";
+import { question, questionSeen, quizQuestion, reference } from "../schema.ts";
 
 /** A question to add to the bank, with its references. */
 export type NewQuestion = {

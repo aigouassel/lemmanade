@@ -14,9 +14,7 @@ src/index.ts           le démarrage : branche Claude et les repositories, sert 
 src/auth.ts            vérification du JWT de session
 src/byok/              la clé Anthropic de l'utilisateur, chiffrée
 src/student/ notions/ sheets/ quiz/ generation/ grading/ discovery/   une famille de routes par dossier
-src/infrastructure/    les repositories Drizzle, par contexte (account, quiz, study)
-src/db/                schéma, client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
-drizzle/               les migrations SQL
+src/db/                client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
 test/                  de quoi tester : app, base, jetons
 ```
 
@@ -49,10 +47,12 @@ Postgres sur Neon, projet `terramath` (`aws-eu-central-1`, Postgres 18) :
 | `main` | la production : Neon Auth activé, migrations à jour, reçoit la banque de questions de `dev` |
 | `dev` | développement local et tests d'intégration |
 
-Schéma et migrations : `src/db/schema.ts` → `drizzle/*.sql`.
+Le schéma, les migrations et les repositories Drizzle sont dans [`@terramath/db`](../../packages/db/README.md).
+L'API y ouvre sa connexion (`src/db/client.ts`) ; les commandes `db:generate`, `db:migrate*` et `db:studio`
+d'ici délèguent à ce package.
 
 > Neon Auth doit être activé sur une branche avant d'y appliquer les migrations (la `0002` référence
-> `neon_auth.user`). `db:migrate` le vérifie d'abord (`src/db/check-neon-auth.ts`) et s'arrête avec un message
+> `neon_auth.user`). `db:migrate` le vérifie d'abord (`packages/db/src/check-neon-auth.ts`) et s'arrête avec un message
 > explicite sinon.
 
 ### Règle : rien de ce qui est payé en dev n'est perdu

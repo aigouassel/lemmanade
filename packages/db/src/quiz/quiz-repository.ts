@@ -13,10 +13,10 @@ import {
   type RegistryEntry,
 } from "@terramath/domain/quiz";
 import { and, asc, desc, eq, inArray, isNull, notExists, sql, type SQL } from "drizzle-orm";
-import { drawQuizTitle, slugOf } from "../../quiz/title.ts";
-import type { Db } from "../../db/client.ts";
-import { answer, claudeUsage, question, questionSeen, quiz, quizQuestion, reference, userProfile } from "../../db/schema.ts";
-import { markSeen, placeInQuiz } from "../../quiz/bank.ts";
+import { drawQuizTitle, slugOf } from "./title.ts";
+import type { Db } from "../client.ts";
+import { answer, claudeUsage, question, questionSeen, quiz, quizQuestion, reference, userProfile } from "../schema.ts";
+import { markSeen, placeInQuiz } from "./bank.ts";
 
 /**
  * Whether a question of a quiz came from the bank: it existed before the quiz was created,

@@ -57,14 +57,15 @@ construit, comment il se lance et comment il se teste.
 | Workspace | Rôle | README |
 | --- | --- | --- |
 | `apps/web` | React 19 + Vite : l'interface, construite avec le design system | [apps/web](apps/web/README.md) : navigation, cache, rendu des formules, affichage |
-| `apps/api` | Hono sur Node + Drizzle (Postgres Neon) : routes, repositories, câblage de Claude | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
+| `apps/api` | Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base | [apps/api](apps/api/README.md) : variables, base de données, règle dev → main, scripts `db:*` |
 | `packages/kernel` | Les briques du modèle métier : `Entity`, `Aggregate` et `ValueObject` | [packages/kernel](packages/kernel/README.md) |
 | `packages/domain` | Le modèle métier en TypeScript pur, une entrée par contexte | [packages/domain](packages/domain/README.md) |
 | `packages/claude` | Tout ce qui parle à Claude, derrière une seule classe `ClaudeModule` | [packages/claude](packages/claude/README.md) : génération, correction, prix |
+| `packages/db` | La base, avec Drizzle : schéma, migrations, repositories | [packages/db](packages/db/README.md) |
 | `packages/sdk` | Le SDK de l'API : le contrat (schémas Zod, types) et le cache des lectures | [packages/sdk](packages/sdk/README.md) |
 | `packages/ui` | Design system « Carnet » : tokens, composants, Storybook | [packages/ui](packages/ui/README.md) : règles, composants, tests de stories |
 
-- `@terramath/kernel`, `@terramath/domain`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
+- `@terramath/kernel`, `@terramath/domain`, `@terramath/db`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
   de build.
 - **Le domaine ne dépend que de `@terramath/kernel`** : ni Drizzle, ni Hono, ni SDK Anthropic.
 - **Le design system** se parcourt avec `pnpm storybook`, ou en ligne sur
@@ -107,7 +108,7 @@ Les commandes de la base (`db:*`) sont dans [apps/api](apps/api/README.md#script
 ## Tests
 
 [Vitest](https://vitest.dev), un seul `pnpm test` à la racine, découpé en projets : `kernel`, `domain`, `claude`, `sdk`,
-`ui`, `web`, `api:unit` et `api:int` (`pnpm test --project web` pour en filtrer un). Ce que couvre chacun est
+`ui`, `web`, `db`, `api:unit` et `api:int` (`pnpm test --project web` pour en filtrer un). Ce que couvre chacun est
 dans le README de son workspace.
 
 - Seul `api:int` a besoin de la base : il tourne contre la branche Neon `dev`, chaque test dans une

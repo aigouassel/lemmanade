@@ -1,7 +1,7 @@
 import type { GenerationFailure, GradingJob, GradingRepository, GradingResult } from "@terramath/domain/quiz";
 import { and, eq, sql } from "drizzle-orm";
-import type { Db } from "../../db/client.ts";
-import { answer } from "../../db/schema.ts";
+import type { Db } from "../client.ts";
+import { answer } from "../schema.ts";
 
 /** The answer a job graded, still on the same text and still being graded. */
 const sameText = ({ quizId, position, input }: GradingJob) =>

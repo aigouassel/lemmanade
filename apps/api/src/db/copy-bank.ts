@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { latestMigration } from "@terramath/db";
 import postgres from "postgres";
 
 /*
@@ -28,11 +28,7 @@ if (new URL(sourceUrl).host === new URL(targetUrl).host) {
 const source = postgres(sourceUrl, { max: 1 });
 const target = postgres(targetUrl, { max: 1 });
 
-/** The last migration of the repository: drizzle stores its journal timestamp as `created_at`. */
-const journal = JSON.parse(readFileSync(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8")) as {
-  entries: { tag: string; when: number }[];
-};
-const latest = journal.entries.at(-1)!;
+const latest = latestMigration();
 
 async function isUpToDate(sql: postgres.Sql): Promise<boolean> {
   const [row] = await sql<{ last: string | null }[]>`
