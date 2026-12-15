@@ -7,7 +7,7 @@ import {
   PageTitle,
   Spinner,
   Tag,
-  VisuallyHidden,
+  Tooltip,
 } from '@terramath/ui';
 import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
 import {
@@ -100,8 +100,9 @@ function DomainCard({ row }: { row: IndexRow }) {
         favourite ? (
           <span className={styles.favourite}>
             {level && <Tag>{LEVEL_LABELS[level]}</Tag>}
-            <LemonMark size={20} />
-            <VisuallyHidden>Domaine préféré</VisuallyHidden>
+            <Tooltip label="Domaine préféré" align="end">
+              <LemonMark size={20} />
+            </Tooltip>
           </span>
         ) : undefined
       }
