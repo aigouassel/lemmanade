@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
+import { DOMAINS, LEVELS, levelOf, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
 
 /** The domain named by an address segment, or null: the key is the stable English one. */
 export function parseDomain(segment: string): Domain | null {
@@ -36,13 +36,13 @@ export function domainRows(graph: NotionGraph, label: (domain: Domain) => string
  */
 export type DomainView = { kind: "normal" } | { kind: "focus"; level: Level | null } | { kind: "full"; level: Level | null };
 
-/** What the view needs of a student: the level they study the domain at, and what they favour. */
-type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain> };
+/** What the view needs of a student: their level, the ones they set per domain, and what they favour. */
+type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain>; domainLevels: Partial<Record<Domain, Level>> };
 
 /** The view of a domain's page for this reader (`null`: a visitor), who may ask for the full programme. */
 export function domainView(student: FocusStudent | null, domain: Domain, asksFull: boolean): DomainView {
   if (!student || !student.favouriteDomains.includes(domain)) return { kind: "normal" };
-  return { kind: asksFull ? "full" : "focus", level: student.level };
+  return { kind: asksFull ? "full" : "focus", level: levelOf(student, domain) };
 }
 
 /*

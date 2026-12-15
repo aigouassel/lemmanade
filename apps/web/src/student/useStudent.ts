@@ -50,11 +50,17 @@ export function useStudent() {
     client.setQueryData(keys.student(), student);
   };
 
+  /** Sets the level a domain is studied at; `null` lets it follow the student's own level again. */
+  const setDomainLevel = async (domain: Domain, level: Level | null) => {
+    const student = StudentOut.parse(await apiRequest("PUT", `/student/domains/${domain}/level`, { body: { level } }));
+    client.setQueryData(keys.student(), student);
+  };
+
   /** The declared level, `null` for a visitor, a student without one, or while it loads. */
   const level = state.kind === "ready" ? state.student.level : null;
 
   /** The favourite domains, none for a visitor, a student without any, or while they load. */
   const favouriteDomains = state.kind === "ready" ? state.student.favouriteDomains : NO_DOMAINS;
 
-  return { state, level, favouriteDomains, declareLevel, chooseFavouriteDomains };
+  return { state, level, favouriteDomains, declareLevel, chooseFavouriteDomains, setDomainLevel };
 }

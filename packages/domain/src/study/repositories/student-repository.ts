@@ -11,4 +11,9 @@ export interface StudentRepository {
   declareLevel(userId: string, level: Level): Promise<Student>;
   /** Replaces the student's favourite domains (an empty choice withdraws them all); enrolls them if needed. */
   chooseFavouriteDomains(userId: string, domains: Domain[]): Promise<Student>;
+  /**
+   * Sets the level the student studies a domain at, apart from their own; `null` lets the domain
+   * follow their own level again. Enrolls them if needed.
+   */
+  setDomainLevel(userId: string, domain: Domain, level: Level | null): Promise<Student>;
 }

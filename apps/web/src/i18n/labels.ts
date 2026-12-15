@@ -138,6 +138,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Impossible de vérifier la clé auprès d'Anthropic pour l'instant. Rien n'a été enregistré : réessaie dans un moment.";
     case STUDENT_ERRORS.invalidLevel:
       return "Ce niveau n'existe pas.";
+    case STUDENT_ERRORS.domainNotFound:
+      return "Ce domaine n'existe pas.";
     case QUIZ_ERRORS.keyRequired:
       return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
     case QUIZ_ERRORS.generationInProgress:

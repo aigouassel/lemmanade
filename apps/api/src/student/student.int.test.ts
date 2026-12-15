@@ -5,7 +5,7 @@ import { createTestApp } from "../../test/app.ts";
 import { createThrowawayAccount, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
-import { student, userProfile } from "../db/schema.ts";
+import { student, studentDomainLevel, userProfile } from "../db/schema.ts";
 
 /*
  * /api/student against the real database (Neon dev branch). Each test runs in a rolled-back
@@ -35,14 +35,16 @@ async function call(tx: Db, method: "GET" | "PUT", body?: unknown, sub = testUse
 }
 
 const chooseDomains = (tx: Db, body: unknown, sub = testUserId) => call(tx, "PUT", body, sub, "/api/student/domains");
+const setDomainLevel = (tx: Db, domain: string, body: unknown, sub = testUserId) => call(tx, "PUT", body, sub, `/api/student/domains/${domain}/level`);
 
 /** A student's answer: what they declared, nothing by default. */
-const studentOf = (level: string | null, favouriteDomains: string[] = []) => ({ level, favouriteDomains });
+const studentOf = (level: string | null, favouriteDomains: string[] = [], domainLevels: Record<string, string> = {}) => ({ level, favouriteDomains, domainLevels });
 
 /** Starts the test account as a student who declared nothing. */
 async function resetTestAccount(tx: Db) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
   await tx.insert(student).values({ id: testUserId }).onConflictDoUpdate({ target: student.id, set: { level: null, favouriteDomains: [] } });
+  await tx.delete(studentDomainLevel).where(eq(studentDomainLevel.studentId, testUserId));
 }
 
 describe("/api/student", () => {
@@ -120,6 +122,52 @@ describe("/api/student", () => {
         const res = await chooseDomains(tx, body);
         expect(res.status).toBe(400);
         expect(await res.json()).toEqual({ error: STUDENT_ERRORS.invalidDomains });
+      }
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
+    });
+  });
+
+  it("sets a domain's level apart from the student's own, then lets it follow again", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await call(tx, "PUT", { level: "L3" });
+
+      const set = await setDomainLevel(tx, "probability", { level: "L1-L2" });
+      expect(set.status).toBe(200);
+      expect(await set.json()).toEqual(studentOf("L3", [], { probability: "L1-L2" }));
+
+      // The student's own level moves; the domain set on purpose stays.
+      expect(await (await call(tx, "PUT", { level: "M1" })).json()).toEqual(studentOf("M1", [], { probability: "L1-L2" }));
+      expect(await (await setDomainLevel(tx, "probability", { level: "L3" })).json()).toEqual(studentOf("M1", [], { probability: "L3" }));
+
+      expect(await (await setDomainLevel(tx, "probability", { level: null })).json()).toEqual(studentOf("M1"));
+      expect(await (await call(tx, "GET")).json()).toEqual(studentOf("M1"));
+    });
+  });
+
+  it("keeps a domain's level when the domain leaves the favourites", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await chooseDomains(tx, { domains: ["probability", "topology"] });
+      await setDomainLevel(tx, "probability", { level: "M1" });
+
+      expect(await (await chooseDomains(tx, { domains: ["topology"] })).json()).toEqual(studentOf(null, ["topology"], { probability: "M1" }));
+      expect(await (await chooseDomains(tx, { domains: ["probability"] })).json()).toEqual(studentOf(null, ["probability"], { probability: "M1" }));
+    });
+  });
+
+  it("refuses a domain that does not exist, and what is not a level", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+
+      const unknown = await setDomainLevel(tx, "cooking", { level: "L3" });
+      expect(unknown.status).toBe(404);
+      expect(await unknown.json()).toEqual({ error: STUDENT_ERRORS.domainNotFound });
+
+      for (const body of [{ level: "L4" }, { level: "" }, {}, "not json"]) {
+        const res = await setDomainLevel(tx, "probability", body);
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: STUDENT_ERRORS.invalidLevel });
       }
       expect(await (await call(tx, "GET")).json()).toEqual(studentOf(null));
     });

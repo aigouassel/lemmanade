@@ -158,6 +158,10 @@ function DomainProgramme({ domain }: { domain: Domain }) {
         <FocusedDomain
           domain={domain}
           level={view.level}
+          ownLevel={
+            student.kind === 'ready' &&
+            student.student.domainLevels[domain] !== undefined
+          }
           graph={graph.graph}
           failure={failure}
           removal={
@@ -373,6 +377,7 @@ function Programme({
 function FocusedDomain({
   domain,
   level,
+  ownLevel,
   graph,
   removal,
   failure,
@@ -380,6 +385,8 @@ function FocusedDomain({
   domain: Domain;
   level: Level | null;
   graph: NotionGraph;
+  /** Whether the level was set for this domain, apart from the student's own. */
+  ownLevel: boolean;
   /** Across from the title: the way to take the domain out of the favourites. */
   removal: ReactNode;
   /** Under the header: what is said when that did not work. */
@@ -400,7 +407,9 @@ function FocusedDomain({
             {removal}
             {level && (
               <p className={styles.note}>
-                Ce niveau est celui de ton profil.
+                {ownLevel
+                  ? 'Ce niveau est celui que tu as réglé pour ce domaine.'
+                  : 'Ce niveau est celui de ton profil.'}
                 <br />
                 <Link href={PROFILE}>Le modifier dans ton profil</Link>
               </p>

@@ -80,6 +80,24 @@ export const student = pgTable("student", {
   updatedAt: timestampNow("updated_at"),
 });
 
+/*
+ * The level a student set for a domain, apart from the one they identify with. No row: the
+ * domain follows `student.level`. A row outlives the domain leaving `favourite_domains`: it is
+ * found again when the domain comes back.
+ */
+export const studentDomainLevel = pgTable(
+  "student_domain_level",
+  {
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => student.id, { onDelete: "cascade" }),
+    domain: domainEnum("domain").notNull(),
+    level: levelEnum("level").notNull(),
+    updatedAt: timestampNow("updated_at"),
+  },
+  (t) => [primaryKey({ columns: [t.studentId, t.domain] })],
+);
+
 export const quiz = pgTable(
   "quiz",
   {

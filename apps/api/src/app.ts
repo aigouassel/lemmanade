@@ -1,6 +1,7 @@
 import {
   ANTHROPIC_KEY_ERRORS,
   DISCOVERY_ERRORS,
+  Domain,
   DiscoveryQuestion,
   AnthropicKeyInput,
   type AnthropicKeyStatus,
@@ -23,6 +24,7 @@ import {
   type SheetDetail,
   type SheetLibrary,
   STUDENT_ERRORS,
+  StudentDomainLevelInput,
   StudentDomainsInput,
   StudentLevelInput,
   type StudentOut,
@@ -314,6 +316,15 @@ export function createApp(deps: AppDeps) {
     const parsed = StudentDomainsInput.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: STUDENT_ERRORS.invalidDomains }, 400);
     return c.json((await students.chooseFavouriteDomains(c.get("identity").userId, parsed.data.domains)) satisfies StudentOut);
+  });
+
+  // The level of one domain, apart from the student's own; `null` lets it follow theirs again.
+  app.put("/student/domains/:domain/level", authenticated, async (c) => {
+    const domain = Domain.safeParse(c.req.param("domain"));
+    if (!domain.success) return c.json({ error: STUDENT_ERRORS.domainNotFound }, 404);
+    const parsed = StudentDomainLevelInput.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: STUDENT_ERRORS.invalidLevel }, 400);
+    return c.json((await students.setDomainLevel(c.get("identity").userId, domain.data, parsed.data.level)) satisfies StudentOut);
   });
 
   // Claude usage, per day / week / month in the caller's time zone, plus the all-time total.

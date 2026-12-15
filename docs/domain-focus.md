@@ -8,9 +8,9 @@ s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le 
 >
 > | | Où ça en est |
 > | --- | --- |
-> | Le mode focus de la page d'un domaine, sur le niveau global | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
+> | Le mode focus de la page d'un domaine | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
 > | Ajouter et retirer un domaine depuis sa page | en place ([#69](https://github.com/aigouassel/terramath/issues/69)) |
-> | Le niveau par domaine | à faire ([#70](https://github.com/aigouassel/terramath/issues/70)) : le niveau d'un domaine est le niveau global |
+> | Le niveau par domaine | en place ([#70](https://github.com/aigouassel/terramath/issues/70)) |
 > | Le quiz du mode focus | à faire ([#71](https://github.com/aigouassel/terramath/issues/71)), après le quiz sur mesure |
 > | L'accueil, l'index des domaines | à dessiner |
 >
@@ -64,6 +64,8 @@ les trois niveaux, le mode focus n'en regarde qu'un**.
 - **Sans niveau global ni niveau réglé**, le mode focus n'a pas de niveau à regarder : la page invite à le
   choisir.
 - **C'est une déclaration, pas une mesure**, comme le niveau global : rien n'est déduit des quiz.
+- **Il peut être réglé pour n'importe quel domaine** du côté de l'API ; seule l'interface le réserve aux
+  domaines préférés. Les routes et la table sont dans [Comptes](accounts.md#létudiant--son-niveau-ses-domaines-préférés).
 
 ## Le tableau de bord du mode focus
 
@@ -75,7 +77,7 @@ La page se lit de haut en bas, comme une séance de travail :
 
 1. **L'en-tête** : à gauche, le niveau du domaine dans un cadre (« Ton niveau ») ; puis le surtitre « Domaine
    préféré » et le nom du domaine, en grand ; dessous, la présentation du domaine en chapeau
-   (`DOMAIN_DESCRIPTIONS`). En face du titre, derrière un trait, une note dit d'où vient ce niveau, avec un
+   (`DOMAIN_DESCRIPTIONS`). En face du titre, derrière un trait, une note dit d'où vient ce niveau (celui du profil, ou celui réglé pour ce domaine), avec un
    lien pour le changer dans le profil : il ne se règle pas sur la page. « Retirer des préférés » est à
    gauche de cette note, hors du trait. Sur un téléphone, tout s'empile : le nom, le chapeau, la note.
 2. **« Ton programme »** : les notions du niveau, numérotées dans l'ordre des prérequis

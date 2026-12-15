@@ -7,6 +7,7 @@ import { CONSOLE_BILLING_URL, CONSOLE_KEYS_URL } from "../byok/console.ts";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
 import { useMapPreferences } from "../notions/useMapPreferences.ts";
+import { DomainLevelsField } from "../student/DomainLevelsField.tsx";
 import { FavouriteDomainsField } from "../student/FavouriteDomainsField.tsx";
 import { LevelField } from "../student/LevelField.tsx";
 import { useStudent } from "../student/useStudent.ts";
@@ -62,7 +63,7 @@ export function SettingsPage({ onOpenDisplay }: SectionProps) {
  * place, saved at once.
  */
 function ProfileSection() {
-  const { state, declareLevel, chooseFavouriteDomains } = useStudent();
+  const { state, declareLevel, chooseFavouriteDomains, setDomainLevel } = useStudent();
   const [error, setError] = useState<string | null>(null);
 
   async function save(action: () => Promise<void>) {
@@ -108,12 +109,29 @@ function ProfileSection() {
         <section aria-labelledby="favourite-domains-title" className={styles.section}>
           <SectionTitle id="favourite-domains-title">Domaines préférés</SectionTitle>
           <p className={styles.text}>
-            Les domaines que tu préfères. La carte des notions s’ouvre sur eux ; tu peux toujours en choisir d’autres
-            sur place. Sans aucun domaine coché, elle les montre tous.
+            Les domaines que tu travailles en ce moment. La page de chacun s’ouvre sur ton niveau, avec de quoi le
+            travailler, et la carte des notions s’ouvre sur eux ; tu peux toujours en choisir d’autres sur place.
+            Sans aucun domaine coché, elle les montre tous.
           </p>
           <FavouriteDomainsField
             value={state.student.favouriteDomains}
             onChange={(domains) => void save(() => chooseFavouriteDomains(domains))}
+          />
+        </section>
+      )}
+
+      {state.kind === "ready" && state.student.favouriteDomains.length > 0 && (
+        <section aria-labelledby="domain-levels-title" className={styles.section}>
+          <SectionTitle id="domain-levels-title">Niveau par domaine</SectionTitle>
+          <p className={styles.text}>
+            Chaque domaine préféré suit ton niveau, tant que tu ne lui en choisis pas un autre : tu peux être en L3
+            et reprendre un domaine au niveau L1–L2. Ce choix est gardé si tu retires le domaine de tes préférés.
+          </p>
+          <DomainLevelsField
+            domains={state.student.favouriteDomains}
+            level={state.student.level}
+            value={state.student.domainLevels}
+            onChange={(domain, level) => void save(() => setDomainLevel(domain, level))}
           />
         </section>
       )}

@@ -95,4 +95,9 @@ export type SheetSummary = { id: SheetId; kind: SheetKind; notion: Notion };
  * they prefer (none by default: no domain is then put forward). Declarations, not measures: they
  * say nothing of what they answered in quizzes.
  */
-export type Student = { level: Level | null; favouriteDomains: Domain[] };
+/**
+ * A user as someone who studies. `level` is the level they identify with, everywhere (`null`:
+ * none declared); `favouriteDomains` the domains they study at the moment; `domainLevels` the
+ * level they set for a domain, apart from their own. A domain without one follows `level`.
+ */
+export type Student = { level: Level | null; favouriteDomains: Domain[]; domainLevels: Partial<Record<Domain, Level>> };

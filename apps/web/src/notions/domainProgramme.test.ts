@@ -39,7 +39,7 @@ describe("domainRows", () => {
 });
 
 describe("domainView", () => {
-  const student = { level: "L3", favouriteDomains: ["probability"] } as const;
+  const student = { level: "L3", favouriteDomains: ["probability"], domainLevels: {} } as const;
 
   it("is normal for a visitor and for a domain the student does not favour", () => {
     expect(domainView(null, "probability", false)).toEqual({ kind: "normal" });
@@ -52,7 +52,13 @@ describe("domainView", () => {
   });
 
   it("focuses without a level when none is declared", () => {
-    expect(domainView({ level: null, favouriteDomains: ["probability"] }, "probability", false)).toEqual({ kind: "focus", level: null });
+    expect(domainView({ level: null, favouriteDomains: ["probability"], domainLevels: {} }, "probability", false)).toEqual({ kind: "focus", level: null });
+  });
+
+  it("focuses on the level set for the domain, over the student's own", () => {
+    const set = { ...student, domainLevels: { probability: "L1-L2" } } as const;
+    expect(domainView(set, "probability", false)).toEqual({ kind: "focus", level: "L1-L2" });
+    expect(domainView(set, "probability", true)).toEqual({ kind: "full", level: "L1-L2" });
   });
 
   it("shows the full programme when asked, and keeps the level to go back to", () => {
