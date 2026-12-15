@@ -32,7 +32,7 @@ function Course({ content }: { content: CourseSheetContent }) {
   return (
     <>
       <Md>{content.intro}</Md>
-      <Section title="Définitions">
+      <Section variant="study" title="Définitions">
         {content.definitions.map((d) => (
           <Statement key={d.term}>
             <Md>{`**${d.term}.** ${d.statement}`}</Md>
@@ -40,7 +40,7 @@ function Course({ content }: { content: CourseSheetContent }) {
         ))}
       </Section>
       {content.theorems.length > 0 && (
-        <Section title="Théorèmes">
+        <Section variant="study" title="Théorèmes">
           {content.theorems.map((t) => (
             <div key={t.name} className={styles.block}>
               <Statement>
@@ -56,7 +56,7 @@ function Course({ content }: { content: CourseSheetContent }) {
         </Section>
       )}
       {content.examples.length > 0 && (
-        <Section title="Exemples">
+        <Section variant="study" title="Exemples">
           {content.examples.map((e) => (
             <div key={e.statement} className={styles.block}>
               <Md>{`**${e.statement}**`}</Md>
@@ -73,10 +73,10 @@ function Method({ content }: { content: MethodSheetContent }) {
   return (
     <>
       <Md>{content.goal}</Md>
-      <Section title="Quand l'utiliser">
+      <Section variant="study" title="Quand l'utiliser">
         <Md>{content.whenToUse}</Md>
       </Section>
-      <Section title="Les étapes">
+      <Section variant="study" title="Les étapes">
         <ol className={styles.steps}>
           {content.steps.map((s, i) => (
             <li key={s.title}>
@@ -86,7 +86,7 @@ function Method({ content }: { content: MethodSheetContent }) {
         </ol>
       </Section>
       {content.pitfalls.length > 0 && (
-        <Section title="Les pièges">
+        <Section variant="study" title="Les pièges">
           {content.pitfalls.map((p) => (
             <div key={p.statement} className={styles.block}>
               <Md>{`**${p.statement}**`}</Md>
@@ -95,7 +95,7 @@ function Method({ content }: { content: MethodSheetContent }) {
           ))}
         </Section>
       )}
-      <Section title="Exemple traité">
+      <Section variant="study" title="Exemple traité">
         <Statement>
           <Md>{content.workedExample.statement}</Md>
         </Statement>

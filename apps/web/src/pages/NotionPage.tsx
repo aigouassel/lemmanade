@@ -152,21 +152,21 @@ function InTheGraph({ data }: { data: NotionDetail }) {
   const { notion, prerequisites, leadsTo, related, questionCount } = data;
   return (
     <>
-      <Section title="Prérequis">
+      <Section variant="default" title="Prérequis">
         <NotionList
           notions={prerequisites}
           home={notion.domain}
           empty="Aucun prérequis : c'est un point de départ."
         />
       </Section>
-      <Section title="Mène à">
+      <Section variant="default" title="Mène à">
         <NotionList
           notions={leadsTo}
           home={notion.domain}
           empty="Aucune notion de la carte ne s'appuie encore sur elle."
         />
       </Section>
-      <Section title="À explorer">
+      <Section variant="default" title="À explorer">
         <NotionList
           notions={related}
           home={notion.domain}

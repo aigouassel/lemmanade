@@ -131,6 +131,7 @@ function DomainProgramme({ domain }: { domain: Domain }) {
           );
           return (
             <Section
+              variant="default"
               key={level}
               id={levelAnchor(level)}
               title={`${LEVEL_LABELS[level]} (${counts[level]})`}

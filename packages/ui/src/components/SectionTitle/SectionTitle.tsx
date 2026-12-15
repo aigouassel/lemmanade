@@ -7,6 +7,11 @@ export type SectionTitleProps = {
   children: ReactNode;
   /** Heading level: `h2` under the page's <h1> (default), `h3` one level deeper. */
   as?: "h2" | "h3";
+  /**
+   * `section` (default): a heading inside a page, or a section of a sheet. `part`: one size up,
+   * the heading of a part of a page (a Section outside a sheet).
+   */
+  size?: "section" | "part";
   /** To name a <section> with `aria-labelledby`, and the target of the anchor. */
   id?: string;
   /**
@@ -28,6 +33,7 @@ const COPIED_MS = 2000;
 export function SectionTitle({
   children,
   as: Tag = "h2",
+  size = "section",
   id,
   anchor = false,
   anchorLabel = "Copier le lien vers cette section",
@@ -44,7 +50,7 @@ export function SectionTitle({
 
   if (!anchor || id === undefined) {
     return (
-      <Tag id={id} className={cx(styles.title, className)}>
+      <Tag id={id} className={cx(styles.title, styles[size], className)}>
         {children}
       </Tag>
     );
@@ -65,7 +71,7 @@ export function SectionTitle({
   };
 
   return (
-    <div className={cx(styles.heading, className)}>
+    <div className={cx(styles.heading, styles[size], className)}>
       <Tag id={id} className={styles.title}>
         {children}
       </Tag>

@@ -101,7 +101,9 @@
   --leading-display: 1.1;
   --text-title: calc(32px * var(--text-scale)); /* page title */
   --leading-title: 1.15;
-  --text-section-title: calc(24px * var(--text-scale)); /* a heading inside a page */
+  --text-part-title: calc(28px * var(--text-scale)); /* the heading of a part of a page: a Section outside a sheet */
+  --leading-part-title: 1.2;
+  --text-section-title: calc(24px * var(--text-scale)); /* a heading inside a page, a section of a sheet */
   --leading-section-title: 1.25;
   --text-card-title: calc(20px * var(--text-scale)); /* a heading inside a card: solution, references */
   --leading-card-title: 1.3;

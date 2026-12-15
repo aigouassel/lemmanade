@@ -85,14 +85,14 @@ export function LemonPage() {
 
       <TableOfContents items={TOC} />
 
-      <Section {...SECTIONS.definition}>
+      <Section variant="study" {...SECTIONS.definition}>
         <Statement>
           <Md>{String.raw`**Définition.** Le *citron* est la surface de révolution engendrée par un arc de cercle, strictement plus petit qu’un demi-cercle, tournant autour de sa corde.`}</Md>
         </Statement>
         <Md>{String.raw`En faisant tourner un cercle entier autour d’un axe qui le traverse, on obtient un **tore à fuseau**, dont le tube se recoupe sur l’axe. Le citron en est la partie intérieure ; la partie extérieure s’appelle la **pomme**.`}</Md>
       </Section>
 
-      <Section {...SECTIONS.family}>
+      <Section variant="study" {...SECTIONS.family}>
         <Md>{String.raw`Soit un cercle de rayon $r$ dont le centre est à distance $a$ de l’axe, avec $0 \le a < r$. Les deux pointes sont à distance $\ell = \sqrt{r^2 - a^2}$ du centre du citron, et la section à l’abscisse $x$ est un disque de rayon
 
 $$\rho(x) = \sqrt{r^2 - x^2} - a, \qquad |x| \le \ell.$$
@@ -113,7 +113,7 @@ Un seul paramètre, le rapport $a/r$, décide de l’allure :`}</Md>
         </Proof>
       </Section>
 
-      <Section {...SECTIONS.vesica}>
+      <Section variant="study" {...SECTIONS.vesica}>
         <Md>{String.raw`Deux cercles de même rayon, chacun passant par le centre de l’autre : c’est la **première figure des Éléments d’Euclide**, qui s’en sert pour construire un triangle équilatéral (livre I, proposition 1). Leur partie commune, la **vesica piscis**, est devenue la mandorle des vitraux et des tympans. L’arc brisé équilatéral des cathédrales gothiques en est la moitié supérieure.`}</Md>
         <Statement>
           <Md>{String.raw`**Proposition.** Pour $a = r/2$, le profil du citron est une vesica piscis : sa longueur vaut $\sqrt{3}$ fois sa largeur, et ses pointes forment un angle de $120^\circ$.`}</Md>
@@ -123,7 +123,7 @@ Un seul paramètre, le rapport $a/r$, décide de l’allure :`}</Md>
         </Proof>
       </Section>
 
-      <Section {...SECTIONS.volume}>
+      <Section variant="study" {...SECTIONS.volume}>
         <Statement>
           <Md>{String.raw`**Proposition.** Le volume du citron vaut $$V = \frac{2\pi}{3}\,\ell\,(2r^2 + a^2) - 2\pi a r^2 \arcsin\frac{\ell}{r}.$$`}</Md>
         </Statement>
@@ -141,7 +141,7 @@ On regroupe avec $\ell^2 = r^2 - a^2$. Vérification : pour $a = 0$, on a $\ell 
         <Md>{String.raw`Le **théorème de Guldin** offre une autre voie : le volume est l’aire du segment circulaire qui engendre le citron, multipliée par la distance que parcourt son centre de gravité. Le calcul est laissé au lecteur.`}</Md>
       </Section>
 
-      <Section {...SECTIONS.curvature}>
+      <Section variant="study" {...SECTIONS.curvature}>
         <Md>{String.raw`D’après le **théorème de Gauss-Bonnet**, toute surface fermée lisse qui a la topologie d’une sphère a une courbure totale de $4\pi$. Le citron n’est pas lisse en ses pointes, et sa partie lisse en porte moins.`}</Md>
         <Statement>
           <Md>{String.raw`**Proposition.** Sur la partie lisse du citron (privé de ses pointes), $$\iint K\,dA = 4\pi\,\frac{\ell}{r}.$$`}</Md>
@@ -152,7 +152,7 @@ On regroupe avec $\ell^2 = r^2 - a^2$. Vérification : pour $a = 0$, on a $\ell 
         <Md>{String.raw`Le reste, $4\pi\,(1 - \ell/r)$, est concentré dans les deux pointes, cônes de défaut angulaire $2\pi\,(1 - \ell/r)$ chacun : le total vaut bien $4\pi$.`}</Md>
       </Section>
 
-      <Section {...SECTIONS.umbilics}>
+      <Section variant="study" {...SECTIONS.umbilics}>
         <Md>{String.raw`Un **ombilic** est un point où une surface se courbe autant dans toutes les directions. Autour d’un ombilic générique, les lignes de courbure ne s’organisent que de trois façons, que Michael Berry et John Hannay ont baptisées en 1977 le **citron**, l’**étoile** et le **monstar**. Le citron et le monstar ont l’indice $+\tfrac{1}{2}$, l’étoile l’indice $-\tfrac{1}{2}$.
 
 Le citron lui-même n’en a pourtant aucun.`}</Md>
@@ -165,7 +165,7 @@ Le citron lui-même n’en a pourtant aucun.`}</Md>
         <Md>{String.raw`Sur une surface lisse de genre $0$, le **théorème de Poincaré-Hopf** impose que les indices des lignes de courbure totalisent $\chi = 2$. Le citron n’étant pas lisse en ses pointes, le théorème ne s’applique pas tel quel, mais le bilan s’y retrouve : autour de chaque pointe, les parallèles forment des cercles concentriques, d’indice $+1$. Comme la courbure, l’indice se concentre dans les pointes.`}</Md>
       </Section>
 
-      <Section {...SECTIONS.topology}>
+      <Section variant="study" {...SECTIONS.topology}>
         <Md>{String.raw`Pour un topologue, une tasse et un donut sont équivalents : l’un se déforme en l’autre sans déchirure. Seul compte le nombre de trous, le **genre**. Le citron n’en a aucun, comme la sphère : genre $0$. Percé de part en part, le citron plein devient un tore plein, dont le bord est de genre $1$. Le tore à fuseau dont il est issu n’est pas, lui, un tore topologique : son tube se recoupe sur l’axe.
 
 Le logo de TerraMath raconte ce passage. Sur la page d’accueil, il se construit au compas, se perce, puis se remplit de vingt rectangles de Riemann, chacun de demi-hauteur $\sqrt{r^2 - x^2} - a$ : l’intégrande du volume calculé plus haut.`}</Md>

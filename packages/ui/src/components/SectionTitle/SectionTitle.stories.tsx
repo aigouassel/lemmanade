@@ -33,3 +33,15 @@ export const WithAnchor = meta.story({
   },
   args: { id: "cle-api", anchor: true },
 });
+
+export const Part = meta.story({
+  name: "Titre de partie",
+  parameters: {
+    docs: {
+      description: {
+        story: "`size=\"part\"` : une taille au-dessus, pour le titre d’une partie de page. C’est celle d’une `Section` en `variant=\"default\"`.",
+      },
+    },
+  },
+  args: { children: "Ton programme", size: "part", id: "programme", anchor: true },
+});

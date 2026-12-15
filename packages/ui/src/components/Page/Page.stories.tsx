@@ -36,7 +36,7 @@ export const Reading = meta.story({
       >
         Le citron, un objet mathématique remarquable
       </PageTitle>
-      <Section id="page-definition" title="Un fruit défini au compas">
+      <Section variant="study" id="page-definition" title="Un fruit défini au compas">
         <Prose>
           <p>{PARAGRAPH}</p>
         </Prose>
