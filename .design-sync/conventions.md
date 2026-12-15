@@ -30,7 +30,9 @@ Il n'y a **aucune classe utilitaire**. Les composants portent leur style ; ta pr
 | Largeurs de colonne | `--measure-narrow`, `--measure`, `--measure-wide`, `--measure-wider` |
 | Cible tactile | `--target-min` (44 px) |
 
-**Typographie : choisis un rôle, jamais une taille.** Un texte prend une paire taille/interligne : `--text-display`, `--text-title`, `--text-section-title`, `--text-card-title`, `--text-lead`, `--text-body`, `--text-ui-lg`, `--text-ui`, `--text-meta`, `--text-label`, avec `--leading-display`, `--leading-title`, `--leading-section-title`, `--leading-card-title`, `--leading-lead`, `--leading-body`, `--leading-ui`, `--leading-meta`. Un intertitre de page est un `SectionTitle`, pas un `<h2>` stylé.
+**Typographie : choisis un rôle, jamais une taille.** Un texte prend une paire taille/interligne : `--text-display`, `--text-title`, `--text-part-title`, `--text-section-title`, `--text-card-title`, `--text-lead`, `--text-body`, `--text-ui-lg`, `--text-ui`, `--text-meta`, `--text-label`, avec `--leading-display`, `--leading-title`, `--leading-part-title`, `--leading-section-title`, `--leading-card-title`, `--leading-lead`, `--leading-body`, `--leading-ui`, `--leading-meta`. Un intertitre de page est un `SectionTitle`, pas un `<h2>` stylé.
+
+**Une partie de page est une `Section`, et `variant` est obligatoire.** `variant="default"` pour toute page (titre en `part-title`, `subtitle` possible) ; `variant="study"` seulement dans ce qui se rédige pour être étudié (fiche de cours, fiche méthode, article), comme `Statement` et `Proof`, qui ne sortent jamais d'une fiche.
 
 ## Règles de couleur
 
