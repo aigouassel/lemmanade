@@ -20,21 +20,21 @@ import {
 import styles from './App.module.css';
 import { signInPath } from './auth/returnPath.ts';
 import { useCurrentUser } from './auth/useCurrentUser.ts';
-import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { UserMenu } from './auth/UserMenu.tsx';
 import { DiscoveryDrawPage, DiscoveryPage } from './pages/DiscoveryPage.tsx';
+import { DomainPage } from './pages/DomainPage.tsx';
+import { DomainsPage } from './pages/DomainsPage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { LemonPage } from './pages/lemon/LemonPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
-import { DomainPage } from './pages/DomainPage.tsx';
-import { DomainsPage } from './pages/DomainsPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
 import { RegistryPage } from './pages/RegistryPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SignInPage } from './pages/SignInPage.tsx';
 import { RouterAnchor } from './routing/RouterAnchor.tsx';
+import { WelcomeDialog } from './student/WelcomeDialog.tsx';
 import { DisplayDialog } from './theme/DisplayDialog.tsx';
 import { useDisplayPreferences } from './theme/useDisplayPreferences.ts';
 
@@ -61,7 +61,11 @@ function RequireSession({ children }: { children: ReactNode }) {
   const { current } = useCurrentUser();
   const { pathname, search } = useLocation();
   if (current.kind === 'loading') return <Loading />;
-  return current.kind === 'signedIn' ? children : <Navigate to={signInPath(pathname + search)} replace />;
+  return current.kind === 'signedIn' ? (
+    children
+  ) : (
+    <Navigate to={signInPath(pathname + search)} replace />
+  );
 }
 
 export function App() {
@@ -74,7 +78,9 @@ export function App() {
   const visitor = current.kind === 'visitor';
   // Discovery invites a visitor to sign up, next to "Se connecter" (the landing page does it
   // in its own hero).
-  const offerSignUp = visitor && (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
+  const offerSignUp =
+    visitor &&
+    (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
   // also finds the map and the quizzes there. A visitor finds the map and the lemon page there
   // on the landing page and on the public pages; a signed-in user finds the lemon page in the
@@ -108,35 +114,27 @@ export function App() {
           <>
             <Link
               variant="nav"
-              href="/bibliotheque"
-              current={pathname === '/bibliotheque'}
-            >
-              La bibliothèque
-            </Link>
-            <Link
-              variant="nav"
               href="/domaines"
               current={pathname === '/domaines'}
             >
               Les domaines
             </Link>
+            <Link
+              variant="nav"
+              href="/bibliotheque"
+              current={pathname === '/bibliotheque'}
+            >
+              La bibliothèque
+            </Link>
             {/* The map sits with the other study pages: always for a signed-in user, on the
                 public pages for a visitor. */}
             {(signedIn || showVisitorNav) && (
-              <Link
-                variant="nav"
-                href="/carte"
-                current={pathname === '/carte'}
-              >
+              <Link variant="nav" href="/carte" current={pathname === '/carte'}>
                 La carte
               </Link>
             )}
             {signedIn && (
-              <Link
-                variant="nav"
-                href="/quiz"
-                current={pathname === '/quiz'}
-              >
+              <Link variant="nav" href="/quiz" current={pathname === '/quiz'}>
                 Les quiz
               </Link>
             )}
@@ -159,9 +157,7 @@ export function App() {
               onClick={openDisplay}
             />
             {/* On the sign-in page itself, "Se connecter" would lead nowhere. */}
-            {pathname !== '/connexion' && (
-              <UserMenu signUp={offerSignUp} />
-            )}
+            {pathname !== '/connexion' && <UserMenu signUp={offerSignUp} />}
           </>
         }
       />
@@ -219,7 +215,10 @@ export function App() {
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
         <Route path="/quiz/:slug" element={<QuizPage />} />
         {/* The usage page moved into the settings. */}
-        <Route path="/consommation" element={<Navigate to="/parametres/consommation" replace />} />
+        <Route
+          path="/consommation"
+          element={<Navigate to="/parametres/consommation" replace />}
+        />
         {/* One address per section (/parametres/profil, /parametres/compte); /parametres leads
             to the first. */}
         <Route
