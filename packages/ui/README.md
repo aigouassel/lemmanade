@@ -88,7 +88,7 @@ Trois rôles, une prop `variant` de `Link` (décrits dans *Composants/Link*) :
 
 ### Liens et routeur
 
-Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkButton`, `RegistryRow`, `DropdownItem`) dessinent un `<a>` par défaut ; l'app fournit son composant de lien une fois, à la racine :
+Le DS ne connaît pas React Router. Les composants qui naviguent (`Link`, `LinkButton`, `RegistryRow`, `IndexCard`, `DropdownItem`) dessinent un `<a>` par défaut ; l'app fournit son composant de lien une fois, à la racine :
 
 ```tsx
 import { Link as RouterLink } from "react-router";

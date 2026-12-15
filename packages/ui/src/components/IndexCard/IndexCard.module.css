@@ -1,0 +1,106 @@
+/* One entry per row on a phone, two from 560 px, three from 900 px. */
+.grid {
+  display: grid;
+  gap: var(--space-6) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 560px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* An entry: a rule in its tone at the edge, then its lines. `relative` holds the link's reach. */
+.card {
+  --index-tone: var(--color-border-strong);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-left: 3px solid var(--index-tone);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.card:hover {
+  background: var(--color-sunk);
+}
+
+.analysis {
+  --index-tone: var(--dom-analysis-fg);
+}
+
+.algebra {
+  --index-tone: var(--dom-algebra-fg);
+}
+
+.arithmetic {
+  --index-tone: var(--dom-arithmetic-fg);
+}
+
+.geometry {
+  --index-tone: var(--dom-geometry-fg);
+}
+
+.probability {
+  --index-tone: var(--dom-probability-fg);
+}
+
+/* The eyebrow, and across from it what sets the entry apart. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1-5) var(--space-2);
+}
+
+.mark {
+  display: inline-flex;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-card-title);
+}
+
+/* The name is the link; its reach is the whole card. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.card:hover .link,
+.link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

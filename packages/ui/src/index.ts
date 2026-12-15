@@ -38,6 +38,7 @@ export {
 export { MapFilters, type MapFilterFacet, type MapFiltersLabels, type MapFiltersProps } from "./components/MapFilters/MapFilters.tsx";
 export { PlaceSheet, type PlaceSheetLabels, type PlaceSheetProps } from "./components/PlaceSheet/PlaceSheet.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton/IconButton.tsx";
+export { IndexCard, IndexGrid, type IndexCardProps, type IndexGridProps } from "./components/IndexCard/IndexCard.tsx";
 export { Link, TextButton, type LinkProps } from "./components/Link/Link.tsx";
 export { LemonMark, Logo, type LogoProps } from "./components/Logo/Logo.tsx";
 export { Prose, type ProseProps } from "./components/Prose/Prose.tsx";
