@@ -9,7 +9,7 @@ s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le 
 > | | Où ça en est |
 > | --- | --- |
 > | Le mode focus de la page d'un domaine, sur le niveau global | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
-> | Ajouter et retirer un domaine depuis sa page | à faire ([#69](https://github.com/aigouassel/terramath/issues/69)) : aujourd'hui dans Paramètres › Profil seulement |
+> | Ajouter et retirer un domaine depuis sa page | en place ([#69](https://github.com/aigouassel/terramath/issues/69)) |
 > | Le niveau par domaine | à faire ([#70](https://github.com/aigouassel/terramath/issues/70)) : le niveau d'un domaine est le niveau global |
 > | Le quiz du mode focus | à faire ([#71](https://github.com/aigouassel/terramath/issues/71)), après le quiz sur mesure |
 > | L'accueil, l'index des domaines | à dessiner |
@@ -124,7 +124,8 @@ dit le sens du focus sans employer le mot. Un visiteur ne le voit pas.
 
 Un domaine s'ajoute à ses domaines préférés, ou s'en retire, **depuis sa page** : l'encart du mode normal
 l'ajoute, « Retirer des préférés » dans l'en-tête du mode focus le retire. La page change de mode aussitôt.
-Paramètres › Profil garde la liste complète.
+Paramètres › Profil garde la liste complète. Le programme complet ouvert depuis le focus ne propose pas de
+retirer le domaine : il faut revenir à son niveau.
 
 ## D'où vient cette page
 

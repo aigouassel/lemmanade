@@ -9,6 +9,7 @@ import {
 import {
   Banner,
   Breadcrumb,
+  Button,
   Card,
   CardGrid,
   CardGridItem,
@@ -23,11 +24,12 @@ import {
   Spinner,
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router';
 import {
   DOMAIN_DESCRIPTIONS,
   DOMAIN_LABELS,
+  DOMAIN_LABELS_WITH_ARTICLE,
   LEVEL_LABELS,
 } from '../i18n/labels.ts';
 import { domainBreadcrumb } from '../notions/breadcrumb.ts';
@@ -72,7 +74,7 @@ const PROFILE = '/parametres/profil';
 
 function DomainProgramme({ domain }: { domain: Domain }) {
   const graph = useNotionGraph();
-  const { state: student } = useStudent();
+  const { state: student, chooseFavouriteDomains } = useStudent();
   const [params] = useSearchParams();
   // A link to one level (a breadcrumb's "L3") lands on its column, once the programme is drawn.
   const { hash } = useLocation();
@@ -85,6 +87,33 @@ function DomainProgramme({ domain }: { domain: Domain }) {
   }, [ready, hash]);
   const label = capitalized(DOMAIN_LABELS[domain]);
   const breadcrumb = <Breadcrumb items={domainBreadcrumb(domain)} />;
+
+  // Adding the domain to the favourites, or taking it out, from its own page: the student's
+  // cache is updated, so the page changes mode at once.
+  const [change, setChange] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const favourites = student.kind === 'ready' ? student.student.favouriteDomains : null;
+  const setFavourite = async (favourite: boolean) => {
+    if (!favourites) return;
+    setChange('saving');
+    try {
+      await chooseFavouriteDomains(
+        favourite
+          ? [...favourites.filter((d) => d !== domain), domain]
+          : favourites.filter((d) => d !== domain)
+      );
+      setChange('idle');
+    } catch {
+      setChange('failed');
+    }
+  };
+  const failure = change === 'failed' && (
+    <Banner
+      variant="critical"
+      title="Tes domaines préférés n'ont pas pu être enregistrés."
+    >
+      Réessaie dans un instant.
+    </Banner>
+  );
 
   // Who reads decides the view: until the student is known, nothing of the programme is drawn.
   if (graph.kind === 'loading' || student.kind === 'loading') {
@@ -125,7 +154,26 @@ function DomainProgramme({ domain }: { domain: Domain }) {
     return (
       <Page width="wider">
         {breadcrumb}
-        <FocusedDomain domain={domain} level={view.level} graph={graph.graph} />
+        <FocusedDomain
+          domain={domain}
+          level={view.level}
+          graph={graph.graph}
+          removal={
+            <>
+              {failure}
+              <div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={change === 'saving'}
+                  onClick={() => void setFavourite(false)}
+                >
+                  Retirer des préférés
+                </Button>
+              </div>
+            </>
+          }
+        />
       </Page>
     );
   }
@@ -136,7 +184,35 @@ function DomainProgramme({ domain }: { domain: Domain }) {
         domain={domain}
         graph={graph.graph}
         notice={
-          view.kind === 'full' && (
+          view.kind === 'normal' ? (
+            // Said to a signed-in student only: a visitor has no favourites to add to.
+            favourites && (
+              <>
+                {failure}
+                <Card tone="sunk" className={styles.invitation}>
+                  <Prose>
+                    <p>
+                      <strong>
+                        Tu travailles {DOMAIN_LABELS_WITH_ARTICLE[domain]} en ce
+                        moment ?
+                      </strong>{' '}
+                      Ajoute ce domaine à tes préférés : sa page s'ouvrira sur
+                      ton niveau, avec de quoi le travailler.
+                    </p>
+                  </Prose>
+                  <div className={styles.actions}>
+                    <Button
+                      variant="secondary"
+                      loading={change === 'saving'}
+                      onClick={() => void setFavourite(true)}
+                    >
+                      Ajouter à mes domaines préférés
+                    </Button>
+                  </div>
+                </Card>
+              </>
+            )
+          ) : (
             <Banner
               title="Tu vois le programme complet."
               action={
@@ -256,10 +332,13 @@ function FocusedDomain({
   domain,
   level,
   graph,
+  removal,
 }: {
   domain: Domain;
   level: Level | null;
   graph: NotionGraph;
+  /** Under the introduction: the way to take the domain out of the favourites. */
+  removal: ReactNode;
 }) {
   const label = DOMAIN_LABELS[domain];
   const title = (
@@ -309,6 +388,7 @@ function FocusedDomain({
           <Prose>
             <p>{DOMAIN_DESCRIPTIONS[domain]}</p>
           </Prose>
+          {removal}
         </div>
         <Card className={styles.invitation}>
           <Prose>
@@ -343,6 +423,7 @@ function FocusedDomain({
           <Link href={PROFILE}>Le modifier dans ton profil</Link>
         </p>
       </Prose>
+      {removal}
     </div>
   );
 

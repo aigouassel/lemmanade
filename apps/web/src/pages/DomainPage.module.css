@@ -6,11 +6,17 @@
 
 /* The domain's description, with room below (the room above it is the title's). */
 .intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
 /* What is said to a student who came from their level, under the title. */
 .notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 

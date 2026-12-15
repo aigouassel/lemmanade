@@ -35,6 +35,25 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   series: "séries",
 };
 
+/** A domain inside a sentence, with its article: "Tu travailles les probabilités en ce moment ?". */
+export const DOMAIN_LABELS_WITH_ARTICLE: Record<Domain, string> = {
+  "real-analysis": "l'analyse réelle",
+  "linear-algebra": "l'algèbre linéaire",
+  groups: "les groupes",
+  "rings-and-fields": "les anneaux et les corps",
+  "number-theory": "l'arithmétique",
+  topology: "la topologie",
+  "differential-calculus": "le calcul différentiel",
+  "complex-analysis": "l'analyse complexe",
+  "measure-and-integration": "la mesure et l'intégration",
+  "functional-analysis": "l'analyse fonctionnelle",
+  probability: "les probabilités",
+  combinatorics: "la combinatoire",
+  geometry: "la géométrie",
+  odes: "les EDO",
+  series: "les séries",
+};
+
 /**
  * Two sentences per domain, at the top of its page (/domaines/:domain): the question the domain
  * asks and what it gives, not a list of its chapters (its programme is right below).
