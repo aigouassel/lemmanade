@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp?projectId=silent-moon-78621261"
+    },
+    "render": {
+      "type": "http",
+      "url": "https://mcp.render.com/mcp",
+      "oauth": {
+        "clientId": "claude"
+      }
+    }
+  }
+}

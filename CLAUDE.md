@@ -103,6 +103,10 @@ Une fonctionnalité, une route, un script ou un composant qui change met à jour
 
 La feuille de route vit dans `docs/roadmap.md`, les idées mises de côté dans `docs/ideas.md`. L'avancement est suivi en issues dans le projet GitHub TerraMath : une issue par tâche, les idées à investiguer en `[EPIC]`. Un commit cite son issue (`Refs #n`).
 
+## Serveurs MCP
+
+`.mcp.json`, à la racine, déclare les serveurs MCP du repo : Neon, restreint au projet `terramath`, et Render. Les deux s'authentifient par OAuth (`/mcp` dans Claude Code) : aucune clé dans ce fichier. Un serveur MCP utile au repo s'ajoute là, pas dans une configuration personnelle.
+
 ## Déploiement
 
 On déploie de deux façons (Render, branche Neon `main`) : à la main depuis le dashboard Render, l'usage courant, ou par un tag git `v*`. Pousser sur `main` ne déploie rien. C'est Audrey qui déploie. Voir [docs/deployment.md](docs/deployment.md).
