@@ -49,6 +49,7 @@ export { Skeleton, type SkeletonProps } from "./components/Skeleton/Skeleton.tsx
 export { Spinner, type SpinnerProps } from "./components/Spinner/Spinner.tsx";
 export { Tag, TAG_TONES, type TagProps, type TagTone } from "./components/Tag/Tag.tsx";
 export { TextField, type TextFieldProps } from "./components/TextField/TextField.tsx";
+export { Tooltip, type TooltipProps } from "./components/Tooltip/Tooltip.tsx";
 
 // Composites
 export { AnswerField, AnswerStatus, type AnswerFieldProps, type AnswerStatusProps } from "./components/AnswerField/AnswerField.tsx";

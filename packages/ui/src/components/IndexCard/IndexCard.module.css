@@ -61,6 +61,8 @@
   position: absolute;
   top: var(--space-2);
   right: var(--space-4);
+  /* Above the link's reach, so what it holds can answer the pointer (a Tooltip). */
+  z-index: 1;
   display: inline-flex;
 }
 

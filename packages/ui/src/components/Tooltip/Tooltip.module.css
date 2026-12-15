@@ -1,0 +1,51 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Kept in the page when closed (transparent, not hidden), so screen readers always read it. */
+.bubble {
+  --tooltip-gap: 6px;
+
+  position: absolute;
+  z-index: 10;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-action);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-on-action);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-meta);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.top {
+  bottom: calc(100% + var(--tooltip-gap));
+}
+
+.bottom {
+  top: calc(100% + var(--tooltip-gap));
+}
+
+.start {
+  left: 0;
+}
+
+.center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.end {
+  right: 0;
+}

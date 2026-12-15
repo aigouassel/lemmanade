@@ -177,6 +177,8 @@ Ce qui remplace un contenu qu'on ne peut pas montrer ici : rien encore, ou pas s
 
 `Tag` prend `href` pour mener quelque part (le tag d'un domaine mène à la page du domaine) : tout le tag devient un lien, rendu par le composant de `LinkProvider`. Sa zone cliquable atteint 44 px de haut sans changer la taille du tag ; il se souligne au survol et au focus (la couleur seule ne dirait pas « lien »), avec un contour de focus visible. `href` et `onRemove` s'excluent (le typage le refuse). Pas de tag lien dans une ligne déjà cliquable (`DataTable` avec `rowHref`, `RegistryRow`) : deux liens imbriqués.
 
+`Tooltip` dit quelques mots sur un symbole (`label`), au survol, au focus clavier ou au toucher ; Échap ou un appui ailleurs range la bulle. Elle reste dans la page quand elle est fermée (transparente, pas masquée) : les lecteurs d'écran la lisent toujours, et le symbole n'a pas besoin d'un autre libellé. `placement` (`top`, `bottom`) et `align` (`start`, `center`, `end`) la placent ; `align="end"` près du bord droit d'une page. Pas pour le nom d'une action (`IconButton` a son `label`).
+
 ### Fil d'Ariane (`Breadcrumb`)
 
 `Breadcrumb` reçoit `items`, une liste `{ label, href? }` de la racine à la page courante, et se place au-dessus du `PageTitle` (qui reste le `<h1>`). Chaque élément est un lien rendu par le composant de `LinkProvider`, sauf le dernier, la page courante, marqué `aria-current="page"`. Le tout est un `<nav aria-label="Fil d'Ariane">` contenant un `<ol>` ; les chevrons qui séparent les éléments sont décoratifs (`aria-hidden`). Rôle typographique `meta` ; chaque lien a une zone cliquable de 44 px de haut sans grandir la ligne, se souligne au survol et au focus, avec un contour de focus visible.

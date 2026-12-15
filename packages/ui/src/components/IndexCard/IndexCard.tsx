@@ -18,7 +18,8 @@ export type IndexCardProps = {
   eyebrow?: ReactNode;
   /**
    * What sets this entry apart (a Tag, a small symbol), pinned to the card's top corner: it takes
-   * no room, so an entry with a mark lines up with one without. Keep it small, it sits over the card.
+   * no room, so an entry with a mark lines up with one without. Keep it small: it sits over the
+   * card and over its link, so a click on the mark does not follow the link.
    */
   mark?: ReactNode;
 };
