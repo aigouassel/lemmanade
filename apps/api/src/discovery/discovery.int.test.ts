@@ -43,7 +43,7 @@ async function secretQuestion(tx: Db) {
       explanation: "SECRET-PROOF",
       references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic", note: "Note" }],
     },
-  ]);
+  ], "verified");
   return id!;
 }
 

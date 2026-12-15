@@ -28,7 +28,8 @@ export class DrizzleGenerationRepository implements GenerationRepository {
   }
 
   async keepInBank(generated: GeneratedQuestion[]): Promise<void> {
-    await addToBank(this.db, generated);
+    // Each of them passed the blind verifier.
+    await addToBank(this.db, generated, "verified");
   }
 
   async fail(quizId: string, reason: GenerationFailure): Promise<void> {
@@ -82,7 +83,7 @@ async function statementsAlreadyAsked(db: Db, userId: string, domains: Domain[],
  */
 async function completeQuiz(db: Db, userId: string, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
   await db.transaction(async (tx) => {
-    const ids = await addToBank(tx, generated);
+    const ids = await addToBank(tx, generated, "verified");
     await placeInQuiz(
       tx,
       quizId,

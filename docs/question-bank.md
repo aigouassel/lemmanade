@@ -15,17 +15,37 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 | `question_seen` | les questions qu'un utilisateur a déjà vues, et quand         | `(user_id, question_id)`  |
 
 - **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.
+- **Statut d'une question** (`question.status`) : voir [Le statut d'une question](#le-statut-dune-question).
 - **Une question ne disparaît pas avec son quiz** : `quiz_question → question` est en `ON DELETE RESTRICT`.
 - **`question_seen` est un journal, pas un état** : retirer un quiz n'efface pas ce que l'utilisateur a vu.
 
 Schéma : `apps/api/src/db/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
 `apps/api/drizzle/0008_question_bank.sql`.
 
+## Le statut d'une question
+
+Une question n'est servie que si elle a été vérifiée. Son statut prend trois valeurs :
+
+| Statut     | Ce que ça veut dire                                                                  |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `pending`  | écrite, pas encore vérifiée par un second regard : elle n'est servie à personne       |
+| `verified` | vérifiée : elle peut entrer dans un quiz                                              |
+| `refused`  | le second regard n'est pas arrivé à la même réponse ; `refusal_reason` dit pourquoi   |
+
+- **Ce qui écrit `verified`** : la génération d'un quiz par l'API, dont chaque question passe la
+  vérification à l'aveugle, et les questions écrites à la main (`db:seed-bank`).
+- **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
+  question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
+  (`apps/api/src/quiz/bank.ts`) demande le statut à chaque appel.
+- **Un motif de refus n'existe que sur une question refusée** (contrainte `question_refusal_reason_check`).
+- **Seules les `verified` comptent** : la composition d'un quiz ne pioche que parmi elles, et le nombre de
+  questions affiché sur la page d'une notion ne compte qu'elles.
+
 ## Composer un quiz
 
 `POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/usecases/compose-quiz.ts` ; la transaction dans `QuizRepository.compose`) :
 
-1. **Pour chaque niveau**, une question de la banque que l'utilisateur n'a **jamais vue**, tirée au hasard.
+1. **Pour chaque niveau**, une question **vérifiée** de la banque que l'utilisateur n'a **jamais vue**, tirée au hasard.
    Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
    celles qui remplissent le plus de niveaux, puis on en tire une au hasard (`chooseBankSlots`).
 2. **Quiz complet** : il est prêt tout de suite (`201`), sans appel à Claude. Coût : 0.
@@ -83,7 +103,8 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 
 - `packages/domain/src/quiz/tests/composition.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
 - `apps/api/src/generation/generation.int.test.ts`, « composing a quiz from the bank » : quiz entièrement issu
-  de la banque, quiz mixte, questions déjà vues, deux quiz sans question commune, échecs.
+  de la banque, quiz mixte, questions non vérifiées jamais servies, questions déjà vues, deux quiz sans
+  question commune, échecs.
 - Les tests d'intégration tournent sur la branche `dev`, dont la banque contient de vraies questions :
   `hideBank` (`apps/api/test/db.ts`) les marque comme vues en 1970 par le compte de test, pour qu'elle paraisse
   vide sans fausser la rotation des domaines.

@@ -5,6 +5,7 @@ import {
   GRADING_STATUSES,
   LEVELS,
   NOTION_LINK_KINDS,
+  QUESTION_STATUSES,
   QUIZ_STATUSES,
   SCOPES,
   SHEET_KINDS,
@@ -40,6 +41,7 @@ export const levelEnum = pgEnum("level", LEVELS);
 export const domainEnum = pgEnum("domain", DOMAINS);
 export const gradeEnum = pgEnum("grade", GRADES);
 export const scopeEnum = pgEnum("scope", SCOPES);
+export const questionStatusEnum = pgEnum("question_status", QUESTION_STATUSES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
 /** What a batch of Claude calls was for. Grading will join "generation". */
@@ -144,10 +146,17 @@ export const question = pgTable(
     statement: text("statement").notNull(),
     solution: text("solution").notNull(),
     explanation: text("explanation").notNull(),
+    // `pending` by default: a write that forgets the status gives a question nobody is served.
+    status: questionStatusEnum("status").notNull().default("pending"),
+    /** Why the independent solver refused it. */
+    refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
   },
-  // Composing a quiz looks for questions of a given level and domain.
-  (t) => [index("question_level_domain_idx").on(t.level, t.domain)],
+  (t) => [
+    // Composing a quiz looks for questions of a given level and domain.
+    index("question_level_domain_idx").on(t.level, t.domain),
+    check("question_refusal_reason_check", sql`${t.refusalReason} is null or ${t.status} = 'refused'`),
+  ],
 );
 
 /** Which question sits at which slot (1, 2, 3) of a quiz: the quiz's own copy of the bank. */

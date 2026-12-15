@@ -59,6 +59,7 @@ export async function createQuiz(
       solution: "Solution",
       explanation: "Explanation",
     })),
+    "verified",
   );
   await fillSlots(tx, userId, q.id, ids);
 

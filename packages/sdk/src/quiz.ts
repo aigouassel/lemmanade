@@ -4,6 +4,7 @@ import {
   GENERATION_FAILURES,
   GRADES,
   GRADING_STATUSES,
+  QUESTION_STATUSES,
   QUIZ_STATUSES,
   REFERENCE_SCOPES,
 } from "@terramath/domain/quiz";
@@ -11,7 +12,14 @@ import { z } from "zod";
 
 // The vocabulary belongs to the domain; the contract validates it and passes it on.
 export { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
-export { BADGES, GENERATION_FAILURES, GRADES, GRADING_STATUSES, QUIZ_STATUSES } from "@terramath/domain/quiz";
+export {
+  BADGES,
+  GENERATION_FAILURES,
+  GRADES,
+  GRADING_STATUSES,
+  QUESTION_STATUSES,
+  QUIZ_STATUSES,
+} from "@terramath/domain/quiz";
 
 /**
  * Data contract shared by the API and the web app.
@@ -72,6 +80,10 @@ export const Badge = z.enum(BADGES);
 export type Badge = z.infer<typeof Badge>;
 
 /** Lifecycle of a quiz (see @terramath/domain). */
+/** Where a bank question stands (see @terramath/domain). */
+export const QuestionStatus = z.enum(QUESTION_STATUSES);
+export type QuestionStatus = z.infer<typeof QuestionStatus>;
+
 export const QuizStatus = z.enum(QUIZ_STATUSES);
 export type QuizStatus = z.infer<typeof QuizStatus>;
 

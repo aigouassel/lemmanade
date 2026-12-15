@@ -1,4 +1,4 @@
-import type { Domain, Level, Reference } from "@terramath/sdk";
+import type { Domain, Level, QuestionStatus, Reference } from "@terramath/sdk";
 import type { Db } from "../db/client.ts";
 import { question, questionSeen, quizQuestion, reference } from "../db/schema.ts";
 
@@ -12,12 +12,15 @@ export type NewQuestion = {
   references?: Reference[];
 };
 
-/** Adds questions to the shared bank; returns their ids, in the same order. */
-export async function addToBank(db: Db, questions: NewQuestion[]): Promise<string[]> {
+/**
+ * Adds questions to the shared bank; returns their ids, in the same order. The caller says where
+ * they stand: `verified` only for what was checked (the blind verifier, or written by hand).
+ */
+export async function addToBank(db: Db, questions: NewQuestion[], status: QuestionStatus): Promise<string[]> {
   if (questions.length === 0) return [];
   const stored = await db
     .insert(question)
-    .values(questions.map(({ references: _, ...q }) => q))
+    .values(questions.map(({ references: _, ...q }) => ({ ...q, status })))
     .returning({ id: question.id });
   // `insert … returning` gives the rows back in the order they were sent.
   const ids = stored.map((s) => s.id);

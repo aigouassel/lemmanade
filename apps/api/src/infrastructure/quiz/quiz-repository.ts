@@ -103,15 +103,19 @@ export class DrizzleQuizRepository implements QuizRepository {
     if (running) return null;
 
     // One random unseen question per (level, domain): enough to choose the best assignment.
+    // Only verified ones: a pending or refused question is never served.
     const candidates = await tx
       .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
       .from(question)
       .where(
-        notExists(
-          tx
-            .select({ one: sql`1` })
-            .from(questionSeen)
-            .where(and(eq(questionSeen.userId, userId), eq(questionSeen.questionId, question.id))),
+        and(
+          eq(question.status, "verified"),
+          notExists(
+            tx
+              .select({ one: sql`1` })
+              .from(questionSeen)
+              .where(and(eq(questionSeen.userId, userId), eq(questionSeen.questionId, question.id))),
+          ),
         ),
       )
       .orderBy(question.level, question.domain, sql`random()`);

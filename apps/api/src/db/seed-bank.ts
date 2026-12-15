@@ -57,7 +57,7 @@ try {
       .limit(1);
     if (existing.length === 0) fresh.push(q);
   }
-  const ids = await db.transaction((tx) => addToBank(tx, fresh));
+  const ids = await db.transaction((tx) => addToBank(tx, fresh, "verified"));
   console.log(`✓ ${ids.length} question(s) added to the dev bank, ${BANK_QUESTIONS.length - ids.length} already there.`);
 } finally {
   await sqlClient.end();

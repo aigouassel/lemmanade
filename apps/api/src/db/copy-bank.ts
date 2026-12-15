@@ -52,7 +52,7 @@ try {
 
   // Oldest first: when two questions share their content, the original is the one copied.
   const questions = await source`
-    select id, domain, level, statement, solution, explanation, created_at
+    select id, domain, level, statement, solution, explanation, status, refusal_reason, created_at
     from question order by created_at, id`;
   const references = await source`
     select id, question_id, title, url, source, scope, note from reference order by id`;
@@ -61,9 +61,9 @@ try {
     let copiedQuestions = 0;
     for (const q of questions) {
       const inserted = await tx`
-        insert into question (id, domain, level, statement, solution, explanation, created_at)
+        insert into question (id, domain, level, statement, solution, explanation, status, refusal_reason, created_at)
         select ${q.id}::uuid, ${q.domain}::domain, ${q.level}::level, ${q.statement}, ${q.solution},
-               ${q.explanation}, ${q.created_at}
+               ${q.explanation}, ${q.status}::question_status, ${q.refusal_reason}, ${q.created_at}
         where not exists (
           select 1 from question
           where id = ${q.id}::uuid

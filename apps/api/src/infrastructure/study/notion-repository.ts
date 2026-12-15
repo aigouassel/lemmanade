@@ -5,10 +5,10 @@ import {
   type NotionRepository,
   type NotionSlug,
 } from "@terramath/domain/study";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, count, eq, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../db/client.ts";
-import { notion, notionLink, questionNotion, sheet } from "../../db/schema.ts";
+import { notion, notionLink, question, questionNotion, sheet } from "../../db/schema.ts";
 import { restoreNotion } from "./restore-notion.ts";
 
 const columns = { slug: notion.slug, domain: notion.domain, level: notion.level, title: notion.title };
@@ -55,7 +55,13 @@ export class DrizzleNotionRepository implements NotionRepository {
             and(eq(notionLink.toNotionId, id), eq(neighbour.id, notionLink.fromNotionId)),
           ),
         ),
-      this.db.$count(questionNotion, eq(questionNotion.notionId, id)),
+      // Only what can be served: a pending or refused question does not count.
+      this.db
+        .select({ count: count() })
+        .from(questionNotion)
+        .innerJoin(question, eq(question.id, questionNotion.questionId))
+        .where(and(eq(questionNotion.notionId, id), eq(question.status, "verified")))
+        .then(([row]) => row?.count ?? 0),
       // Course before method: the order of the enum.
       this.db
         .select({ id: sheet.id, kind: sheet.kind })

@@ -1,4 +1,4 @@
-import { DOMAINS, QUIZ_ERRORS, type Domain, type Level } from "@terramath/sdk";
+import { DOMAINS, QUIZ_ERRORS, type Domain, type Level, type QuestionStatus } from "@terramath/sdk";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeWriter, testKeyring } from "../../test/app.ts";
@@ -49,8 +49,14 @@ async function resetTestAccount(tx: Db, { withKey = true } = {}) {
  * Adds one question to the bank, unseen by the test account. Dated in the past: inside one
  * transaction now() never moves, and a bank question is one that existed before its quiz.
  */
-async function bankQuestion(tx: Db, level: Level, domain: Domain, statement = `Bank ${level} ${domain}`) {
-  const [id] = await addToBank(tx, [{ level, domain, statement, solution: "S", explanation: "E" }]);
+async function bankQuestion(
+  tx: Db,
+  level: Level,
+  domain: Domain,
+  statement = `Bank ${level} ${domain}`,
+  status: QuestionStatus = "verified",
+) {
+  const [id] = await addToBank(tx, [{ level, domain, statement, solution: "S", explanation: "E" }], status);
   await tx.update(question).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(question.id, id!));
   return id!;
 }
@@ -186,6 +192,7 @@ describe("POST /api/quizzes", () => {
             solution: "S",
             explanation: "E",
           })),
+          "verified",
         );
         await fillSlots(tx, testUserId, old!.id, ids);
         // Inside one transaction now() never moves: date each sighting like its quiz.
@@ -241,6 +248,31 @@ describe("composing a quiz from the bank", () => {
       expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual(ids);
       expect(await seenAmong(tx, ids)).toEqual([...ids].sort());
       expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.quizId, created.id))).toHaveLength(0);
+    });
+  });
+
+  it("never serves a question that is not verified: pending and refused ones stay in the bank", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      const verified = await bankQuestion(tx, "L1-L2", "series");
+      const pending = await bankQuestion(tx, "L3", "groups", "Pending question", "pending");
+      const refused = await bankQuestion(tx, "M1", "topology", "Refused question", "refused");
+      const background = backgroundTasks();
+
+      const res = await call(tx, "POST", "/quizzes", {
+        createWriter: () => fakeWriter(),
+        runInBackground: background.runInBackground,
+      });
+
+      // Two levels have nothing verified: they are left to the generation.
+      expect(res.status).toBe(202);
+      const created = await res.json();
+      expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual([verified]);
+      await background.settle();
+      const served = (await quizQuestions(tx, created.id)).map((q) => q.id);
+      expect(served).not.toContain(pending);
+      expect(served).not.toContain(refused);
+      expect(await seenAmong(tx, [pending, refused])).toEqual([]);
     });
   });
 

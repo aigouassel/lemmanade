@@ -22,6 +22,14 @@ export const BADGES = [...GRADES, "ungraded", "empty"] as const;
 export type Badge = (typeof BADGES)[number];
 
 /**
+ * Where a bank question stands. Only a `verified` question is ever served: one written outside
+ * the API's own blind check arrives `pending`, and an independent solver then makes it
+ * `verified`, or `refused` with a reason.
+ */
+export const QUESTION_STATUSES = ["pending", "verified", "refused"] as const;
+export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
+
+/**
  * Lifecycle of a quiz. Its missing questions are generated in the background: the quiz exists
  * as soon as the user asks for it (`generating`), then gets its questions (`ready`) or a failure
  * reason (`failed`).

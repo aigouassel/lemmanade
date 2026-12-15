@@ -192,7 +192,7 @@ async function seed(email: string) {
           .from(question)
           .where(and(eq(question.statement, sq.statement), eq(question.level, sq.level), eq(question.domain, sq.domain)))
           .limit(1);
-        ids.push(existing?.id ?? (await addToBank(tx, [sq]))[0]!);
+        ids.push(existing?.id ?? (await addToBank(tx, [sq], "verified"))[0]!);
       }
       await fillSlots(tx, userId, created.id, ids);
 
