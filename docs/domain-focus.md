@@ -58,20 +58,56 @@ Le mode focus est un tableau de bord au sens « tout ce qu'il me faut pour trava
 sens « des chiffres sur ce que j'ai fait ». Il ne mesure rien : il rassemble ce qui existe déjà, cadré sur
 un niveau. Il est donc utile dès la première visite, sans aucun quiz fait.
 
-- **Le programme du niveau** : ses notions dans l'ordre des prérequis
-  ([Le programme d'un domaine](notions.md#le-programme-dun-domaine)), chacune avec ses fiches de cours et de
-  méthode ([Fiches et notions](study-sheets.md)).
-- **Ce que ce programme suppose** : les prérequis qui viennent d'un niveau antérieur ou d'un autre domaine.
-  Le calcul du programme les tient pour connus sans les montrer ; en se concentrant sur un seul niveau, le
-  focus cache ses fondations, donc il les nomme.
-- **Un quiz sur ce domaine, à ce niveau** : le quiz sur mesure
-  ([#66](https://github.com/aigouassel/terramath/issues/66)), pré-rempli avec ce domaine et ce niveau
-  seulement (son option « mon niveau seulement »), et non « ce niveau et en dessous ».
-- **La carte et la bibliothèque**, ouvertes sur ce domaine.
-- **Le programme complet** : le lien vers le mode normal.
+La page se lit de haut en bas, comme une séance de travail :
 
-Chaque bloc mène à une action : lire une fiche, lancer un quiz, ouvrir la carte. Un bloc qui ne mène à rien
-n'a pas sa place.
+1. **L'en-tête** : le niveau du domaine, mis en évidence (« Ton niveau »), le surtitre « Domaine préféré »,
+   le titre et la présentation du domaine (celle de la page d'aujourd'hui, `DOMAIN_DESCRIPTIONS`). À côté,
+   une ligne dit que ce niveau est celui réglé pour ce domaine, avec un lien pour le changer dans le
+   profil : il ne se règle pas sur la page. Dessous, « Retirer des préférés ».
+2. **« Ton programme »** : les notions du niveau, numérotées dans l'ordre des prérequis
+   ([Le programme d'un domaine](notions.md#le-programme-dun-domaine)), chacune liée à sa page. Aucune
+   pastille de fiche : les fiches de cours et de méthode se lisent sur la page de la notion.
+3. **« Avant de commencer » : ce que ce programme suppose.** Les prérequis qui viennent d'un niveau
+   antérieur ou d'un autre domaine, groupés par provenance (le même domaine à un niveau antérieur, puis
+   chaque autre domaine), chacun lié à sa page. Le calcul du programme les tient pour connus sans les
+   montrer ; en se concentrant sur un seul niveau, le focus cache ses fondations, donc il les nomme. Sur un
+   écran large, ce bloc se place à côté du programme, pour qu'on les voie ensemble ; sur un écran étroit, il
+   le suit.
+4. **« Pour travailler »** : deux entrées, la bibliothèque et la carte ouvertes sur ce domaine, puis
+   « Vérifier ce que tu as compris » : un quiz sur ce domaine, à ce niveau seulement, le quiz sur mesure
+   ([#66](https://github.com/aigouassel/terramath/issues/66)) pré-rempli avec son option « mon niveau
+   seulement », et non « ce niveau et en dessous ». C'est la seule action principale de la page, et son
+   coût pour l'étudiant est dit sur place.
+5. **« Pour prendre du recul » : voir tout le domaine.** Le passage au programme complet, qui rappelle que
+   le domaine reste dans les préférés. Il n'est proposé qu'ici, une fois, en bas de page.
+
+Chaque bloc mène à une action : ouvrir une notion, lancer un quiz, ouvrir la carte. Un bloc qui ne mène à
+rien n'a pas sa place.
+
+**Sans niveau à regarder** (ni niveau global, ni niveau réglé pour ce domaine), la page ne montre qu'une
+invitation : choisir son niveau dans le profil, ou voir le programme complet en attendant.
+
+## Le mode normal
+
+C'est la page d'aujourd'hui : le titre, la présentation du domaine, « Voir ce domaine sur la carte », puis
+le programme aux trois niveaux, une colonne par niveau, les notions numérotées. Comme en mode focus, une
+notion n'y porte aucune pastille de fiche.
+
+Pour un étudiant connecté dont le domaine n'est pas préféré, un encart s'y ajoute, sous l'en-tête : « Tu
+travailles les probabilités en ce moment ? », qui propose d'ajouter le domaine à ses domaines préférés. Il
+dit le sens du focus sans employer le mot. Un visiteur ne le voit pas.
+
+## Mettre un domaine en focus
+
+Un domaine s'ajoute à ses domaines préférés, ou s'en retire, **depuis sa page** : l'encart du mode normal
+l'ajoute, « Retirer des préférés » dans l'en-tête du mode focus le retire. La page change de mode aussitôt.
+Paramètres › Profil garde la liste complète.
+
+## D'où vient cette page
+
+Un prototype d'expérience fait avec Figma Make, sans le design system, a fixé l'ordre des blocs, leurs
+surtitres et leurs textes. La page se construit avec le design system « Carnet » : le prototype est une
+référence d'expérience, pas une maquette.
 
 ## L'accueil : les domaines en focus rassemblés
 
@@ -103,11 +139,9 @@ de cette épopée, pour trois raisons :
 
 ## À trancher
 
-- **Où l'on met un domaine en focus.** Aujourd'hui, seulement dans Paramètres › Profil. Un état « en ce
-  moment » gagnerait à se régler aussi sur la page du domaine et sur `/domaines`.
-- **Le niveau d'un domaine** : se règle-t-il aussi sur la page du domaine en mode focus, là où il sert ? Et
-  dans les Paramètres, pour tous les domaines ou seulement pour ceux en focus ?
-- **`/domaines`** : mettre les domaines en focus en tête de l'index ?
+- **Le niveau d'un domaine dans les Paramètres** : se règle-t-il pour tous les domaines, ou seulement pour
+  ceux en focus ?
+- **`/domaines`** : mettre les domaines en focus en tête de l'index, et pouvoir en ajouter depuis là ?
 - **La page d'une notion** dont le domaine est en focus : montrer sa place dans le programme (la
   précédente, la suivante) ?
 - **Le contenu de l'accueil** : ce qu'il montre de chaque domaine en focus, et son état sans aucun.
