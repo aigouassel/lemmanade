@@ -56,16 +56,11 @@
   --index-tone: var(--dom-probability-fg);
 }
 
-/* The eyebrow, and across from it what sets the entry apart. */
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1-5) var(--space-2);
-}
-
+/* What sets the entry apart, pinned to the top corner: out of the flow, so it moves nothing. */
 .mark {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-4);
   display: inline-flex;
 }
 

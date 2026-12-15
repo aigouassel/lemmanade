@@ -24,7 +24,7 @@ export const Default = meta.story({
   ),
 });
 
-/** `mark` met une entrée à part : une `Tag`, en face du surtitre. */
+/** `mark` met une entrée à part : une `Tag` ou un petit symbole, épinglé dans le coin de la cellule, sans prendre de place. */
 export const WithMark = meta.story({
   name: "Avec une marque",
   render: () => (

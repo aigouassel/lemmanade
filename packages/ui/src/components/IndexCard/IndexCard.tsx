@@ -16,7 +16,10 @@ export type IndexCardProps = {
   tone?: TagTone;
   /** Above the title, in small capitals: "33 notions". */
   eyebrow?: ReactNode;
-  /** Across from the eyebrow: a Tag that sets this entry apart ("Domaine préféré · L3"). */
+  /**
+   * What sets this entry apart (a Tag, a small symbol), pinned to the card's top corner: it takes
+   * no room, so an entry with a mark lines up with one without. Keep it small, it sits over the card.
+   */
   mark?: ReactNode;
 };
 
@@ -36,12 +39,8 @@ export function IndexCard({
   const Heading = `h${headingLevel}` as const;
   return (
     <li className={cx(styles.card, styles[tone])}>
-      {(eyebrow || mark) && (
-        <div className={styles.top}>
-          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          {mark && <span className={styles.mark}>{mark}</span>}
-        </div>
-      )}
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      {mark && <span className={styles.mark}>{mark}</span>}
       <Heading className={styles.title}>
         <Link href={href} className={styles.link}>
           {title}
