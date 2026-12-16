@@ -9,7 +9,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | | Où ça en est |
 > | --- | --- |
 > | Conception (ce document) | fait |
-> | Le tuteur dans `@terramath/claude` : prompt | à faire ([#89](https://github.com/aigouassel/terramath/issues/89)) |
+> | Le tuteur dans `@terramath/claude` : prompt | fait ([#89](https://github.com/aigouassel/terramath/issues/89)) |
 > | La séance dans le domaine : règles, cas d'usage | à faire ([#90](https://github.com/aigouassel/terramath/issues/90)) |
 > | La base : séances, répliques, coût | à faire ([#91](https://github.com/aigouassel/terramath/issues/91)) |
 > | L'API et le contrat | à faire ([#92](https://github.com/aigouassel/terramath/issues/92)) |

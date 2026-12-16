@@ -1,5 +1,5 @@
 import type { CallUsage, KeyVerdict, UsageMeter } from "@terramath/domain/account";
-import type { AnswerGrader, GenerationFailure, QuestionWriter } from "@terramath/domain/quiz";
+import type { AnswerGrader, GenerationFailure, QuestionWriter, Tutor } from "@terramath/domain/quiz";
 import { ClaudeAnswerGrader } from "./answer-grading/answer-grader.ts";
 import { classifyFailure } from "./anthropic/failure.ts";
 import type { AnthropicGateway } from "./anthropic/gateway.ts";
@@ -7,6 +7,7 @@ import { verifyAnthropicKey } from "./anthropic/key-verifier.ts";
 import { priceCall, type MessageUsage } from "./anthropic/pricing.ts";
 import { SdkAnthropicGateway, type ClientOptions } from "./anthropic/sdk-gateway.ts";
 import { ClaudeQuestionWriter } from "./question-writing/question-writer.ts";
+import { ClaudeTutor } from "./tutoring/tutor.ts";
 
 /** What a ClaudeModule needs: the user's own key (BYOK), the meter each call is priced on, and test hooks. */
 export type ClaudeModuleConfig = { apiKey: string; meter: UsageMeter } & ClientOptions;
@@ -32,6 +33,11 @@ export class ClaudeModule {
   /** Grading a user's answer. */
   answerGrading(): AnswerGrader {
     return new ClaudeAnswerGrader(this.gateway);
+  }
+
+  /** Tutoring: replying to a student working on an exercise. */
+  tutoring(): Tutor {
+    return new ClaudeTutor(this.gateway);
   }
 
   /** Checks a key before it is saved: an authenticated call that uses no tokens. */

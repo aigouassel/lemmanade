@@ -179,6 +179,33 @@ export type GradingResult = { grade: Grade; verdict: string; feedback: string };
  */
 export type AnswerGrader = { grade(input: GradingInput): Promise<GradingResult> };
 
+/**
+ * One turn of a tutoring session, as the tutor reads it back: what the student wrote, or what
+ * the tutor answered. An off-topic reply carries no text of the tutor's: the app shows its own
+ * refusal.
+ */
+export type TutoringTurn = { role: "student"; text: string } | { role: "tutor"; offTopic: false; text: string } | { role: "tutor"; offTopic: true };
+
+/** What the tutor reads: the exercise with its checked solution, and the session so far, ending with the student's message. */
+export type TutoringInput = {
+  domain: Domain;
+  level: Level;
+  statement: string;
+  solution: string;
+  explanation: string;
+  turns: TutoringTurn[];
+};
+
+/** The tutor's reply to the last message: a reply, or off topic (the app then shows its own refusal). */
+export type TutorReply = { offTopic: false; text: string } | { offTopic: true };
+
+/**
+ * Replies to a student working on an exercise: a port, implemented with Claude by
+ * @terramath/claude and by a fake in tests. It throws a GenerationError for a known failure
+ * (a refusal).
+ */
+export type Tutor = { reply(input: TutoringInput): Promise<TutorReply> };
+
 /** A correction ready to run: who asked, which answer, and what the grader will read. */
 export type GradingJob = { userId: string; quizId: string; position: number; input: GradingInput };
 

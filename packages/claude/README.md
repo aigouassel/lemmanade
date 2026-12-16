@@ -4,7 +4,7 @@ Tout ce qui parle à Claude. C'est le **seul** package qui importe le SDK Anthro
 `@terramath/domain` ne le font.
 
 Le package exporte une seule classe, `ClaudeModule`, qui implémente les ports « IA » définis par le domaine
-(`QuestionWriter`, `AnswerGrader`). Sa structure, module par module, et les deux inversions de dépendance sont
+(`QuestionWriter`, `AnswerGrader`, `Tutor`). Sa structure, module par module, et les deux inversions de dépendance sont
 décrites dans [Architecture](../../docs/architecture.md#terramathclaude--un-module-par-besoin-métier). Ce que
 l'utilisateur en voit est dans [Quiz](../../docs/quiz.md).
 
@@ -12,6 +12,7 @@ l'utilisateur en voit est dans [Quiz](../../docs/quiz.md).
 src/claude-module.ts     la façade : une méthode par besoin métier
 src/question-writing/    rédiger une question, la vérifier, lui trouver des références
 src/answer-grading/      corriger une réponse
+src/tutoring/            répondre à un étudiant qui travaille un exercice
 src/anthropic/           la passerelle sur le SDK, la vérification d'une clé, les erreurs, les prix
 test/                    de quoi simuler les réponses d'Anthropic
 ```
@@ -40,6 +41,20 @@ l'exercice s'en serve vraiment. Le domaine et le niveau sont alors ceux de la no
 renvoie une note, un verdict et une correction. Ses prompts, et le refus fixé d'une réponse hors sujet
 (`OFF_TOPIC`), sont dans `src/answer-grading/prompts.ts`.
 
+## Le tuteur
+
+`ClaudeTutor` (Opus 5.5, effort `high`, sortie structurée `{ off_topic, reply }`) reçoit l'exercice avec sa
+solution vérifiée et la séance jusqu'au dernier message de l'étudiant, et renvoie la réplique suivante. Ce
+qu'il doit faire, et ne pas faire, est décrit dans [Tuteur conversationnel](../../docs/tutoring.md#ce-que-fait-le-tuteur).
+
+- **La séance telle que Claude la lit** (`conversation`) : l'exercice ouvre le premier message, puis les tours
+  alternent. Chaque message de l'étudiant est entre balises `<message>`. Une réplique passée est renvoyée sous
+  la forme que Claude lui a donnée (la sortie structurée), en texte seul : la réflexion des tours précédents
+  n'est jamais renvoyée, de la même façon à chaque tour.
+- **Hors sujet** : `off_topic` à vrai, et le texte du modèle est ignoré ; l'app affiche son propre refus
+  (`OFF_TOPIC_REPLY` dans `src/tutoring/prompts.ts`).
+- **Aucune limite pour l'instant** : ni cache, ni plafond propre ([#96](https://github.com/aigouassel/terramath/issues/96)).
+
 ## Prix et consommation
 
 Chaque réponse de Claude passe par la passerelle (`anthropic/gateway.ts`), qui la chiffre : tokens, recherches
@@ -58,6 +73,6 @@ consommer de token. Le chiffrement et le stockage de la clé sont dans l'API
 pnpm test --project claude
 ```
 
-Rédaction, vérification à l'aveugle, références, correction, vérification des clés, tarification. **Aucun test
+Rédaction, vérification à l'aveugle, références, correction, tuteur, vérification des clés, tarification. **Aucun test
 n'appelle Anthropic** : les classes métier reçoivent une fausse passerelle, ou la vraie sur un `fetch` simulé
 (`test/anthropic.ts`).

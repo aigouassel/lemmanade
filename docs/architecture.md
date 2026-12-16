@@ -103,7 +103,7 @@ mémoire (`tests/sheet.test.ts`), sans base.
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
   projections du domaine** (`QuizRepository.listRegistry(userId)`).
 - **Claude est un adaptateur.** La génération et la correction vivent dans `@terramath/claude`, qui
-  implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, plus tard `SheetWriter` et
+  implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, `Tutor`, plus tard `SheetWriter` et
   `SheetReviewer`).
 - **Une opération atomique = une méthode de repository.** La frontière de l'agrégat est celle de la
   transaction : `QuizRepository.compose` verrouille l'utilisateur, choisit, crée et place dans sa
@@ -172,7 +172,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
 | `repositories/draw-repository.ts` | `DrawRepository` : `candidates` (les notions d'un programme et leur nombre d'exercices), `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
-| `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
+| `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader` ; `Tutor`, avec `TutoringInput`, `TutoringTurn` et `TutorReply`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 
 Les tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
 qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tests/tasks.test.ts`, `tests/draw.test.ts`) :
@@ -183,7 +183,7 @@ l'ordre des écritures y est vérifié.
 Le package n'exporte qu'**une classe**, `ClaudeModule` (et ses types). Elle prend sa configuration en
 constructeur (`new ClaudeModule({ apiKey, meter })`, la clé de l'utilisateur et le compteur où chaque
 réponse est chiffrée) et expose **une méthode par besoin métier**, qui rend le port du domaine qu'elle
-implémente : `questionWriting()` → `QuestionWriter`, `answerGrading()` → `AnswerGrader`. Ce qui ne demande
+implémente : `questionWriting()` → `QuestionWriter`, `answerGrading()` → `AnswerGrader`, `tutoring()` → `Tutor`. Ce qui ne demande
 pas de clé est statique : `verifyKey`, `classifyFailure`, `priceCall`.
 
 Un besoin métier, c'est un **contexte de prompt** : son `system`, ce qu'on lui envoie, sa sortie. Chacun a
@@ -194,13 +194,14 @@ son dossier ; un module métier n'importe jamais un autre module métier, tous p
 | `claude-module.ts` | la façade `ClaudeModule` : elle assemble les modules sur une même passerelle |
 | `question-writing/` | `ClaudeQuestionWriter` (rédaction, vérification à l'aveugle en deux tours, recherche web et filtre des URL vues), ses prompts, `references.ts` |
 | `answer-grading/` | `ClaudeAnswerGrader`, ses prompts |
+| `tutoring/` | `ClaudeTutor`, ses prompts, `conversation` (la séance telle que Claude la lit) |
 | `anthropic/gateway.ts` | l'interface `AnthropicGateway` (`create`, `parse` : une réponse libre ou structurée, toujours chiffrée), `assertNotRefused` |
 | `anthropic/sdk-gateway.ts` | `SdkAnthropicGateway` : la passerelle sur le SDK, le modèle et les réglages communs |
 | `anthropic/key-verifier.ts` | une clé valide, refusée ou injoignable, sans consommer de tokens |
 | `anthropic/failure.ts` | une erreur du SDK → la raison d'échec du domaine |
 | `anthropic/pricing.ts` | les prix par modèle, `priceCall` |
 
-**Deux inversions de dépendance.** Le domaine définit les ports (`QuestionWriter`, `AnswerGrader`) et le
+**Deux inversions de dépendance.** Le domaine définit les ports (`QuestionWriter`, `AnswerGrader`, `Tutor`) et le
 package les implémente : le métier ne connaît pas Claude. Dans le package, les classes métier reçoivent par
 leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur donner une fausse passerelle
 (voir `answer-grader.test.ts`), ou la vraie sur un `fetch` simulé (`test/anthropic.ts`).
