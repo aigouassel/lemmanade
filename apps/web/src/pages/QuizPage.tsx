@@ -247,10 +247,12 @@ function PublicQuizView({ quiz }: { quiz: PublicQuiz }) {
           </Link>
         }
       >
-        Tu vois ses énoncés ; ses réponses restent à son auteur.
+        Tu vois ses questions et leurs solutions ; ses réponses restent à son auteur.
       </Banner>
       {quiz.questions.map((q) => (
-        <QuestionFrame key={q.position} position={q.position} domain={q.domain} level={q.level} statement={q.statement} />
+        <QuestionFrame key={q.position} position={q.position} domain={q.domain} level={q.level} statement={q.statement}>
+          <Solution reveal={q.reveal} />
+        </QuestionFrame>
       ))}
     </Page>
   );

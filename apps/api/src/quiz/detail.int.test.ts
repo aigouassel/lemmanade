@@ -60,7 +60,7 @@ async function call(tx: Db, method: string, path: string, body?: unknown) {
 }
 
 describe("GET /api/quizzes/:id", () => {
-  it("serves the questions but withholds every solution until it is answered", async () => {
+  it("serves the questions with their solutions from the start, answered or not", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const id = await quizWithSecrets(tx);
@@ -68,20 +68,21 @@ describe("GET /api/quizzes/:id", () => {
       const res = await call(tx, "GET", `/quizzes/${id}`);
 
       expect(res.status).toBe(200);
-      const raw = await res.text();
-      // Not hidden by the page: absent from what the browser receives.
-      expect(raw).not.toContain("SECRET");
-      const detail = JSON.parse(raw);
+      const detail = await res.json();
       expect(detail.questions.map((q: { statement: string }) => q.statement)).toEqual([
         "Statement 1",
         "Statement 2",
         "Statement 3",
       ]);
-      expect(detail.questions.every((q: { reveal: unknown }) => q.reveal === null)).toBe(true);
+      expect(detail.questions.map((q: { reveal: { solution: string } }) => q.reveal.solution)).toEqual([
+        "SECRET-SOLUTION-1",
+        "SECRET-SOLUTION-2",
+        "SECRET-SOLUTION-3",
+      ]);
     });
   });
 
-  it("reveals the solution, explanation and references of an answered question only", async () => {
+  it("gives the solution, explanation and references beside the answer", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const id = await quizWithSecrets(tx, [{ content: "My answer", grade: "correct" }, null, null]);
@@ -96,7 +97,7 @@ describe("GET /api/quizzes/:id", () => {
           references: [{ title: "SECRET-REFERENCE", scope: "question" }],
         },
       });
-      expect(detail.questions[1]).toMatchObject({ answer: null, reveal: null });
+      expect(detail.questions[1]).toMatchObject({ answer: null, reveal: { solution: "SECRET-SOLUTION-2" } });
     });
   });
 
@@ -141,7 +142,7 @@ describe("GET /api/quizzes/by-slug/:slug", () => {
     });
   });
 
-  it("gives anyone else, with or without an account, the statements only", async () => {
+  it("gives anyone else, with or without an account, the questions and solutions, never the answers", async () => {
     await inRolledBackTransaction(async (tx) => {
       const { slug } = await myQuiz(tx);
       const other = await createThrowawayAccount(tx, "other@terramath.test");
@@ -154,7 +155,8 @@ describe("GET /api/quizzes/by-slug/:slug", () => {
         const body = await res.json();
         expect(body.access).toBe("public");
         expect(Object.keys(body.quiz).sort()).toEqual(["date", "questions", "slug", "title"]);
-        expect(JSON.stringify(body)).not.toMatch(/MY-ANSWER|Solution|Explanation/);
+        expect(Object.keys(body.quiz.questions[0]).sort()).toEqual(["domain", "level", "position", "reveal", "statement"]);
+        expect(JSON.stringify(body)).not.toMatch(/MY-ANSWER/);
       }
     });
   });
@@ -167,7 +169,7 @@ describe("GET /api/quizzes/by-slug/:slug", () => {
 });
 
 describe("PUT /api/quizzes/:id/answers/:position", () => {
-  it("saves a trimmed answer and answers with the quiz, now revealing that solution", async () => {
+  it("saves a trimmed answer and answers with the quiz", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const id = await quizWithSecrets(tx);
@@ -178,9 +180,8 @@ describe("PUT /api/quizzes/:id/answers/:position", () => {
       const detail = await res.json();
       expect(detail.questions[1]).toMatchObject({
         answer: { content: "$x = 1$", grading: null },
-        reveal: { solution: "SECRET-SOLUTION-2" },
       });
-      expect(detail.questions[0].reveal).toBeNull();
+      expect(detail.questions[0].answer).toBeNull();
     });
   });
 

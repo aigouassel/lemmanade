@@ -1,7 +1,7 @@
 import { Entity } from "@terramath/kernel";
 import type { Domain, Level } from "../../curriculum.ts";
 import type { Answer } from "../value-objects/answer.ts";
-import type { GradingInput, Reference, Solution } from "../types.ts";
+import type { GradingInput, Reference } from "../types.ts";
 
 export type QuestionProperties = {
   id: string;
@@ -13,8 +13,8 @@ export type QuestionProperties = {
   references: Reference[];
 };
 
-/** What a question shows of itself (`Question.format`): never its solution (see `Question.solutionFor`). */
-export type QuestionFormat = Omit<QuestionProperties, "solution" | "explanation" | "references">;
+/** What a question shows of itself (`Question.format`): all of it, its solution included. Nothing in the bank is secret. */
+export type QuestionFormat = QuestionProperties;
 
 /**
  * A question of the shared bank: verified once, then served to anyone, as often as it is drawn.
@@ -30,23 +30,13 @@ export class Question extends Entity<QuestionProperties, QuestionFormat> {
   }
 
   format(): QuestionFormat {
-    const { id, domain, level, statement } = this.props;
-    return { id, domain, level, statement };
+    const { id, domain, level, statement, solution, explanation, references } = this.props;
+    return { id, domain, level, statement, solution, explanation, references };
   }
 
   /** A question read from the bank, where it was verified when written. */
   static restore({ id, domain, level, statement, solution, explanation, references }: QuestionProperties): Question {
     return new Question({ id, domain, level, statement, solution, explanation, references });
-  }
-
-  /**
-   * The rule "no solution before an answer": its solution, explanation and references reach
-   * the user only once an answer is saved. Enforced by the server, never by hiding.
-   */
-  solutionFor(answer: Answer | null): Solution | null {
-    if (!answer) return null;
-    const { solution, explanation, references } = this.props;
-    return { solution, explanation, references };
   }
 
   /** What a grader reads to grade this answer: the question with its solution. */

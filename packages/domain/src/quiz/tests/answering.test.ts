@@ -103,10 +103,9 @@ describe("Answer", () => {
   });
 });
 
-describe("Question.solutionFor", () => {
-  it("withholds the solution until an answer exists", () => {
-    expect(question.solutionFor(null)).toBeNull();
-    expect(question.solutionFor(graded)).toMatchObject({ solution: "Convergente." });
+describe("Question.format", () => {
+  it("shows the solution with the statement: nothing in the bank is secret", () => {
+    expect(question.format()).toMatchObject({ statement: expect.any(String), solution: "Convergente." });
   });
 });
 
@@ -153,7 +152,7 @@ describe("answering use cases", () => {
     expect(await startGrading(quizzes, gradings(true), "u", "z", 1)).toMatchObject({ position: 1 });
   });
 
-  it("shows the page with the solutions answers unlock, and removes only failed quizzes", async () => {
+  it("shows the page with its solutions, and removes only failed quizzes", async () => {
     const page = await readQuiz(new InMemoryQuizRepository(quiz(graded)), "u", "z");
     expect(page).toMatchObject({ fromBank: 1, questions: [{ reveal: { solution: "Convergente." } }] });
     expect(await readQuiz(new InMemoryQuizRepository(null), "u", "z")).toBe("not_found");
@@ -169,12 +168,13 @@ describe("readQuizBySlug", () => {
     expect(page).toMatchObject({ access: "owner", quiz: { id: "z", title: "Silent Orbit" } });
   });
 
-  it("gives anyone else, signed in or not, the statements only", async () => {
+  it("gives anyone else, signed in or not, the questions and their solutions, never the answers", async () => {
     for (const viewer of ["someone-else", null]) {
       const page = await readQuizBySlug(new InMemoryQuizRepository(quiz(graded)), viewer, "silent-orbit");
       if (typeof page === "string" || page.access !== "public") throw new Error("expected the public page");
-      expect(Object.keys(page.quiz.questions[0]!).sort()).toEqual(["domain", "level", "position", "statement"]);
-      expect(JSON.stringify(page)).not.toContain("Converge");
+      // No `answer` key at all: the owner's answers never leave their own page.
+      expect(Object.keys(page.quiz.questions[0]!).sort()).toEqual(["domain", "level", "position", "reveal", "statement"]);
+      expect(page.quiz.questions[0]!.reveal.solution).toBe("Convergente.");
     }
   });
 

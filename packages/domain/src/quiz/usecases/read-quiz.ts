@@ -1,8 +1,14 @@
 import type { Quiz } from "../entities/quiz.ts";
 import type { QuizRepository } from "../repositories/quiz-repository.ts";
-import type { PublicQuizPage, QuizPage, QuizPageBySlug, QuizUnavailable } from "../types.ts";
+import type { QuestionFormat } from "../entities/question.ts";
+import type { PublicQuizPage, QuizPage, QuizPageBySlug, QuizUnavailable, Solution } from "../types.ts";
 
-/** The quiz's page for its owner: its questions, their answers, the solutions they unlock. */
+/** The solution of a question, as a page carries it beside the statement. */
+export function solutionOf({ solution, explanation, references }: QuestionFormat): Solution {
+  return { solution, explanation, references };
+}
+
+/** The quiz's page for its owner: its questions, their solutions and the owner's answers. */
 export async function readQuiz(quizzes: QuizRepository, userId: string, quizId: string): Promise<QuizPage | QuizUnavailable> {
   const quiz = await quizzes.findById(userId, quizId);
   if (!quiz) return "not_found";
@@ -12,7 +18,7 @@ export async function readQuiz(quizzes: QuizRepository, userId: string, quizId: 
 
 /**
  * A quiz found by its slug (its shared URL), as `viewerId` may see it: the full page for its
- * owner, statements only for anyone else, signed in or not (`null`).
+ * owner, the questions and their solutions for anyone else, signed in or not (`null`).
  */
 export async function readQuizBySlug(
   quizzes: QuizRepository,
@@ -25,7 +31,7 @@ export async function readQuizBySlug(
   return quiz.isOwnedBy(viewerId) ? { access: "owner", quiz: await ownerPage(quizzes, quiz) } : { access: "public", quiz: publicPage(quiz) };
 }
 
-/** Statements only: no answer, no solution. */
+/** The questions and their solutions: none of the owner's answers. */
 export function publicPage(quiz: Quiz): PublicQuizPage {
   const { title, slug, date, slots } = quiz.format();
   return {
@@ -37,6 +43,7 @@ export function publicPage(quiz: Quiz): PublicQuizPage {
       domain: question.domain,
       level: question.level,
       statement: question.statement,
+      reveal: solutionOf(question),
     })),
   };
 }
@@ -56,7 +63,7 @@ async function ownerPage(quizzes: QuizRepository, quiz: Quiz): Promise<QuizPage>
       level: question.level,
       statement: question.statement,
       answer,
-      reveal: quiz.solutionAt(position),
+      reveal: solutionOf(question),
     })),
   };
 }

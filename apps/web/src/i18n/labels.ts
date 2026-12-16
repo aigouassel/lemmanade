@@ -146,8 +146,6 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:
       return "Ce quiz n'existe plus.";
-    case DISCOVERY_ERRORS.notFound:
-      return "Cette question n'existe plus.";
     case NOTION_ERRORS.notFound:
       return "Cette notion n'existe pas.";
     case QUIZ_ERRORS.notReady:

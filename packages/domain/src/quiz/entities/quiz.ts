@@ -9,7 +9,6 @@ import type {
   QuizSlotFormat,
   QuizStatus,
   QuizUnavailable,
-  Solution,
 } from "../types.ts";
 
 export type QuizProperties = {
@@ -66,18 +65,12 @@ export class Quiz extends Aggregate<QuizProperties, QuizFormat> {
     return this.props.status === "ready";
   }
 
-  /** What the answer at `position` unlocks, or `null`: no such slot, or no answer yet. */
-  solutionAt(position: number): Solution | null {
-    const slot = this.props.slots.find((s) => s.position === position);
-    return slot ? slot.question.solutionFor(slot.answer) : null;
-  }
-
   /** A quiz read from storage. */
   static restore({ id, userId, title, slug, date, status, failure, slots }: QuizProperties): Quiz {
     return new Quiz({ id, userId, title, slug, date, status, failure, slots: [...slots].sort((a, b) => a.position - b.position) });
   }
 
-  /** Whose quiz it is: its owner sees their answers and the solutions; anyone else, statements only. */
+  /** Whose quiz it is: its owner sees their answers; anyone else, the questions and their solutions only. */
   isOwnedBy(userId: string | null): boolean {
     return userId === this.props.userId;
   }

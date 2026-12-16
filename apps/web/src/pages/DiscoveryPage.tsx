@@ -1,5 +1,5 @@
-import { AnswerField, Banner, Button, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
-import type { DiscoveryQuestion, Reveal } from "@terramath/sdk";
+import { AnswerField, Banner, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
+import type { DiscoveryQuestion } from "@terramath/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@terramath/sdk";
@@ -9,14 +9,14 @@ import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
 import { formatDay } from "../quiz/formatDay.ts";
-import { drawDiscoveryQuiz, revealDiscovery, useDiscoveryQuiz } from "../quiz/useDiscovery.ts";
+import { drawDiscoveryQuiz, useDiscoveryQuiz } from "../quiz/useDiscovery.ts";
 import { errorMessage } from "../i18n/labels.ts";
 import styles from "./DiscoveryPage.module.css";
 
 /**
  * Discovery mode, open to everyone: an existing quiz, someone's, read by its slug
- * (/decouverte/:slug, so it can be shared). No Claude: after each answer, the reference
- * solution is shown as is, without a verdict. Nothing is saved.
+ * (/decouverte/:slug, so it can be shared). No Claude: each question comes with its reference
+ * solution, folded, without a verdict. Nothing is saved.
  */
 export function DiscoveryPage() {
   const { slug = "" } = useParams();
@@ -118,32 +118,12 @@ function DiscoveryBanner() {
   );
 }
 
+/** A question to try on one's own: a draft that goes nowhere, and the solution folded under it. */
 function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
   const [draft, setDraft] = useState("");
-  const [reveal, setReveal] = useState<Reveal | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function showSolution() {
-    setBusy(true);
-    setError(null);
-    try {
-      setReveal(await revealDiscovery(question.id, draft));
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
-    <QuestionFrame
-      position={question.position}
-      domain={question.domain}
-      level={question.level}
-      statement={question.statement}
-      summary={<p className={styles.muted}>{reveal ? "Solution affichée." : "Pas encore de réponse."}</p>}
-    >
+    <QuestionFrame position={question.position} domain={question.domain} level={question.level} statement={question.statement}>
       <AnswerField
         id={`discovery-answer-${question.position}`}
         label="Ta réponse"
@@ -154,17 +134,8 @@ function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
         placeholder="Écris ta réponse. Formules entre $…$ (en ligne) ou $$…$$ (centrées)."
         preview={draft.trim() !== "" ? <MathText>{draft}</MathText> : undefined}
         previewPlaceholder="L’aperçu s’affiche ici."
-        actions={
-          !reveal && (
-            <Button variant="primary" loading={busy} disabled={draft.trim() === "" || busy} onClick={() => void showSolution()}>
-              Voir la solution
-            </Button>
-          )
-        }
       />
-      {error && <Banner variant="critical">{error}</Banner>}
-      {/* Keyed by the reveal: it mounts open once the solution arrives. */}
-      <Solution key={reveal ? "open" : "locked"} reveal={reveal} open lockedText="Écris ta réponse pour voir la solution." />
+      <Solution reveal={question.reveal} />
     </QuestionFrame>
   );
 }

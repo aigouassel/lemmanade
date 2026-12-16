@@ -98,13 +98,13 @@ export type GeneratedQuestion = Slot & Draft & { references: Reference[] };
  */
 export type GenerationOutcome = { generated: GeneratedQuestion[]; failure?: unknown };
 
-/** A quiz question as a visitor sees it, before revealing its solution. */
-export type DiscoveryQuestion = { id: string; position: number; domain: Domain; level: Level; statement: string };
+/** A quiz question as a visitor sees it: its statement and its solution, readable at once. */
+export type DiscoveryQuestion = { id: string; position: number; domain: Domain; level: Level; statement: string; reveal: Solution };
 
-/** A quiz as discovery shows it: its title, its day and its statements. */
+/** A quiz as discovery shows it: its title, its day and its questions. */
 export type DiscoveryQuiz = { title: string; slug: string; date: string; questions: DiscoveryQuestion[] };
 
-/** What a bank question's solution unlocks. */
+/** The solution of a bank question: public, like its statement. */
 export type Solution = { solution: string; explanation: string; references: Reference[] };
 
 /** Claude's correction of one version of an answer. */
@@ -190,11 +190,11 @@ export type QuestionPage = {
   level: Level;
   statement: string;
   answer: AnswerState | null;
-  /** The solution, withheld until the user has answered (see `Question.solutionFor`). */
-  reveal: { solution: string; explanation: string; references: Reference[] } | null;
+  /** The solution, there from the start: answering first is the user's choice. */
+  reveal: Solution;
 };
 
-/** One slot of a quiz as it shows itself: its question without solution, and the answer to it. */
+/** One slot of a quiz as it shows itself: its question, and the answer to it. */
 export type QuizSlotFormat = { position: number; fromBank: boolean; question: QuestionFormat; answer: AnswerState | null };
 
 /** A ready quiz, for its owner's page. */
@@ -208,12 +208,12 @@ export type QuizPage = {
   questions: QuestionPage[];
 };
 
-/** A ready quiz as anyone but its owner sees it: statements only, never answers or solutions. */
+/** A ready quiz as anyone but its owner sees it: its questions and their solutions, never the owner's answers. */
 export type PublicQuizPage = {
   title: string;
   slug: string;
   date: string;
-  questions: { position: number; domain: Domain; level: Level; statement: string }[];
+  questions: { position: number; domain: Domain; level: Level; statement: string; reveal: Solution }[];
 };
 
 /** A quiz page found by its slug: the owner's full page, or the public one. */

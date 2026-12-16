@@ -6,7 +6,6 @@ import { createQuiz, createThrowawayAccount, inRolledBackTransaction } from "../
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient, type Db } from "../db/client.ts";
 import { quiz, userProfile } from "@terramath/db/schema";
-import { addToBank } from "@terramath/db/quiz";
 
 /*
  * Discovery mode through the API, against the real database (Neon dev branch): public
@@ -30,21 +29,6 @@ function call(tx: Db, method: string, path: string, body?: unknown) {
     method,
     ...(body !== undefined && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-}
-
-/** A bank question with a recognisable solution and one reference. */
-async function secretQuestion(tx: Db) {
-  const [id] = await addToBank(tx, [
-    {
-      level: "L3",
-      domain: "groups",
-      statement: "Discovery statement",
-      solution: "SECRET-SOLUTION",
-      explanation: "SECRET-PROOF",
-      references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic", note: "Note" }],
-    },
-  ], "verified");
-  return id!;
 }
 
 /** Someone's ready quiz, answered: discovery must never show the answers. Its slug. */
@@ -71,7 +55,7 @@ describe("GET /api/discovery", () => {
 });
 
 describe("GET /api/discovery/:slug", () => {
-  it("shows the quiz's title, day and statements, never its owner's answers nor the solutions", async () => {
+  it("shows the quiz's title, day, statements and solutions, never its owner's answers", async () => {
     await inRolledBackTransaction(async (tx) => {
       const slug = await someonesQuiz(tx);
       const res = await call(tx, "GET", `/discovery/${slug}`);
@@ -80,8 +64,11 @@ describe("GET /api/discovery/:slug", () => {
       const body = await res.json();
       expect(body).toMatchObject({ slug, date: "2026-12-11", title: expect.any(String) });
       expect(body.questions.map((q: { position: number }) => q.position)).toEqual([1, 2, 3]);
-      for (const q of body.questions) expect(Object.keys(q).sort()).toEqual(["domain", "id", "level", "position", "statement"]);
-      expect(JSON.stringify(body)).not.toMatch(/OWNER-ANSWER|Solution|Explanation/);
+      for (const q of body.questions) {
+        expect(Object.keys(q).sort()).toEqual(["domain", "id", "level", "position", "reveal", "statement"]);
+        expect(Object.keys(q.reveal).sort()).toEqual(["explanation", "references", "solution"]);
+      }
+      expect(JSON.stringify(body)).not.toMatch(/OWNER-ANSWER/);
     });
   });
 
@@ -107,49 +94,9 @@ describe("GET /api/discovery/:slug", () => {
         )[0]!.n;
       const before = await count();
 
-      const { questions } = await (await call(tx, "GET", `/discovery/${slug}`)).json();
-      await call(tx, "POST", `/discovery/questions/${questions[0].id}/reveal`, { content: "My answer" });
+      await call(tx, "GET", `/discovery/${slug}`);
 
       expect(await count()).toBe(before);
-    });
-  });
-});
-
-describe("POST /api/discovery/questions/:id/reveal", () => {
-  it("gives the solution, its explanation and references once an answer is written", async () => {
-    await inRolledBackTransaction(async (tx) => {
-      const id = await secretQuestion(tx);
-
-      const res = await call(tx, "POST", `/discovery/questions/${id}/reveal`, { content: "Je pense que oui." });
-
-      expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({
-        solution: "SECRET-SOLUTION",
-        explanation: "SECRET-PROOF",
-        references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic", note: "Note" }],
-      });
-    });
-  });
-
-  it("refuses without an answer: no solution before the visitor has tried", async () => {
-    await inRolledBackTransaction(async (tx) => {
-      const id = await secretQuestion(tx);
-
-      for (const body of [{ content: "   " }, {}, undefined]) {
-        const res = await call(tx, "POST", `/discovery/questions/${id}/reveal`, body);
-        expect(res.status).toBe(400);
-        expect(await res.json()).toEqual({ error: DISCOVERY_ERRORS.invalidAnswer });
-      }
-    });
-  });
-
-  it("answers 404 for an unknown question, and for a malformed id", async () => {
-    await inRolledBackTransaction(async (tx) => {
-      for (const id of ["00000000-0000-4000-8000-000000000000", "not-a-uuid"]) {
-        const res = await call(tx, "POST", `/discovery/questions/${id}/reveal`, { content: "x" });
-        expect(res.status).toBe(404);
-        expect(await res.json()).toEqual({ error: DISCOVERY_ERRORS.notFound });
-      }
     });
   });
 });

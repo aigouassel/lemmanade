@@ -2,7 +2,6 @@ import {
   ANTHROPIC_KEY_ERRORS,
   DISCOVERY_ERRORS,
   Domain,
-  DiscoveryQuestion,
   AnthropicKeyInput,
   type AnthropicKeyStatus,
   maskAnthropicKey,
@@ -55,7 +54,6 @@ import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
 import { DrizzleAnthropicKeyRepository, DrizzleProfileRepository, DrizzleUsageRepository } from "@terramath/db/account";
 import {
-  DrizzleBankRepository,
   DrizzleGenerationRepository,
   DrizzleGradingRepository,
   DrizzleQuizRepository,
@@ -89,7 +87,6 @@ export function createApp(deps: AppDeps) {
   const students = new DrizzleStudentRepository(deps.db);
   // The quiz context's.
   const quizzes = new DrizzleQuizRepository(deps.db);
-  const bank = new DrizzleBankRepository(deps.db);
   const generations = new DrizzleGenerationRepository(deps.db);
   const gradings = new DrizzleGradingRepository(deps.db);
   // The account context's.
@@ -103,7 +100,7 @@ export function createApp(deps: AppDeps) {
   });
 
   // Discovery mode, public (no account): someone's ready quiz, drawn at random, then read by
-  // its slug (the page puts it in its URL). Statements only, never the owner's answers.
+  // its slug (the page puts it in its URL). Its questions and solutions, never the owner's answers.
   app.get("/discovery", async (c) => {
     const slug = await quizzes.randomReadySlug();
     return slug ? c.json({ slug } satisfies DiscoveryDraw) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
@@ -114,21 +111,6 @@ export function createApp(deps: AppDeps) {
     const quiz = slug.success ? await discoveryQuiz(quizzes, slug.data) : null;
     return quiz ? c.json(quiz satisfies DiscoveryQuiz) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
   });
-
-  // The solution of a bank question, once the visitor has written an answer (never stored):
-  // the same "no solution before an answer" contract as for signed-in users, without grading.
-  app.post(
-    "/discovery/questions/:id/reveal",
-    bodyLimit({ maxSize: 128 * 1024, onError: (c) => c.json({ error: DISCOVERY_ERRORS.invalidAnswer }, 413) }),
-    async (c) => {
-      const id = DiscoveryQuestion.shape.id.safeParse(c.req.param("id"));
-      if (!id.success) return c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
-      const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
-      if (!input.success) return c.json({ error: DISCOVERY_ERRORS.invalidAnswer }, 400);
-      const reveal = await bank.solution(id.data);
-      return reveal ? c.json(reveal) : c.json({ error: DISCOVERY_ERRORS.notFound }, 404);
-    },
-  );
 
   // The notion graph, public (the map at /carte). It changes only when the graph is synced: a
   // browser may keep it a few minutes.
@@ -211,7 +193,7 @@ export function createApp(deps: AppDeps) {
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
   });
 
-  // Saves the answer to one question; answers with the whole quiz, now revealing its solution.
+  // Saves the answer to one question; answers with the whole quiz.
   app.put(
     "/quizzes/:id/answers/:position",
     authenticated,

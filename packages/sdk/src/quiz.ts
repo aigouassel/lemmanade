@@ -164,7 +164,7 @@ export const Answer = z.object({
 });
 export type Answer = z.infer<typeof Answer>;
 
-/** What the reference solution unlocks once the user has answered. */
+/** The reference solution of a question: sent with its statement, to read when the user wants. */
 export const Reveal = z.object({
   solution: z.string(),
   explanation: z.string(),
@@ -178,11 +178,7 @@ export const QuestionDetail = z.object({
   level: Level,
   statement: z.string(),
   answer: Answer.nullable(),
-  /**
-   * `null` until an answer is saved for this question. Withheld by the API itself, not just
-   * hidden by the page: the solution never reaches the browser before the user has answered.
-   */
-  reveal: Reveal.nullable(),
+  reveal: Reveal,
 });
 export type QuestionDetail = z.infer<typeof QuestionDetail>;
 
@@ -199,12 +195,12 @@ export const QuizDetail = z.object({
 });
 export type QuizDetail = z.infer<typeof QuizDetail>;
 
-/** A ready quiz as anyone but its owner sees it at /quiz/:slug: statements only. */
+/** A ready quiz as anyone but its owner sees it at /quiz/:slug: its questions and their solutions. */
 export const PublicQuiz = z.object({
   title: z.string(),
   slug: QuizSlug,
   date: z.iso.date(),
-  questions: z.array(QuestionDetail.pick({ position: true, domain: true, level: true, statement: true })).length(3),
+  questions: z.array(QuestionDetail.pick({ position: true, domain: true, level: true, statement: true, reveal: true })).length(3),
 });
 export type PublicQuiz = z.infer<typeof PublicQuiz>;
 

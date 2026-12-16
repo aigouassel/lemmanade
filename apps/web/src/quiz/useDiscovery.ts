@@ -1,4 +1,4 @@
-import { DiscoveryDraw, DiscoveryQuiz, Reveal } from "@terramath/sdk";
+import { DiscoveryDraw, DiscoveryQuiz } from "@terramath/sdk";
 import { useQuery } from "@tanstack/react-query";
 import { publicRequest } from "../api.ts";
 import { keys } from "@terramath/sdk/cache";
@@ -7,7 +7,7 @@ import { pageState } from "../pageState.ts";
 export type DiscoveryState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ok"; quiz: DiscoveryQuiz };
 
 /**
- * A quiz for discovery mode, read by its slug: an existing quiz, someone's, statements only.
+ * A quiz for discovery mode, read by its slug: an existing quiz, someone's, with its solutions.
  * A quiz doesn't change once ready: kept for good.
  */
 export function useDiscoveryQuiz(slug: string) {
@@ -26,9 +26,4 @@ export function useDiscoveryQuiz(slug: string) {
 /** The slug of a ready quiz drawn at random; throws when there is none yet (404). */
 export async function drawDiscoveryQuiz(): Promise<string> {
   return DiscoveryDraw.parse(await publicRequest("GET", "/discovery")).slug;
-}
-
-/** The solution of a discovery question; the answer is sent (the API requires one) but never stored. */
-export async function revealDiscovery(questionId: string, content: string): Promise<Reveal> {
-  return Reveal.parse(await publicRequest("POST", `/discovery/questions/${questionId}/reveal`, { body: { content } }));
 }

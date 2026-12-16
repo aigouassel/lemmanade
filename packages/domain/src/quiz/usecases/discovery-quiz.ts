@@ -1,5 +1,6 @@
 import type { QuizRepository } from "../repositories/quiz-repository.ts";
 import type { DiscoveryQuiz } from "../types.ts";
+import { solutionOf } from "./read-quiz.ts";
 
 /** The ready quiz with this slug, for discovery; `null`: no such ready quiz. */
 export async function discoveryQuiz(quizzes: QuizRepository, slug: string): Promise<DiscoveryQuiz | null> {
@@ -16,6 +17,7 @@ export async function discoveryQuiz(quizzes: QuizRepository, slug: string): Prom
       domain: question.domain,
       level: question.level,
       statement: question.statement,
+      reveal: solutionOf(question),
     })),
   };
 }
