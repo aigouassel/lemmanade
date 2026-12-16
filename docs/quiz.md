@@ -9,6 +9,8 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 - [Banque de questions](question-bank.md) : comment un quiz est composé, ce qui compte comme « vu », ce qui
   se passe quand une génération échoue, le coût affiché ;
 - [Mode découverte](discovery-mode.md) : essayer un quiz existant sans compte et sans Claude ;
+- [Exercices](exercises.md) : ce qui est décidé et pas encore construit (une question devient un exercice
+  public, les quiz rejoignent la page Exercices) ;
 - [README de `@terramath/claude`](../packages/claude/README.md) : les appels à Claude eux-mêmes (rédaction,
   vérification à l'aveugle, références, modèles, prix) ;
 - [Architecture](architecture.md#le-contexte-quiz-et-terramathclaude) : où vit chaque règle dans le code.

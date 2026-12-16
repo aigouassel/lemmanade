@@ -23,6 +23,9 @@ publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines)
 - **Un domaine et un niveau par notion** : son domaine principal, même si d'autres l'utilisent, et le
   niveau où elle est introduite.
 - **Le titre** est du contenu affiché, en français, comme un énoncé de question. Il peut être corrigé.
+- **Une question touche une ou plusieurs notions** : la clé de `question_notion` est le couple (question,
+  notion), donc rien ne limite le nombre de notions d'une question. Elle compte alors pour chacune d'elles, et
+  apparaîtra dans les [exercices](exercises.md) de chacune.
 - **`question_notion → notion` est en `ON DELETE RESTRICT`** : une notion encore utilisée par une question
   ne peut pas être supprimée.
 
@@ -199,7 +202,7 @@ Il est idempotent : relancé, il ne change rien.
 
 ## La page notion
 
-`/notions/:slug` est publique, comme la carte. Elle lit `GET /api/notions/:slug` (sans compte, même cache de 5 minutes ; `404 { "error": "notion_not_found" }` pour un slug inconnu ou mal formé) : la notion, ses **prérequis**, ce à quoi elle **mène**, ses notions **à explorer**, chaque liste triée par titre, et le **nombre** de questions de la banque qui la touchent. Les questions elles-mêmes restent cachées : elles servent aux quiz.
+`/notions/:slug` est publique, comme la carte. Elle lit `GET /api/notions/:slug` (sans compte, même cache de 5 minutes ; `404 { "error": "notion_not_found" }` pour un slug inconnu ou mal formé) : la notion, ses **prérequis**, ce à quoi elle **mène**, ses notions **à explorer**, chaque liste triée par titre, et le **nombre** de questions de la banque qui la touchent. Les questions elles-mêmes restent cachées : elles servent aux quiz (il est décidé de les lister : voir [Exercices](exercises.md)).
 
 La page est la seule page de la notion : elle affiche sa fiche de cours, et sa fiche méthode dans un second onglet (`?fiche=methode`) ; une notion qui n'a qu'une fiche l'affiche sans onglet. Le contenu de la fiche est chargé à part (`GET /api/sheets/:id`, `SheetContent` dans `apps/web/src/notions/`), donc l'en-tête et le panneau s'affichent sans l'attendre. Un panneau à droite de la fiche, qui reste en vue pendant la lecture (sous la fiche en dessous de 1024 px), est une carte compacte : chaque liste sous une petite étiquette (`Eyebrow`), en liens vers les pages des autres notions (leur niveau ou leur domaine n'y figure que s'il diffère de celui de la notion), une liste vide étant omise, puis le nombre de questions. Sans fiche, ces listes occupent la page, en trois colonnes. Il n'y a plus de page `/fiches/:id`, ni de redirection depuis cette adresse. Son en-tête est celui d'un domaine : le titre et ses tags, et en face un bouton qui ouvre la carte cadrée sur son domaine, avec le focus sur elle. On y arrive depuis la fiche d'une notion sur la carte, la bibliothèque ou le programme d'un domaine.
 

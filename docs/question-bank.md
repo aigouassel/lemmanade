@@ -4,6 +4,9 @@ Une question n'appartient pas à un quiz : elle vit dans une **banque partagée 
 Un quiz n'est qu'une sélection de trois questions de la banque, une par niveau. Une question générée et
 vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à tous ceux qui ne l'ont jamais vue.
 
+> **À venir.** Il est décidé qu'une question devienne un **exercice**, public avec son corrigé, et que la
+> règle « jamais vue » disparaisse : voir [Exercices](exercises.md). Ce document décrit le comportement actuel.
+
 ## Modèle de données
 
 | Table           | Rôle                                                          | Clé                       |
@@ -13,6 +16,7 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 | `quiz_question` | quelle question occupe quel emplacement d'un quiz             | `(quiz_id, position)`     |
 | `answer`        | la réponse de l'utilisateur à un emplacement de son quiz      | `(quiz_id, position)`     |
 | `question_seen` | les questions qu'un utilisateur a déjà vues, et quand         | `(user_id, question_id)`  |
+| `question_notion` | les notions d'une question, une ou plusieurs ([notions](notions.md#modèle-de-données)) | `(question_id, notion_id)` |
 
 - **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.
 - **Statut d'une question** (`question.status`) : voir [Le statut d'une question](#le-statut-dune-question).

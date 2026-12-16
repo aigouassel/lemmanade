@@ -41,6 +41,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Pages des domaines : l'index en trois colonnes sans en-tête ; un domaine avec ses trois programmes côte à côte et un bouton vers la carte ([#54](https://github.com/aigouassel/terramath/issues/54))
 - [ ] Page « L'approche » : publique, présente les notions, les règles de leurs relations et les fiches de cours et de méthode ([#64](https://github.com/aigouassel/terramath/issues/64))
 - [ ] Domaines en focus : la page d'un domaine préféré s'ouvre sur un seul niveau, en tableau de bord ; un niveau par domaine ; l'index des domaines devient l'accueil de l'étudiant connecté ([conception](domain-focus.md)) ([#67](https://github.com/aigouassel/terramath/issues/67))
+- [ ] Exercices : une question de la banque devient un exercice public avec son corrigé, listé sur sa notion et sur une page Exercices qui accueille aussi les quiz ; tirer un exercice ; fin de la règle « jamais deux fois » ([conception](exercises.md), pas d'issue pour l'instant)
 - [ ] Page d'une notion : sa place dans le programme de son domaine, avec la notion précédente et la suivante, pour tous (pas d'issue pour l'instant)
 
 ## Épopées à investiguer

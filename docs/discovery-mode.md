@@ -54,6 +54,9 @@ passent par `publicRequest` (`apps/web/src/api.ts`), qui n'envoie jamais de jeto
 
 ### Pourquoi exiger une réponse pour révéler la solution
 
+> **À venir.** Il est décidé que le corrigé d'une question soit public sur sa page : voir
+> [Exercices](exercises.md), qui laisse ouvert ce que devient ce contrat.
+
 Ce n'est **pas une protection** : n'importe qui peut envoyer « x » et lire la solution, puisque la banque
 est publique. C'est un **contrat d'usage** : l'API impose le même parcours que l'interface (répondre
 d'abord), comme pour les comptes, où la solution n'arrive dans le navigateur qu'après une réponse.
