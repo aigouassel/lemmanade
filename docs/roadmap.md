@@ -34,14 +34,13 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Niveau de l'utilisateur : déclaré dans une modale d'accueil ou les paramètres, stocké par étudiant, la carte voile les notions des autres niveaux ([#25](https://github.com/aigouassel/terramath/issues/25))
 - [x] Filtres de la carte : panneau sur la carte, plusieurs niveaux et domaines, voiler ou masquer, focus sur une notion ; la vue liste et la barre d'outils retirées ([#51](https://github.com/aigouassel/terramath/issues/51))
 - [x] Bibliothèque : les filtres partent du niveau et des domaines préférés des paramètres, « Revenir à mes filtres » les remet ([#37](https://github.com/aigouassel/terramath/issues/37))
-- [ ] Se servir du niveau ailleurs que sur la carte et la bibliothèque : nouveau quiz, programme d'un domaine ([#52](https://github.com/aigouassel/terramath/issues/52))
 - [x] Paramètres en sections (Profil, Compte, Consommation), menu du compte allégé, la carte dans la barre ([#53](https://github.com/aigouassel/terramath/issues/53))
 - [x] Une seule page par notion : la fiche de cours sur `/notions/:slug`, la méthode en onglet, le graphe en panneau ; plus de `/fiches/:id` ([#55](https://github.com/aigouassel/terramath/issues/55))
 - [x] Filtres de la carte réglés par défaut : domaines préférés de l'étudiant (Paramètres › Profil), voilé ou masqué et portée du focus (Paramètres › Carte, dans le navigateur) ([#56](https://github.com/aigouassel/terramath/issues/56))
 - [x] Pages des domaines : l'index en trois colonnes sans en-tête ; un domaine avec ses trois programmes côte à côte et un bouton vers la carte ([#54](https://github.com/aigouassel/terramath/issues/54))
 - [ ] Page « L'approche » : publique, présente les notions, les règles de leurs relations et les fiches de cours et de méthode ([#64](https://github.com/aigouassel/terramath/issues/64))
 - [ ] Domaines en focus : la page d'un domaine préféré s'ouvre sur un seul niveau, en tableau de bord ; un niveau par domaine ; l'index des domaines devient l'accueil de l'étudiant connecté ([conception](domain-focus.md)) ([#67](https://github.com/aigouassel/terramath/issues/67))
-- [ ] Exercices : une question de la banque devient un exercice public avec son corrigé, listé sur sa notion et sur une page Exercices qui accueille aussi les quiz ; tirer un exercice ; fin de la règle « jamais deux fois » ([conception](exercises.md), pas d'issue pour l'instant)
+- [ ] Exercices : une question de la banque devient un exercice public avec son corrigé, listé sur sa notion et sur une page Exercices qui accueille aussi les quiz ; tirer un exercice ; fin de la règle « jamais deux fois » ([conception](exercises.md)) ([#79](https://github.com/aigouassel/terramath/issues/79))
 - [ ] Page d'une notion : sa place dans le programme de son domaine, avec la notion précédente et la suivante, pour tous (pas d'issue pour l'instant)
 
 ## Épopées à investiguer

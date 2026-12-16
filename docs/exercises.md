@@ -4,17 +4,19 @@ Une question de la banque n'est plus seulement une pièce de quiz : c'est un **e
 l'avance, avec son corrigé, comme sur une feuille de TD. Les exercices se trouvent là où on étudie (la page
 d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 
-> **À construire.** Ce document décrit ce qui a été décidé le 16 décembre 2026 ; rien n'est en place, et
-> aucune issue n'est encore ouverte. Les autres documents décrivent toujours le comportement actuel :
+> **À construire.** Ce document décrit ce qui a été décidé le 16 décembre 2026 ; rien n'est en place. Les autres documents décrivent toujours le comportement actuel :
 > ce qu'ils disent et qui changera est listé dans [Ce que ça change](#ce-que-ça-change).
 >
 > | | Où ça en est |
 > | --- | --- |
-> | Abandonner la règle « jamais deux fois la même question » | à faire |
-> | La page d'un exercice | à faire |
-> | La section « Exercices » de la page d'une notion | à faire |
-> | La page Exercices : la banque et les quiz | à faire |
-> | Tirer un exercice | à faire |
+> | Abandonner la règle « jamais deux fois la même question » | à faire ([#80](https://github.com/aigouassel/terramath/issues/80)) |
+> | La page d'un exercice | à faire ([#81](https://github.com/aigouassel/terramath/issues/81)) |
+> | La section « Exercices » de la page d'une notion | à faire ([#82](https://github.com/aigouassel/terramath/issues/82)) |
+> | La page Exercices : la banque et les quiz | à faire ([#83](https://github.com/aigouassel/terramath/issues/83)) |
+> | Tirer un exercice depuis une notion | à faire ([#84](https://github.com/aigouassel/terramath/issues/84)) |
+> | Tirer un exercice depuis un domaine préféré | à faire ([#85](https://github.com/aigouassel/terramath/issues/85)) |
+>
+> Suivi : [#79](https://github.com/aigouassel/terramath/issues/79)
 
 ## Vocabulaire
 
@@ -94,7 +96,7 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 ## À préciser
 
-Ce qui n'a pas été tranché, et le sera au moment de construire :
+Ce qui n'a pas été tranché, et le sera au moment de construire ; chaque point est repris dans son issue :
 
 - **Les adresses** : celle de la page Exercices, et ce que devient `/quiz` (les pages `/quiz/:slug` sont
   partagées par leur adresse).
