@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "esbuild bank/index.ts --bundle --platform=node --target=node24 --format=esm --banner:js=\"import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);\" --outfile=dist/bank/index.mjs",
+    "build": "node scripts/build.mjs",
     "deploy:dev": "node scripts/deploy.mjs dev",
     "deploy:main": "node scripts/deploy.mjs main"
   },

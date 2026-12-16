@@ -1,0 +1,81 @@
+import { notion, question, questionNotion, reference } from "@terramath/db/schema";
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { bankOn, inRolledBackTransaction } from "../../test/db.ts";
+
+describe("the question workshop against the database", () => {
+  it("takes a question from the writer to the verifier: pending, then verified, with its notion and reference", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const call = bankOn(tx);
+      const [someNotion] = await tx.select().from(notion).limit(1);
+      const submitted = {
+        level: someNotion!.level,
+        domain: someNotion!.domain,
+        statement: "Workshop test statement, never in the bank",
+        solution: "42",
+        explanation: "Because.",
+        references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic" }],
+        notions: [someNotion!.slug],
+      };
+
+      const brief = await (await call("GET", "/brief", "writer-key")).json();
+      expect(brief.thinnest.length).toBeGreaterThan(0);
+
+      const { results } = await (await call("POST", "/questions", "writer-key", { questions: [submitted, submitted] })).json();
+      expect(results[0].accepted).toBe(true);
+      expect(results[1]).toEqual({ accepted: false, reason: "duplicate" });
+      const id: string = results[0].id;
+
+      const [stored] = await tx.select().from(question).where(eq(question.id, id));
+      expect(stored).toMatchObject({ status: "pending", refusalReason: null });
+      expect(await tx.select().from(reference).where(eq(reference.questionId, id))).toHaveLength(1);
+      expect(await tx.select().from(questionNotion).where(eq(questionNotion.questionId, id))).toEqual([
+        { questionId: id, notionId: someNotion!.id },
+      ]);
+
+      const pending = await (await call("GET", "/pending", "verifier-key")).json();
+      expect(pending.questions).toContainEqual({ id, level: submitted.level, domain: submitted.domain, statement: submitted.statement });
+
+      const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "42" })).json();
+      expect(opened).toMatchObject({ solution: "42", explanation: "Because." });
+      const verdict = await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: true, ticket: opened.ticket });
+      expect(await verdict.json()).toEqual({ status: "verified" });
+
+      const [settled] = await tx.select().from(question).where(eq(question.id, id));
+      expect(settled!.status).toBe("verified");
+      // Settled once: it is no longer pending.
+      expect((await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "42" })).status).toBe(404);
+    });
+  });
+
+  it("keeps the reason of a refusal, and rejects a notion that does not exist", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const call = bankOn(tx);
+      const [someNotion] = await tx.select().from(notion).limit(1);
+      const base = {
+        level: someNotion!.level,
+        domain: someNotion!.domain,
+        solution: "S",
+        explanation: "E",
+        references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic" }],
+      };
+
+      const { results } = await (
+        await call("POST", "/questions", "writer-key", {
+          questions: [
+            { ...base, statement: "Workshop test, unknown notion", notions: ["no-such-notion-in-the-graph"] },
+            { ...base, statement: "Workshop test, to refuse", notions: [someNotion!.slug] },
+          ],
+        })
+      ).json();
+      expect(results[0]).toEqual({ accepted: false, reason: "unknown_notion", detail: "no-such-notion-in-the-graph" });
+      const id: string = results[1].id;
+
+      const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "T" })).json();
+      await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: false, ticket: opened.ticket, reason: "I find T, not S" });
+
+      const [refused] = await tx.select().from(question).where(eq(question.id, id));
+      expect(refused).toMatchObject({ status: "refused", refusalReason: "I find T, not S" });
+    });
+  });
+});

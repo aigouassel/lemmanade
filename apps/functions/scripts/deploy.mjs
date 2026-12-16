@@ -34,7 +34,7 @@ const { status, error } = spawnSync(
     "deploy",
     "bank",
     "--src",
-    "bank/index.ts",
+    "src/index.ts",
     "--project-id",
     PROJECT_ID,
     "--branch",

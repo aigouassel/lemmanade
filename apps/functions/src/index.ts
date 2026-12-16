@@ -3,7 +3,7 @@ import { DrizzleWorkshopRepository, urlLoads } from "@terramath/db/quiz";
 import { DrizzleSheetWorkshopRepository } from "@terramath/db/study";
 import { z } from "zod";
 import { createBankApp } from "./app.ts";
-import { hmacTickets } from "./tickets.ts";
+import { hmacTickets } from "./questions/tickets.ts";
 
 /*
  * The `bank` Neon Function: the entry Neon runs. Everything it needs comes from the variables
@@ -28,9 +28,11 @@ if (env.WRITER_KEY === env.VERIFIER_KEY) throw new Error("WRITER_KEY and VERIFIE
 const { db } = createDb(env.DATABASE_URL, { max: 3 });
 
 export default createBankApp({
-  workshop: new DrizzleWorkshopRepository(db),
-  sheets: new DrizzleSheetWorkshopRepository(db),
   keys: { writer: env.WRITER_KEY, verifier: env.VERIFIER_KEY },
-  checkUrl: urlLoads,
-  tickets: hmacTickets(env.TICKET_SECRET),
+  questions: {
+    workshop: new DrizzleWorkshopRepository(db),
+    checkUrl: urlLoads,
+    tickets: hmacTickets(env.TICKET_SECRET),
+  },
+  sheets: { workshop: new DrizzleSheetWorkshopRepository(db) },
 });

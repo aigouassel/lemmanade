@@ -93,15 +93,15 @@ export default defineConfig({
         test: {
           name: "functions:unit",
           root: "./apps/functions",
-          include: ["bank/**/*.test.ts"],
-          exclude: [...configDefaults.exclude, "bank/**/*.int.test.ts"],
+          include: ["src/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, "src/**/*.int.test.ts"],
         },
       },
       {
         test: {
           name: "functions:int",
           root: "./apps/functions",
-          include: ["bank/**/*.int.test.ts"],
+          include: ["src/**/*.int.test.ts"],
           setupFiles: ["./test/env.ts"],
           testTimeout: 30_000,
           hookTimeout: 30_000,

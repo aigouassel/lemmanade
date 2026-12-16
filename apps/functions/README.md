@@ -6,16 +6,23 @@ Claude planifiées : les questions et les fiches. Ce qu'elle fait est décrit da
 [Atelier de questions](../../docs/question-workshop.md) et [Atelier de fiches](../../docs/sheet-workshop.md).
 
 ```
-bank/index.ts        l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
-bank/app.ts          les routes (Hono), montées sur leurs dépendances (BankDeps)
-bank/tickets.ts      les jetons de verdict (HMAC) et la comparaison en temps constant
-scripts/deploy.mjs   le déploiement sur une branche
-test/                de quoi tester contre la base
+src/index.ts             l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
+src/app.ts               l'app (Hono) : les deux modules derrière les mêmes clés (BankDeps)
+src/auth.ts              les rôles et leurs clés (keyGuard), la comparaison en temps constant
+src/questions/           l'atelier de questions : ses routes, les jetons de verdict (HMAC)
+src/sheets/              l'atelier de fiches : ses routes, montées sous /sheets
+scripts/build.mjs        l'assemblage local, celui que fait la CLI Neon au déploiement
+scripts/deploy.mjs       le déploiement sur une branche
+test/                    l'app de test (clés, ateliers au repos), la base de test
 ```
 
+**Un module par atelier.** Chacun exporte ses routes (`questionRoutes`, `sheetRoutes`), montées par
+`createBankApp` sur ses propres dépendances (`QuestionDeps`, `SheetDeps`) et sur la garde commune
+(`keyGuard`) ; ses tests sont à côté, `*.test.ts` hors base, `*.int.test.ts` contre la base. Un nouvel
+atelier est un nouveau dossier, monté de la même façon.
+
 La fonction ne contient aucune règle : elle branche `@terramath/domain` (les règles, des contextes `quiz` et
-`study`),
-`@terramath/db` (la base, et le contrôle des liens `urlLoads`, partagé avec `db:seed-bank`) et
+`study`), `@terramath/db` (la base, et le contrôle des liens `urlLoads`, partagé avec `db:seed-bank`) et
 `@terramath/sdk` (le contrat), comme le fait `apps/api`.
 
 ## Variables d'un déploiement

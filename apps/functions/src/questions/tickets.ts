@@ -1,5 +1,6 @@
 import type { VerdictTicket } from "@terramath/domain/quiz";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { sameText } from "../auth.ts";
 
 /**
  * Verdict tickets signed with HMAC-SHA256: the ticket of a question is the signature of its
@@ -11,11 +12,4 @@ export function hmacTickets(secret: string): VerdictTicket {
     issue,
     isValid: (ticket, questionId) => sameText(ticket, issue(questionId)),
   };
-}
-
-/** Compares in constant time: how long it takes says nothing about where two texts differ. */
-export function sameText(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
 }

@@ -109,10 +109,11 @@ pas son prompt :
 | Les règles : le brief, le dépôt, le frein, la vérification à l'aveugle | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`) |
 | Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
 | Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
-| Les routes, les clés, les jetons, la vérification des liens | `apps/functions/bank/` |
+| Les routes, les jetons | `apps/functions/src/questions/` ; les clés : `apps/functions/src/auth.ts` |
 
 ## Tests
 
 - `packages/domain/src/quiz/tests/workshop.test.ts` : les règles, sur une banque en mémoire.
-- `apps/functions/bank/app.test.ts` : les rôles et les routes, hors base.
-- `apps/functions/bank/bank.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée.
+- `apps/functions/src/app.test.ts` : les rôles, hors base.
+- `apps/functions/src/questions/questions.test.ts` : les routes, hors base.
+- `apps/functions/src/questions/questions.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée.

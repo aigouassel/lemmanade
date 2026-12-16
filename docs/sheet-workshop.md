@@ -119,12 +119,13 @@ monte pas. `dev` retrouve les fiches de `main` par une réinitialisation depuis 
 | Les règles : le brief et l'ordre des domaines, le dépôt, le frein, le verdict | `packages/domain/src/study/usecases/` (`write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts`) |
 | Le port vers la base, et son implémentation | `SheetWorkshopRepository` (`packages/domain`), `DrizzleSheetWorkshopRepository` (`packages/db/src/study/`) |
 | Le contrat : corps des requêtes | `packages/sdk/src/sheet-workshop.ts` ; codes d'erreur : `WORKSHOP_ERRORS` (`workshop.ts`) |
-| Les routes et les clés | `apps/functions/bank/app.ts` |
+| Les routes | `apps/functions/src/sheets/` ; les clés : `apps/functions/src/auth.ts` |
 
 ## Tests
 
 - `packages/domain/src/study/tests/sheet-workshop.test.ts` : les règles, sur une banque en mémoire.
-- `apps/functions/bank/app.test.ts` : les rôles et les routes, hors base.
-- `apps/functions/bank/bank.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction
-  annulée.
+- `apps/functions/src/app.test.ts` : les rôles, hors base.
+- `apps/functions/src/sheets/sheets.test.ts` : les routes, hors base.
+- `apps/functions/src/sheets/sheets.int.test.ts` : le parcours complet contre la branche `dev`, dans une
+  transaction annulée.
 - `apps/api/src/sheets/sheets.int.test.ts` : une fiche en attente ou refusée n'est servie nulle part.
