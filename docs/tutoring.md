@@ -13,7 +13,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | La séance dans le domaine : règles, cas d'usage | fait ([#90](https://github.com/aigouassel/terramath/issues/90)) |
 > | La base : séances, répliques, coût | fait ([#91](https://github.com/aigouassel/terramath/issues/91)) |
 > | L'API et le contrat | fait ([#92](https://github.com/aigouassel/terramath/issues/92)) |
-> | Le fil de conversation dans le design system | à faire ([#93](https://github.com/aigouassel/terramath/issues/93)) |
+> | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | à faire ([#94](https://github.com/aigouassel/terramath/issues/94)) |
 > | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | à faire ([#95](https://github.com/aigouassel/terramath/issues/95)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |

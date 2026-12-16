@@ -54,6 +54,12 @@ export { Tooltip, type TooltipProps } from "./components/Tooltip/Tooltip.tsx";
 // Composites
 export { AnswerField, AnswerStatus, type AnswerFieldProps, type AnswerStatusProps } from "./components/AnswerField/AnswerField.tsx";
 export { GradingBlock, type GradingBlockProps } from "./components/GradingBlock/GradingBlock.tsx";
+export {
+  Conversation,
+  ConversationMessage,
+  type ConversationMessageProps,
+  type ConversationProps,
+} from "./components/Conversation/Conversation.tsx";
 export { ProgressNote, type ProgressNoteProps } from "./components/ProgressNote/ProgressNote.tsx";
 export { QuestionCard, type QuestionCardProps } from "./components/QuestionCard/QuestionCard.tsx";
 export { ReferenceList, type Reference, type ReferenceListProps } from "./components/ReferenceList/ReferenceList.tsx";

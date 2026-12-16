@@ -11,7 +11,7 @@ export type BannerProps = {
   title?: ReactNode;
   /** The explanation, after the title. */
   children?: ReactNode;
-  /** An underlined link that resolves the situation (use BannerAction). */
+  /** An underlined link or text button that resolves the situation (`Link`, `TextButton`). */
   action?: ReactNode;
   /** Replaces the variant's icon. */
   icon?: ReactNode;
