@@ -37,6 +37,9 @@
     "TableOfContents": {
       "cardMode": "single",
       "primaryStory": "Default"
+    },
+    "IndexCard": {
+      "cardMode": "column"
     }
   }
 }

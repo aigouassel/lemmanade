@@ -23,5 +23,6 @@ storybook-static/
 .design-sync/*.log
 .design-sync/driver.out
 .design-sync/driver.err
+.design-sync/node_modules
 .ds-sync/
 ds-bundle/

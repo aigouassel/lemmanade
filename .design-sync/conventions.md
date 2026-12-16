@@ -2,7 +2,7 @@
 
 TerraMath sert à étudier les maths une notion à la fois, du L1 au M1. « Carnet » est une page calme, faite pour lire : papier clair, texte de lecture en serif, interface en sans-serif, très peu de couleur. Tout texte d'interface est en **français**.
 
-Cette synchronisation documente les **44 composants** du design system : chacun a un dossier `components/<Name>/` (fiche d'usage et aperçu vérifié) et ses types dans `components/index.d.ts`. Les sous-composants (`PageTitle`, `CardGridItem`, `CheckboxGroup`, `LinkButton`, `TextButton`…) se lisent dans la fiche de leur composant.
+Cette synchronisation documente les **46 composants** du design system : chacun a un dossier `components/<Name>/` (fiche d'usage et aperçu vérifié) et ses types dans `components/index.d.ts`. Les sous-composants (`PageTitle`, `CardGridItem`, `CheckboxGroup`, `LinkButton`, `TextButton`…) se lisent dans la fiche de leur composant.
 
 ## Mise en place
 
