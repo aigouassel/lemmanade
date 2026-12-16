@@ -43,9 +43,11 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 
 `/exercice/:questionId`, publique (`apps/web/src/pages/ExercisePage.tsx`). Sous un fil d'Ariane
 « Domaines › son domaine › Exercice », elle affiche le titre « Exercice » avec les tags de son domaine et de
-son niveau, puis trois parties : l'**énoncé**, le **corrigé** (la solution de la banque, dépliée d'emblée, et
-ses lectures « Pour aller plus loin »), et ses **notions**, en liens vers leurs pages (une notion d'un autre
-niveau ou d'un autre domaine le dit ; la partie disparaît pour un exercice sans notion). On n'y répond pas.
+son niveau. Dessous, une ligne discrète nomme ses **notions**, en liens vers leurs pages (« Notions : … » ; une
+notion d'un autre niveau ou d'un autre domaine le dit entre parenthèses ; pas de ligne pour un exercice sans
+notion). Puis trois parties : l'**énoncé**, le **corrigé** (la solution de la banque, **repliée** comme dans un
+quiz : chercher d'abord est le choix par défaut), et **« Pour aller plus loin »**, ses lectures, visibles
+d'emblée, que le corrigé soit replié ou non. On n'y répond pas.
 
 Elle lit `GET /api/exercises/:id`, sans compte (`Cache-Control: public, max-age=300`) :
 `{ id, domain, level, statement, solution, explanation, references, notions: [{ slug, domain, level, title }] }`,

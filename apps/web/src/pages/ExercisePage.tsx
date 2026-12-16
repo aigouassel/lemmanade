@@ -7,12 +7,13 @@ import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";
 import { capitalized } from "../notions/filters.ts";
 import { domainTone } from "../quiz/domainColors.ts";
-import { Solution } from "../quiz/Solution.tsx";
+import { References, Solution } from "../quiz/Solution.tsx";
 import styles from "./ExercisePage.module.css";
 
 /**
  * The page of an exercise (/exercice/:questionId), open to everyone: a verified question of the
- * bank, its statement then its solution, and the notions it touches. Nothing is answered here.
+ * bank, the notions it touches in a discreet line, its statement, its solution (folded), then its
+ * readings. Nothing is answered here.
  */
 export function ExercisePage() {
   const { questionId = "" } = useParams();
@@ -62,37 +63,45 @@ export function ExercisePage() {
         <Tag tone={domainTone(exercise.domain)}>{DOMAIN_LABELS[exercise.domain]}</Tag>
         <Tag>{LEVEL_LABELS[exercise.level]}</Tag>
       </div>
+      {exercise.notions.length > 0 && <NotionLine exercise={exercise} />}
 
       <Section variant="default" title="Énoncé">
         <Md>{exercise.statement}</Md>
       </Section>
 
       <Section variant="default" title="Corrigé">
-        <Solution reveal={exercise} open />
+        <Solution reveal={exercise} withReferences={false} />
       </Section>
 
-      {exercise.notions.length > 0 && (
-        <Section variant="default" title="Notions">
-          <NotionLinks exercise={exercise} />
-        </Section>
-      )}
+      {/* Visible whether the solution is folded or not: readings on the topic. */}
+      <References reveal={exercise} placement="page" />
     </Page>
   );
 }
 
-/** The notions the exercise touches; a notion of another domain or level says which. */
-function NotionLinks({ exercise }: { exercise: Exercise }) {
+/**
+ * The notions the exercise touches, in one discreet line above the statement; a notion of another
+ * level or domain says which, in plain text.
+ */
+function NotionLine({ exercise }: { exercise: Exercise }) {
   return (
-    <ul className={styles.list}>
-      {exercise.notions.map((n) => (
-        <li key={n.slug} className={styles.item}>
-          <Link href={`/notions/${n.slug}`} variant="reference">
-            {n.title}
-          </Link>
-          {n.level !== exercise.level && <Tag>{LEVEL_LABELS[n.level]}</Tag>}
-          {n.domain !== exercise.domain && <Tag tone={domainTone(n.domain)}>{DOMAIN_LABELS[n.domain]}</Tag>}
-        </li>
-      ))}
-    </ul>
+    <p className={styles.notions}>
+      {exercise.notions.length > 1 ? "Notions : " : "Notion : "}
+      {exercise.notions.map((n, i) => {
+        const other = [
+          n.level !== exercise.level ? LEVEL_LABELS[n.level] : null,
+          n.domain !== exercise.domain ? DOMAIN_LABELS[n.domain] : null,
+        ].filter((x) => x !== null);
+        return (
+          <span key={n.slug}>
+            {i > 0 && ", "}
+            <Link href={`/notions/${n.slug}`} tone="inherit">
+              {n.title}
+            </Link>
+            {other.length > 0 && ` (${other.join(", ")})`}
+          </span>
+        );
+      })}
+    </p>
   );
 }
