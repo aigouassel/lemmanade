@@ -1,5 +1,5 @@
 import type { BankRepository } from "../repositories/bank-repository.ts";
-import type { Exercise } from "../types.ts";
+import type { Exercise, ExerciseSummary } from "../types.ts";
 
 /**
  * A bank question read as an exercise: its statement, its solution and its notions, public.
@@ -10,4 +10,9 @@ export async function readExercise(bank: BankRepository, questionId: string): Pr
   const found = await bank.find(questionId);
   if (!found || found.status !== "verified") return null;
   return { ...found.question.format(), notions: found.notions };
+}
+
+/** Every exercise of the bank: its verified questions, and no other. */
+export function listExercises(bank: BankRepository): Promise<ExerciseSummary[]> {
+  return bank.list("verified");
 }

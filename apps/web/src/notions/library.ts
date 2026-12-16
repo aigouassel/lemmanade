@@ -27,7 +27,7 @@ export function groupByNotion(sheets: SheetListItem[]): LibraryNotion[] {
 }
 
 /** Lowercase, without accents: "Théorème" and "theoreme" match. */
-function fold(text: string): string {
+export function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr").trim();
 }
 

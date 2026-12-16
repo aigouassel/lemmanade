@@ -15,6 +15,7 @@ export const keys = {
   library: () => ["public", "sheets"] as const,
   sheet: (id: string) => ["public", "sheets", id] as const,
   discoveryQuiz: (slug: string) => ["public", "discovery", slug] as const,
+  exercises: () => ["public", "exercises"] as const,
   exercise: (id: string) => ["public", "exercises", id] as const,
   account: ["account"] as const,
   registry: () => ["account", "quizzes"] as const,

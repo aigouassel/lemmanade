@@ -3,8 +3,6 @@ import {
   Button,
   GradeMark,
   Link,
-  Page,
-  PageTitle,
   RegistryItem,
   RegistryList,
   RegistryRow,
@@ -59,7 +57,11 @@ function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
   return `${value} / 3`;
 }
 
-export function RegistryPage() {
+/**
+ * The signed-in user's quizzes, by day, and the "Nouveau quiz" button: the "Mes quiz" tab of the
+ * exercises page (/quiz).
+ */
+export function QuizRegistry() {
   const {
     state,
     generating,
@@ -94,15 +96,7 @@ export function RegistryPage() {
   }
 
   return (
-    <Page>
-      <PageTitle
-        meta={
-          state.kind === "ok" ? <Totals quizzes={state.quizzes} /> : undefined
-        }
-      >
-        Quiz
-      </PageTitle>
-
+    <>
       {missingKey && (
         <Banner
           variant="warning"
@@ -141,6 +135,7 @@ export function RegistryPage() {
           {state.message}
         </Banner>
       )}
+      {state.kind === "ok" && <Totals quizzes={state.quizzes} />}
       {state.kind === "ok" && (
         <Registry
           quizzes={state.quizzes}
@@ -148,7 +143,7 @@ export function RegistryPage() {
           onRemove={(id) => void removeQuiz(id)}
         />
       )}
-    </Page>
+    </>
   );
 }
 
@@ -162,7 +157,7 @@ function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
   const plural = (n: number, one: string, many: string) =>
     `${n} ${n > 1 ? many : one}`;
   return (
-    <>
+    <p className={styles.totals}>
       {[
         plural(ready.length, "soir", "soirs"),
         plural(graded.length, "question corrigée", "questions corrigées"),
@@ -173,7 +168,7 @@ function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
           "partielles",
         ),
       ].join(" · ")}
-    </>
+    </p>
   );
 }
 

@@ -12,7 +12,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 > | Abandonner la règle « jamais deux fois la même question » | fait ([#80](https://github.com/aigouassel/terramath/issues/80)) |
 > | La page d'un exercice | fait ([#81](https://github.com/aigouassel/terramath/issues/81)) |
 > | La section « Exercices » de la page d'une notion | fait ([#82](https://github.com/aigouassel/terramath/issues/82)) |
-> | La page Exercices : la banque et les quiz | à faire ([#83](https://github.com/aigouassel/terramath/issues/83)) |
+> | La page Exercices : la banque et les quiz | fait ([#83](https://github.com/aigouassel/terramath/issues/83)) |
 > | Tirer un exercice depuis une notion | à faire ([#84](https://github.com/aigouassel/terramath/issues/84)) |
 > | Tirer un exercice depuis un domaine préféré | à faire ([#85](https://github.com/aigouassel/terramath/issues/85)) |
 >
@@ -65,11 +65,25 @@ décompte. Chaque ligne mène à la page de l'exercice. Le détail est décrit a
 
 ### La page Exercices
 
-Publique : un visiteur et un étudiant connecté voient la même page. Elle rassemble :
+Publique : un visiteur et un étudiant connecté voient la même page (`apps/web/src/pages/ExercisesPage.tsx`),
+sous le titre « Exercices » et le lien « Les exercices » du menu. Elle a **deux onglets, chacun à son
+adresse** :
 
-- **toute la banque**, filtrable par domaine et par niveau. Pour un étudiant connecté, les filtres peuvent
-  partir de ses niveaux et de ses domaines préférés, comme dans la bibliothèque ;
-- **les quiz**, qui vivaient sur leur propre page.
+- **« Tous les exercices », à `/exercices`** : toute la banque, un énoncé par ligne (formules rendues), avec
+  son domaine et son niveau ; la ligne mène à la page de l'exercice. Une colonne de filtres, comme dans la
+  [bibliothèque](notions.md#la-bibliothèque) : une recherche dans les énoncés (sans tenir compte des accents
+  ni des majuscules), les niveaux, les domaines, chaque option avec ce qu'elle donnerait. Les filtres vivent
+  dans l'adresse (`?q=…&niveau=…&domaine=…`) ; ce qu'elle ne dit pas part du niveau et des domaines préférés
+  de l'étudiant, qu'« Revenir à mes filtres » rétablit. Le tableau montre 30 exercices, puis 30 de plus à la
+  demande.
+- **« Mes quiz », à `/quiz`** : la liste des quiz et « Nouveau quiz » ([Quiz](quiz.md#les-pages)). Un visiteur
+  y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ».
+
+La banque vient de `GET /api/exercises`, sans compte (`Cache-Control: public, max-age=300`) :
+`{ exercises: [{ id, domain, level, statement }] }`, les questions vérifiées seulement, par niveau, puis par
+domaine, puis de la plus ancienne à la plus récente. La liste arrive entière et le navigateur la filtre
+(`apps/web/src/exercises/bank.ts`), comme la bibliothèque : la banque compte quelques centaines d'énoncés
+courts. Une pagination côté serveur deviendra nécessaire si elle grandit beaucoup.
 
 ## Tirer un exercice
 
@@ -105,7 +119,6 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 | Aujourd'hui | Où c'est écrit | Ce qui est décidé |
 | --- | --- | --- |
-| `/quiz` est une page à part | [Quiz](quiz.md#les-pages) | Les quiz vivent sur la page Exercices |
 | Une question générée par Claude n'a pas de notion | [État actuel des notions](notions.md#état-actuel) | Un exercice tiré naît avec ses notions |
 | La génération en tâche de fond (statut, échec, « une à la fois ») est portée par le quiz | [Génération d'un quiz](quiz.md#génération-dun-quiz) | Tirer un exercice seul demande ce mécanisme hors d'un quiz |
 
@@ -113,8 +126,6 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 Ce qui n'a pas été tranché, et le sera au moment de construire ; chaque point est repris dans son issue :
 
-- **Les adresses** : celle de la page Exercices, et ce que devient `/quiz` (les pages `/quiz/:slug` sont
-  partagées par leur adresse).
 - **L'attente d'un tirage** : ce que voit l'étudiant pendant la génération et la vérification, ce qui se passe
   en cas d'échec ou de refus, et le coût affiché. La génération d'un quiz vérifie déjà chaque question à
   l'aveugle avant de l'écrire `verified` ; un tirage peut suivre le même chemin.

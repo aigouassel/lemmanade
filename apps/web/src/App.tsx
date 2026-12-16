@@ -31,7 +31,7 @@ import { NotionMapPage } from './pages/NotionMapPage.tsx';
 import { ExercisePage } from './pages/ExercisePage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
-import { RegistryPage } from './pages/RegistryPage.tsx';
+import { ExercisesPage } from './pages/ExercisesPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SignInPage } from './pages/SignInPage.tsx';
 import { RouterAnchor } from './routing/RouterAnchor.tsx';
@@ -83,12 +83,13 @@ export function App() {
     visitor &&
     (pathname === '/decouverte' || pathname.startsWith('/decouverte/'));
   // The library and the domains are in the bar for everyone, on every page; a signed-in user
-  // also finds the map and the quizzes there. A visitor finds the map and the lemon page there
-  // on the landing page and on the public pages; a signed-in user finds the lemon page in the
+  // also finds the map and the exercises there. A visitor finds the map, the exercises and the
+  // lemon page there on the landing page and on the public pages; a signed-in user finds the lemon page in the
   // account menu.
   const publicPage =
-    ['/', '/citron', '/carte', '/bibliotheque'].includes(pathname) ||
+    ['/', '/citron', '/carte', '/bibliotheque', '/exercices', '/quiz'].includes(pathname) ||
     pathname.startsWith('/domaines') ||
+    pathname.startsWith('/exercice/') ||
     pathname.startsWith('/notions/');
   const showVisitorNav = visitor && publicPage;
 
@@ -134,9 +135,13 @@ export function App() {
                 La carte
               </Link>
             )}
-            {signedIn && (
-              <Link variant="nav" href="/quiz" current={pathname === '/quiz'}>
-                Les quiz
+            {(signedIn || showVisitorNav) && (
+              <Link
+                variant="nav"
+                href="/exercices"
+                current={pathname === '/exercices' || pathname === '/quiz'}
+              >
+                Les exercices
               </Link>
             )}
             {showVisitorNav && (
@@ -192,14 +197,9 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/connexion" element={<SignInPage />} />
-        <Route
-          path="/quiz"
-          element={
-            <RequireSession>
-              <RegistryPage />
-            </RequireSession>
-          }
-        />
+        {/* The exercises page, public, in two tabs: the bank, and one's quizzes. */}
+        <Route path="/exercices" element={<ExercisesPage tab="bank" />} />
+        <Route path="/quiz" element={<ExercisesPage tab="quizzes" />} />
         {/* The quiz list was "le registre": old links still land on it. */}
         <Route path="/registre" element={<Navigate to="/quiz" replace />} />
         {/* Discovery mode: open to everyone, signed in or not. */}

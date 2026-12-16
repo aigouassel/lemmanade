@@ -110,6 +110,9 @@ export type Solution = { solution: string; explanation: string; references: Refe
 /** A notion an exercise touches, as its page links to it. */
 export type ExerciseNotion = { slug: string; domain: Domain; level: Level; title: string };
 
+/** An exercise as a list shows it: its statement, and where it stands. */
+export type ExerciseSummary = { id: string; domain: Domain; level: Level; statement: string };
+
 /** A verified bank question read as an exercise: all of it, and its notions. */
 export type Exercise = QuestionFormat & { notions: ExerciseNotion[] };
 

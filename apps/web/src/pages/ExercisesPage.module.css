@@ -1,0 +1,80 @@
+.status {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
+
+/* What a visitor can do instead of reading their quizzes. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Filters on the left, results on the right; stacked on a phone. As in the library. */
+.layout {
+  --filters-width: 224px;
+
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.filters {
+  --filters-top: var(--space-4);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.filters > * {
+  align-self: stretch;
+}
+
+.filters > button {
+  align-self: flex-start;
+}
+
+/* The table, then the button that shows more of it. */
+.results {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.results > :first-child {
+  align-self: stretch;
+}
+
+/* The domain menu and, under it, the chosen domains as tags. */
+.domains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Side by side, the filters stay in view while the table scrolls. */
+@media (width >= 720px) {
+  .layout {
+    grid-template-columns: var(--filters-width) minmax(0, 1fr);
+  }
+
+  .filters {
+    position: sticky;
+    top: var(--filters-top);
+  }
+}

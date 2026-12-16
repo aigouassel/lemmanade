@@ -17,7 +17,7 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 
 ## Les pages
 
-- **`/quiz`** liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun. Chaque quiz porte un
+- **`/quiz`** est l'onglet « Mes quiz » de la [page Exercices](exercises.md#la-page-exercices). Il liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun, sous leurs totaux. L'adresse est publique : un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ». Chaque quiz porte un
   titre tiré au hasard à sa création ([faker](https://fakerjs.dev/), un adjectif et un nom anglais : « Silent
   Orbit »).
 - **`/quiz/:slug`** est la page d'un quiz, le slug étant son titre en minuscules et tirets (`silent-orbit`),

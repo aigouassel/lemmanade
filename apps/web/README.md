@@ -66,7 +66,7 @@ Ce que voit l'utilisateur (retour après connexion, session expirée) :
 ## La navigation
 
 **La barre du haut** porte « La bibliothèque » et « Les domaines » pour tout le monde. Un utilisateur connecté y
-trouve aussi « La carte » et « Les quiz » ; un visiteur, sur les pages publiques, « La carte » et « Le citron ». Le
+trouve aussi « La carte » et « Les exercices » ; un visiteur, sur les pages publiques, « La carte », « Les exercices » et « Le citron ». « Les exercices » est la page courante à `/exercices` comme à `/quiz`, ses deux onglets. Le
 **menu du compte** ne garde que les Paramètres, « Le citron » et la déconnexion. À gauche, un utilisateur
 connecté trouve toujours le logo, qui mène à l'accueil ; un visiteur le trouve sur l'accueil, et ailleurs un lien
 « Accueil » qui y ramène.

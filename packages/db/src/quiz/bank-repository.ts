@@ -1,4 +1,4 @@
-import { Question, type BankEntry, type BankRepository } from "@terramath/domain/quiz";
+import { Question, type BankEntry, type BankRepository, type ExerciseSummary, type QuestionStatus } from "@terramath/domain/quiz";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { notion, question, questionNotion, reference } from "../schema.ts";
@@ -37,5 +37,13 @@ export class DrizzleBankRepository implements BankRepository {
       status,
       notions,
     };
+  }
+
+  list(status: QuestionStatus): Promise<ExerciseSummary[]> {
+    return this.db
+      .select({ id: question.id, domain: question.domain, level: question.level, statement: question.statement })
+      .from(question)
+      .where(eq(question.status, status))
+      .orderBy(asc(question.level), asc(question.domain), asc(question.createdAt), asc(question.id));
   }
 }

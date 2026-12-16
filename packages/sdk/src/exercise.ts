@@ -8,6 +8,14 @@ import { Domain, Level, Reference } from "./quiz.ts";
  * (see docs/exercises.md).
  */
 
+/** An exercise as a list shows it: its statement, and where it stands. */
+export const ExerciseSummary = z.object({ id: z.uuid(), domain: Domain, level: Level, statement: z.string() });
+export type ExerciseSummary = z.infer<typeof ExerciseSummary>;
+
+/** Response of `GET /api/exercises` (public): the whole bank, by level, then by domain, then oldest first. */
+export const ExerciseList = z.object({ exercises: z.array(ExerciseSummary) });
+export type ExerciseList = z.infer<typeof ExerciseList>;
+
 /** Response of `GET /api/exercises/:id` (public). */
 export const Exercise = z.object({
   id: z.uuid(),

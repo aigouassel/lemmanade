@@ -3,6 +3,7 @@ import {
   DISCOVERY_ERRORS,
   EXERCISE_ERRORS,
   Exercise,
+  type ExerciseList,
   Domain,
   AnthropicKeyInput,
   type AnthropicKeyStatus,
@@ -38,6 +39,7 @@ import {
   answerQuestion,
   composeQuiz,
   discoveryQuiz,
+  listExercises,
   readExercise,
   readQuiz,
   readQuizBySlug,
@@ -117,8 +119,13 @@ export function createApp(deps: AppDeps) {
     return quiz ? c.json(quiz satisfies DiscoveryQuiz) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
   });
 
-  // An exercise, public: a verified bank question on its own page, statement and solution. The
-  // bank changes little: a browser may keep it a few minutes.
+  // The exercises, public: the verified questions of the bank, as a list (statements only) and
+  // one by one (statement and solution). The bank changes little: a browser may keep them a few minutes.
+  app.get("/exercises", async (c) => {
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json({ exercises: await listExercises(bank) } satisfies ExerciseList);
+  });
+
   app.get("/exercises/:id", async (c) => {
     const id = Exercise.shape.id.safeParse(c.req.param("id"));
     const exercise = id.success ? await readExercise(bank, id.data) : null;

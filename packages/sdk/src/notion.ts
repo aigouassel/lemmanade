@@ -51,7 +51,7 @@ export const NotionDetail = z.object({
   /** "To explore": `related` links, either way. */
   related: z.array(NotionNode),
   /** The exercises (verified bank questions) that touch this notion, by level then oldest first; each has its page. */
-  exercises: z.array(z.object({ id: z.uuid(), domain: Domain, level: Level, statement: z.string() })),
+  exercises: z.array(z.object({ id: z.uuid(), domain: Domain, level: Level, statement: z.string() })), // ExerciseSummary (exercise.ts imports this file)
   /** Its sheets in the bank: one per kind at most, course first. Same shape as SheetSummary (sheet.ts imports this file, hence spelled out). */
   sheets: z.array(z.object({ id: z.uuid(), kind: z.enum(["course", "method"]) })),
 });

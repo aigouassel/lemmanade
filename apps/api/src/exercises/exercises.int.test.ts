@@ -87,3 +87,23 @@ describe("GET /api/exercises/:id", () => {
     });
   });
 });
+
+describe("GET /api/exercises", () => {
+  it("lists, without an account, the verified questions of the bank by their statement, and no other", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const verified = await bankQuestion(tx, "verified");
+      const hidden = [await bankQuestion(tx, "pending"), await bankQuestion(tx, "refused")];
+
+      const res = await call(tx, "/exercises");
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
+      const { exercises } = (await res.json()) as { exercises: { id: string; level: string }[] };
+      expect(exercises.find((e) => e.id === verified)).toEqual({ id: verified, level: "L3", domain: "groups", statement: "Exercise statement" });
+      expect(exercises.filter((e) => hidden.includes(e.id))).toEqual([]);
+      // By level: the order of the programme.
+      const levels = exercises.map((e) => ["L1-L2", "L3", "M1"].indexOf(e.level));
+      expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    });
+  });
+});
