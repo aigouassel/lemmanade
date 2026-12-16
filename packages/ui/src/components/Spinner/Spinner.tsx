@@ -4,8 +4,6 @@ import styles from "./Spinner.module.css";
 export type SpinnerProps = {
   /** Diameter in px. */
   size?: number;
-  /** `current` follows the text colour; `pen` is the correction's red pen (Claude is grading). */
-  tone?: "current" | "pen";
   className?: string;
 };
 
@@ -14,10 +12,10 @@ export type SpinnerProps = {
  * written next to it ("Quiz en préparation…"), so it is hidden from screen readers.
  * Stops turning under prefers-reduced-motion.
  */
-export function Spinner({ size = 16, tone = "current", className }: SpinnerProps) {
+export function Spinner({ size = 16, className }: SpinnerProps) {
   return (
     <svg
-      className={cx(styles.spinner, tone === "pen" && styles.pen, className)}
+      className={cx(styles.spinner, className)}
       width={size}
       height={size}
       viewBox="0 0 24 24"

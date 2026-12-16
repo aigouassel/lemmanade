@@ -8,7 +8,7 @@
  *   Defined:  `--name:` in any CSS file (tokens.css, or a local property of a CSS Module).
  *   Used:     `var(--name)` in CSS, TS and TSX, and the string literals "--name" of TS/TSX
  *             (the foundations stories name tokens that way, for TokenValue), which may
- *             also be a prefix completed in code ("--grade-ok" → --grade-ok-bg).
+ *             also be a prefix completed in code ("--color-warn" → --color-warn-bg).
  *   Skipped:  `var(--name, fallback)`: a fallback makes the variable optional on purpose.
  *
  * Run: pnpm check:css-vars (Node runs the TypeScript directly).
@@ -57,7 +57,7 @@ for (const file of SOURCES.flatMap(listFiles)) {
   }
 }
 
-// "--grade-ok" in Colors.stories.tsx is completed into `var(${prefix}-bg)`: a string is valid
+// "--color-warn" in Colors.stories.tsx is completed into `var(${prefix}-bg)`: a string is valid
 // as a prefix when some token starts with `<name>-`. A misspelt prefix still matches nothing.
 const isPrefix = (name: string) => [...defined].some((token) => token.startsWith(`${name}-`));
 const missing = used.filter((use) => !defined.has(use.name) && !(use.prefixAllowed && isPrefix(use.name)));

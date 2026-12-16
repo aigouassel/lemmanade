@@ -3,10 +3,6 @@
   animation: spin 800ms linear infinite;
 }
 
-.pen {
-  color: var(--color-pen);
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);

@@ -30,9 +30,9 @@ const ROLES: Role[] = [
   { name: "Titre de partie", usage: "Une partie d’une page (Section, variant default)", text: "--text-part-title", leading: "--leading-part-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Ton programme" },
   { name: "Intertitre", usage: "Une section d’une page (SectionTitle)", text: "--text-section-title", leading: "--leading-section-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Clé API Anthropic" },
   { name: "Titre de carte", usage: "Solution, références", text: "--text-card-title", leading: "--leading-card-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Pour aller plus loin" },
-  { name: "Phrase mise en avant", usage: "Verdict, chapeau, état vide", text: "--text-lead", leading: "--leading-lead", style: { fontFamily: serif, fontStyle: "italic", color: "var(--color-pen)" }, sample: "La bonne méthode, mais un facteur 2 s’est perdu." },
+  { name: "Phrase mise en avant", usage: "Chapeau, état vide", text: "--text-lead", leading: "--leading-lead", style: { fontFamily: serif, fontStyle: "italic" }, sample: "Du L1 au M1, une notion à la fois." },
   {
-    name: "Énoncé, correction",
+    name: "Énoncé, réplique",
     usage: "Tout le texte mathématique",
     text: "--text-body",
     leading: "--leading-body",

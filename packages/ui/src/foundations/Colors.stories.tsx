@@ -96,11 +96,10 @@ export const Palette = meta.story({
           ]}
         />
       </Section>
-      <Section title="Les deux encres" note="À l’encre bleue, la réponse de l’élève et le texte des énoncés (Statement) ; le verdict au stylo rouge.">
+      <Section title="L’encre" note="À l’encre bleue, les mots de l’élève et le texte des énoncés (Statement).">
         <Swatches
           tokens={[
             { name: "--color-ink", role: "Encre bleue" },
-            { name: "--color-pen", role: "Stylo rouge" },
             { name: "--color-action", role: "Bouton principal" },
             { name: "--color-focus", role: "Anneau de focus" },
           ]}
@@ -121,17 +120,7 @@ export const Palette = meta.story({
           ]}
         />
       </Section>
-      <Section title="Notes" note="Toujours accompagnées d’un symbole : la couleur seule ne porte jamais le sens.">
-        <Pairs
-          pairs={[
-            { prefix: "--grade-ok", label: "✓ Juste" },
-            { prefix: "--grade-part", label: "≈ Partiel" },
-            { prefix: "--grade-ko", label: "✗ Faux" },
-            { prefix: "--grade-none", label: "? Non corrigée" },
-          ]}
-        />
-      </Section>
-      <Section title="Domaines" note="Une teinte par branche des mathématiques. Jamais de rouge : le rouge veut dire « faux ».">
+      <Section title="Domaines" note="Une teinte par branche des mathématiques. Jamais de rouge : le rouge veut dire « erreur ».">
         <Pairs pairs={DOMAINS} />
       </Section>
       <Section
@@ -151,8 +140,8 @@ export const Palette = meta.story({
         />
         <Swatches
           tokens={[
+            { name: "--color-success-fg", role: "Confirmation (clé vérifiée)" },
             { name: "--chart-generation", role: "Graphique : génération" },
-            { name: "--chart-correction", role: "Graphique : correction" },
             { name: "--chart-tutoring", role: "Graphique : tutorat" },
           ]}
         />

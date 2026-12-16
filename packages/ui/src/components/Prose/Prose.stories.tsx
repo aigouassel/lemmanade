@@ -32,11 +32,6 @@ export const Ink = meta.story({
   },
 });
 
-export const Verdict = meta.story({
-  name: "Stylo (verdict)",
-  args: { tone: "verdict", children: <p>La bonne méthode, mais un facteur 2 s’est perdu.</p> },
-});
-
 export const Code = meta.story({
   name: "Code",
   args: {

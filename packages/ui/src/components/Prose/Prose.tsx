@@ -4,11 +4,10 @@ import styles from "./Prose.module.css";
 
 export type ProseProps = {
   /**
-   * - `default`: a statement, an explanation, a correction.
-   * - `ink`: the student's own words, in blue ink (answer preview).
-   * - `verdict`: the one-sentence verdict, red pen, italic.
+   * - `default`: a statement, an explanation, a reply.
+   * - `ink`: the student's own words, in blue ink (their messages, a preview).
    */
-  tone?: "default" | "ink" | "verdict";
+  tone?: "default" | "ink";
   children: ReactNode;
   className?: string;
 };

@@ -7,9 +7,9 @@ const meta = preview.meta({
   decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
-export const Grading = meta.story({
-  name: "Claude corrige",
-  args: { tone: "pen", title: "Claude corrige…", children: "Quelques dizaines de secondes." },
+export const Replying = meta.story({
+  name: "Claude réfléchit",
+  args: { title: "Claude réfléchit…", children: "Quelques secondes, parfois une minute." },
 });
 
 export const Generating = meta.story({

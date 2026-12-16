@@ -67,13 +67,6 @@
   color: var(--color-ink);
 }
 
-.verdict {
-  color: var(--color-pen);
-  font-size: var(--text-lead);
-  font-style: italic;
-  line-height: var(--leading-lead);
-}
-
 /*
  * Formulas: the app renders them with KaTeX. KaTeX sets 1.21em by default, a size meant for
  * Computer Modern next to a smaller text face; next to Source Serif 4, 1.04em lines up the

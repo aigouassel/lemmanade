@@ -37,7 +37,7 @@ Il n'y a **aucune classe utilitaire**. Les composants portent leur style ; ta pr
 ## Règles de couleur
 
 - Un domaine prend la couleur de sa **branche** : `Tag tone` vaut `neutral`, `analysis`, `algebra`, `arithmetic`, `geometry` ou `probability`. Plusieurs domaines partagent donc une teinte : la couleur ne porte jamais seule une information.
-- Le **rouge** (`--color-danger-*`, `--color-pen`) est réservé à « faux », à l'erreur et au stylo du correcteur. Aucun domaine, aucun décor n'est rouge.
+- Le **rouge** (`--color-danger-*`) est réservé aux erreurs et aux échecs. Aucun domaine, aucun décor n'est rouge.
 - Accessibilité : cibles de 44 px (`--target-min`), focus visible (`--color-focus`).
 
 ## Où est la vérité

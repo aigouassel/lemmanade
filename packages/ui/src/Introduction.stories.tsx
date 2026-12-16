@@ -3,7 +3,6 @@ import preview from "../.storybook/preview.tsx";
 import { AnimatedLogo } from "./components/AnimatedLogo/AnimatedLogo.tsx";
 import { Button } from "./components/Button/Button.tsx";
 import { Card } from "./components/Card/Card.tsx";
-import { GradeMark } from "./components/GradeMark/GradeMark.tsx";
 import { Link } from "./components/Link/Link.tsx";
 import { Logo } from "./components/Logo/Logo.tsx";
 import { Page, PageTitle } from "./components/Page/Page.tsx";
@@ -47,12 +46,12 @@ const PRINCIPLES: { title: string; text: ReactNode }[] = [
     text: "Un texte est un titre de page, un intertitre, une métadonnée… jamais un nombre de pixels. Serif pour ce qui se lit, sans-serif pour ce qui se manipule.",
   },
   {
-    title: "Le rouge veut dire « faux »",
-    text: "Le rouge est réservé au verdict et au stylo du correcteur : aucun domaine n’est rouge. La réponse de l’élève est à l’encre bleue.",
+    title: "Le rouge veut dire « erreur »",
+    text: "Le rouge est réservé aux erreurs et aux échecs : aucun domaine n’est rouge. Les mots de l’élève sont à l’encre bleue.",
   },
   {
     title: "Jamais la couleur seule",
-    text: "Chaque note a son symbole (✓ ≈ ✗ ?) et un libellé lu par les lecteurs d’écran.",
+    text: "Un sens porté par une couleur l’est aussi par un mot ou une icône : un bandeau a son titre, un lien se souligne.",
   },
   {
     title: "Fait pour les doigts et le clavier",
@@ -99,7 +98,7 @@ const USAGE = `// main.tsx, une seule fois
 import "@terramath/ui/styles.css";
 
 // n'importe où
-import { Button, Tag, GradeMark } from "@terramath/ui";`;
+import { Button, Tag, Conversation } from "@terramath/ui";`;
 
 const ROUTER = `<LinkProvider component={RouterAnchor}>{app}</LinkProvider>`;
 
@@ -125,7 +124,7 @@ export const Introduction = meta.story({
           <PageTitle size="hero">Design system « Carnet »</PageTitle>
           <Prose>
             <p>
-              Une page calme et scolaire : la réponse de l’élève à l’encre bleue, la correction au stylo rouge. Chaque
+              Une page calme et scolaire : les mots de l’élève à l’encre bleue, les énoncés en texte de lecture. Chaque
               token existe en clair et en sombre (bouton de thème de la barre d’outils) ; les contrastes sont vérifiés
               AA sur le fond et sur les cartes.
             </p>
@@ -153,17 +152,11 @@ export const Introduction = meta.story({
               <Tag tone="geometry">Géométrie</Tag>
               <Tag tone="probability">Probabilités</Tag>
             </div>
-            <div className={styles.row}>
-              <GradeMark grade="correct" label="Juste" showLabel />
-              <GradeMark grade="partial" label="Partiel" showLabel />
-              <GradeMark grade="incorrect" label="Faux" showLabel />
-              <GradeMark grade="ungraded" label="Non corrigée" showLabel />
-            </div>
             <Prose tone="ink">
               <p>Le polynôme X³ − X est scindé à racines simples et annule A.</p>
             </Prose>
-            <Prose tone="verdict">
-              <p>Juste, et joliment justifié.</p>
+            <Prose>
+              <p>Que peux-tu en déduire sur le polynôme minimal de A ?</p>
             </Prose>
           </div>
         </Card>

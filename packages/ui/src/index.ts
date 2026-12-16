@@ -25,7 +25,6 @@ export { Dialog, type DialogProps } from "./components/Dialog/Dialog.tsx";
 export { Divider } from "./components/Divider/Divider.tsx";
 export { Eyebrow, type EyebrowProps } from "./components/Eyebrow/Eyebrow.tsx";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState/EmptyState.tsx";
-export { GradeMark, GRADES, type Grade, type GradeMarkProps } from "./components/GradeMark/GradeMark.tsx";
 export {
   TerraMap,
   type FocusReach,
@@ -52,8 +51,7 @@ export { TextField, type TextFieldProps } from "./components/TextField/TextField
 export { Tooltip, type TooltipProps } from "./components/Tooltip/Tooltip.tsx";
 
 // Composites
-export { AnswerField, AnswerStatus, type AnswerFieldProps, type AnswerStatusProps } from "./components/AnswerField/AnswerField.tsx";
-export { GradingBlock, type GradingBlockProps } from "./components/GradingBlock/GradingBlock.tsx";
+export { AnswerField, type AnswerFieldProps } from "./components/AnswerField/AnswerField.tsx";
 export {
   Conversation,
   ConversationMessage,

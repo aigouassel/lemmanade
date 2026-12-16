@@ -16,7 +16,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | L'API et le contrat | fait ([#92](https://github.com/aigouassel/terramath/issues/92)) |
 > | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | fait ([#94](https://github.com/aigouassel/terramath/issues/94)) |
-> | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | en cours, reste le design system ([#95](https://github.com/aigouassel/terramath/issues/95)) |
+> | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | fait ([#95](https://github.com/aigouassel/terramath/issues/95)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |
 >
 > Suivi : [#23](https://github.com/aigouassel/terramath/issues/23)

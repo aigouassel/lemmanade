@@ -11,7 +11,7 @@ import styles from "./MathText.module.css";
  * dangerous link protocols; KaTeX runs with `trust: false`, so \href and friends are off.
  * A malformed formula is shown in red instead of breaking the page (`throwOnError: false`).
  * Typography comes from the design system: use <Md> (a Prose around it, with its tone); bare
- * MathText only goes in a slot that brings its own typography (GradingBlock, a preview).
+ * MathText only goes in a slot that brings its own typography (a conversation message, a preview).
  */
 export function MathText({ children, className }: { children: string; className?: string | undefined }) {
   return (

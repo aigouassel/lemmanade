@@ -6,7 +6,7 @@
  * [data-theme="dark"], set on <html> by the app (or by Storybook's theme toolbar).
  *
  * Contrast: every text/background pair below passes WCAG AA on --color-bg and --color-surface.
- * Red belongs to "incorrect" and to the correction pen: no domain is red.
+ * Red belongs to errors and failures: no domain is red.
  */
 
 :root {
@@ -30,9 +30,8 @@
   /* A path between two notions on the map: the text's colour on paper, softer on the dark ground. */
   --color-map-path: var(--color-text);
 
-  /* The two school inks */
-  --color-ink: #1d4db3; /* blue ink: the student's answer, a framed statement */
-  --color-pen: #b8321f; /* the correction's verdict, red pen */
+  /* The school ink */
+  --color-ink: #1d4db3; /* blue ink: the student's own words, a framed statement */
 
   /* Primary action: the colour of the text, never a hue */
   --color-action: #26231f;
@@ -55,21 +54,13 @@
   --opacity-hatch: 0.16; /* the hatching drawn on that fog */
   --opacity-veil: 0.08; /* the map veiled behind an open sheet */
 
-  /* Banners */
+  /* Banners, and a confirmation (a key that was checked) */
   --color-warn-bg: #f7ead3;
   --color-warn-fg: #6e4100;
   --color-danger-bg: #f8e1dc;
   --color-danger-fg: #b3261e;
+  --color-success-fg: #2e7438;
 
-  /* Grades */
-  --grade-ok-fg: #2e7438;
-  --grade-ok-bg: #e4f0e1;
-  --grade-part-fg: #8c5300;
-  --grade-part-bg: #f7ead3;
-  --grade-ko-fg: #b3261e;
-  --grade-ko-bg: #f8e1dc;
-  --grade-none-fg: #5f5a52;
-  --grade-none-bg: #ece8e0;
 
   /* Domain tones, one per branch of mathematics */
   --dom-analysis-fg: #1f4e99;
@@ -85,7 +76,6 @@
 
   /* Charts: three series, checked together for colour-blind readers (every pair, both themes) */
   --chart-generation: #3f5e99;
-  --chart-correction: #b58410;
   --chart-tutoring: #0f8f74;
 
   /*
@@ -108,7 +98,7 @@
   --leading-section-title: 1.25;
   --text-card-title: calc(20px * var(--text-scale)); /* a heading inside a card: solution, references */
   --leading-card-title: 1.3;
-  --text-lead: calc(17px * var(--text-scale)); /* serif sentence set apart: verdict, lede, empty state */
+  --text-lead: calc(17px * var(--text-scale)); /* serif sentence set apart: lede, empty state */
   --leading-lead: 1.45;
   --text-body: calc(16px * var(--text-scale)); /* what is read: statements, corrections */
   --leading-body: 1.55;
@@ -118,7 +108,7 @@
   --text-meta: calc(13px * var(--text-scale)); /* metadata, statuses, costs, raw answer input */
   --leading-meta: 1.45;
   --text-label: calc(12px * var(--text-scale)); /* small caps labels, tags */
-  --leading-none: 1; /* single-line controls: buttons, tags, grade marks */
+  --leading-none: 1; /* single-line controls: buttons, tags */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -183,7 +173,6 @@
   --color-map-path: var(--color-text-muted);
 
   --color-ink: #8fb3ff;
-  --color-pen: #f08b76;
 
   --color-action: #eae6dd;
   --color-action-hover: #d6d1c6;
@@ -201,15 +190,7 @@
   --color-warn-fg: #f2c688;
   --color-danger-bg: #3e201c;
   --color-danger-fg: #f28b7d;
-
-  --grade-ok-fg: #8bd198;
-  --grade-ok-bg: #1f3123;
-  --grade-part-fg: #edb15c;
-  --grade-part-bg: #3a2c17;
-  --grade-ko-fg: #f28b7d;
-  --grade-ko-bg: #3e201c;
-  --grade-none-fg: #b5afa3;
-  --grade-none-bg: #2c2a27;
+  --color-success-fg: #8bd198;
 
   --dom-analysis-fg: #a3c1f4;
   --dom-analysis-bg: #1d2a3f;
@@ -223,7 +204,6 @@
   --dom-probability-bg: #382819;
 
   --chart-generation: #6f94dc;
-  --chart-correction: #b48720;
   --chart-tutoring: #22a385;
 
   --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);

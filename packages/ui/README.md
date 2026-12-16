@@ -1,6 +1,6 @@
 # @terramath/ui
 
-Le design system de TerraMath, direction « Carnet » : une page calme et scolaire, la réponse de l'élève à l'encre bleue, la correction au stylo rouge.
+Le design system de TerraMath, direction « Carnet » : une page calme et scolaire, les mots de l'élève à l'encre bleue, les énoncés en texte de lecture.
 
 La maquette d'origine (Claude Design) contient les écrans, les tokens et les composants : [TerraMath — direction visuelle](https://claude.ai/artifact/6VV1HjYJNNaQrRM8C2DdzX). Claude Design travaille aujourd'hui à partir d'une copie de ce package, l'artefact [TerraMath — Carnet](https://claude.ai/artifact/Fjo2Lhk1dGCcNd3Zi5Bdm9) : voir [Synchronisation avec Claude Design](#synchronisation-avec-claude-design).
 
@@ -30,7 +30,7 @@ Le package est consommé **en sources TypeScript**, comme `@terramath/sdk` : Vit
 import "@terramath/ui/styles.css";
 
 // n'importe où
-import { Button, Tag, GradeMark } from "@terramath/ui";
+import { Button, Tag, Conversation } from "@terramath/ui";
 ```
 
 `styles.css` charge les polices auto-hébergées (Fontsource), les tokens et quelques règles de base (`body`, focus visible, `prefers-reduced-motion`).
@@ -215,11 +215,11 @@ Une case cochée ou vide qui dit si quelque chose existe (une fiche de cours pou
 
 ## Principes
 
-- **Agnostique du métier.** Le DS ne dépend ni de `@terramath/sdk` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'une réponse reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
+- **Agnostique du métier.** Le DS ne dépend ni de `@terramath/sdk` ni de KaTeX. Un tag reçoit une teinte (`tone="algebra"`), pas un `Domain` ; l'aperçu d'un message reçoit du contenu déjà rendu. C'est `apps/web` qui fait la correspondance (domaine → teinte, Markdown → KaTeX).
 - **Seulement des tokens.** Les CSS Modules n'utilisent que les variables de `src/styles/tokens.css` : aucune couleur, taille de texte, graisse ni espacement en dur. Les espacements suivent une base de 4 px, avec des demi-crans (`--space-0-5`, `--space-1-5`…) pour l'intérieur serré des composants. Une dimension propre à un composant (taille d'une pastille, largeur du menu) devient une variable locale nommée en tête de sa règle.
 - **Des rôles typographiques, pas des tailles.** Chaque texte prend une paire `--text-<rôle>` / `--leading-<rôle>` : on choisit ce qu'est le texte (titre de page, intertitre, métadonnée…), jamais un nombre de pixels. La page *Fondations/Typographie* les liste, avec leurs valeurs lues en direct. Les titres suivent une **tierce majeure** (×1,25) à partir du texte courant de 16 px : titre de carte 20, intertitre 24, titre de page 32, accroche et chiffre clé 40. L'accroche est fluide : `clamp()` la fait passer de 32 px sur téléphone à 40 px vers 720 px de large. C'est ce rapport qui fait voir la hiérarchie ; un nouveau rôle de titre se place sur cette échelle.
-- **Pas de rouge pour un domaine.** Le rouge veut dire « faux » (et le stylo du correcteur).
-- **Jamais la couleur seule.** Chaque note a son symbole (✓ ≈ ✗ ?, case pointillée sans réponse).
+- **Pas de rouge pour un domaine.** Le rouge veut dire « erreur » (un bandeau d'échec, un champ refusé).
+- **Jamais la couleur seule.** Un sens porté par une couleur l'est aussi par un mot ou une icône : un bandeau a son titre, un message de `Conversation` son auteur.
 - **Cibles de 44 px** pour tout ce qui se touche, focus visible partout.
 - **Textes en français par défaut** pour les libellés d'accessibilité internes (« Déplier la question »…), surchargeables par props. Les textes visibles viennent toujours de l'app.
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { M } from "../../stories/math.tsx";
 import { Button } from "../Button/Button.tsx";
-import { AnswerField, AnswerStatus } from "./AnswerField.tsx";
+import { AnswerField } from "./AnswerField.tsx";
 
 const meta = preview.meta({
   title: "Composites/AnswerField",
@@ -10,9 +10,9 @@ const meta = preview.meta({
   decorators: [(Story) => <div style={{ maxWidth: "var(--measure)" }}>{Story()}</div>],
 });
 
-const ANSWER = "Pour $i \\in \\{1,\\dots,n\\}$, on pose $X_i = \\mathbf 1_{\\sigma(i)=i}$. Alors $\\mathbb E[X_i] = \\frac 1n$, et par linéarité $\\mathbb E[F_n] = 1$.";
+const MESSAGE = "Pour $i \\in \\{1,\\dots,n\\}$, on pose $X_i = \\mathbf 1_{\\sigma(i)=i}$. Alors $\\mathbb E[X_i] = \\frac 1n$, et par linéarité $\\mathbb E[F_n] = 1$.";
 
-const renderedAnswer = (
+const renderedMessage = (
   <p>
     Pour <M>{"i \\in \\{1,\\dots,n\\}"}</M>, on pose <M>{"X_i = \\mathbf 1_{\\sigma(i)=i}"}</M>. Alors{" "}
     <M>{"\\mathbb E[X_i] = \\frac 1n"}</M>, et par linéarité <M>{"\\mathbb E[F_n] = 1"}</M>.
@@ -20,63 +20,33 @@ const renderedAnswer = (
 );
 
 const common = {
-  label: "Ta réponse",
+  label: "Où en es-tu ?",
   hint: "Markdown + LaTeX",
-  placeholder: "Écris ta réponse : $…$ en ligne, $$…$$ centré.",
+  placeholder: "Une tentative, une question, « je bloque »… Formules entre $…$ ou $$…$$.",
 };
 
 export const Empty = meta.story({
   name: "Vide",
-  render: () => (
-    <AnswerField
-      {...common}
-      status={<AnswerStatus state="none">Aucune réponse enregistrée.</AnswerStatus>}
-      actions={
-        <>
-          <Button disabled>Enregistrer</Button>
-          <Button disabled>Faire corriger</Button>
-        </>
-      }
-    />
-  ),
+  render: () => <AnswerField {...common} actions={<Button disabled>Envoyer</Button>} />,
 });
 
-export const Dirty = meta.story({
-  name: "Modifiée",
+export const Written = meta.story({
+  name: "Rédigé",
   render: function Render() {
-    const [value, setValue] = useState(ANSWER);
+    const [value, setValue] = useState(MESSAGE);
     return (
       <AnswerField
         {...common}
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        preview={renderedAnswer}
-        status={<AnswerStatus state="dirty">Modifications non enregistrées.</AnswerStatus>}
-        actions={
-          <>
-            <Button variant="primary">Enregistrer</Button>
-            <Button>Faire corriger</Button>
-          </>
-        }
+        preview={renderedMessage}
+        actions={<Button variant="primary">Envoyer</Button>}
       />
     );
   },
 });
 
-export const Saved = meta.story({
-  name: "Enregistrée",
-  render: () => (
-    <AnswerField
-      {...common}
-      defaultValue={ANSWER}
-      preview={renderedAnswer}
-      status={<AnswerStatus state="saved">Enregistrée le 11 déc. à 21 h 04.</AnswerStatus>}
-      actions={
-        <>
-          <Button>Enregistrer</Button>
-          <Button variant="primary">Faire corriger</Button>
-        </>
-      }
-    />
-  ),
+export const Disabled = meta.story({
+  name: "Inactif (une réplique s’écrit)",
+  render: () => <AnswerField {...common} disabled actions={<Button disabled>Envoyer</Button>} />,
 });

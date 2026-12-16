@@ -1,8 +1,6 @@
 import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { M } from "../../stories/math.tsx";
-import { GradeMark } from "../GradeMark/GradeMark.tsx";
-import { ProgressNote } from "../ProgressNote/ProgressNote.tsx";
 import { Prose } from "../Prose/Prose.tsx";
 import { Tag } from "../Tag/Tag.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
@@ -23,7 +21,7 @@ const statement = (
 );
 
 export const Folded = meta.story({
-  name: "Repliée, sans réponse",
+  name: "Repliée",
   render: function Render() {
     const [expanded, setExpanded] = useState(false);
     return (
@@ -33,49 +31,17 @@ export const Folded = meta.story({
         onExpandedChange={setExpanded}
         meta={
           <>
-            <GradeMark grade="empty" label="Sans réponse" />
             <Tag>M1</Tag>
             <Tag tone="probability">probabilités</Tag>
           </>
         }
         statement={statement}
-        summary={<p style={{ margin: 0, fontSize: 13, color: "var(--color-text-muted)" }}>Pas encore de réponse.</p>}
+        summary={<p style={{ margin: 0, fontSize: 13, color: "var(--color-text-muted)" }}>Corrigé replié.</p>}
       >
         <Prose>
-          <p>(Ici : la zone de réponse, la correction et la solution.)</p>
+          <p>(Ici : la solution, repliée.)</p>
         </Prose>
       </QuestionCard>
     );
   },
-});
-
-export const Grading = meta.story({
-  name: "Repliée, correction en cours",
-  render: () => (
-    <QuestionCard
-      title="Question 2"
-      expanded={false}
-      onExpandedChange={() => {}}
-      meta={
-        <>
-          <GradeMark grade="ungraded" label="Non corrigée" />
-          <Tag>L3</Tag>
-          <Tag tone="algebra">algèbre linéaire</Tag>
-        </>
-      }
-      statement={
-        <Prose>
-          <p>
-            Soit <M>{"A \\in \\mathcal M_n(\\mathbb C)"}</M> telle que <M>{"A^3 = A"}</M>. Montrer que <M>A</M> est
-            diagonalisable.
-          </p>
-        </Prose>
-      }
-      summary={
-        <ProgressNote tone="pen" title="Claude corrige…">
-          Quelques dizaines de secondes.
-        </ProgressNote>
-      }
-    />
-  ),
 });
