@@ -51,7 +51,7 @@ export class DrizzleUsageRepository implements UsageRepository {
     try {
       await this.db.insert(claudeUsage).values({ ...task, calls, ...totals });
     } catch (e) {
-      const of = "quizId" in task ? `quiz ${task.quizId}` : `draw ${task.drawId}`;
+      const of = "quizId" in task ? `quiz ${task.quizId}` : "drawId" in task ? `draw ${task.drawId}` : `tutoring session ${task.tutoringSessionId}`;
       console.error(`[usage] could not record the ${task.purpose} usage of ${of}:`, e);
     }
   }

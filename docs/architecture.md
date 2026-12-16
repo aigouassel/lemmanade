@@ -155,6 +155,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `entities/question.ts` | `Question` : `format()` la montre entière, solution comprise ; `gradingInput` |
 | `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
+| `entities/tutoring-session.ts` | l'agrégat `TutoringSession` : une séance de tutorat sur un exercice, ses tours (un message et sa réplique : `pending`, `ready` ou `failed`) ; `send` et `retry` décident (un tour à la fois, une réplique échouée se relance avant tout nouveau message), ou disent pourquoi c'est refusé ; `format()` ne montre ni son propriétaire ni la solution |
 | `entities/generation-error.ts` | `GenerationError` |
 | `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau et ceux du dessous, ou ce niveau seul), `allows`, `InvalidQuizCriteriaError` |
 | `entities/plan-quiz.ts` | `planQuiz` : les trois questions d'un quiz sur mesure, prises dans la banque autant que possible, puis le domaine et le niveau de celles à générer ; `QUIZ_SIZE` |
@@ -167,10 +168,12 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine préféré : la notion choisie par `pickDrawNotion`), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
 | `usecases/run-grading.ts` | la tâche `runGrading` |
+| `usecases/tutoring.ts` | le tutorat ([Tuteur conversationnel](tutoring.md)) : `readTutoring` (la séance la plus récente), `sendTutoringMessage` (ouvre une séance s'il n'y en a pas ; seulement sur un exercice vérifié), `retryTutoringReply`, `restartTutoring` (une nouvelle séance, les autres gardées), la tâche `runTutoringReply` (coût enregistré avant la réplique) |
 | `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
 | `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |
 | `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
+| `repositories/tutoring-repository.ts` | `TutoringRepository` : `latest`, `open`, `addExchange` (refusé si la position est prise : deux messages qui se croisent), `retry` seulement sur une réplique échouée, `saveReply` et `fail` seulement sur une réplique en attente, `markInterrupted` |
 | `repositories/draw-repository.ts` | `DrawRepository` : `candidates` (les notions d'un programme et leur nombre d'exercices), `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
 | `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader` ; `Tutor`, avec `TutoringInput`, `TutoringTurn` et `TutorReply`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 

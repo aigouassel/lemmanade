@@ -51,8 +51,8 @@ qu'il doit faire, et ne pas faire, est décrit dans [Tuteur conversationnel](../
   alternent. Chaque message de l'étudiant est entre balises `<message>`. Une réplique passée est renvoyée sous
   la forme que Claude lui a donnée (la sortie structurée), en texte seul : la réflexion des tours précédents
   n'est jamais renvoyée, de la même façon à chaque tour.
-- **Hors sujet** : `off_topic` à vrai, et le texte du modèle est ignoré ; l'app affiche son propre refus
-  (`OFF_TOPIC_REPLY` dans `src/tutoring/prompts.ts`).
+- **Hors sujet** : `off_topic` à vrai, et le texte du modèle est ignoré ; la réplique est rendue sans texte,
+  et c'est le web qui affiche le refus de l'app.
 - **Aucune limite pour l'instant** : ni cache, ni plafond propre ([#96](https://github.com/aigouassel/terramath/issues/96)).
 
 ## Prix et consommation

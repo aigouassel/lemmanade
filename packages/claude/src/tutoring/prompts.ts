@@ -6,10 +6,6 @@ import type { TutoringInput } from "@terramath/domain/quiz";
  * to read it.
  */
 
-/** What the student reads when their message is off topic: fixed here, never left to the model. */
-export const OFF_TOPIC_REPLY =
-  "Ce message ne porte pas sur l'exercice. Dis-moi où tu en es, ou pose une question sur les notions qu'il mobilise.";
-
 export const TUTOR_SYSTEM = `You are the tutor of TerraMath, an app where students of mathematics, from the first year of university to the master's level, study one notion at a time. A student is working on one exercise with you, in a conversation.
 
 The first message gives the exercise: the statement, the reference solution and its explanation, already checked by an independent resolution. Every message from the student is in <message>.

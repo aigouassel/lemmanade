@@ -7,6 +7,7 @@ import {
   NOTION_LINK_KINDS,
   QUESTION_STATUSES,
   QUIZ_STATUSES,
+  REPLY_STATUSES,
   SCOPES,
   SHEET_KINDS,
   type SheetBody,
@@ -15,6 +16,7 @@ import { drawQuizTitle } from "./quiz/title.ts";
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   customType,
   date,
@@ -44,9 +46,10 @@ export const scopeEnum = pgEnum("scope", SCOPES);
 export const questionStatusEnum = pgEnum("question_status", QUESTION_STATUSES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
-/** What a batch of Claude calls was for. Grading will join "generation". */
 export const gradingStatusEnum = pgEnum("grading_status", GRADING_STATUSES);
-export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading"]);
+/** What a batch of Claude calls was for. */
+export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading", "tutoring"]);
+export const replyStatusEnum = pgEnum("reply_status", REPLY_STATUSES);
 export const notionLinkKindEnum = pgEnum("notion_link_kind", NOTION_LINK_KINDS);
 export const sheetKindEnum = pgEnum("sheet_kind", SHEET_KINDS);
 
@@ -267,7 +270,7 @@ export const anthropicKey = pgTable(
  * grading), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
  * the day (packages/claude/src/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
  * then set to NULL, and the spending stays on record. The draw of an exercise has no quiz: its row
- * names the draw instead.
+ * names the draw instead; the reply of a tutoring session names the session.
  */
 export const claudeUsage = pgTable(
   "claude_usage",
@@ -278,6 +281,7 @@ export const claudeUsage = pgTable(
       .references(() => userProfile.id, { onDelete: "cascade" }),
     quizId: uuid("quiz_id").references(() => quiz.id, { onDelete: "set null" }),
     drawId: uuid("draw_id").references(() => exerciseDraw.id, { onDelete: "set null" }),
+    tutoringSessionId: uuid("tutoring_session_id").references(() => tutoringSession.id, { onDelete: "set null" }),
     purpose: usagePurposeEnum("purpose").notNull(),
     calls: integer("calls").notNull(),
     inputTokens: integer("input_tokens").notNull(),
@@ -292,6 +296,7 @@ export const claudeUsage = pgTable(
   (t) => [
     index("claude_usage_quiz_idx").on(t.quizId),
     index("claude_usage_draw_idx").on(t.drawId),
+    index("claude_usage_tutoring_session_idx").on(t.tutoringSessionId),
     index("claude_usage_user_idx").on(t.userId, t.createdAt),
   ],
 );
@@ -392,6 +397,62 @@ export const exerciseDraw = pgTable(
     // At most one draw at a time per user: the database refuses a second one, even when two
     // requests race.
     uniqueIndex("exercise_draw_one_generating_per_user_idx").on(t.userId).where(sql`${t.status} = 'generating'`),
+  ],
+);
+
+/*
+ * A student working on an exercise with the tutor (docs/tutoring.md). Every session is kept; the
+ * page shows the most recent one of its user on its exercise. A session goes with its question.
+ */
+export const tutoringSession = pgTable(
+  "tutoring_session",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfile.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    createdAt: timestampNow("created_at"),
+  },
+  // A page reads its user's latest session on its exercise.
+  (t) => [index("tutoring_session_user_question_idx").on(t.userId, t.questionId, t.createdAt.desc())],
+);
+
+/*
+ * One turn of a session: the student's message, and the tutor's reply to it. The reply is
+ * pending, ready (a text, or off topic with none: the app shows its own refusal) or failed with
+ * its reason; the checks make any other combination impossible. The primary key settles two
+ * messages that race: they aim at the same position, only one is stored.
+ */
+export const tutoringExchange = pgTable(
+  "tutoring_exchange",
+  {
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => tutoringSession.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    message: text("message").notNull(),
+    sentAt: timestampNow("sent_at"),
+    replyStatus: replyStatusEnum("reply_status").notNull().default("pending"),
+    offTopic: boolean("off_topic"),
+    replyText: text("reply_text"),
+    replyFailure: generationFailureEnum("reply_failure"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sessionId, t.position] }),
+    check("tutoring_exchange_position_check", sql`${t.position} >= 1`),
+    check("tutoring_exchange_failure_check", sql`(${t.replyStatus} = 'failed') = (${t.replyFailure} is not null)`),
+    check(
+      "tutoring_exchange_ready_check",
+      sql`(${t.replyStatus} = 'ready') = (${t.repliedAt} is not null and ${t.offTopic} is not null)`,
+    ),
+    check(
+      "tutoring_exchange_text_check",
+      sql`(${t.replyText} is not null) = (${t.replyStatus} = 'ready' and ${t.offTopic} is not distinct from false)`,
+    ),
   ],
 );
 

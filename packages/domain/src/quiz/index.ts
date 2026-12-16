@@ -1,5 +1,5 @@
 /*
- * @terramath/domain/quiz: bank questions, quizzes of three questions, answers and their grading.
+ * @terramath/domain/quiz: bank questions, quizzes of three questions, answers and their grading, tutoring sessions.
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
 export * from "./types.ts";
@@ -8,6 +8,7 @@ export * from "./entities/pick-draw-notion.ts";
 export * from "./entities/plan-quiz.ts";
 export * from "./entities/question.ts";
 export * from "./entities/quiz.ts";
+export * from "./entities/tutoring-session.ts";
 export * from "./value-objects/answer.ts";
 export * from "./value-objects/quiz-criteria.ts";
 export * from "./repositories/bank-repository.ts";
@@ -15,6 +16,7 @@ export * from "./repositories/draw-repository.ts";
 export * from "./repositories/generation-repository.ts";
 export * from "./repositories/grading-repository.ts";
 export * from "./repositories/quiz-repository.ts";
+export * from "./repositories/tutoring-repository.ts";
 export * from "./repositories/workshop-repository.ts";
 export * from "./usecases/answer-question.ts";
 export * from "./usecases/compose-quiz.ts";
@@ -28,5 +30,6 @@ export * from "./usecases/run-generation.ts";
 export * from "./usecases/run-grading.ts";
 export * from "./usecases/start-grading.ts";
 export * from "./usecases/submit-questions.ts";
+export * from "./usecases/tutoring.ts";
 export * from "./usecases/verify-question.ts";
 export * from "./usecases/write-brief.ts";

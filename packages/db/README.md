@@ -25,7 +25,7 @@ drizzle/               les migrations SQL et leur journal
 | `@terramath/db` | `createDb`, `Db`, `latestMigration` |
 | `@terramath/db/schema` | les tables et les enums |
 | `@terramath/db/account` | `DrizzleAnthropicKeyRepository`, `DrizzleProfileRepository`, `DrizzleUsageRepository`, `Keyring`, `SealedSecret` |
-| `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleGenerationRepository`, `DrizzleGradingRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
+| `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleTutoringRepository`, `DrizzleGenerationRepository`, `DrizzleGradingRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
 | `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleStudentRepository` |
 
 ## Conventions
@@ -56,6 +56,6 @@ pnpm --filter @terramath/db studio         # Drizzle Studio
 
 ## Tests
 
-`pnpm test --project db` : les titres des quiz, sans base. Les repositories se testent à travers les routes,
-contre la branche `dev`, dans les projets `api:int` de [`apps/api`](../../apps/api/README.md#tests) et `functions:int` de
+`pnpm test --project db` : les titres des quiz, sans base. Les repositories se testent à travers les routes
+(ou directement, comme `DrizzleTutoringRepository` dans `apps/api/src/tutoring/`), contre la branche `dev`, dans les projets `api:int` de [`apps/api`](../../apps/api/README.md#tests) et `functions:int` de
 [`apps/functions`](../../apps/functions/README.md#tests).

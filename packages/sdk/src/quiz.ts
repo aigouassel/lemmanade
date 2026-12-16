@@ -8,6 +8,7 @@ import {
   QUESTION_STATUSES,
   QUIZ_STATUSES,
   REFERENCE_SCOPES,
+  REPLY_STATUSES,
 } from "@terramath/domain/quiz";
 import { z } from "zod";
 
@@ -20,6 +21,7 @@ export {
   GRADING_STATUSES,
   QUESTION_STATUSES,
   QUIZ_STATUSES,
+  REPLY_STATUSES,
 } from "@terramath/domain/quiz";
 
 /**

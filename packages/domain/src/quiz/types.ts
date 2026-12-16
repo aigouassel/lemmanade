@@ -206,6 +206,26 @@ export type TutorReply = { offTopic: false; text: string } | { offTopic: true };
  */
 export type Tutor = { reply(input: TutoringInput): Promise<TutorReply> };
 
+/** Where the tutor's reply to a message stands. */
+export const REPLY_STATUSES = ["pending", "ready", "failed"] as const;
+export type ReplyStatus = (typeof REPLY_STATUSES)[number];
+
+/** The tutor's reply to one message: being written, written (a reply or off topic), or failed with its reason. */
+export type ExchangeReply =
+  | { status: "pending" }
+  | { status: "ready"; offTopic: false; text: string; repliedAt: Date }
+  | { status: "ready"; offTopic: true; repliedAt: Date }
+  | { status: "failed"; failure: GenerationFailure };
+
+/** One turn of a session: the student's message, and the tutor's reply to it. Positions start at 1. */
+export type TutoringExchange = { position: number; message: string; sentAt: Date; reply: ExchangeReply };
+
+/** A tutor's reply ready to run: whose session, which turn, and what the tutor will read. */
+export type TutoringJob = { userId: string; sessionId: string; position: number; input: TutoringInput };
+
+/** Why a message can't be sent, or a reply retried. */
+export type TutoringRefusal = "exercise_not_found" | "empty_message" | "reply_in_progress" | "reply_failed" | "nothing_to_retry";
+
 /** A correction ready to run: who asked, which answer, and what the grader will read. */
 export type GradingJob = { userId: string; quizId: string; position: number; input: GradingInput };
 

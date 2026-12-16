@@ -4,6 +4,7 @@ export { DrizzleDrawRepository } from "./draw-repository.ts";
 export { DrizzleGenerationRepository } from "./generation-repository.ts";
 export { DrizzleGradingRepository } from "./grading-repository.ts";
 export { DrizzleQuizRepository } from "./quiz-repository.ts";
+export { DrizzleTutoringRepository } from "./tutoring-repository.ts";
 export { DrizzleWorkshopRepository } from "./workshop-repository.ts";
 export { drawQuizTitle, EXCLUDED_WORDS, slugOf } from "./title.ts";
 export * from "./url-loads.ts";

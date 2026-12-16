@@ -38,5 +38,5 @@ export type UsageBucket = UsageSplit & { start: string };
 /** A user's usage: the last periods, oldest first and empty ones included, and the total since `since`. */
 export type UsageReport = { period: UsagePeriod; timeZone: string; since: string; total: UsageSplit; buckets: UsageBucket[] };
 
-/** The task a consumption belongs to: a quiz's generation, the grading of one of its answers, or the draw of an exercise. */
-export type UsageTask = { userId: string; purpose: "generation" | "grading" } & ({ quizId: string } | { drawId: string });
+/** The task a consumption belongs to: a quiz's generation, the grading of one of its answers, the draw of an exercise, or a tutoring session. */
+export type UsageTask = { userId: string; purpose: "generation" | "grading" | "tutoring" } & ({ quizId: string } | { drawId: string } | { tutoringSessionId: string });

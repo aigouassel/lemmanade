@@ -10,8 +10,8 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | --- | --- |
 > | Conception (ce document) | fait |
 > | Le tuteur dans `@terramath/claude` : prompt | fait ([#89](https://github.com/aigouassel/terramath/issues/89)) |
-> | La séance dans le domaine : règles, cas d'usage | à faire ([#90](https://github.com/aigouassel/terramath/issues/90)) |
-> | La base : séances, répliques, coût | à faire ([#91](https://github.com/aigouassel/terramath/issues/91)) |
+> | La séance dans le domaine : règles, cas d'usage | fait ([#90](https://github.com/aigouassel/terramath/issues/90)) |
+> | La base : séances, répliques, coût | fait ([#91](https://github.com/aigouassel/terramath/issues/91)) |
 > | L'API et le contrat | à faire ([#92](https://github.com/aigouassel/terramath/issues/92)) |
 > | Le fil de conversation dans le design system | à faire ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | à faire ([#94](https://github.com/aigouassel/terramath/issues/94)) |
@@ -57,7 +57,7 @@ mène à sa page, où l'étudiant le travaille avec Claude. Le détail du quiz s
 **Pendant une réplique**, le fil montre « Claude réfléchit » ; la page redemande l'état de la séance toutes
 les trois secondes, et le retrouve si l'étudiant revient plus tard. **Une réplique qui échoue** le dit (les
 raisons d'une [génération](quiz.md#génération-dun-quiz) : clé refusée, crédit épuisé, Anthropic
-indisponible…), avec ce qu'elle a coûté, et propose « Réessayer », qui renvoie le même message.
+indisponible…) et propose « Réessayer », qui renvoie le même message.
 
 ## Ce que fait le tuteur
 
@@ -85,7 +85,8 @@ L'app ne mesure pas la réussite de l'étudiant : une séance n'a ni note, ni st
 ### Hors sujet
 
 Ce qui n'a rien à voir avec l'exercice ni avec les mathématiques qu'il mobilise reçoit un refus **fixé par
-l'app**, jamais rédigé par Claude.
+l'app**, jamais rédigé par Claude : la réplique est enregistrée « hors sujet », sans texte, et la page
+affiche le refus.
 
 ## Les approfondissements
 
