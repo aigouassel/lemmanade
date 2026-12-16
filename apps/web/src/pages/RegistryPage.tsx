@@ -16,6 +16,8 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
+import { NewQuizDialog } from "../quiz/NewQuizDialog.tsx";
+import { useStudent } from "../student/useStudent.ts";
 import {
   BADGE_LABELS,
   DOMAIN_LABELS,
@@ -58,34 +60,24 @@ function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
 }
 
 /**
- * The signed-in user's quizzes, by day, and the "Nouveau quiz" button: the "Mes quiz" tab of the
- * exercises page (/quiz).
+ * The signed-in user's quizzes, by day, and the "Nouveau quiz" button, which opens the custom
+ * quiz form; discovery is offered beside it, set back: the "Quiz" tab of the exercises page (/quiz).
  */
 export function QuizRegistry() {
   const {
     state,
     generating,
-    startQuiz: requestQuiz,
+    startQuiz,
     removeQuiz: deleteQuiz,
   } = useRegistry();
-  const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  // Each opening mounts a fresh form, which starts again from the profile.
+  const [opened, setOpened] = useState(0);
+  const [open, setOpen] = useState(false);
+  const { state: studentState } = useStudent();
   const { state: keyState } = useAnthropicKey();
   // Generating a quiz needs the user's key: without one, invite them to add it instead.
   const missingKey = keyState.kind === "ready" && !keyState.status.present;
-
-  async function startQuiz() {
-    setStarting(true);
-    setStartError(null);
-    try {
-      // The new quiz appears as "generating"; the registry then polls until it is ready.
-      await requestQuiz();
-    } catch (err) {
-      setStartError(errorMessage(err));
-    } finally {
-      setStarting(false);
-    }
-  }
 
   async function removeQuiz(id: string) {
     try {
@@ -112,17 +104,35 @@ export function QuizRegistry() {
         </Banner>
       )}
 
-      <Button
-        variant="primary"
-        block="narrow"
-        leadingIcon={<Plus size={18} strokeWidth={1.75} aria-hidden="true" />}
-        loading={starting}
-        disabled={keyState.kind !== "ready" || missingKey || generating}
-        onClick={() => void startQuiz()}
-      >
-        {generating ? "Quiz en préparation…" : "Nouveau quiz"}
-      </Button>
+      <div className={styles.start}>
+        <Button
+          variant="primary"
+          block="narrow"
+          leadingIcon={<Plus size={18} strokeWidth={1.75} aria-hidden="true" />}
+          disabled={keyState.kind !== "ready" || studentState.kind !== "ready" || missingKey || generating}
+          onClick={() => {
+            setOpened((n) => n + 1);
+            setOpen(true);
+          }}
+        >
+          {generating ? "Quiz en préparation…" : "Nouveau quiz"}
+        </Button>
+        <p className={styles.discovery}>
+          Ou feuillette un quiz déjà fait, tiré au hasard, sans Claude :{" "}
+          <Link href="/decouverte">mode découverte</Link>.
+        </p>
+      </div>
       {startError && <Banner variant="critical">{startError}</Banner>}
+      {studentState.kind === "ready" && (
+        <NewQuizDialog
+          key={opened}
+          open={open}
+          onClose={() => setOpen(false)}
+          student={studentState.student}
+          // The new quiz appears as "generating"; the registry then polls until it is ready.
+          onStart={startQuiz}
+        />
+      )}
 
       {state.kind === "loading" && (
         <p className={styles.muted} role="status">
@@ -186,8 +196,8 @@ function Registry({
       <p className={styles.empty}>
         Aucun quiz pour l’instant.{" "}
         {missingKey
-          ? "Une fois ta clé ajoutée, lance ton premier soir : trois questions, une par niveau."
-          : "Lance ton premier soir : trois questions, une par niveau."}
+          ? "Une fois ta clé ajoutée, lance ton premier soir : trois questions, dans les domaines et aux niveaux de ton choix."
+          : "Lance ton premier soir : trois questions, dans les domaines et aux niveaux de ton choix."}
       </p>
     );
   }

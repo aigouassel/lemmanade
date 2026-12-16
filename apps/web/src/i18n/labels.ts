@@ -152,6 +152,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Ce niveau n'existe pas.";
     case STUDENT_ERRORS.domainNotFound:
       return "Ce domaine n'existe pas.";
+    case QUIZ_ERRORS.invalidCriteria:
+      return "Choisis au moins un domaine et un niveau.";
     case QUIZ_ERRORS.keyRequired:
       return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
     case DRAW_ERRORS.inProgress:

@@ -35,8 +35,9 @@ de la même façon.
 
 **En place** : le niveau se déclare dans une modale d'accueil à la première connexion ou dans les
 paramètres, il est stocké par étudiant (table `student`), et le filtre par niveau de la carte des notions part de ce niveau
-(on y coche d'autres niveaux pour l'élargir), comme celui de la bibliothèque. **À venir** : s'en servir ailleurs (programme d'un domaine, niveau proposé
-à la création d'un quiz ; [#52](https://github.com/aigouassel/terramath/issues/52)).
+(on y coche d'autres niveaux pour l'élargir), comme celui de la bibliothèque ; le quiz sur mesure part de ce
+niveau et de ceux du dessous ([#66](https://github.com/aigouassel/terramath/issues/66)). **À venir** : s'en
+servir ailleurs (programme d'un domaine ; [#52](https://github.com/aigouassel/terramath/issues/52)).
 
 Cette idée remplace celle des **personas** (distinguer l'étudiant de la personne en reprise), jugée
 disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.

@@ -17,7 +17,7 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 
 ## Les pages
 
-- **`/quiz`** est l'onglet « Mes quiz » de la [page Exercices](exercises.md#la-page-exercices). Il liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun, sous leurs totaux. L'adresse est publique : un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ». Chaque quiz porte un
+- **`/quiz`** est l'onglet « Quiz » de la [page Exercices](exercises.md#la-page-exercices). Il liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun, sous leurs totaux. Au-dessus, « Nouveau quiz » ouvre le [quiz sur mesure](#le-quiz-sur-mesure) ; dessous, en retrait, une phrase propose le [mode découverte](discovery-mode.md), un quiz déjà fait tiré au hasard, sans Claude. L'adresse est publique : un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ». Chaque quiz porte un
   titre tiré au hasard à sa création ([faker](https://fakerjs.dev/), un adjectif et un nom anglais : « Silent
   Orbit »).
 - **`/quiz/:slug`** est la page d'un quiz, le slug étant son titre en minuscules et tirets (`silent-orbit`),
@@ -35,9 +35,26 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 - **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques. Voir
   [Tags de domaine](domain-tags.md).
 
+## Le quiz sur mesure
+
+« Nouveau quiz » ouvre une boîte de dialogue où l'étudiant choisit les **domaines** et les **niveaux** du quiz
+(`apps/web/src/quiz/NewQuizDialog.tsx`). Elle repart à chaque ouverture de son profil, comme la route sans corps
+(`startingQuizCriteria`) : ses domaines préférés, ou tous s'il n'en a pas ; son niveau et ceux du dessous, ou
+tous s'il n'en a pas déclaré. Le dernier choix n'est pas gardé.
+
+- **« Mon niveau seulement »**, proposé à qui a déclaré un niveau, restreint le quiz à ce niveau, sans ceux
+  du dessous.
+- **Un seul domaine suffit** : il remplit alors tout le quiz ; à partir de trois, les trois questions sont
+  dans trois domaines différents ([Composer un quiz](question-bank.md#composer-un-quiz)).
+- **« Lancer le quiz »** reste inactif tant qu'il manque un domaine ou un niveau. La boîte dit où va le coût :
+  la banque est gratuite, ce qui manque est rédigé par Claude sur la clé de l'étudiant.
+
+C'est le seul moyen de créer un quiz : l'ancien « Nouveau quiz », une question par niveau dans trois
+domaines, a disparu.
+
 ## Génération d'un quiz
 
-« Nouveau quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la
+« Lancer le quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la
 [banque de questions](question-bank.md#composer-un-quiz), partagée par tous les utilisateurs.
 
 - **Ses critères** : le corps `{ "domains": [...], "levels": [...] }` (`QuizInput`), au moins un domaine et un

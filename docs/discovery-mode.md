@@ -8,7 +8,9 @@ les réponses de son auteur.
 
 1. Sur la landing page, le bouton **« Mode découverte »** mène à `/decouverte`, qui tire un quiz prêt
    au hasard puis remplace l'adresse par `/decouverte/:slug` (le titre du quiz en minuscules et tirets) :
-   on peut la partager, elle rouvre le même quiz. La page est aussi ouverte aux utilisateurs connectés.
+   on peut la partager, elle rouvre le même quiz. La page est aussi ouverte aux utilisateurs connectés : sur
+   l'onglet [Quiz](quiz.md#les-pages) de la page Exercices, une phrase la leur propose, en retrait sous
+   « Nouveau quiz », le quiz sur mesure restant l'action mise en avant.
    C'est une page distincte de `/quiz/:slug`, la page du quiz de son auteur.
 2. **Nav bar** (visiteur sans compte) : comme sur la landing page, le logo ; à droite, le thème,
    « Se connecter » et un bouton principal « Créer un compte ». Sur un écran étroit (moins de 544 px),
@@ -17,7 +19,7 @@ les réponses de son auteur.
    rappelle que Claude ne corrige pas et que rien n'est enregistré, avec un lien « Créer un compte ».
    Pour tout le monde, un lien « tires-en un ici » tire un autre quiz et l'ouvre (nouvelle adresse,
    réponses en cours effacées).
-4. Le titre du quiz, avec son jour en petit, puis trois cartes de questions, une par niveau (L1–L2, L3, M1), repliables
+4. Le titre du quiz, avec son jour en petit, puis ses trois cartes de questions, repliables
    comme sur la page d'un quiz. Le visiteur peut écrire sa réponse (Markdown + LaTeX, avec aperçu) : c'est un
    brouillon, qui ne part nulle part. Sous le champ, la **solution de référence** est là dès l'ouverture,
    repliée : il la déplie quand il veut (solution, explication, références).

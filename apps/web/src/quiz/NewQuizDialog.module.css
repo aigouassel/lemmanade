@@ -1,0 +1,14 @@
+/* The form's fields, one under the other. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* The domains and the shortcut to tick or untick them all. */
+.domains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}

@@ -75,8 +75,9 @@ adresse** :
   dans l'adresse (`?q=…&niveau=…&domaine=…`) ; ce qu'elle ne dit pas part du niveau et des domaines préférés
   de l'étudiant, qu'« Revenir à mes filtres » rétablit. Le tableau montre 30 exercices, puis 30 de plus à la
   demande.
-- **« Mes quiz », à `/quiz`** : la liste des quiz et « Nouveau quiz » ([Quiz](quiz.md#les-pages)). Un visiteur
-  y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ».
+- **« Quiz », à `/quiz`** : la liste des quiz, « Nouveau quiz », qui ouvre le
+  [quiz sur mesure](quiz.md#le-quiz-sur-mesure), et en retrait le mode découverte ([Quiz](quiz.md#les-pages)).
+  Un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ».
 
 La banque vient de `GET /api/exercises`, sans compte (`Cache-Control: public, max-age=300`) :
 `{ exercises: [{ id, domain, level, statement }] }`, les questions vérifiées seulement, par niveau, puis par
@@ -189,5 +190,5 @@ Une seconde règle a sauté avec la page d'un exercice : **« pas de solution av
 quiz comme en mode découverte, la solution arrive avec l'énoncé et s'affiche repliée ; répondre d'abord est
 le choix de celui qui étudie ([Quiz](quiz.md#les-pages), [Mode découverte](discovery-mode.md#la-solution-nattend-plus-de-réponse)).
 
-Le [quiz sur mesure](https://github.com/aigouassel/terramath/issues/66) reste prévu, après les exercices :
-ils en sont le prérequis.
+Le [quiz sur mesure](quiz.md#le-quiz-sur-mesure), qui en dépendait, est venu ensuite
+([#66](https://github.com/aigouassel/terramath/issues/66)).

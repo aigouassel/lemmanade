@@ -96,8 +96,8 @@ function Quizzes() {
     <>
       <Prose>
         <p>
-          Un quiz, c'est trois exercices tirés de la banque, un par niveau : tu
-          y réponds, et Claude corrige tes réponses. Il te faut un compte pour
+          Un quiz, c'est trois exercices dans les domaines et aux niveaux de ton
+          choix, tirés de la banque : tu y réponds, et Claude corrige tes réponses. Il te faut un compte pour
           garder les tiens.
         </p>
       </Prose>

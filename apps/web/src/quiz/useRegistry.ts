@@ -1,4 +1,4 @@
-import { QuizSummary } from "@terramath/sdk";
+import { QuizSummary, type QuizInput } from "@terramath/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest } from "../api.ts";
 import { keys } from "@terramath/sdk/cache";
@@ -30,9 +30,9 @@ export function useRegistry() {
   const registry: RegistryState =
     state.kind === "ok" ? { kind: "ok", quizzes: state.data } : state.kind === "missing" ? { kind: "error", message: "Quiz introuvables." } : state;
 
-  /** Asks for a new quiz; throws on failure. It appears as "generating", then the registry polls. */
-  const startQuiz = async () => {
-    await apiRequest("POST", "/quizzes");
+  /** Asks for a new quiz on these criteria; throws on failure. It appears as "generating", then the registry polls. */
+  const startQuiz = async (criteria: QuizInput) => {
+    await apiRequest("POST", "/quizzes", { body: criteria });
     await client.invalidateQueries({ queryKey: keys.registry() });
   };
 

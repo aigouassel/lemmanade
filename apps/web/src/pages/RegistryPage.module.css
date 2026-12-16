@@ -35,3 +35,17 @@
   font-size: var(--text-meta);
   line-height: var(--leading-meta);
 }
+
+/* The "Nouveau quiz" button, and discovery offered under it, set back. */
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.discovery {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}

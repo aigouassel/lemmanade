@@ -1,6 +1,7 @@
 import { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
 import {
   BADGES,
+  QuizCriteria,
   GENERATION_FAILURES,
   GRADES,
   GRADING_STATUSES,
@@ -220,6 +221,18 @@ export type QuizBySlug = z.infer<typeof QuizBySlug>;
  */
 export const QuizInput = z.object({ domains: z.array(Domain).min(1), levels: z.array(Level).min(1) });
 export type QuizInput = z.infer<typeof QuizInput>;
+
+/**
+ * The criteria a custom quiz starts from, the same as the API's without a body: the favourite
+ * domains (all without any), the student's level and those below it (only theirs with
+ * `onlyMyLevel`; all without a level).
+ */
+export function startingQuizCriteria(
+  student: { level: Level | null; favouriteDomains: readonly Domain[] },
+  options: { onlyMyLevel?: boolean } = {},
+): QuizInput {
+  return QuizCriteria.fromProfile(student, options).format();
+}
 
 /** Error codes of the quiz routes, in `{ error }` bodies. */
 export const QUIZ_ERRORS = {
