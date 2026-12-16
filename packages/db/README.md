@@ -13,7 +13,7 @@ src/client.ts          createDb(url, { max }) et le type Db (la base, ou une tra
 src/migrations.ts      latestMigration() : la dernière migration du dépôt
 src/check-neon-auth.ts le préalable de `migrate` : Neon Auth est activé sur la branche visée
 src/account/           clé Anthropic, profil, consommation ; le type Keyring
-src/quiz/              banque, quiz, génération, tirage d'un exercice, correction ; écritures de la banque (bank.ts), titres des quiz (title.ts)
+src/quiz/              banque, quiz, génération, tirage d'un exercice, correction ; écritures de la banque (bank.ts), contrôle des liens de référence (url-loads.ts), titres des quiz (title.ts)
 src/study/             notions, fiches, étudiant
 drizzle/               les migrations SQL et leur journal
 ```

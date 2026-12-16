@@ -1,8 +1,7 @@
 import { createDb } from "@terramath/db";
-import { DrizzleWorkshopRepository } from "@terramath/db/quiz";
+import { DrizzleWorkshopRepository, urlLoads } from "@terramath/db/quiz";
 import { z } from "zod";
 import { createBankApp } from "./app.ts";
-import { urlLoads } from "./check-url.ts";
 import { hmacTickets } from "./tickets.ts";
 
 /*

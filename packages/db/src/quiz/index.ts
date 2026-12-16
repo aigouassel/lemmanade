@@ -6,3 +6,4 @@ export { DrizzleGradingRepository } from "./grading-repository.ts";
 export { DrizzleQuizRepository } from "./quiz-repository.ts";
 export { DrizzleWorkshopRepository } from "./workshop-repository.ts";
 export { drawQuizTitle, EXCLUDED_WORDS, slugOf } from "./title.ts";
+export * from "./url-loads.ts";

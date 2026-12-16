@@ -5,12 +5,12 @@
  * Then `pnpm db:migrate:main` and `pnpm db:copy-bank` bring them to main.
  *
  * Nothing is inserted unless every question passes the shared schema and every reference URL
- * loads (HTTP 200): the product never shows a link that does not work.
+ * loads (`urlLoads`, the bank function's rule): the product never shows a link that does not work.
  * Idempotent: a question already in the bank (same level, domain and statement) is skipped.
  */
 import { LEVELS, Question } from "@terramath/sdk";
 import { and, eq } from "drizzle-orm";
-import { addToBank, type NewQuestion } from "@terramath/db/quiz";
+import { addToBank, urlLoads, type NewQuestion } from "@terramath/db/quiz";
 import { BANK_QUESTIONS as BASE_QUESTIONS } from "./bank-questions.ts";
 import { db, sqlClient } from "./client.ts";
 import { NOTION_QUESTIONS } from "./notion-questions/index.ts";
@@ -18,16 +18,6 @@ import { question } from "@terramath/db/schema";
 
 // The notions of a notion question are linked by db:seed-notions, not stored with the question.
 const BANK_QUESTIONS: NewQuestion[] = [...BASE_QUESTIONS, ...NOTION_QUESTIONS.map(({ notions: _, ...q }) => q)];
-
-async function urlLoads(url: string): Promise<boolean> {
-  try {
-    const response = await fetch(url, { redirect: "follow", headers: { "user-agent": "terramath-bank-check/1.0" } });
-    await response.body?.cancel();
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
 
 try {
   for (const q of BANK_QUESTIONS) Question.parse({ ...q, references: q.references ?? [] });

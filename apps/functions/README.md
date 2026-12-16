@@ -9,13 +9,13 @@ les tâches Claude planifiées. Ce qu'elle fait est décrit dans
 bank/index.ts        l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
 bank/app.ts          les routes (Hono), montées sur leurs dépendances (BankDeps)
 bank/tickets.ts      les jetons de verdict (HMAC) et la comparaison en temps constant
-bank/check-url.ts    un lien de référence répond-il 200 ?
 scripts/deploy.mjs   le déploiement sur une branche
 test/                de quoi tester contre la base
 ```
 
 La fonction ne contient aucune règle : elle branche `@terramath/domain` (les règles),
-`@terramath/db` (la base) et `@terramath/sdk` (le contrat), comme le fait `apps/api`.
+`@terramath/db` (la base, et le contrôle des liens `urlLoads`, partagé avec `db:seed-bank`) et
+`@terramath/sdk` (le contrat), comme le fait `apps/api`.
 
 ## Variables d'un déploiement
 

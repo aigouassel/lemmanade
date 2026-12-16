@@ -58,8 +58,16 @@ donne un résultat par question, dans l'ordre d'envoi : `{ "accepted": true, "id
 | --- | --- |
 | `duplicate` | même niveau, même domaine et même énoncé qu'une question de la banque, ou du lot |
 | `unknown_notion` | un des slugs ne désigne aucune notion (`detail` : le slug) |
-| `broken_reference` | un des liens ne répond pas 200 en https (`detail` : l'URL) |
+| `broken_reference` | un des liens ne répond pas (`detail` : l'URL), voir ci-dessous |
 | `backlog_full` | trop de questions attendent leur vérification |
+
+**Un lien répond** quand il est en https et qu'il renvoie un succès (2xx), redirections suivies, en 15 secondes
+au plus. Une réponse qui peut n'être que passagère (pas de réponse du tout, une erreur du serveur 5xx, un 429
+« trop de requêtes ») a droit à un second essai une seconde plus tard ; toute autre réponse est définitive, à
+commencer par un 404 : le site existe peut-être, mais le document n'est plus à cette adresse. Une page qui
+réclame une vérification anti-robot (Cloudflare) ne répond donc pas : la tâche de rédaction préfère les sites
+qui se laissent lire sans obstacle. C'est la même règle pour `db:seed-bank` (`urlLoads`, dans
+`packages/db/src/quiz/url-loads.ts`).
 
 Les questions acceptées entrent dans la banque en `pending`, avec leurs références et leurs notions, en une
 seule transaction. La tâche lit les refus, corrige et renvoie : un énoncé déjà accepté serait un doublon, donc
