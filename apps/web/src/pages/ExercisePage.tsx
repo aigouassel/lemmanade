@@ -2,6 +2,7 @@ import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Sect
 import type { Exercise } from "@terramath/sdk";
 import { SearchX } from "lucide-react";
 import { useParams } from "react-router";
+import { Tutoring } from "../exercises/Tutoring.tsx";
 import { useExercise } from "../exercises/useExercise.ts";
 import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";
@@ -12,8 +13,8 @@ import styles from "./ExercisePage.module.css";
 
 /**
  * The page of an exercise (/exercice/:questionId), open to everyone: a verified question of the
- * bank, the notions it touches in a discreet line, its statement, its solution (folded), then its
- * readings. Nothing is answered here.
+ * bank, the notions it touches in a discreet line, its statement, working on it with Claude (for a
+ * signed-in student), its solution (folded), then its readings.
  */
 export function ExercisePage() {
   const { questionId = "" } = useParams();
@@ -67,6 +68,10 @@ export function ExercisePage() {
 
       <Section variant="default" title="Énoncé">
         <Md>{exercise.statement}</Md>
+      </Section>
+
+      <Section variant="default" title="Travailler avec Claude">
+        <Tutoring questionId={exercise.id} />
       </Section>
 
       <Section variant="default" title="Corrigé">

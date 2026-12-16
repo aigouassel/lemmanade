@@ -37,6 +37,10 @@
   background-color: var(--chart-correction);
 }
 
+.tutoring {
+  background-color: var(--chart-tutoring);
+}
+
 /* Grid: y labels | plot, then the x labels under the plot. */
 .chart {
   --plot-height: 200px;

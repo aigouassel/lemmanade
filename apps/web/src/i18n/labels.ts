@@ -7,6 +7,7 @@ import {
   EXERCISE_ERRORS,
   NOTION_ERRORS,
   QUIZ_ERRORS,
+  TUTORING_ERRORS,
   type Badge,
   type Domain,
   type GenerationFailure,
@@ -139,6 +140,19 @@ export const GRADING_FAILURE_LABELS: Record<GenerationFailure, string> = {
   internal: "Erreur inattendue pendant la correction.",
 };
 
+/** Why the tutor's reply failed: the same reasons as a generation, said for a reply. */
+export const TUTORING_FAILURE_LABELS: Record<GenerationFailure, string> = {
+  ...GENERATION_FAILURE_LABELS,
+  refused: "Claude a refusé de répondre à ce message.",
+  unverified: "La réplique n'a pas pu aboutir.",
+  interrupted: "La réplique a été interrompue (redémarrage du serveur).",
+  internal: "Erreur inattendue pendant la réplique.",
+};
+
+/** What the student reads when their message is off topic: the app's own refusal, never the model's words. */
+export const TUTORING_OFF_TOPIC =
+  "Ce message ne porte pas sur l'exercice. Dis-moi où tu en es, ou pose une question sur les notions qu'il mobilise.";
+
 /** French message for an API error code (AUTH_ERRORS in apps/api/src/auth.ts, the others in shared). */
 export function apiErrorMessage(code: string | undefined, status: number): string {
   switch (code) {
@@ -180,6 +194,14 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Cette réponse est déjà corrigée : modifie-la pour une nouvelle correction.";
     case QUIZ_ERRORS.gradingInProgress:
       return "Claude corrige déjà cette réponse.";
+    case TUTORING_ERRORS.invalidMessage:
+      return "Ton message est vide.";
+    case TUTORING_ERRORS.replyInProgress:
+      return "Claude répond encore à ton message précédent.";
+    case TUTORING_ERRORS.replyFailed:
+      return "La dernière réplique a échoué : réessaie-la, ou recommence.";
+    case TUTORING_ERRORS.nothingToRetry:
+      return "Il n'y a pas de réplique à relancer.";
     case QUIZ_ERRORS.notRemovable:
       return "Seul un quiz en échec peut être retiré.";
     case "authentication_required":

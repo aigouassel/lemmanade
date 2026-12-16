@@ -153,6 +153,7 @@ export const Palette = meta.story({
           tokens={[
             { name: "--chart-generation", role: "Graphique : génération" },
             { name: "--chart-correction", role: "Graphique : correction" },
+            { name: "--chart-tutoring", role: "Graphique : tutorat" },
           ]}
         />
       </Section>

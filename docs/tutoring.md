@@ -4,7 +4,8 @@ Travailler un exercice **en dialogue avec Claude** : l'étudiant cherche, écrit
 questions, et Claude le guide par des questions et des indices plutôt qu'en lui donnant la réponse. C'est
 la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.md#étudier)).
 
-> **À construire.** Ce document décrit ce qui a été décidé le 16 décembre 2026.
+> **En partie construit.** Ce document décrit ce qui a été décidé le 16 décembre 2026. Le tuteur est en place ;
+> le quiz garde sa correction tant que [#95](https://github.com/aigouassel/terramath/issues/95) n'est pas fait.
 >
 > | | Où ça en est |
 > | --- | --- |
@@ -14,7 +15,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | La base : séances, répliques, coût | fait ([#91](https://github.com/aigouassel/terramath/issues/91)) |
 > | L'API et le contrat | fait ([#92](https://github.com/aigouassel/terramath/issues/92)) |
 > | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
-> | La section « Travailler avec Claude » sur la page d'un exercice | à faire ([#94](https://github.com/aigouassel/terramath/issues/94)) |
+> | La section « Travailler avec Claude » sur la page d'un exercice | fait ([#94](https://github.com/aigouassel/terramath/issues/94)) |
 > | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | à faire ([#95](https://github.com/aigouassel/terramath/issues/95)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |
 >
@@ -45,19 +46,24 @@ Sur la [page d'un exercice](exercises.md#la-page-dun-exercice), une section **«
 entre l'énoncé et le corrigé :
 
 - **Un étudiant connecté, avec sa clé**, voit le fil de la séance (vide au départ), un champ pour écrire
-  (formules en LaTeX, avec aperçu) et une phrase qui dit que chaque réplique utilise sa clé.
+  (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu), « Envoyer », et une phrase qui
+  dit que Claude guide sans donner la réponse et que chaque réplique utilise sa clé. Dans le fil, ses messages
+  sont signés « Toi », à l'encre bleue, et les répliques « Claude » (`apps/web/src/exercises/Tutoring.tsx`,
+  sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message.
 - **Sans clé**, le champ est inactif, sous un bandeau qui mène à Paramètres › Compte.
 - **Un visiteur** lit en une phrase ce qu'un compte et une clé permettent, avec « Se connecter ».
 
-**C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affiche plus que les énoncés et leurs
-corrigés ; on n'y répond plus et Claude n'y corrige plus rien. Le lien « Voir l'exercice » de chaque question
+**C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affichera plus que les énoncés et leurs
+corrigés ; on n'y répondra plus et Claude n'y corrigera plus rien. Le lien « Voir l'exercice » de chaque question
 mène à sa page, où l'étudiant le travaille avec Claude. Le détail du quiz sans correction sera décrit dans
 [Quiz](quiz.md) quand il sera construit.
 
-**Pendant une réplique**, le fil montre « Claude réfléchit » ; la page redemande l'état de la séance toutes
+**Pendant une réplique**, le fil montre « Claude réfléchit… » et le champ est inactif ; la page redemande l'état de la séance toutes
 les trois secondes, et le retrouve si l'étudiant revient plus tard. **Une réplique qui échoue** le dit (les
 raisons d'une [génération](quiz.md#génération-dun-quiz) : clé refusée, crédit épuisé, Anthropic
-indisponible…) et propose « Réessayer », qui renvoie le même message.
+indisponible…), avec le lien qui y remédie quand il y en a un (remplacer la clé, ajouter du crédit), et propose
+« Réessayer », qui renvoie le même message ; le champ reste inactif jusque-là. Quand une réplique arrive, la
+[Consommation](quiz.md#consommation) se met à jour.
 
 ## Ce que fait le tuteur
 

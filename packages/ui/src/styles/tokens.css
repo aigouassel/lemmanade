@@ -83,9 +83,10 @@
   --dom-probability-fg: #964810;
   --dom-probability-bg: #fbeadb;
 
-  /* Charts */
+  /* Charts: three series, checked together for colour-blind readers (every pair, both themes) */
   --chart-generation: #3f5e99;
   --chart-correction: #b58410;
+  --chart-tutoring: #0f8f74;
 
   /*
    * Type roles: each one pairs a size with its line height. Named after what the text is,
@@ -223,6 +224,7 @@
 
   --chart-generation: #6f94dc;
   --chart-correction: #b48720;
+  --chart-tutoring: #22a385;
 
   --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);
   --color-backdrop: rgb(0 0 0 / 60%);
