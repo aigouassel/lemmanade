@@ -1,6 +1,6 @@
 import { startingQuizCriteria } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
-import { formCriteria, formLevels, toggled } from "./customQuiz.ts";
+import { criteriaFromParams, customQuizHref, formCriteria, formLevels, toggled } from "./customQuiz.ts";
 
 describe("custom quiz form", () => {
   it("starts from the profile: favourite domains, the student's level and those below", () => {
@@ -27,5 +27,14 @@ describe("custom quiz form", () => {
     expect(formCriteria({ domains: [], levels: ["L3"], onlyMyLevel: false }, null)).toBeNull();
     expect(formCriteria({ domains: ["groups"], levels: [], onlyMyLevel: false }, null)).toBeNull();
     expect(formCriteria({ domains: ["groups"], levels: [], onlyMyLevel: true }, "L3")).toEqual({ domains: ["groups"], levels: ["L3"] });
+  });
+
+  it("opens on the domain and level an address names, and on nothing it can't read", () => {
+    const href = customQuizHref({ domains: ["probability"], levels: ["L3"] });
+
+    expect(href).toBe("/quiz?domaine=probability&niveau=L3");
+    expect(criteriaFromParams(new URL(href, "https://terramath.test").searchParams)).toEqual({ domains: ["probability"], levels: ["L3"] });
+    expect(criteriaFromParams(new URLSearchParams("domaine=alchemy&niveau=L3"))).toBeNull();
+    expect(criteriaFromParams(new URLSearchParams(""))).toBeNull();
   });
 });

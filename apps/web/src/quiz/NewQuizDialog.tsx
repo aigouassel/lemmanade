@@ -14,6 +14,8 @@ type Props = {
   onClose: () => void;
   /** The student's profile, where the form starts from each time it opens: nothing is remembered. */
   student: { level: Level | null; favouriteDomains: readonly (typeof DOMAINS)[number][] };
+  /** Criteria to start from instead of the profile's (a link from a domain in focus). */
+  initial?: QuizInput | null;
   /** Asks for the quiz; throws on failure (the dialog then says why and stays open). */
   onStart: (criteria: QuizInput) => Promise<void>;
 };
@@ -22,8 +24,8 @@ type Props = {
  * A custom quiz: the student chooses its domains and its levels, starting from their profile.
  * Give it a new `key` each time it opens, so that it starts again from the profile.
  */
-export function NewQuizDialog({ open, onClose, student, onStart }: Props) {
-  const [form, setForm] = useState<QuizForm>(() => ({ ...startingQuizCriteria(student), onlyMyLevel: false }));
+export function NewQuizDialog({ open, onClose, student, initial, onStart }: Props) {
+  const [form, setForm] = useState<QuizForm>(() => ({ ...(initial ?? startingQuizCriteria(student)), onlyMyLevel: false }));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { level } = student;

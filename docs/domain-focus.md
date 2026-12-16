@@ -4,14 +4,15 @@ Un étudiant ne travaille pas quinze domaines à la fois. Ses **domaines préfé
 précis : ce sont les domaines **sur lesquels il se concentre en ce moment**. La page d'un tel domaine
 s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le travailler.
 
-> **En construction.** Ce document décrit ce qui a été décidé ; tout n'est pas en place.
+> **En place.** Tout ce que ce document décrit est construit ; les chiffres restent pour plus tard
+> ([Plus tard : les chiffres](#plus-tard--les-chiffres)).
 >
 > | | Où ça en est |
 > | --- | --- |
 > | Le mode focus de la page d'un domaine | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
 > | Ajouter et retirer un domaine depuis sa page | en place ([#69](https://github.com/aigouassel/terramath/issues/69)) |
 > | Le niveau par domaine | en place ([#70](https://github.com/aigouassel/terramath/issues/70)) |
-> | Le quiz du mode focus | à faire ([#71](https://github.com/aigouassel/terramath/issues/71)), après le quiz sur mesure |
+> | Le quiz du mode focus | en place ([#71](https://github.com/aigouassel/terramath/issues/71)) |
 > | L'index des domaines, qui devient l'accueil de l'étudiant connecté | en place ([#73](https://github.com/aigouassel/terramath/issues/73)) |
 >
 > Suivi : [#67](https://github.com/aigouassel/terramath/issues/67)
@@ -90,10 +91,12 @@ La page se lit de haut en bas, comme une séance de travail :
    écran large, ce bloc se place à côté du programme, pour qu'on les voie ensemble ; sur un écran étroit, il
    le suit.
 4. **« Pour travailler »** : deux entrées, la bibliothèque et la carte ouvertes sur ce domaine, puis
-   « Vérifier ce que tu as compris » : un quiz sur ce domaine, à ce niveau seulement, le quiz sur mesure
-   ([#66](https://github.com/aigouassel/terramath/issues/66)) pré-rempli avec son option « mon niveau
-   seulement », et non « ce niveau et en dessous ». C'est la seule action principale de la page, et son
-   coût pour l'étudiant est dit sur place.
+   « Vérifier ce que tu as compris » : un quiz sur ce domaine, à ce niveau seulement, et non « ce niveau et
+   en dessous ». « Composer le quiz » ouvre le [quiz sur mesure](quiz.md#le-quiz-sur-mesure) pré-rempli avec
+   ce domaine et ce niveau (`/quiz?domaine=…&niveau=…`), que l'étudiant peut encore changer. C'est la seule
+   action principale de la page, et son coût est dit sur place : les questions que la banque a déjà sont
+   gratuites, les autres sont rédigées par Claude sur la clé de l'étudiant, et le quiz affiche ce qu'il a
+   coûté. Sans clé Anthropic, le bloc le dit et mène à l'endroit où l'ajouter, au lieu du bouton.
 5. **« Exercices » : ceux du niveau.** Le tableau des exercices de la banque pour ce domaine, à ce niveau,
    chacun par son énoncé, la ligne menant à sa page ; dessous, « Tirer un exercice », une action secondaire,
    qui fait rédiger par Claude un nouvel exercice sur une notion du programme
@@ -186,6 +189,6 @@ Le tableau de bord pourra porter des mesures (notions rencontrées, réussies, �
 de cette épopée, pour trois raisons :
 
 - un tableau de bord fait de mesures est vide tant que l'étudiant n'a rien fait ;
-- les seules mesures viennent des quiz, et un quiz restreint à un domaine épuise vite la banque, donc
-  génère sur la clé de l'étudiant : une jauge à remplir pousse à dépenser ;
+- les seules mesures viennent des quiz, et une banque encore mince pour un domaine et un niveau fait générer
+  sur la clé de l'étudiant : une jauge à remplir pousse à dépenser ;
 - un état par notion est déjà le début du parcours par notion.

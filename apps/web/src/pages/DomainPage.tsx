@@ -54,6 +54,8 @@ import { capitalized, mapViewToParams } from '../notions/filters.ts';
 import { filtersToParams } from '../notions/library.ts';
 import { useNotionGraph } from '../notions/useNotionGraph.ts';
 import { useStudent } from '../student/useStudent.ts';
+import { useAnthropicKey } from '../byok/useAnthropicKey.ts';
+import { customQuizHref } from '../quiz/customQuiz.ts';
 import styles from './DomainPage.module.css';
 
 /**
@@ -575,11 +577,49 @@ function FocusedDomain({
             </Prose>
             <Link href={mapHref(domain, level)}>Ouvrir la carte</Link>
           </CardGridItem>
+          <FocusQuiz domain={domain} level={level} />
         </CardGrid>
       </Section>
       <FocusExercises domain={domain} level={level} />
       {fullProgramme}
     </>
+  );
+}
+
+/**
+ * "Vérifier ce que tu as compris": a custom quiz on this domain, at this level only, the page's
+ * one main action. It opens the quiz form on those criteria; its cost is said here.
+ */
+function FocusQuiz({ domain, level }: { domain: Domain; level: Level }) {
+  const { state: keyState } = useAnthropicKey();
+  // A quiz may need Claude, on the student's own key: without one, say so and where to add it.
+  const missingKey = keyState.kind === 'ready' && !keyState.status.present;
+  return (
+    <CardGridItem title="Vérifier ce que tu as compris">
+      <Prose>
+        <p>
+          Un quiz de trois questions sur ce domaine, en {LEVEL_LABELS[level]}{' '}
+          seulement. Celles que la banque a déjà sont gratuites ; les autres,
+          Claude les rédige avec ta clé API Anthropic, et le quiz affiche ce
+          qu'il a coûté.
+        </p>
+      </Prose>
+      {missingKey ? (
+        <Prose>
+          <p>
+            Il te faut d'abord ta clé.{' '}
+            <Link href="/parametres/compte">Ajouter ma clé</Link>
+          </p>
+        </Prose>
+      ) : (
+        <LinkButton
+          variant="primary"
+          href={customQuizHref({ domains: [domain], levels: [level] })}
+        >
+          Composer le quiz
+        </LinkButton>
+      )}
+    </CardGridItem>
   );
 }
 

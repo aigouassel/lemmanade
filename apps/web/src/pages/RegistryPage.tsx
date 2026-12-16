@@ -13,9 +13,11 @@ import {
 } from "@terramath/ui";
 import { type QuizSummary, score } from "@terramath/sdk";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
+import { criteriaFromParams } from "../quiz/customQuiz.ts";
 import { NewQuizDialog } from "../quiz/NewQuizDialog.tsx";
 import { useStudent } from "../student/useStudent.ts";
 import {
@@ -78,6 +80,27 @@ export function QuizRegistry() {
   const { state: keyState } = useAnthropicKey();
   // Generating a quiz needs the user's key: without one, invite them to add it instead.
   const missingKey = keyState.kind === "ready" && !keyState.status.present;
+  const canStart = keyState.kind === "ready" && studentState.kind === "ready" && !missingKey && !generating;
+
+  // `/quiz?domaine=…&niveau=…` (from a domain in focus) opens the form on those criteria, once
+  // the page can start a quiz; closing the form takes them out of the address.
+  const [params, setParams] = useSearchParams();
+  const asked = criteriaFromParams(params);
+  const askedKey = params.toString();
+  useEffect(() => {
+    if (!criteriaFromParams(new URLSearchParams(askedKey)) || !canStart) return;
+    setOpened((n) => n + 1);
+    setOpen(true);
+  }, [askedKey, canStart]);
+
+  const openForm = () => {
+    setOpened((n) => n + 1);
+    setOpen(true);
+  };
+  const closeForm = () => {
+    setOpen(false);
+    if (asked) setParams({}, { replace: true });
+  };
 
   async function removeQuiz(id: string) {
     try {
@@ -109,11 +132,8 @@ export function QuizRegistry() {
           variant="primary"
           block="narrow"
           leadingIcon={<Plus size={18} strokeWidth={1.75} aria-hidden="true" />}
-          disabled={keyState.kind !== "ready" || studentState.kind !== "ready" || missingKey || generating}
-          onClick={() => {
-            setOpened((n) => n + 1);
-            setOpen(true);
-          }}
+          disabled={!canStart}
+          onClick={openForm}
         >
           {generating ? "Quiz en préparation…" : "Nouveau quiz"}
         </Button>
@@ -127,8 +147,9 @@ export function QuizRegistry() {
         <NewQuizDialog
           key={opened}
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={closeForm}
           student={studentState.student}
+          initial={asked}
           // The new quiz appears as "generating"; the registry then polls until it is ready.
           onStart={startQuiz}
         />

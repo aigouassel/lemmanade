@@ -49,6 +49,10 @@ tous s'il n'en a pas déclaré. Le dernier choix n'est pas gardé.
 - **« Lancer le quiz »** reste inactif tant qu'il manque un domaine ou un niveau. La boîte dit où va le coût :
   la banque est gratuite, ce qui manque est rédigé par Claude sur la clé de l'étudiant.
 
+`/quiz?domaine=…&niveau=…` ouvre la boîte sur ces domaines et ces niveaux au lieu du profil : c'est le lien de
+« Vérifier ce que tu as compris », sur la page d'un [domaine en focus](domain-focus.md#le-tableau-de-bord-du-mode-focus).
+Fermer la boîte retire ces paramètres de l'adresse.
+
 C'est le seul moyen de créer un quiz : l'ancien « Nouveau quiz », une question par niveau dans trois
 domaines, a disparu.
 
