@@ -159,6 +159,8 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `entities/generation-error.ts` | `GenerationError` |
 | `entities/pick-slots.ts` | `pickSlots` : les domaines des questions à générer, tirés au hasard par le code, pas par Claude |
 | `entities/choose-bank-slots.ts` | `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `positionOf` |
+| `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau et ceux du dessous, ou ce niveau seul), `allows`, `InvalidQuizCriteriaError` |
+| `entities/plan-quiz.ts` | `planQuiz` : les trois questions d'un quiz sur mesure, prises dans la banque autant que possible, puis le domaine et le niveau de celles à générer ; `QUIZ_SIZE` |
 | `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, questions et solutions sans ses réponses pour les autres) |
 | `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |
 | `usecases/compose-quiz.ts` | `composeQuiz`, `todayInParis` |
