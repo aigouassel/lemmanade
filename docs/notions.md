@@ -230,7 +230,7 @@ La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : 
 
 - **À gauche**, une colonne qui reste en vue : une recherche sur le titre (sans tenir compte des majuscules ni
   des accents), des cases pour le niveau, et un menu pour choisir un ou plusieurs domaines.
-- **À droite**, une ligne par notion qui a au moins une fiche (notion, cours, méthode, domaine, niveau). Toute la
+- **À droite**, une ligne par notion qui a au moins une fiche (notion, domaine, niveau). Toute la
   ligne mène à la page de la notion.
 - Les filtres sont gardés dans l'adresse (`?q=…&niveau=…&domaine=…`), pour partager une recherche : ce que
   l'adresse porte s'impose à tous ceux qui l'ouvrent.

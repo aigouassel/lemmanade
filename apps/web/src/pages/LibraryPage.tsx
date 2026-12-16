@@ -3,7 +3,6 @@ import {
   Banner,
   Checkbox,
   CheckboxGroup,
-  CheckIndicator,
   DataTable,
   EmptyState,
   Link,
@@ -48,19 +47,7 @@ const plural = (n: number) => (n > 1 ? "s" : "");
 
 const COLUMNS: DataTableColumn<LibraryNotion>[] = [
   // The row header: the whole row leads to the notion page (DataTable's rowHref).
-  { key: "notion", header: "Notion", width: "40%", rowHeader: true, cell: (r) => r.notion.title },
-  {
-    key: "course",
-    header: "Cours",
-    width: "10%",
-    cell: (r) => <CheckIndicator checked={r.sheets.course !== undefined} label={`Fiche de cours : ${r.sheets.course ? "disponible" : "absente"}`} />,
-  },
-  {
-    key: "method",
-    header: "Méthode",
-    width: "12%",
-    cell: (r) => <CheckIndicator checked={r.sheets.method !== undefined} label={`Fiche méthode : ${r.sheets.method ? "disponible" : "absente"}`} />,
-  },
+  { key: "notion", header: "Notion", width: "60%", rowHeader: true, cell: (r) => r.notion.title },
   { key: "domain", header: "Domaine", width: "24%", cell: (r) => <Tag tone={domainTone(r.notion.domain)}>{DOMAIN_LABELS[r.notion.domain]}</Tag> },
   { key: "level", header: "Niveau", cell: (r) => <Tag>{LEVEL_LABELS[r.notion.level]}</Tag> },
 ];
