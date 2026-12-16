@@ -56,7 +56,7 @@ export type NotionNeighbourhood = {
   related: Notion[];
   /** The verified bank questions that touch it, read as exercises: by level, then oldest first. */
   exercises: NotionExercise[];
-  /** Its bank sheets, course before method. */
+  /** Its verified bank sheets, course before method. */
   sheets: { id: SheetId; kind: SheetKind }[];
 };
 
@@ -91,6 +91,69 @@ export type SheetId = string;
 
 /** A sheet as a list shows it (a read projection): its kind and its notion, not its content. */
 export type SheetSummary = { id: SheetId; kind: SheetKind; notion: Notion };
+
+/**
+ * Where a sheet of the bank stands (see docs/sheet-workshop.md). Only a `verified` sheet is
+ * served. A hand-written sheet is `verified` when synced; one from the sheet workshop enters
+ * `pending`, until the verifying task makes it `verified` or `refused`.
+ */
+export const SHEET_STATUSES = ["pending", "verified", "refused"] as const;
+export type SheetStatus = (typeof SHEET_STATUSES)[number];
+
+/*
+ * The sheet workshop: sheets written outside the API (a scheduled Claude task) enter the bank
+ * `pending`, and another task checks them. The Neon Function `bank` is their door (apps/functions).
+ */
+
+/** A notion as the sheet workshop names it. */
+export type WorkshopNotion = { slug: string; title: string; level: Level; domain: Domain };
+
+/**
+ * A notion that lacks a sheet: the kinds it has neither verified nor pending, its prerequisites
+ * (whose sheets it builds on), and why a sheet of it was refused, if one was.
+ */
+export type NotionLackingSheets = WorkshopNotion & {
+  missing: SheetKind[];
+  prerequisites: WorkshopNotion[];
+  refusals: { kind: SheetKind; reason: string }[];
+};
+
+/** What the writing task reads before writing. */
+export type SheetBrief = {
+  /** How many more sheets the workshop accepts before the pending ones are checked. */
+  room: number;
+  /** The domain being covered: the first of the workshop's order with a notion lacking a sheet. */
+  domain: Domain | null;
+  /** The notions of that domain to write for, prerequisites before what builds on them. */
+  notions: NotionLackingSheets[];
+};
+
+/** A sheet as the writing task submits it: its notion's slug, its kind and its content. */
+export type SubmittedSheet = { notion: string } & SheetBody;
+
+/** Why the workshop refuses a submitted sheet. */
+export const SHEET_SUBMISSION_REJECTIONS = [
+  /** The slug names no notion. */
+  "unknown_notion",
+  /** The notion already has a sheet of this kind, verified or pending (or earlier in the batch). */
+  "already_written",
+  /** A text leaves a formula open (an odd number of `$`). */
+  "unclosed_formula",
+  /** Too many sheets are awaiting their check: nothing more until the verifier has run. */
+  "backlog_full",
+] as const;
+export type SheetSubmissionRejection = (typeof SHEET_SUBMISSION_REJECTIONS)[number];
+
+/** What became of each submitted sheet, in the order they were sent. */
+export type SheetSubmissionResult =
+  | { accepted: true; id: SheetId }
+  | { accepted: false; reason: SheetSubmissionRejection; detail?: string };
+
+/** A pending sheet as the verifier reads it: all of it, with its notion and that notion's prerequisites. */
+export type PendingSheet = { id: SheetId; notion: WorkshopNotion; prerequisites: WorkshopNotion[] } & SheetBody;
+
+/** The verifier's judgement on a sheet. A refusal says why, for the writer's next attempt. */
+export type SheetVerdict = { agrees: true } | { agrees: false; reason: string };
 
 /**
  * A user as someone who studies, by what they tell of themselves: the level they identify with

@@ -4,9 +4,10 @@
  *   pnpm --filter @terramath/api db:seed-sheets:main   (main)
  *
  * Nothing is written unless every sheet is valid (validateSheets) and its notion exists on the
- * branch (run db:seed-notions first). The bank holds one sheet per notion and kind: a sheet
- * already there is replaced by the file's version. Sheets of the bank that no file holds
- * (generated later) are left alone. One transaction.
+ * branch (run db:seed-notions first). A hand-written sheet is reviewed: it enters `verified`. The
+ * bank holds one sheet per notion and kind: a sheet already there, whatever its status, is
+ * replaced by the file's version. Sheets of the bank that no file holds (written by the sheet
+ * workshop) are left alone. One transaction.
  */
 import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -44,10 +45,12 @@ try {
       const written = await db.transaction(async (tx) =>
         tx
           .insert(sheet)
-          .values(HANDWRITTEN_SHEETS.map((s) => ({ notionId: idOf.get(s.notion)!, kind: s.kind, content: s.content })))
+          .values(
+            HANDWRITTEN_SHEETS.map((s) => ({ notionId: idOf.get(s.notion)!, kind: s.kind, content: s.content, status: "verified" as const })),
+          )
           .onConflictDoUpdate({
             target: [sheet.notionId, sheet.kind],
-            set: { content: sql`excluded.content`, updatedAt: sql`now()` },
+            set: { content: sql`excluded.content`, status: "verified", refusalReason: null, updatedAt: sql`now()` },
           })
           .returning({ created: sql<boolean>`(xmax = 0)` }),
       );

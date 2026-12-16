@@ -1,4 +1,4 @@
-import { NotionDetail, SheetDetail, SheetLibrary } from "@terramath/sdk";
+import { NotionDetail, SheetDetail, SheetLibrary, type SheetStatus } from "@terramath/sdk";
 import { asc, eq, notExists } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
@@ -38,11 +38,17 @@ async function freeNotion(tx: Db): Promise<Target> {
   return target;
 }
 
-/** A method sheet on the target notion. */
-async function insertSheet(tx: Db, target: Target) {
+/** A method sheet on the target notion, verified unless said otherwise. */
+async function insertSheet(tx: Db, target: Target, status: SheetStatus = "verified") {
   const [row] = await tx
     .insert(sheet)
-    .values({ notionId: target.id, kind: "method", content: TAYLOR_EXPANSIONS_METHOD.content })
+    .values({
+      notionId: target.id,
+      kind: "method",
+      content: TAYLOR_EXPANSIONS_METHOD.content,
+      status,
+      refusalReason: status === "refused" ? "Faux." : null,
+    })
     .returning({ id: sheet.id });
   return row!.id;
 }
@@ -60,7 +66,7 @@ describe("GET /api/sheets", () => {
 
       const ids = sheets.map((s) => s.id);
       expect(ids).toContain(bank);
-      expect(sheets).toHaveLength(await tx.$count(sheet));
+      expect(sheets).toHaveLength(await tx.$count(sheet, eq(sheet.status, "verified")));
       const titles = sheets.map((s) => s.notion.title);
       expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
     });
@@ -93,6 +99,22 @@ describe("GET /api/sheets/:id", () => {
       const shared = await insertSheet(tx, target);
       const again = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
       expect(again.sheets).toEqual([{ id: shared, kind: "method" }]);
+    });
+  });
+
+  it("serves only verified sheets: a pending or refused one is nowhere to be read", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const app = createTestApp(tx, issuer);
+      for (const status of ["pending", "refused"] as const) {
+        const target = await freeNotion(tx);
+        const id = await insertSheet(tx, target, status);
+
+        expect((await app.request(`/api/sheets/${id}`)).status).toBe(404);
+        const { sheets } = SheetLibrary.parse(await (await app.request("/api/sheets")).json());
+        expect(sheets.map((s) => s.id)).not.toContain(id);
+        const detail = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
+        expect(detail.sheets).toEqual([]);
+      }
     });
   });
 

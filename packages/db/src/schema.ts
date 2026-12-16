@@ -8,6 +8,7 @@ import {
   REPLY_STATUSES,
   SCOPES,
   SHEET_KINDS,
+  SHEET_STATUSES,
   type SheetBody,
 } from "@terramath/sdk";
 import { drawQuizTitle } from "./quiz/title.ts";
@@ -47,6 +48,7 @@ export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "tutoring
 export const replyStatusEnum = pgEnum("reply_status", REPLY_STATUSES);
 export const notionLinkKindEnum = pgEnum("notion_link_kind", NOTION_LINK_KINDS);
 export const sheetKindEnum = pgEnum("sheet_kind", SHEET_KINDS);
+export const sheetStatusEnum = pgEnum("sheet_status", SHEET_STATUSES);
 
 const timestampNow = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -417,6 +419,7 @@ export const tutoringExchange = pgTable(
 /**
  * Study sheets (docs/study-sheets.md), all in the bank, shared by everyone. The content is checked
  * by the shared SheetBody schema against `kind` on every write: the database only knows it is JSON.
+ * Only a `verified` sheet is served; the sheet workshop (docs/sheet-workshop.md) writes `pending`.
  */
 export const sheet = pgTable(
   "sheet",
@@ -428,12 +431,17 @@ export const sheet = pgTable(
       .references(() => notion.id, { onDelete: "restrict" }),
     kind: sheetKindEnum("kind").notNull(),
     content: jsonb("content").$type<SheetBody["content"]>().notNull(),
+    // `pending` by default: a write that forgets the status gives a sheet nobody is served.
+    status: sheetStatusEnum("status").notNull().default("pending"),
+    // Why the verifier refused it: given to the writer, who writes the sheet again.
+    refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
   },
   (t) => [
     index("sheet_notion_idx").on(t.notionId),
-    // The bank holds one sheet per notion and kind.
+    // The bank holds one sheet per notion and kind, whatever its status.
     uniqueIndex("sheet_notion_kind_idx").on(t.notionId, t.kind),
+    check("sheet_refusal_reason_check", sql`(${t.refusalReason} is not null) = (${t.status} = 'refused')`),
   ],
 );

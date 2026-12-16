@@ -1,10 +1,10 @@
 import type { Sheet } from "../entities/sheet.ts";
 import type { SheetId, SheetSummary } from "../types.ts";
 
-/** Reads the sheets of the bank. Every sheet is public. */
+/** Reads the sheets of the bank that can be served: the verified ones, all public. */
 export interface SheetRepository {
-  /** A sheet with its notion; `null` when there is none. */
+  /** A verified sheet with its notion; `null` when there is none (or it is not verified). */
   findById(id: SheetId): Promise<Sheet | null>;
-  /** Every sheet of the bank, without content, in any order. */
+  /** Every verified sheet of the bank, without content, in any order. */
   listBank(): Promise<SheetSummary[]>;
 }

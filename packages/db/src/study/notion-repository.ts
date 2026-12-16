@@ -62,11 +62,11 @@ export class DrizzleNotionRepository implements NotionRepository {
         .innerJoin(question, eq(question.id, questionNotion.questionId))
         .where(and(eq(questionNotion.notionId, id), eq(question.status, "verified")))
         .orderBy(asc(question.level), asc(question.createdAt), asc(question.id)),
-      // Course before method: the order of the enum.
+      // Only what can be shown, course before method (the order of the enum).
       this.db
         .select({ id: sheet.id, kind: sheet.kind })
         .from(sheet)
-        .where(eq(sheet.notionId, id))
+        .where(and(eq(sheet.notionId, id), eq(sheet.status, "verified")))
         .orderBy(asc(sheet.kind)),
     ]);
 

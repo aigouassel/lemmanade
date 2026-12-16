@@ -1,7 +1,7 @@
-import { SHEET_KINDS } from "@terramath/domain/study";
+import { SHEET_KINDS, SHEET_STATUSES } from "@terramath/domain/study";
 import { z } from "zod";
 
-export { SHEET_KINDS } from "@terramath/domain/study";
+export { SHEET_KINDS, SHEET_STATUSES } from "@terramath/domain/study";
 import { NotionNode } from "./notion.ts";
 
 /**
@@ -13,6 +13,10 @@ import { NotionNode } from "./notion.ts";
  */
 export const SheetKind = z.enum(SHEET_KINDS);
 export type SheetKind = z.infer<typeof SheetKind>;
+
+/** Where a sheet of the bank stands: only a `verified` one is served (docs/sheet-workshop.md). */
+export const SheetStatus = z.enum(SHEET_STATUSES);
+export type SheetStatus = z.infer<typeof SheetStatus>;
 
 /** Markdown with LaTeX between $…$ and $$…$$. */
 const Text = z.string().trim().min(1);
