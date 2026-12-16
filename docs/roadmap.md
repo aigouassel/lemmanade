@@ -12,7 +12,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Correction par Claude : verdict court et correction détaillée, adaptés à la réponse ([#8](https://github.com/aigouassel/terramath/issues/8))
 - [x] Consommation : total depuis la création du compte, histogramme par jour, semaine ou mois ([#9](https://github.com/aigouassel/terramath/issues/9))
 - [x] Banque de questions partagée : un quiz reprend les questions jamais vues, Claude ne génère que le reste ([#10](https://github.com/aigouassel/terramath/issues/10))
-- [x] Mode découverte : sans compte, un quiz tiré de la banque, solution après chaque réponse ([#11](https://github.com/aigouassel/terramath/issues/11))
+- [x] Mode découverte : sans compte, un quiz tiré de la banque, avec ses solutions ([#11](https://github.com/aigouassel/terramath/issues/11))
 - [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves ([#12](https://github.com/aigouassel/terramath/issues/12))
 - [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil ([#13](https://github.com/aigouassel/terramath/issues/13))
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau ([#14](https://github.com/aigouassel/terramath/issues/14))

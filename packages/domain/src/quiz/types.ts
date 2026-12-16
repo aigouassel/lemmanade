@@ -107,6 +107,12 @@ export type DiscoveryQuiz = { title: string; slug: string; date: string; questio
 /** The solution of a bank question: public, like its statement. */
 export type Solution = { solution: string; explanation: string; references: Reference[] };
 
+/** A notion an exercise touches, as its page links to it. */
+export type ExerciseNotion = { slug: string; domain: Domain; level: Level; title: string };
+
+/** A verified bank question read as an exercise: all of it, and its notions. */
+export type Exercise = QuestionFormat & { notions: ExerciseNotion[] };
+
 /** Claude's correction of one version of an answer. */
 export type Grading = { grade: Grade; verdict: string; feedback: string; gradedAt: Date };
 

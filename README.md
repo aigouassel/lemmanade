@@ -25,7 +25,8 @@ Ce fichier est la vue d'ensemble. Le fonctionnement de chaque partie est décrit
 | `/notions/:slug` | tous | Une notion : sa fiche de cours et sa fiche méthode, ses prérequis, ce à quoi elle mène. |
 | `/bibliotheque` | tous | La recherche dans les fiches, une ligne par notion. |
 | `/quiz` | connecté | La liste de ses quiz, par jour, et le bouton « Nouveau quiz ». |
-| `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres n'en voient que les énoncés. |
+| `/exercice/:questionId` | tous | Un exercice : une question de la banque, son énoncé, son corrigé et ses notions. |
+| `/quiz/:slug` | tous | Un quiz. Son auteur y répond et s'y fait corriger ; les autres en voient les questions et les solutions. |
 | `/decouverte`, `/decouverte/:slug` | tous | Le mode découverte : essayer un quiz existant, sans compte et sans Claude. |
 | `/parametres/…` | connecté | Les paramètres, une adresse par section : Profil, Carte, Compte, Consommation. |
 | `/citron` | tous | Le citron comme objet mathématique. |

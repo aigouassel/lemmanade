@@ -10,7 +10,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 > | | Où ça en est |
 > | --- | --- |
 > | Abandonner la règle « jamais deux fois la même question » | fait ([#80](https://github.com/aigouassel/terramath/issues/80)) |
-> | La page d'un exercice | à faire ([#81](https://github.com/aigouassel/terramath/issues/81)) |
+> | La page d'un exercice | fait ([#81](https://github.com/aigouassel/terramath/issues/81)) |
 > | La section « Exercices » de la page d'une notion | à faire ([#82](https://github.com/aigouassel/terramath/issues/82)) |
 > | La page Exercices : la banque et les quiz | à faire ([#83](https://github.com/aigouassel/terramath/issues/83)) |
 > | Tirer un exercice depuis une notion | à faire ([#84](https://github.com/aigouassel/terramath/issues/84)) |
@@ -42,7 +42,20 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 
 ### La page d'un exercice
 
-`exercice/:questionId`, publique. Elle affiche l'énoncé, puis la solution de la banque. On n'y répond pas.
+`/exercice/:questionId`, publique (`apps/web/src/pages/ExercisePage.tsx`). Sous un fil d'Ariane
+« Domaines › son domaine › Exercice », elle affiche le titre « Exercice » avec les tags de son domaine et de
+son niveau, puis trois parties : l'**énoncé**, le **corrigé** (la solution de la banque, dépliée d'emblée, et
+ses lectures « Pour aller plus loin »), et ses **notions**, en liens vers leurs pages (une notion d'un autre
+niveau ou d'un autre domaine le dit ; la partie disparaît pour un exercice sans notion). On n'y répond pas.
+
+Elle lit `GET /api/exercises/:id`, sans compte (`Cache-Control: public, max-age=300`) :
+`{ id, domain, level, statement, solution, explanation, references, notions: [{ slug, domain, level, title }] }`,
+les notions triées par titre. `404 { "error": "exercise_not_found" }` pour une question inconnue, un
+identifiant mal formé, ou une question qui n'est pas vérifiée : c'est `readExercise`
+(`packages/domain/src/quiz/usecases/read-exercise.ts`) qui en décide, pas la requête.
+
+Rien ne mène encore à cette page : les listes d'exercices arrivent avec la page d'une notion et la page
+Exercices, ci-dessous.
 
 ### La section « Exercices » de la page d'une notion
 
@@ -79,6 +92,10 @@ règle a sauté : **« jamais deux fois la même question »**, abandonnée pour
 des exercices vérifiés de la banque, par un hasard pur, qu'ils aient déjà été rencontrés ou non
 ([Composer un quiz](question-bank.md#composer-un-quiz)).
 
+Une seconde règle a sauté avec la page d'un exercice : **« pas de solution avant une réponse »**. Dans un
+quiz comme en mode découverte, la solution arrive avec l'énoncé et s'affiche repliée ; répondre d'abord est
+le choix de celui qui étudie ([Quiz](quiz.md#les-pages), [Mode découverte](discovery-mode.md#la-solution-nattend-plus-de-réponse)).
+
 Le [quiz sur mesure](https://github.com/aigouassel/terramath/issues/66) reste prévu, après les exercices :
 ils en sont le prérequis.
 
@@ -88,7 +105,6 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 | Aujourd'hui | Où c'est écrit | Ce qui est décidé |
 | --- | --- | --- |
-| La solution n'arrive qu'après une réponse | [Quiz](quiz.md#les-pages), [Mode découverte](discovery-mode.md#pourquoi-exiger-une-réponse-pour-révéler-la-solution), [Architecture](architecture.md#les-décisions) (`solutionFor`) | Elle est publique sur la page de l'exercice |
 | Les questions d'une notion restent cachées, seul leur nombre s'affiche | [La page notion](notions.md#la-page-notion) | Elles sont listées, chacune avec sa page |
 | `/quiz` est une page à part | [Quiz](quiz.md#les-pages) | Les quiz vivent sur la page Exercices |
 | Une question générée par Claude n'a pas de notion | [État actuel des notions](notions.md#état-actuel) | Un exercice tiré naît avec ses notions |
@@ -100,8 +116,6 @@ Ce qui n'a pas été tranché, et le sera au moment de construire ; chaque point
 
 - **Les adresses** : celle de la page Exercices, et ce que devient `/quiz` (les pages `/quiz/:slug` sont
   partagées par leur adresse).
-- **Dans un quiz et en mode découverte**, la solution reste-t-elle retenue jusqu'à la réponse, alors qu'elle
-  est lisible sur la page de l'exercice ?
 - **L'attente d'un tirage** : ce que voit l'étudiant pendant la génération et la vérification, ce qui se passe
   en cas d'échec ou de refus, et le coût affiché. La génération d'un quiz vérifie déjà chaque question à
   l'aveugle avant de l'écrire `verified` ; un tirage peut suivre le même chemin.

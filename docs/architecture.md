@@ -70,7 +70,7 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
   invariants, `restore` reconstruit une entité lue en base, où elle a été vérifiée à l'écriture. Leur état est
   dans `props`, **privé** : le dehors voit leur identité (`id`, `equals` compare la classe et l'identité), leur
   comportement, et `format()`, une version JSON-friendly où chaque entité décide ce qui reste dedans (une
-  `Question` ne montre jamais sa solution : `solutionFor(answer)` reste la seule porte). Sont des
+  `AnthropicKey` ne se montre jamais ; une `Question` se montre entière, solution comprise : rien dans la banque n'est secret). Sont des
   entités `Notion` (identité : son slug), `Sheet` et `Question` ; l'agrégat est `Quiz`. Ne le sont pas :
   `NotionGraph` (une vue de lecture) et `UsageMeter` (un compteur), et les **objets valeur**, ci-dessous. Les projections de
   lecture (registre, page d'un quiz, voisinage d'une notion, rapport de consommation) restent des types : elles
@@ -152,21 +152,22 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 
 | Domaine (`packages/domain/src/quiz/`) | Contenu |
 | --- | --- |
-| `entities/question.ts` | `Question` : `solutionFor(answer)` (« pas de solution avant une réponse »), `gradingInput` |
+| `entities/question.ts` | `Question` : `format()` la montre entière, solution comprise ; `gradingInput` |
 | `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
 | `entities/generation-error.ts` | `GenerationError` |
 | `entities/pick-slots.ts` | `pickSlots` : les domaines des questions à générer, tirés au hasard par le code, pas par Claude |
 | `entities/choose-bank-slots.ts` | `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `positionOf` |
-| `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, énoncés seuls pour les autres) |
+| `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, questions et solutions sans ses réponses pour les autres) |
 | `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |
 | `usecases/compose-quiz.ts` | `composeQuiz`, `todayInParis` |
-| `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, énoncés seuls, pour les visiteurs |
+| `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, avec ses solutions, pour les visiteurs |
+| `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
 | `usecases/generate-questions.ts` | la politique de vérification : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `usecases/run-grading.ts` | la tâche `runGrading` |
 | `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
-| `repositories/bank-repository.ts` | `BankRepository` : les solutions, en lecture seule |
+| `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |
 | `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
 | `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |

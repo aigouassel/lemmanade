@@ -1,6 +1,8 @@
 import {
   ANTHROPIC_KEY_ERRORS,
   DISCOVERY_ERRORS,
+  EXERCISE_ERRORS,
+  Exercise,
   Domain,
   AnthropicKeyInput,
   type AnthropicKeyStatus,
@@ -36,6 +38,7 @@ import {
   answerQuestion,
   composeQuiz,
   discoveryQuiz,
+  readExercise,
   readQuiz,
   readQuizBySlug,
   removeQuiz,
@@ -54,6 +57,7 @@ import type { Keyring } from "./byok/keyring.ts";
 import type { Db } from "./db/client.ts";
 import { DrizzleAnthropicKeyRepository, DrizzleProfileRepository, DrizzleUsageRepository } from "@terramath/db/account";
 import {
+  DrizzleBankRepository,
   DrizzleGenerationRepository,
   DrizzleGradingRepository,
   DrizzleQuizRepository,
@@ -87,6 +91,7 @@ export function createApp(deps: AppDeps) {
   const students = new DrizzleStudentRepository(deps.db);
   // The quiz context's.
   const quizzes = new DrizzleQuizRepository(deps.db);
+  const bank = new DrizzleBankRepository(deps.db);
   const generations = new DrizzleGenerationRepository(deps.db);
   const gradings = new DrizzleGradingRepository(deps.db);
   // The account context's.
@@ -110,6 +115,16 @@ export function createApp(deps: AppDeps) {
     const slug = QuizSlug.safeParse(c.req.param("slug"));
     const quiz = slug.success ? await discoveryQuiz(quizzes, slug.data) : null;
     return quiz ? c.json(quiz satisfies DiscoveryQuiz) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
+  });
+
+  // An exercise, public: a verified bank question on its own page, statement and solution. The
+  // bank changes little: a browser may keep it a few minutes.
+  app.get("/exercises/:id", async (c) => {
+    const id = Exercise.shape.id.safeParse(c.req.param("id"));
+    const exercise = id.success ? await readExercise(bank, id.data) : null;
+    if (!exercise) return c.json({ error: EXERCISE_ERRORS.notFound }, 404);
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json(exercise satisfies Exercise);
   });
 
   // The notion graph, public (the map at /carte). It changes only when the graph is synced: a

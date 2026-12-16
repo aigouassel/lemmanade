@@ -3,6 +3,7 @@ import {
   ANTHROPIC_KEY_ERRORS,
   STUDENT_ERRORS,
   DISCOVERY_ERRORS,
+  EXERCISE_ERRORS,
   NOTION_ERRORS,
   QUIZ_ERRORS,
   type Badge,
@@ -146,6 +147,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:
       return "Ce quiz n'existe plus.";
+    case EXERCISE_ERRORS.notFound:
+      return "Cet exercice n'existe pas.";
     case NOTION_ERRORS.notFound:
       return "Cette notion n'existe pas.";
     case QUIZ_ERRORS.notReady:

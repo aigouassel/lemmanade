@@ -1,7 +1,7 @@
 # Mode découverte
 
 Le mode découverte permet d'essayer TerraMath **sans compte** : un quiz existant, celui de
-quelqu'un, tiré au hasard, sans Claude, et sans rien enregistrer. On en voit les énoncés, jamais
+quelqu'un, tiré au hasard, sans Claude, et sans rien enregistrer. On en voit les énoncés et leurs solutions, jamais
 les réponses de son auteur.
 
 ## Parcours
@@ -18,8 +18,9 @@ les réponses de son auteur.
    Pour tout le monde, un lien « tires-en un ici » tire un autre quiz et l'ouvre (nouvelle adresse,
    réponses en cours effacées).
 4. Le titre du quiz, avec son jour en petit, puis trois cartes de questions, une par niveau (L1–L2, L3, M1), repliables
-   comme sur la page d'un quiz. Le visiteur écrit sa réponse (Markdown + LaTeX, avec aperçu), puis clique
-   sur **« Voir la solution »** : solution, explication et références s'affichent dépliées.
+   comme sur la page d'un quiz. Le visiteur peut écrire sa réponse (Markdown + LaTeX, avec aperçu) : c'est un
+   brouillon, qui ne part nulle part. Sous le champ, la **solution de référence** est là dès l'ouverture,
+   repliée : il la déplie quand il veut (solution, explication, références).
    **Pas de verdict** : c'est au visiteur de comparer.
 
 ## Règles produit
@@ -28,46 +29,38 @@ les réponses de son auteur.
 | --------------------------------- | ----------------------------------------------------------------------------------------- |
 | Claude                            | jamais appelé : ni génération, ni correction                                              |
 | Quel quiz                         | un quiz **prêt** existant, de n'importe quel utilisateur, tiré au hasard                  |
-| Ce qu'on en voit                  | titre, jour, énoncés : **jamais** les réponses ni les corrections de son auteur            |
-| Après une réponse                 | la solution neutre complète : solution, explication, références                           |
+| Ce qu'on en voit                  | titre, jour, énoncés et solutions : **jamais** les réponses ni les corrections de son auteur |
+| La solution                       | envoyée avec l'énoncé, repliée : solution, explication, références ; aucune réponse exigée |
 | Limite d'accès                    | **aucune** : la banque est de fait publique                                               |
 | Inscription après la découverte   | rien n'est gardé de la découverte : le compte démarre sans quiz ni réponse                |
 
 ## API
 
-Trois routes **publiques**, sans authentification (la lecture dans `discoveryQuiz` dans `packages/domain/src/quiz/usecases/discovery-quiz.ts`, les quiz dans `packages/db/src/quiz/quiz-repository.ts`, les solutions dans `bank-repository.ts`) :
+Deux routes **publiques**, sans authentification (la lecture dans `discoveryQuiz` dans `packages/domain/src/quiz/usecases/discovery-quiz.ts`, les quiz dans `packages/db/src/quiz/quiz-repository.ts`) :
 
 - **`GET /api/discovery`** : `{ slug }`, celui d'un quiz prêt tiré au hasard ; `404 discovery_quiz_not_found`
   quand aucun quiz n'est encore prêt.
-- **`GET /api/discovery/:slug`** : `{ title, slug, date, questions: [{ id, position, domain, level, statement }] }`.
-  Les énoncés seulement, **jamais les solutions ni les réponses de l'auteur** ; `404 discovery_quiz_not_found`
-  pour un slug inconnu, mal formé ou un quiz pas prêt.
-- **`POST /api/discovery/questions/:id/reveal`** avec `{ content }` : renvoie
-  `{ solution, explanation, references }`. La réponse doit être non vide (20 000 caractères au plus),
-  sinon `400 invalid_answer` ; une question inconnue donne `404 question_not_found`.
+- **`GET /api/discovery/:slug`** : `{ title, slug, date, questions: [{ id, position, domain, level, statement, reveal }] }`,
+  `reveal` étant `{ solution, explanation, references }`. **Jamais les réponses de l'auteur** ;
+  `404 discovery_quiz_not_found` pour un slug inconnu, mal formé ou un quiz pas prêt.
 
 **Lecture seule** : aucune de ces routes n'écrit en base (ni quiz, ni réponse, ni
-consommation). La réponse envoyée à `reveal` sert seulement à vérifier qu'il y en a une, puis est oubliée.
+consommation). La réponse écrite par le visiteur reste dans son navigateur.
 
 Côté front : `apps/web/src/pages/DiscoveryPage.tsx` et `apps/web/src/quiz/useDiscovery.ts`. Les appels
 passent par `publicRequest` (`apps/web/src/api.ts`), qui n'envoie jamais de jeton, même connecté.
 
-### Pourquoi exiger une réponse pour révéler la solution
+### La solution n'attend plus de réponse
 
-> **À venir.** Il est décidé que le corrigé d'une question soit public sur sa page : voir
-> [Exercices](exercises.md), qui laisse ouvert ce que devient ce contrat.
-
-Ce n'est **pas une protection** : n'importe qui peut envoyer « x » et lire la solution, puisque la banque
-est publique. C'est un **contrat d'usage** : l'API impose le même parcours que l'interface (répondre
-d'abord), comme pour les comptes, où la solution n'arrive dans le navigateur qu'après une réponse.
+Jusqu'au 16 décembre 2026, une route `POST /api/discovery/questions/:id/reveal` ne donnait la solution
+qu'en échange d'une réponse : un contrat d'usage, pas une protection. Depuis que le corrigé d'une question
+est public sur [sa page](exercises.md#la-page-dun-exercice), ce contrat n'a plus d'objet : la route a été
+retirée, et la solution arrive avec l'énoncé.
 
 ## Tests
 
 `apps/api/src/discovery/discovery.int.test.ts`, contre la branche Neon dev, sans jeton :
 
 - le tirage donne le slug d'un quiz prêt ;
-- la lecture par slug donne titre, jour et énoncés, sans réponse de l'auteur ni solution, et 404 pour un slug inconnu ou mal formé ;
-- aucune route n'écrit en base (comptage des tables avant et après) ;
-- `reveal` renvoie solution, explication et références après une réponse ;
-- `reveal` refuse une réponse vide ou absente (vérifié par mutation : sans ce contrôle, le test échoue) ;
-- `reveal` renvoie 404 pour une question inconnue ou un identifiant mal formé.
+- la lecture par slug donne titre, jour, énoncés et solutions, sans réponse de l'auteur, et 404 pour un slug inconnu ou mal formé ;
+- aucune route n'écrit en base (comptage des tables avant et après).

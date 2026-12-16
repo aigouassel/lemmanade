@@ -23,11 +23,12 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 - **`/quiz/:slug`** est la page d'un quiz, le slug étant son titre en minuscules et tirets (`silent-orbit`),
   unique. Elle est **publique**, pour qu'un quiz se partage par son adresse :
   `GET /api/quizzes/by-slug/:slug` (jeton facultatif) donne à son auteur la page complète, et à tout autre **les
-  énoncés seuls**, avec un lien pour l'essayer en mode découverte. Seuls les quiz prêts ont une page.
+  énoncés et leurs solutions, sans ses réponses**, avec un lien pour l'essayer en mode découverte. Seuls les quiz prêts ont une page.
 - **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier
   une réponse efface sa correction ; renvoyer le même texte la garde.
-- **Solution** : l'API ne l'envoie qu'une fois la question répondue (solution, explication, références). Ce
-  n'est pas la page qui la cache : elle n'arrive pas dans le navigateur avant.
+- **Solution** : elle arrive avec l'énoncé (solution, explication, références) et s'affiche **repliée**, que
+  la question ait une réponse ou non. Répondre d'abord est le choix de l'étudiant : rien ne l'impose, puisque
+  le corrigé est public sur la [page de l'exercice](exercises.md#la-page-dun-exercice).
 - **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques. Voir
   [Tags de domaine](domain-tags.md).
 

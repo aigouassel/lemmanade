@@ -28,6 +28,7 @@ import { LandingPage } from './pages/LandingPage.tsx';
 import { LemonPage } from './pages/lemon/LemonPage.tsx';
 import { LibraryPage } from './pages/LibraryPage.tsx';
 import { NotionMapPage } from './pages/NotionMapPage.tsx';
+import { ExercisePage } from './pages/ExercisePage.tsx';
 import { NotionPage } from './pages/NotionPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
 import { RegistryPage } from './pages/RegistryPage.tsx';
@@ -210,6 +211,7 @@ export function App() {
         <Route path="/carte" element={<NotionMapPage />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/notions/:slug" element={<NotionPage />} />
+        <Route path="/exercice/:questionId" element={<ExercisePage />} />
         <Route path="/domaines" element={<DomainsPage />} />
         <Route path="/domaines/:domain" element={<DomainPage />} />
         {/* A quiz by its slug: public, so it can be shared (its owner sees more). */}
