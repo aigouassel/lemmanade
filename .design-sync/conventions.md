@@ -2,7 +2,7 @@
 
 TerraMath sert à étudier les maths une notion à la fois, du L1 au M1. « Carnet » est une page calme, faite pour lire : papier clair, texte de lecture en serif, interface en sans-serif, très peu de couleur. Tout texte d'interface est en **français**.
 
-Cette synchronisation documente les **46 composants** du design system : chacun a un dossier `components/<Name>/` (fiche d'usage et aperçu vérifié) et ses types dans `components/index.d.ts`. Les sous-composants (`PageTitle`, `CardGridItem`, `CheckboxGroup`, `LinkButton`, `TextButton`…) se lisent dans la fiche de leur composant.
+Cette synchronisation documente les **45 composants** du design system : chacun a un dossier `components/<Name>/` (fiche d'usage et aperçu vérifié) et ses types dans `components/index.d.ts`. Les sous-composants (`PageTitle`, `CardGridItem`, `CheckboxGroup`, `LinkButton`, `TextButton`…) se lisent dans la fiche de leur composant.
 
 ## Mise en place
 
@@ -21,7 +21,7 @@ Il n'y a **aucune classe utilitaire**. Les composants portent leur style ; ta pr
 | Fonds et traits | `--color-bg` (papier), `--color-surface` (carte), `--color-sunk` (creux), `--color-border`, `--color-border-strong` |
 | Texte | `--color-text`, `--color-text-muted`, `--color-ink`, `--color-link` |
 | Action | `--color-action`, `--color-action-hover`, `--color-on-action`, `--color-focus` |
-| États | `--color-warn-bg`/`--color-warn-fg`, `--color-danger-bg`/`--color-danger-fg` |
+| États | `--color-warn-bg`/`--color-warn-fg`, `--color-danger-bg`/`--color-danger-fg`, `--color-success-fg` (une confirmation) |
 | Branches des maths | `--dom-analysis-bg`/`-fg`, `--dom-algebra-*`, `--dom-arithmetic-*`, `--dom-geometry-*`, `--dom-probability-*` |
 | Espacements | `--space-0-5`, `--space-1`, `--space-1-5`, `--space-2`, `--space-2-5`, `--space-3`, `--space-3-5`, `--space-4`, `--space-4-5`, `--space-5`, `--space-6`, `--space-8`, `--space-12` |
 | Rayons, ombre | `--radius-sm`, `--radius`, `--radius-lg`, `--shadow-popover` |
