@@ -3,6 +3,7 @@ import {
   Banner,
   Breadcrumb,
   Card,
+  DataTable,
   EmptyState,
   Eyebrow,
   Link,
@@ -14,6 +15,7 @@ import {
   SegmentedControl,
   Spinner,
   Tag,
+  type DataTableColumn,
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useParams, useSearchParams } from 'react-router';
@@ -22,6 +24,7 @@ import {
   LEVEL_LABELS,
   SHEET_KIND_LABELS,
 } from '../i18n/labels.ts';
+import { MathText } from '../math/MathText.tsx';
 import { notionBreadcrumb } from '../notions/breadcrumb.ts';
 import { mapViewToParams } from '../notions/filters.ts';
 import { SheetContent } from '../notions/SheetContent.tsx';
@@ -112,6 +115,7 @@ export function NotionPage() {
               />
             )}
             <SheetContent key={sheet.id} id={sheet.id} />
+            <Exercises exercises={state.data.exercises} />
           </div>
           <InTheGraphCard data={state.data} />
         </div>
@@ -124,9 +128,48 @@ export function NotionPage() {
           <div className={styles.columns}>
             <InTheGraph data={state.data} />
           </div>
+          <Exercises exercises={state.data.exercises} />
         </>
       )}
     </Page>
+  );
+}
+
+/** The anchor of the exercises, which the panel beside a sheet links to. */
+const EXERCISES_ID = 'exercices';
+
+const exerciseCount = (n: number) => `${n} exercice${n > 1 ? 's' : ''}`;
+
+type NotionExercise = NotionDetail['exercises'][number];
+
+const EXERCISE_COLUMNS: DataTableColumn<NotionExercise>[] = [
+  // The row header: the whole row leads to the exercise's page (DataTable's rowHref).
+  { key: 'statement', header: 'Énoncé', width: '82%', rowHeader: true, cell: (e) => <MathText>{e.statement}</MathText> },
+  { key: 'level', header: 'Niveau', cell: (e) => <Tag>{LEVEL_LABELS[e.level]}</Tag> },
+];
+
+/**
+ * The exercises that touch the notion (verified bank questions), one statement per row; the row
+ * leads to the exercise's page, where its solution is.
+ */
+function Exercises({ exercises }: { exercises: NotionExercise[] }) {
+  return (
+    <Section variant="default" id={EXERCISES_ID} title="Exercices">
+      {exercises.length === 0 ? (
+        <Prose>
+          <p>Aucun exercice ne porte encore sur cette notion.</p>
+        </Prose>
+      ) : (
+        <DataTable
+          caption="Exercices de la notion"
+          summary={exerciseCount(exercises.length)}
+          columns={EXERCISE_COLUMNS}
+          rows={exercises}
+          rowKey={(e) => e.id}
+          rowHref={(e) => `/exercice/${e.id}`}
+        />
+      )}
+    </Section>
   );
 }
 
@@ -149,7 +192,7 @@ function onTheMap(notion: NotionNode): URLSearchParams {
  * many questions touch it. A column beside a sheet; three columns when it is the whole page.
  */
 function InTheGraph({ data }: { data: NotionDetail }) {
-  const { notion, prerequisites, leadsTo, related, questionCount } = data;
+  const { notion, prerequisites, leadsTo, related } = data;
   return (
     <>
       <Section variant="default" title="Prérequis">
@@ -173,11 +216,6 @@ function InTheGraph({ data }: { data: NotionDetail }) {
           empty="Rien d'autre à explorer autour d'elle pour l'instant."
         />
       </Section>
-      <p className={styles.note}>
-        {questionCount === 0
-          ? 'Aucune question de la banque ne porte encore sur cette notion.'
-          : `${questionCount} question${questionCount > 1 ? 's' : ''} de la banque ${questionCount > 1 ? 'portent' : 'porte'} sur cette notion.`}
-      </p>
     </>
   );
 }
@@ -187,7 +225,7 @@ function InTheGraph({ data }: { data: NotionDetail }) {
  * empty group is left out, and a notion's level or domain shows only when it is not this one's.
  */
 function InTheGraphCard({ data }: { data: NotionDetail }) {
-  const { notion, prerequisites, leadsTo, related, questionCount } = data;
+  const { notion, prerequisites, leadsTo, related, exercises } = data;
   const groups = [
     { label: 'Prérequis', notions: prerequisites },
     { label: 'Mène à', notions: leadsTo },
@@ -215,9 +253,11 @@ function InTheGraphCard({ data }: { data: NotionDetail }) {
         </div>
       ))}
       <p className={styles.note}>
-        {questionCount === 0
-          ? 'Aucune question de la banque pour l\'instant.'
-          : `${questionCount} question${questionCount > 1 ? 's' : ''} dans la banque.`}
+        {exercises.length === 0 ? (
+          'Aucun exercice pour l\'instant.'
+        ) : (
+          <Link href={`#${EXERCISES_ID}`}>{exerciseCount(exercises.length)}</Link>
+        )}
       </p>
     </Card>
   );

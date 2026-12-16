@@ -5,7 +5,7 @@ import {
   type NotionRepository,
   type NotionSlug,
 } from "@terramath/domain/study";
-import { and, asc, count, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../client.ts";
 import { notion, notionLink, question, questionNotion, sheet } from "../schema.ts";
@@ -37,7 +37,7 @@ export class DrizzleNotionRepository implements NotionRepository {
 
     // One query brings the links both ways; the direction is read from `toNotionId`.
     const neighbour = alias(notion, "neighbour");
-    const [links, questionCount, sheets] = await Promise.all([
+    const [links, exercises, sheets] = await Promise.all([
       this.db
         .select({
           slug: neighbour.slug,
@@ -55,13 +55,13 @@ export class DrizzleNotionRepository implements NotionRepository {
             and(eq(notionLink.toNotionId, id), eq(neighbour.id, notionLink.fromNotionId)),
           ),
         ),
-      // Only what can be served: a pending or refused question does not count.
+      // Only what can be shown: a pending or refused question is not an exercise.
       this.db
-        .select({ count: count() })
+        .select({ id: question.id, domain: question.domain, level: question.level, statement: question.statement })
         .from(questionNotion)
         .innerJoin(question, eq(question.id, questionNotion.questionId))
         .where(and(eq(questionNotion.notionId, id), eq(question.status, "verified")))
-        .then(([row]) => row?.count ?? 0),
+        .orderBy(asc(question.level), asc(question.createdAt), asc(question.id)),
       // Course before method: the order of the enum.
       this.db
         .select({ id: sheet.id, kind: sheet.kind })
@@ -78,7 +78,7 @@ export class DrizzleNotionRepository implements NotionRepository {
       prerequisites: pick((l) => l.kind === "prerequisite" && incoming(l)),
       leadsTo: pick((l) => l.kind === "prerequisite" && !incoming(l)),
       related: pick((l) => l.kind === "related"),
-      questionCount,
+      exercises,
       sheets,
     };
   }

@@ -87,11 +87,6 @@
   .columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  /* The question count, under the three columns. */
-  .columns > .note {
-    grid-column: 1 / -1;
-  }
 }
 
 /* In the card: a label, then its links, close together. */
@@ -117,7 +112,7 @@
   line-height: var(--leading-meta);
 }
 
-/* How many questions touch the notion: a quiet line, not a section. */
+/* How many exercises touch the notion, in the panel: a quiet line that leads to their section. */
 .note {
   margin: 0;
   color: var(--color-text-muted);

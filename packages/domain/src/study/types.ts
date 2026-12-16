@@ -42,6 +42,9 @@ export type QuestionNotions = Record<string, string[]>;
 /** An edge being built from the source files (same shape as a stored link). */
 export type NotionEdge = NotionLink;
 
+/** An exercise as a notion's page lists it: its statement, and where it stands. */
+export type NotionExercise = { id: string; domain: Domain; level: Level; statement: string };
+
 /** A notion with its neighbours in the graph, as its page shows it. */
 export type NotionNeighbourhood = {
   notion: Notion;
@@ -51,8 +54,8 @@ export type NotionNeighbourhood = {
   leadsTo: Notion[];
   /** Notions to explore alongside (`related` links), by title. */
   related: Notion[];
-  /** How many bank questions work on it. */
-  questionCount: number;
+  /** The verified bank questions that touch it, read as exercises: by level, then oldest first. */
+  exercises: NotionExercise[];
   /** Its bank sheets, course before method. */
   sheets: { id: SheetId; kind: SheetKind }[];
 };

@@ -11,7 +11,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 > | --- | --- |
 > | Abandonner la règle « jamais deux fois la même question » | fait ([#80](https://github.com/aigouassel/terramath/issues/80)) |
 > | La page d'un exercice | fait ([#81](https://github.com/aigouassel/terramath/issues/81)) |
-> | La section « Exercices » de la page d'une notion | à faire ([#82](https://github.com/aigouassel/terramath/issues/82)) |
+> | La section « Exercices » de la page d'une notion | fait ([#82](https://github.com/aigouassel/terramath/issues/82)) |
 > | La page Exercices : la banque et les quiz | à faire ([#83](https://github.com/aigouassel/terramath/issues/83)) |
 > | Tirer un exercice depuis une notion | à faire ([#84](https://github.com/aigouassel/terramath/issues/84)) |
 > | Tirer un exercice depuis un domaine préféré | à faire ([#85](https://github.com/aigouassel/terramath/issues/85)) |
@@ -54,14 +54,14 @@ les notions triées par titre. `404 { "error": "exercise_not_found" }` pour une 
 identifiant mal formé, ou une question qui n'est pas vérifiée : c'est `readExercise`
 (`packages/domain/src/quiz/usecases/read-exercise.ts`) qui en décide, pas la requête.
 
-Rien ne mène encore à cette page : les listes d'exercices arrivent avec la page d'une notion et la page
-Exercices, ci-dessous.
+On y arrive depuis la section « Exercices » de la page d'une notion ; la page Exercices, ci-dessous, y
+mènera aussi.
 
 ### La section « Exercices » de la page d'une notion
 
-La [page d'une notion](notions.md#la-page-notion) gagne une section « Exercices » : la liste des exercices
+La [page d'une notion](notions.md#la-page-notion) a une section « Exercices » : la liste des exercices
 qui touchent la notion, chacun par son énoncé, dans un tableau comme celui de la bibliothèque, avec leur
-décompte. Chaque ligne mène à la page de l'exercice.
+décompte. Chaque ligne mène à la page de l'exercice. Le détail est décrit avec la page de la notion.
 
 ### La page Exercices
 
@@ -105,7 +105,6 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 | Aujourd'hui | Où c'est écrit | Ce qui est décidé |
 | --- | --- | --- |
-| Les questions d'une notion restent cachées, seul leur nombre s'affiche | [La page notion](notions.md#la-page-notion) | Elles sont listées, chacune avec sa page |
 | `/quiz` est une page à part | [Quiz](quiz.md#les-pages) | Les quiz vivent sur la page Exercices |
 | Une question générée par Claude n'a pas de notion | [État actuel des notions](notions.md#état-actuel) | Un exercice tiré naît avec ses notions |
 | La génération en tâche de fond (statut, échec, « une à la fois ») est portée par le quiz | [Génération d'un quiz](quiz.md#génération-dun-quiz) | Tirer un exercice seul demande ce mécanisme hors d'un quiz |

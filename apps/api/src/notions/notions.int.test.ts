@@ -1,10 +1,12 @@
 import { NotionDetail, NotionGraph } from "@terramath/sdk";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
 import { inRolledBackTransaction } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import { sqlClient } from "../db/client.ts";
-import { notion, notionLink } from "@terramath/db/schema";
+import { notion, notionLink, questionNotion } from "@terramath/db/schema";
+import { addToBank } from "@terramath/db/quiz";
 
 /* The public notion graph, against the real database (Neon dev branch, synced by db:seed-notions). */
 
@@ -59,7 +61,33 @@ describe("GET /api/notions/:slug", () => {
 
       const titles = detail.prerequisites.map((n) => n.title);
       expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
-      expect(detail.questionCount).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  it("lists the verified questions that touch the notion, as exercises, and no other", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const [{ id: notionId } = { id: "" }] = await tx.select({ id: notion.id }).from(notion).where(eq(notion.slug, "diagonalization"));
+      const base = { domain: "linear-algebra" as const, solution: "S", explanation: "E" };
+      const [m1, l3] = await addToBank(
+        tx,
+        [
+          { ...base, level: "M1", statement: "Exercise M1" },
+          { ...base, level: "L3", statement: "Exercise L3" },
+        ],
+        "verified",
+      );
+      const [pending] = await addToBank(tx, [{ ...base, level: "L3", statement: "Pending" }], "pending");
+      const [elsewhere] = await addToBank(tx, [{ ...base, level: "L3", statement: "Elsewhere" }], "verified");
+      await tx.insert(questionNotion).values([m1!, l3!, pending!].map((questionId) => ({ questionId, notionId })));
+
+      const detail = NotionDetail.parse(await (await createTestApp(tx, issuer).request("/api/notions/diagonalization")).json());
+
+      const mine = detail.exercises.filter((e) => [m1, l3, pending, elsewhere].includes(e.id));
+      // By level: L3 before M1, whatever the order they were written in.
+      expect(mine).toEqual([
+        { id: l3, domain: "linear-algebra", level: "L3", statement: "Exercise L3" },
+        { id: m1, domain: "linear-algebra", level: "M1", statement: "Exercise M1" },
+      ]);
     });
   });
 

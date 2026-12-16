@@ -366,7 +366,7 @@ function neighbourhoodOut(detail: NotionNeighbourhood): NotionDetail {
     prerequisites: detail.prerequisites.map(notionOut),
     leadsTo: detail.leadsTo.map(notionOut),
     related: detail.related.map(notionOut),
-    questionCount: detail.questionCount,
+    exercises: detail.exercises,
     sheets: detail.sheets,
   };
 }
