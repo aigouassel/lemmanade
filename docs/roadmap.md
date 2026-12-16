@@ -49,7 +49,6 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une épopée :
 
 - Répétition espacée ([#21](https://github.com/aigouassel/terramath/issues/21))
-- Parcours par notion ([#22](https://github.com/aigouassel/terramath/issues/22))
 - Tuteur conversationnel ([#23](https://github.com/aigouassel/terramath/issues/23))
 - Session intense ([#24](https://github.com/aigouassel/terramath/issues/24))
 - Fiches publiques et auteurs ([#26](https://github.com/aigouassel/terramath/issues/26))

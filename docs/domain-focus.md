@@ -183,12 +183,12 @@ chaque cellule. Un second prototype, celui d'un tableau de bord d'accueil, a ét
 
 ## Plus tard : les chiffres
 
-Le tableau de bord pourra porter des mesures (notions rencontrées, réussies, à revoir) une fois le
-**parcours par notion** en place ([#22](https://github.com/aigouassel/terramath/issues/22),
-[Idées](ideas.md#étudier)) : elles se calculeront à partir des réponses aux quiz. Elles ne font pas partie
-de cette épopée, pour trois raisons :
+Le tableau de bord pourrait porter des mesures (notions rencontrées, réussies, à revoir), calculées à
+partir des réponses aux quiz. Elles devaient venir avec le **parcours par notion**, abandonné
+([#22](https://github.com/aigouassel/terramath/issues/22), [Idées](ideas.md#étudier)) : rien ne les
+prévoit plus. Elles ne font pas partie de cette épopée, pour trois raisons :
 
 - un tableau de bord fait de mesures est vide tant que l'étudiant n'a rien fait ;
 - les seules mesures viennent des quiz, et une banque encore mince pour un domaine et un niveau fait générer
   sur la clé de l'étudiant : une jauge à remplir pousse à dépenser ;
-- un état par notion est déjà le début du parcours par notion.
+- un état par notion, c'est déjà le parcours par notion.
