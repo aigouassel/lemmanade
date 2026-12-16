@@ -184,7 +184,7 @@ chaque cellule. Un second prototype, celui d'un tableau de bord d'accueil, a ét
 ## Plus tard : les chiffres
 
 Le tableau de bord pourrait porter des mesures (notions rencontrées, réussies, à revoir), calculées à
-partir des réponses aux quiz. Elles devaient venir avec le **parcours par notion**, abandonné
+partir de son activité. Elles devaient venir avec le **parcours par notion**, abandonné
 ([#22](https://github.com/aigouassel/terramath/issues/22), [Idées](ideas.md#étudier)) : rien ne les
 prévoit plus. Elles ne font pas partie de cette épopée, pour trois raisons :
 

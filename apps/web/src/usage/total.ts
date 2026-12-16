@@ -1,6 +1,6 @@
 import { addUsage, type UsageAmount, type UsageSplit } from "@terramath/sdk";
 
-/** Everything a split cost: generation, grading and tutoring together. */
-export function totalOf({ generation, grading, tutoring }: UsageSplit): UsageAmount {
-  return addUsage(addUsage(generation, grading), tutoring);
+/** Everything a split cost: generation and tutoring together. */
+export function totalOf({ generation, tutoring }: UsageSplit): UsageAmount {
+  return addUsage(generation, tutoring);
 }

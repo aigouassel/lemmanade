@@ -1,10 +1,8 @@
 import type { Domain } from "@terramath/domain/curriculum";
 import {
-  Answer,
   Question,
   Quiz,
   QUIZ_SIZE,
-  type AnswerDecision,
   type BankCandidate,
   type Composition,
   type QuizCriteria,
@@ -13,10 +11,10 @@ import {
   type QuizUsage,
   type RegistryEntry,
 } from "@terramath/domain/quiz";
-import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { drawQuizTitle, slugOf } from "./title.ts";
 import type { Db } from "../client.ts";
-import { answer, claudeUsage, question, quiz, quizQuestion, reference, userProfile } from "../schema.ts";
+import { claudeUsage, question, quiz, quizQuestion, reference, userProfile } from "../schema.ts";
 import { placeInQuiz } from "./bank.ts";
 
 /**
@@ -174,7 +172,7 @@ export class DrizzleQuizRepository implements QuizRepository {
     return row?.slug ?? null;
   }
 
-  /** The quiz matching `where`, with its questions, their references and its answers. */
+  /** The quiz matching `where`, with its questions and their references. */
   private async load(where: SQL | undefined): Promise<Quiz | null> {
     const [row] = await this.db
       .select({
@@ -192,11 +190,10 @@ export class DrizzleQuizRepository implements QuizRepository {
     const quizId = row.id;
 
     const slots = await this.db
-      .select({ position: quizQuestion.position, fromBank: takenFromBank, question, answer })
+      .select({ position: quizQuestion.position, fromBank: takenFromBank, question })
       .from(quizQuestion)
       .innerJoin(quiz, eq(quiz.id, quizQuestion.quizId))
       .innerJoin(question, eq(question.id, quizQuestion.questionId))
-      .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
       .where(eq(quizQuestion.quizId, quizId));
 
     const questionIds = slots.map((s) => s.question.id);
@@ -211,7 +208,7 @@ export class DrizzleQuizRepository implements QuizRepository {
 
     return Quiz.restore({
       ...row,
-      slots: slots.map(({ position, fromBank, question: q, answer: a }) => ({
+      slots: slots.map(({ position, fromBank, question: q }) => ({
         position,
         fromBank,
         question: Question.restore({
@@ -220,18 +217,6 @@ export class DrizzleQuizRepository implements QuizRepository {
             .filter((r) => r.questionId === q.id)
             .map((r) => ({ title: r.title, url: r.url, source: r.source, scope: r.scope, ...(r.note && { note: r.note }) })),
         }),
-        answer:
-          a &&
-          Answer.restore({
-            content: a.content,
-            updatedAt: a.updatedAt,
-            grading:
-              a.grade && a.verdict !== null && a.feedback !== null && a.gradedAt
-                ? { grade: a.grade, verdict: a.verdict, feedback: a.feedback, gradedAt: a.gradedAt }
-                : null,
-            gradingStatus: a.gradingStatus,
-            gradingFailure: a.gradingFailure,
-          }),
       })),
     });
   }
@@ -240,43 +225,6 @@ export class DrizzleQuizRepository implements QuizRepository {
     const usage = usageByQuiz(this.db);
     const [row] = await this.db.select().from(usage).where(eq(usage.quizId, quizId));
     return row ? toQuizUsage(row) : null;
-  }
-
-  async saveAnswer(quizId: string, position: number, { previous, next }: AnswerDecision): Promise<boolean> {
-    const values = {
-      content: next.content,
-      updatedAt: next.updatedAt,
-      grade: next.grading?.grade ?? null,
-      verdict: next.grading?.verdict ?? null,
-      feedback: next.grading?.feedback ?? null,
-      gradedAt: next.grading?.gradedAt ?? null,
-      gradingStatus: next.gradingStatus,
-      gradingFailure: next.gradingFailure,
-    };
-    if (!previous) {
-      // A first answer: stored unless another one got there first.
-      const inserted = await this.db
-        .insert(answer)
-        .values({ quizId, position, ...values })
-        .onConflictDoNothing()
-        .returning({ position: answer.position });
-      return inserted.length > 0;
-    }
-    // Only over the answer that was read: same text, same correction state.
-    const updated = await this.db
-      .update(answer)
-      .set(values)
-      .where(
-        and(
-          eq(answer.quizId, quizId),
-          eq(answer.position, position),
-          eq(answer.content, previous.content),
-          previous.grading ? eq(answer.grade, previous.grading.grade) : isNull(answer.grade),
-          previous.gradingStatus ? eq(answer.gradingStatus, previous.gradingStatus) : isNull(answer.gradingStatus),
-        ),
-      )
-      .returning({ position: answer.position });
-    return updated.length > 0;
   }
 
   async remove(target: Quiz): Promise<boolean> {
@@ -288,7 +236,7 @@ export class DrizzleQuizRepository implements QuizRepository {
   }
 
   /**
-   * The registry, or one quiz of it. One query (quiz ⟕ question ⟕ answer), then grouped in
+   * The registry, or one quiz of it. One query (quiz ⟕ question), then grouped in
    * memory: up to 3 rows per quiz, and the SQL order is already the display order. A quiz
    * still generating, or failed, has no question yet: the outer join keeps it, with a single
    * row of NULL question columns.
@@ -306,8 +254,6 @@ export class DrizzleQuizRepository implements QuizRepository {
         failure: quiz.failure,
         domain: question.domain,
         fromBank: takenFromBank,
-        content: answer.content,
-        grade: answer.grade,
         costMicroUsd: usage.costMicroUsd,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
@@ -316,7 +262,6 @@ export class DrizzleQuizRepository implements QuizRepository {
       .from(quiz)
       .leftJoin(quizQuestion, eq(quizQuestion.quizId, quiz.id))
       .leftJoin(question, eq(question.id, quizQuestion.questionId))
-      .leftJoin(answer, and(eq(answer.quizId, quizQuestion.quizId), eq(answer.position, quizQuestion.position)))
       .leftJoin(usage, eq(usage.quizId, quiz.id))
       .where(and(eq(quiz.userId, userId), onlyQuizId === undefined ? undefined : eq(quiz.id, onlyQuizId)))
       .orderBy(desc(quiz.date), desc(quiz.createdAt), asc(quiz.id), asc(quizQuestion.position));
@@ -344,7 +289,6 @@ export class DrizzleQuizRepository implements QuizRepository {
         usage: quizUsage,
         fromBank: group.filter((r) => r.fromBank === true).length,
         domains: group.map((r) => r.domain).filter((d): d is Domain => d !== null),
-        badges: group.map((r) => Answer.badgeOf(r)),
       };
     });
   }

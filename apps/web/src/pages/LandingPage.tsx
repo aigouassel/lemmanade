@@ -1,15 +1,16 @@
 import {
   AnimatedLogo,
-  GradeMark,
+  Conversation,
+  ConversationMessage,
   LinkButton,
   Page,
   PageTitle,
-  Prose,
   SectionTitle,
   Tag,
 } from "@terramath/ui";
 import { ArrowDown } from "lucide-react";
 import type { ReactNode } from "react";
+import { MathText } from "../math/MathText.tsx";
 import { Md } from "../math/Md.tsx";
 import { domainTone } from "../quiz/domainColors.ts";
 import { DOMAIN_LABELS } from "../i18n/labels.ts";
@@ -62,12 +63,16 @@ const STEPS: { title: string; text: string; example: ReactNode }[] = [
   },
   {
     title: "Entraîne-toi",
-    text: "Trois questions courtes que Claude prépare, puis corrige comme un professeur.",
+    text: "Des exercices avec leur corrigé, et Claude qui te guide sans te donner la réponse.",
     example: (
-      <div className={styles.grading}>
-        <GradeMark grade="correct" label="Juste" size="sm" showLabel />
-        <Prose tone="verdict">Juste, et joliment justifié.</Prose>
-      </div>
+      <Conversation label="Exemple d’échange avec Claude">
+        <ConversationMessage author="self" authorLabel="Toi">
+          <MathText>{"Je bloque : comment montrer que $\\sum \\frac{1}{n \\ln n}$ diverge ?"}</MathText>
+        </ConversationMessage>
+        <ConversationMessage author="other" authorLabel="Claude">
+          <MathText>{"Que peux-tu dire de $t \\mapsto \\frac{1}{t \\ln t}$ sur $[2, +\\infty[$ ?"}</MathText>
+        </ConversationMessage>
+      </Conversation>
     ),
   },
 ];
@@ -87,8 +92,8 @@ export function LandingPage() {
           </PageTitle>
           <p className={styles.lede}>
             Du L1 au M1 : une carte des notions pour se repérer, des fiches pour
-            revoir le cours et la méthode, et des quiz courts que Claude prépare
-            et corrige.
+            revoir le cours et la méthode, des exercices et des quiz courts, et
+            Claude pour te guider.
           </p>
         </div>
         <div className={styles.actions}>

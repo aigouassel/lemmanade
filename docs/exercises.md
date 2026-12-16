@@ -22,7 +22,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 | Terme | Sens |
 | --- | --- |
 | **Exercice** | Une question de la banque, vue par celui qui étudie : un énoncé et son corrigé, publics. C'est le mot de l'interface et de nos échanges ; `question` reste le nom dans le code et dans la base. |
-| **Quiz** | Une sélection de trois exercices de la banque, auxquels on répond et que Claude corrige. Inchangé : voir [Quiz](quiz.md). |
+| **Quiz** | Une sélection de trois exercices de la banque, lus avec leur corrigé. On n'y répond pas : voir [Quiz](quiz.md). |
 | **Tirer un exercice** | Demander à Claude d'en **rédiger un nouveau**. Ce n'est pas piocher dans la banque : tous les exercices de la banque sont déjà visibles, il ne reste donc que la génération. |
 
 ## Ce qu'est un exercice
@@ -34,8 +34,8 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
   donc sur la page de chacune de ses notions.
 - **Seuls les exercices vérifiés se montrent**, partout : la règle du
   [statut d'une question](question-bank.md#le-statut-dune-question) ne change pas.
-- **On n'y répond que dans un quiz.** Une réponse appartient à un quiz ; la page d'un exercice n'en prend pas,
-  pour l'instant.
+- **Il se travaille avec Claude, sur sa page.** Nulle part on n'écrit une réponse à faire noter : l'étudiant
+  connecté travaille l'exercice en dialogue avec le [tuteur](tutoring.md), qui le guide sans donner la solution.
 
 ## Les pages
 
@@ -190,7 +190,7 @@ des exercices vérifiés de la banque, par un hasard pur, qu'ils aient déjà é
 ([Composer un quiz](question-bank.md#composer-un-quiz)).
 
 Une seconde règle a sauté avec la page d'un exercice : **« pas de solution avant une réponse »**. Dans un
-quiz comme en mode découverte, la solution arrive avec l'énoncé et s'affiche repliée ; répondre d'abord est
+quiz comme en mode découverte, la solution arrive avec l'énoncé et s'affiche repliée ; chercher d'abord est
 le choix de celui qui étudie ([Quiz](quiz.md#les-pages), [Mode découverte](discovery-mode.md#la-solution-nattend-plus-de-réponse)).
 
 Le [quiz sur mesure](quiz.md#le-quiz-sur-mesure), qui en dépendait, est venu ensuite

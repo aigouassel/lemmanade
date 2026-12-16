@@ -43,8 +43,8 @@ Quand l'API refuse la session (`401 authentication_required` ou `invalid_token`)
   « Ta session a expiré » propose de se reconnecter, avec retour à la même page.
 
 La page n'est pas quittée d'office. Une page réservée aux utilisateurs connectés, elle, renvoie à la connexion
-comme pour tout visiteur. Une réponse de quiz déjà enregistrée est retrouvée après la reconnexion ; un brouillon
-qui ne l'était pas est perdu. Une déconnexion voulue n'affiche pas ce bandeau.
+comme pour tout visiteur. Une séance avec le tuteur est retrouvée après la reconnexion ; un message qui n'était
+pas encore envoyé est perdu. Une déconnexion voulue n'affiche pas ce bandeau.
 
 ## L'étudiant : son niveau, ses domaines préférés
 

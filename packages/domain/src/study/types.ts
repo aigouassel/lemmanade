@@ -95,8 +95,7 @@ export type SheetSummary = { id: SheetId; kind: SheetKind; notion: Notion };
 /**
  * A user as someone who studies, by what they tell of themselves: the level they identify with
  * (`null` when they declared none: the app is then not tailored to a level), and the domains
- * they prefer (none by default: no domain is then put forward). Declarations, not measures: they
- * say nothing of what they answered in quizzes.
+ * they prefer (none by default: no domain is then put forward). Declarations, not measures.
  */
 /**
  * A user as someone who studies. `level` is the level they identify with, everywhere (`null`:

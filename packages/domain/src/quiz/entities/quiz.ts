@@ -1,15 +1,5 @@
 import { Aggregate } from "@terramath/kernel";
-import { Answer } from "../value-objects/answer.ts";
-import type {
-  AnswerDecision,
-  GenerationFailure,
-  GradingJob,
-  GradingRefusal,
-  QuizSlot,
-  QuizSlotFormat,
-  QuizStatus,
-  QuizUnavailable,
-} from "../types.ts";
+import type { GenerationFailure, QuizSlot, QuizSlotFormat, QuizStatus } from "../types.ts";
 
 export type QuizProperties = {
   id: string;
@@ -29,7 +19,7 @@ export type QuizProperties = {
 export type QuizFormat = Omit<QuizProperties, "userId" | "slots"> & { slots: QuizSlotFormat[] };
 
 /**
- * A user's quiz, the aggregate of the quiz context: its questions and the answers to them.
+ * A user's quiz, the aggregate of the quiz context: three questions to read with their solutions.
  * Generating, it has only its bank questions; ready, one question per level; failed, it never
  * will, and it is the only kind of quiz that can be removed.
  */
@@ -51,16 +41,11 @@ export class Quiz extends Aggregate<QuizProperties, QuizFormat> {
     const { userId: _owner, slots, ...rest } = this.props;
     return {
       ...rest,
-      slots: slots.map(({ position, fromBank, question, answer }) => ({
-        position,
-        fromBank,
-        question: question.format(),
-        answer: answer?.format() ?? null,
-      })),
+      slots: slots.map(({ position, fromBank, question }) => ({ position, fromBank, question: question.format() })),
     };
   }
 
-  /** Whether its questions are written and can be read, answered, graded. */
+  /** Whether its questions are written and can be read. */
   get isReady(): boolean {
     return this.props.status === "ready";
   }
@@ -70,7 +55,7 @@ export class Quiz extends Aggregate<QuizProperties, QuizFormat> {
     return new Quiz({ id, userId, title, slug, date, status, failure, slots: [...slots].sort((a, b) => a.position - b.position) });
   }
 
-  /** Whose quiz it is: its owner sees their answers; anyone else, the questions and their solutions only. */
+  /** Whose quiz it is: its owner also sees what it cost; anyone else, the questions and their solutions only. */
   isOwnedBy(userId: string | null): boolean {
     return userId === this.props.userId;
   }
@@ -78,28 +63,5 @@ export class Quiz extends Aggregate<QuizProperties, QuizFormat> {
   /** A quiz with questions keeps its history: only a failed one can be removed. */
   get isRemovable(): boolean {
     return this.props.status === "failed";
-  }
-
-  /** The answer this text gives the question at `position`, or why it can't be answered. */
-  answer(position: number, content: string, now: Date): QuizUnavailable | AnswerDecision {
-    const slot = this.readySlot(position);
-    if (typeof slot === "string") return slot;
-    const next = slot.answer ? slot.answer.edit(content, now) : Answer.first(content, now);
-    return { previous: slot.answer, next };
-  }
-
-  /** The correction to start on the answer at `position`, or why it can't start. */
-  startGrading(position: number): GradingRefusal | GradingJob {
-    const slot = this.readySlot(position);
-    if (typeof slot === "string") return slot;
-    if (!slot.answer) return "answer_required";
-    const refusal = slot.answer.gradingRefusal();
-    if (refusal) return refusal;
-    return { userId: this.props.userId, quizId: this.id, position, input: slot.question.gradingInput(slot.answer) };
-  }
-
-  private readySlot(position: number): QuizUnavailable | QuizSlot {
-    if (!this.isReady) return "not_ready";
-    return this.props.slots.find((s) => s.position === position) ?? "not_found";
   }
 }

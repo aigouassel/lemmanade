@@ -1,7 +1,6 @@
-import type { Grade } from "@terramath/sdk";
 import { asc, eq, ne, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { answer, exerciseDraw, question, quiz, quizQuestion, reference, tutoringSession } from "@terramath/db/schema";
+import { exerciseDraw, question, quiz, quizQuestion, reference, tutoringSession } from "@terramath/db/schema";
 import { addToBank, fillSlots } from "@terramath/db/quiz";
 
 /** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
@@ -38,13 +37,8 @@ export async function createThrowawayAccount(tx: Db, email: string): Promise<str
   return account.id;
 }
 
-/** Inserts a known quiz for a user: date, 3 domains, the given answers (null = no answer). */
-export async function createQuiz(
-  tx: Db,
-  userId: string,
-  date: string,
-  answers: ({ content: string; grade?: Grade } | null)[],
-): Promise<string> {
+/** Inserts a known ready quiz for a user: its date, 3 domains, one question per level. */
+export async function createQuiz(tx: Db, userId: string, date: string): Promise<string> {
   const [q] = await tx.insert(quiz).values({ userId, date }).returning({ id: quiz.id });
   if (!q) throw new Error("Could not insert the quiz");
 
@@ -62,20 +56,6 @@ export async function createQuiz(
     "verified",
   );
   await fillSlots(tx, q.id, ids);
-
-  const rows = answers.flatMap((a, i) =>
-    a
-      ? [
-          {
-            quizId: q.id,
-            position: i + 1,
-            content: a.content,
-            ...(a.grade && { grade: a.grade, verdict: "v", feedback: "f", gradedAt: new Date() }),
-          },
-        ]
-      : [],
-  );
-  if (rows.length > 0) await tx.insert(answer).values(rows);
   return q.id;
 }
 

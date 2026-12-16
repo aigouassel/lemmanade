@@ -37,15 +37,11 @@ async function resetTestAccount(tx: Db) {
 }
 
 describe("GET /api/quizzes", () => {
-  it("returns the account's registry, newest first, with the right badges", async () => {
+  it("returns the account's registry, newest first", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const older = await createQuiz(tx, testUserId, "2026-12-01", [null, null, null]);
-      const newer = await createQuiz(tx, testUserId, "2026-12-05", [
-        { content: "ok", grade: "correct" },
-        { content: "meh", grade: "partial" },
-        { content: "not graded yet" },
-      ]);
+      const older = await createQuiz(tx, testUserId, "2026-12-01");
+      const newer = await createQuiz(tx, testUserId, "2026-12-05");
 
       const res = await getRegistry(tx, testUserId);
 
@@ -58,7 +54,6 @@ describe("GET /api/quizzes", () => {
           slug: expect.any(String),
           status: "ready",
           domains: ["series", "groups", "topology"],
-          badges: ["correct", "partial", "ungraded"],
           usage: null,
           fromBank: 0,
         },
@@ -69,7 +64,6 @@ describe("GET /api/quizzes", () => {
           slug: expect.any(String),
           status: "ready",
           domains: ["series", "groups", "topology"],
-          badges: ["empty", "empty", "empty"],
           usage: null,
           fromBank: 0,
         },
@@ -103,7 +97,7 @@ describe("GET /api/quizzes", () => {
   it("sums the usage of all Claude tasks of a quiz, cache tokens counted as input", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const id = await createQuiz(tx, testUserId, "2026-12-05", [null, null, null]);
+      const id = await createQuiz(tx, testUserId, "2026-12-05");
       const row = {
         userId: testUserId,
         quizId: id,
@@ -122,20 +116,8 @@ describe("GET /api/quizzes", () => {
 
       expect((await res.json())[0]).toMatchObject({
         id,
-        badges: ["empty", "empty", "empty"],
         usage: { costUsd: 0.42, inputTokens: 3_000, outputTokens: 4_000, webSearches: 6 },
       });
-    });
-  });
-
-  it("treats a blank answer as empty", async () => {
-    await inRolledBackTransaction(async (tx) => {
-      await resetTestAccount(tx);
-      await createQuiz(tx, testUserId, "2026-12-05", [{ content: "   " }, null, null]);
-
-      const res = await getRegistry(tx, testUserId);
-
-      expect((await res.json())[0].badges).toEqual(["empty", "empty", "empty"]);
     });
   });
 
@@ -144,7 +126,7 @@ describe("GET /api/quizzes", () => {
       await resetTestAccount(tx);
       const other = await createThrowawayAccount(tx, "other@terramath.test");
       await tx.insert(userProfile).values({ id: other });
-      await createQuiz(tx, other, "2026-12-05", [null, null, null]);
+      await createQuiz(tx, other, "2026-12-05");
 
       const res = await getRegistry(tx, testUserId);
 

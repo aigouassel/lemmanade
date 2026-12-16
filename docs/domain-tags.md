@@ -23,7 +23,7 @@ Les libellés français viennent de `DOMAIN_LABELS`, dans `apps/web/src/i18n/lab
 
 ## Règles
 
-- **Pas de rouge.** Le rouge signifie déjà « réponse fausse » (pastilles de note) et c'est la couleur du stylo de correction ; un tag rouge serait lu comme une erreur.
+- **Pas de rouge.** Le rouge signale une erreur ou un échec (un bandeau d'échec, un champ refusé) ; un tag rouge serait lu comme une erreur.
 - **Le niveau reste neutre.** Le tag de niveau (L1–L2, L3, M1) utilise la teinte `neutral` (gris), pour ne pas être confondu avec un domaine.
 - **Les teintes viennent du design system.** Ce sont les tokens `--dom-*` de `packages/ui` (`src/styles/tokens.css`), réglés pour le thème clair comme pour le thème sombre ; les voir dans Storybook, page *Composants/Tag*. Le design system ne connaît pas les domaines : il propose une teinte par branche, et c'est `apps/web` qui fait la correspondance. D'où le regroupement par branche plutôt qu'une couleur par domaine.
 

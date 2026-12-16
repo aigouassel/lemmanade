@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QuizSummary, score } from "./quiz.ts";
-
-describe("score", () => {
-  it("counts 1 per correct, 0.5 per partial, 0 otherwise", () => {
-    expect(score(["correct", "partial", "incorrect"])).toBe(1.5);
-    expect(score(["correct", "correct", "correct"])).toBe(3);
-    expect(score(["ungraded", "empty", "incorrect"])).toBe(0);
-  });
-});
+import { QuizSummary } from "./quiz.ts";
 
 describe("QuizSummary", () => {
   const valid = {
@@ -17,7 +9,6 @@ describe("QuizSummary", () => {
     slug: "silent-orbit",
     status: "ready",
     domains: ["series", "groups", "functional-analysis"],
-    badges: ["correct", "partial", "empty"],
     usage: {
       costUsd: 0.42,
       inputTokens: 12_000,
@@ -46,9 +37,9 @@ describe("QuizSummary", () => {
     ).toBe(false);
   });
 
-  it("requires exactly three badges", () => {
+  it("requires exactly three domains", () => {
     expect(
-      QuizSummary.safeParse({ ...valid, badges: ["correct"] }).success,
+      QuizSummary.safeParse({ ...valid, domains: ["series"] }).success,
     ).toBe(false);
   });
 

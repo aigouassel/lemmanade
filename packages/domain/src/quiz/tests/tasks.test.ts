@@ -3,13 +3,11 @@ import { UsageMeter } from "../../account/entities/usage-meter.ts";
 import type { UsageRepository } from "../../account/repositories/usage-repository.ts";
 import { GenerationError } from "../entities/generation-error.ts";
 import type { GenerationRepository } from "../repositories/generation-repository.ts";
-import type { GradingRepository } from "../repositories/grading-repository.ts";
 import { runGeneration } from "../usecases/run-generation.ts";
-import { runGrading } from "../usecases/run-grading.ts";
-import type { GradingJob, QuestionWriter, Slot } from "../types.ts";
+import type { QuestionWriter, Slot } from "../types.ts";
 
 /*
- * The two background tasks, with in-memory repositories: what they store, and in which order.
+ * The generation task, with in-memory repositories: what they store, and in which order.
  * The order matters to the user: a quiz that leaves `generating` must already show its cost.
  */
 
@@ -83,42 +81,5 @@ describe("runGeneration", () => {
 
     // The failed draft was billed too: its cost is counted.
     expect(log).toEqual(["usage:generation:1000", "bank:1", "fail:refused"]);
-  });
-});
-
-describe("runGrading", () => {
-  const job: GradingJob = {
-    userId: "u",
-    quizId: "q",
-    position: 1,
-    input: { domain: "series", level: "L1-L2", statement: "S", solution: "S", explanation: "E", answer: "A" },
-  };
-
-  function gradings(log: string[]): GradingRepository {
-    return {
-      markStarted: async () => true,
-      saveResult: async (_j, result) => {
-        log.push(`graded:${result.grade}`);
-      },
-      fail: async (_j, reason) => {
-        log.push(`fail:${reason}`);
-      },
-      markInterrupted: async () => 0,
-    };
-  }
-
-  it("records the cost even when the grader fails after being billed", async () => {
-    const { log, usage } = memory();
-    const meter = new UsageMeter();
-    const grader = {
-      grade: async () => {
-        meter.record(PRICED_CALL);
-        throw new GenerationError("unavailable");
-      },
-    };
-
-    await runGrading({ grader, gradings: gradings(log), usage, meter, classify }, job);
-
-    expect(log).toEqual(["usage:grading:500", "fail:unavailable"]);
   });
 });

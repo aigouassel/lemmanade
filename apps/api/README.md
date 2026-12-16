@@ -13,7 +13,7 @@ src/app.ts             les routes, montées sur leurs dépendances (AppDeps)
 src/index.ts           le démarrage : branche Claude et les repositories, sert le front en prod
 src/auth.ts            vérification du JWT de session
 src/byok/              la clé Anthropic de l'utilisateur, chiffrée
-src/student/ notions/ sheets/ quiz/ generation/ grading/ discovery/   une famille de routes par dossier
+src/student/ notions/ sheets/ quiz/ generation/ discovery/ tutoring/   une famille de routes par dossier
 src/db/                client, scripts de synchronisation, données écrites à la main (notions, fiches, questions)
 test/                  de quoi tester : app, base, jetons
 ```
@@ -70,7 +70,7 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 - `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
 - La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
   énoncé) est ignorée.
-- Seule la banque est copiée (`question`, `reference`) : quiz et réponses dépendent des comptes,
+- Seule la banque est copiée (`question`, `reference`) : quiz et séances de tutorat dépendent des comptes,
   propres à chaque branche.
 - **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
   `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).
@@ -84,7 +84,7 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 ([Reset from parent](https://neon.com/docs/guides/reset-from-parent)). Dans cet ordre :
 
 1. `db:migrate:main` puis `db:copy-bank` : la réinitialisation remplace tout `dev`, données et schéma. Ce qui
-   n'existe que sur `dev` est perdu : questions non copiées, mais aussi comptes, quiz et réponses de test.
+   n'existe que sur `dev` est perdu : questions non copiées, mais aussi comptes, quiz et séances de test.
 2. La réinitialisation.
 3. `db:migrate` : une migration appliquée seulement sur `dev` a disparu avec le reste.
 
@@ -118,7 +118,7 @@ pnpm test --project api:int    # contre la branche dev
 | Projet | Ce qui est testé | Besoins |
 | --- | --- | --- |
 | `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel. | aucun (clés générées en test) |
-| `api:int` | Les routes contre la vraie base : quiz, réponses, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
+| `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
 
 - **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`
   (`DEV_TEST_PASSWORD`). Il est créé une fois dans Neon Auth.

@@ -47,32 +47,16 @@
   font-weight: var(--weight-semibold);
 }
 
-.figures {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2-5);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-}
-
-.score {
-  font-weight: var(--weight-semibold);
-}
-
 .cost {
   color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1-5);
-}
-
-.grades {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
 }
 
 .pending,

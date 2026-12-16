@@ -4,14 +4,13 @@ Tout ce qui parle à Claude. C'est le **seul** package qui importe le SDK Anthro
 `@terramath/domain` ne le font.
 
 Le package exporte une seule classe, `ClaudeModule`, qui implémente les ports « IA » définis par le domaine
-(`QuestionWriter`, `AnswerGrader`, `Tutor`). Sa structure, module par module, et les deux inversions de dépendance sont
+(`QuestionWriter`, `Tutor`). Sa structure, module par module, et les deux inversions de dépendance sont
 décrites dans [Architecture](../../docs/architecture.md#terramathclaude--un-module-par-besoin-métier). Ce que
 l'utilisateur en voit est dans [Quiz](../../docs/quiz.md).
 
 ```
 src/claude-module.ts     la façade : une méthode par besoin métier
 src/question-writing/    rédiger une question, la vérifier, lui trouver des références
-src/answer-grading/      corriger une réponse
 src/tutoring/            répondre à un étudiant qui travaille un exercice
 src/anthropic/           la passerelle sur le SDK, la vérification d'une clé, les erreurs, les prix
 test/                    de quoi simuler les réponses d'Anthropic
@@ -34,12 +33,6 @@ fait les appels. Pour une question à générer :
 Pour un [exercice tiré sur une notion](../../docs/exercises.md#ce-que-fait-un-tirage), le `Slot` porte aussi le
 titre de la notion (`notion`) : les trois étapes le nomment, et le rédacteur reçoit en plus la consigne que
 l'exercice s'en serve vraiment. Le domaine et le niveau sont alors ceux de la notion.
-
-## Corriger une réponse
-
-`ClaudeAnswerGrader` (Opus 5.5, effort `high`) reçoit l'énoncé, la solution de référence et la réponse, et
-renvoie une note, un verdict et une correction. Ses prompts, et le refus fixé d'une réponse hors sujet
-(`OFF_TOPIC`), sont dans `src/answer-grading/prompts.ts`.
 
 ## Le tuteur
 

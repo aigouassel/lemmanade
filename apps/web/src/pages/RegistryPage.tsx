@@ -1,7 +1,6 @@
 import {
   Banner,
   Button,
-  GradeMark,
   Link,
   RegistryItem,
   RegistryList,
@@ -11,7 +10,7 @@ import {
   Tag,
   TextButton,
 } from "@terramath/ui";
-import { type QuizSummary, score } from "@terramath/sdk";
+import type { QuizSummary } from "@terramath/sdk";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -20,17 +19,11 @@ import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { criteriaFromParams } from "../quiz/customQuiz.ts";
 import { NewQuizDialog } from "../quiz/NewQuizDialog.tsx";
 import { useStudent } from "../student/useStudent.ts";
-import {
-  BADGE_LABELS,
-  DOMAIN_LABELS,
-  errorMessage,
-  GENERATION_FAILURE_LABELS,
-} from "../i18n/labels.ts";
+import { DOMAIN_LABELS, errorMessage, GENERATION_FAILURE_LABELS } from "../i18n/labels.ts";
 import { domainTone } from "../quiz/domainColors.ts";
 import { quizCost } from "../quiz/formatUsage.ts";
 import { useRegistry } from "../quiz/useRegistry.ts";
 import styles from "./RegistryPage.module.css";
-import { shownBadge } from "../quiz/shownBadge.ts";
 
 // `YYYY-MM-DD` dates are parsed as UTC midnight: format in UTC too, so the day doesn't shift.
 const shortDate = new Intl.DateTimeFormat("fr-FR", {
@@ -52,13 +45,6 @@ function formatDate(isoDate: string): string {
   const date = new Date(isoDate);
   const thisYear = date.getUTCFullYear() === new Date().getFullYear();
   return (thisYear ? shortDate : dateWithYear).format(date);
-}
-
-/** "1,5 / 3", or "— / 3" while no question is corrected yet. Narrow no-break spaces around the slash. */
-function formatScore(quiz: Extract<QuizSummary, { status: "ready" }>): string {
-  const corrected = quiz.badges.some((b) => b !== "ungraded");
-  const value = corrected ? String(score(quiz.badges)).replace(".", ",") : "—";
-  return `${value} / 3`;
 }
 
 /**
@@ -166,7 +152,6 @@ export function QuizRegistry() {
           {state.message}
         </Banner>
       )}
-      {state.kind === "ok" && <Totals quizzes={state.quizzes} />}
       {state.kind === "ok" && (
         <Registry
           quizzes={state.quizzes}
@@ -175,31 +160,6 @@ export function QuizRegistry() {
         />
       )}
     </>
-  );
-}
-
-/** "12 soirs · 30 questions corrigées · 21 justes · 5 partielles": ready quizzes only. */
-function Totals({ quizzes }: { quizzes: QuizSummary[] }) {
-  const ready = quizzes.filter((q) => q.status === "ready");
-  if (ready.length === 0) return null;
-  const graded = ready
-    .flatMap((q) => q.badges)
-    .filter((b) => b === "correct" || b === "partial" || b === "incorrect" || b === "off_topic");
-  const plural = (n: number, one: string, many: string) =>
-    `${n} ${n > 1 ? many : one}`;
-  return (
-    <p className={styles.totals}>
-      {[
-        plural(ready.length, "soir", "soirs"),
-        plural(graded.length, "question corrigée", "questions corrigées"),
-        plural(graded.filter((b) => b === "correct").length, "juste", "justes"),
-        plural(
-          graded.filter((b) => b === "partial").length,
-          "partielle",
-          "partielles",
-        ),
-      ].join(" · ")}
-    </p>
   );
 }
 
@@ -295,20 +255,12 @@ function Row({
           status="ready"
           title={title}
           href={`/quiz/${quiz.slug}`}
-          score={formatScore(quiz)}
           cost={cost?.amount ?? ""}
           {...(cost ? { costDetail: cost.detail } : {})}
           tags={quiz.domains.map((d) => (
             <Tag key={d} tone={domainTone(d)}>
               {DOMAIN_LABELS[d]}
             </Tag>
-          ))}
-          grades={quiz.badges.map((b, i) => (
-            <GradeMark
-              key={i}
-              grade={shownBadge(b)}
-              label={`Question ${i + 1} : ${BADGE_LABELS[b]}`}
-            />
           ))}
         />
       );

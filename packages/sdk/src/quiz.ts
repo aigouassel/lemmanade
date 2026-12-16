@@ -1,10 +1,7 @@
 import { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
 import {
-  BADGES,
   QuizCriteria,
   GENERATION_FAILURES,
-  GRADES,
-  GRADING_STATUSES,
   QUESTION_STATUSES,
   QUIZ_STATUSES,
   REFERENCE_SCOPES,
@@ -14,15 +11,7 @@ import { z } from "zod";
 
 // The vocabulary belongs to the domain; the contract validates it and passes it on.
 export { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
-export {
-  BADGES,
-  GENERATION_FAILURES,
-  GRADES,
-  GRADING_STATUSES,
-  QUESTION_STATUSES,
-  QUIZ_STATUSES,
-  REPLY_STATUSES,
-} from "@terramath/domain/quiz";
+export { GENERATION_FAILURES, QUESTION_STATUSES, QUIZ_STATUSES, REPLY_STATUSES } from "@terramath/domain/quiz";
 
 /**
  * Data contract shared by the API and the web app.
@@ -74,19 +63,11 @@ export const Quiz = z.object({
 });
 export type Quiz = z.infer<typeof Quiz>;
 
-/** Claude's grade for an answer. */
-export const Grade = z.enum(GRADES);
-export type Grade = z.infer<typeof Grade>;
-
-/** What the registry shows per question: a grade, an answer awaiting grading, or no answer. */
-export const Badge = z.enum(BADGES);
-export type Badge = z.infer<typeof Badge>;
-
-/** Lifecycle of a quiz (see @terramath/domain). */
 /** Where a bank question stands (see @terramath/domain). */
 export const QuestionStatus = z.enum(QUESTION_STATUSES);
 export type QuestionStatus = z.infer<typeof QuestionStatus>;
 
+/** Lifecycle of a quiz (see @terramath/domain). */
 export const QuizStatus = z.enum(QUIZ_STATUSES);
 export type QuizStatus = z.infer<typeof QuizStatus>;
 
@@ -118,7 +99,6 @@ export const QuizSummary = z.discriminatedUnion("status", [
     slug: QuizSlug,
     status: z.literal("ready"),
     domains: z.array(Domain).length(3),
-    badges: z.array(Badge).length(3),
     usage: QuizUsage.nullable(),
     /** How many of its questions came from the bank (free) rather than generated for it. */
     fromBank: z.number().int().min(0).max(3),
@@ -138,35 +118,6 @@ export const QuizSummary = z.discriminatedUnion("status", [
 ]);
 export type QuizSummary = z.infer<typeof QuizSummary>;
 
-/** Body of `PUT /api/quizzes/:id/answers/:position`: plain text with LaTeX, never blank. */
-export const AnswerInput = z.object({ content: z.string().trim().min(1).max(20_000) });
-export type AnswerInput = z.infer<typeof AnswerInput>;
-
-/** Claude's correction of an answer. */
-export const Grading = z.object({
-  grade: Grade,
-  verdict: z.string(),
-  feedback: z.string(),
-  gradedAt: z.iso.datetime({ offset: true }),
-});
-export type Grading = z.infer<typeof Grading>;
-
-/** A correction under way (Claude is grading in the background), or one that failed. */
-export const GradingStatus = z.enum(GRADING_STATUSES);
-export type GradingStatus = z.infer<typeof GradingStatus>;
-
-export const Answer = z.object({
-  content: z.string(),
-  updatedAt: z.iso.datetime({ offset: true }),
-  /** `null` until graded, and again as soon as the answer changes. */
-  grading: Grading.nullable(),
-  /** `null` when no correction is running or has failed for this version of the answer. */
-  gradingStatus: GradingStatus.nullable(),
-  /** Why the last correction failed (same reasons as a generation); set only when `failed`. */
-  gradingFailure: GenerationFailure.nullable(),
-});
-export type Answer = z.infer<typeof Answer>;
-
 /** The reference solution of a question: sent with its statement, to read when the user wants. */
 export const Reveal = z.object({
   solution: z.string(),
@@ -175,6 +126,7 @@ export const Reveal = z.object({
 });
 export type Reveal = z.infer<typeof Reveal>;
 
+/** A question of a quiz: its statement and its solution. It is worked on at its page as an exercise. */
 export const QuestionDetail = z.object({
   /** The question's id: its page as an exercise, at /exercice/:id. */
   id: z.uuid(),
@@ -182,12 +134,11 @@ export const QuestionDetail = z.object({
   domain: Domain,
   level: Level,
   statement: z.string(),
-  answer: Answer.nullable(),
   reveal: Reveal,
 });
 export type QuestionDetail = z.infer<typeof QuestionDetail>;
 
-/** Response of `GET /api/quizzes/:id`: a ready quiz, for its page. */
+/** Response of `GET /api/quizzes/:id`: a ready quiz, for its owner's page (with its cost). */
 export const QuizDetail = z.object({
   id: QuizId,
   title: z.string(),
@@ -205,7 +156,7 @@ export const PublicQuiz = z.object({
   title: z.string(),
   slug: QuizSlug,
   date: z.iso.date(),
-  questions: z.array(QuestionDetail.pick({ id: true, position: true, domain: true, level: true, statement: true, reveal: true })).length(3),
+  questions: z.array(QuestionDetail).length(3),
 });
 export type PublicQuiz = z.infer<typeof PublicQuiz>;
 
@@ -250,26 +201,4 @@ export const QUIZ_ERRORS = {
   notRemovable: "quiz_not_removable",
   /** 409: the quiz has no questions yet (generating) or never will (failed). */
   notReady: "quiz_not_ready",
-  /** 400: a blank answer, or one longer than 20,000 characters. */
-  invalidAnswer: "invalid_answer",
-  /** 409: nothing to grade, the answer has not been saved. */
-  answerRequired: "answer_required",
-  /** 409: this version of the answer is already graded; change it to have it graded again. */
-  alreadyGraded: "answer_already_graded",
-  /** 409: a correction of this answer is already running. */
-  gradingInProgress: "grading_in_progress",
 } as const;
-
-const WEIGHTS: Record<Badge, number> = {
-  correct: 1,
-  partial: 0.5,
-  incorrect: 0,
-  off_topic: 0,
-  ungraded: 0,
-  empty: 0,
-};
-
-/** Score out of 3 (partial = 0.5), as defined by the registry. */
-export function score(badges: readonly Badge[]): number {
-  return badges.reduce((total, b) => total + WEIGHTS[b], 0);
-}

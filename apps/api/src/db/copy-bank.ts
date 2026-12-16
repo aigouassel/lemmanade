@@ -11,7 +11,7 @@ import postgres from "postgres";
  *
  * Idempotent: a question keeps its id on both branches, and one already on main (same id, or
  * same level, domain and statement) is left alone. Only the bank is copied: quizzes and
- * answers belong to accounts, and each Neon branch has its own.
+ * tutoring sessions belong to accounts, and each Neon branch has its own.
  */
 
 const sourceUrl = process.env.DATABASE_URL;

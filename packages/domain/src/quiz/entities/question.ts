@@ -1,7 +1,6 @@
 import { Entity } from "@terramath/kernel";
 import type { Domain, Level } from "../../curriculum.ts";
-import type { Answer } from "../value-objects/answer.ts";
-import type { GradingInput, Reference } from "../types.ts";
+import type { Reference } from "../types.ts";
 
 export type QuestionProperties = {
   id: string;
@@ -37,11 +36,5 @@ export class Question extends Entity<QuestionProperties, QuestionFormat> {
   /** A question read from the bank, where it was verified when written. */
   static restore({ id, domain, level, statement, solution, explanation, references }: QuestionProperties): Question {
     return new Question({ id, domain, level, statement, solution, explanation, references });
-  }
-
-  /** What a grader reads to grade this answer: the question with its solution. */
-  gradingInput(answer: Answer): GradingInput {
-    const { domain, level, statement, solution, explanation } = this.props;
-    return { domain, level, statement, solution, explanation, answer: answer.content };
   }
 }

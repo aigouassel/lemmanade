@@ -62,7 +62,7 @@ Toute l'UI de `apps/web` passe par `@terramath/ui`. Principes et utilisation : [
   - les `em` relatifs au texte parent (code inline, taille des formules KaTeX) ;
   - les dimensions propres à un composant (taille d'une pastille, largeur d'un menu, hauteur d'un graphique) : une **variable locale nommée en tête de la règle** (`--mark-size: 22px;`), jamais une valeur nue au milieu des déclarations.
 - **Les CSS Modules de l'app servent à la mise en page** : grille, placement, espacement entre composants du DS.
-- **Accessibilité.** Cibles tactiles de 44 px, focus visible, jamais la couleur seule pour porter un sens, aucune violation axe dans l'onglet *Accessibility* de Storybook. Le rouge est réservé à « faux » et au stylo du correcteur : aucun domaine n'est rouge.
+- **Accessibilité.** Cibles tactiles de 44 px, focus visible, jamais la couleur seule pour porter un sens, aucune violation axe dans l'onglet *Accessibility* de Storybook. Le rouge est réservé aux erreurs et aux échecs : aucun domaine n'est rouge.
 - **Les deux thèmes.** Tout rendu se vérifie en clair et en sombre (`data-theme` sur `<html>`).
 - **Claude Design suit le code.** L'artefact Design System « TerraMath — Carnet » est une copie de `packages/ui`, publiée par `/design-sync` ([packages/ui/README.md](packages/ui/README.md#synchronisation-avec-claude-design)). Une tâche qui change ce qu'un agent de design doit savoir (un token, l'API ou le rendu d'un composant synchronisé, un composant ajouté ou retiré) se termine en le signalant à Audrey : c'est elle qui lance `/design-sync`, la publication a un coût. Jamais de retouche à la main dans l'artefact.
 

@@ -18,16 +18,12 @@ export type RegistryRowProps = Common &
         status: "ready";
         /** The quiz page: the whole row is the link. */
         href: string;
-        /** "1,5 / 3", or "— / 3" before any correction. */
-        score: string;
         /** "0,51 $US" */
         cost: string;
-        /** The detail shown on hover: "Génération 0,22 $US · Correction 0,29 $US". */
+        /** The detail shown on hover: the tokens behind the cost. */
         costDetail?: string;
         /** The domain tags. */
         tags: ReactNode;
-        /** One GradeMark per question. */
-        grades: ReactNode;
       }
     | {
         status: "generating";
@@ -58,17 +54,11 @@ export function RegistryRow(props: RegistryRowProps) {
       <Link href={props.href} className={cx(styles.row, styles.link, className)}>
         <div className={styles.line}>
           <span className={styles.title}>{title}</span>
-          <span className={styles.figures}>
-            <span className={styles.score}>{props.score}</span>
-            <span className={styles.cost} {...(props.costDetail ? { title: props.costDetail } : {})}>
-              {props.cost}
-            </span>
+          <span className={styles.cost} {...(props.costDetail ? { title: props.costDetail } : {})}>
+            {props.cost}
           </span>
         </div>
-        <div className={styles.line}>
-          <div className={styles.tags}>{props.tags}</div>
-          <div className={styles.grades}>{props.grades}</div>
-        </div>
+        <div className={styles.tags}>{props.tags}</div>
       </Link>
     );
   }

@@ -14,7 +14,7 @@ import { claudeUsage } from "../schema.ts";
 
 type Row = {
   start: string;
-  purpose: "generation" | "grading" | "tutoring" | null;
+  purpose: "generation" | "tutoring" | null;
   cost_micro_usd: string;
   input_tokens: string;
   output_tokens: string;
@@ -23,7 +23,7 @@ type Row = {
 };
 
 const ZERO: UsageAmount = { costUsd: 0, inputTokens: 0, outputTokens: 0, webSearches: 0, calls: 0 };
-const emptySplit = (): UsageSplit => ({ generation: { ...ZERO }, grading: { ...ZERO }, tutoring: { ...ZERO } });
+const emptySplit = (): UsageSplit => ({ generation: { ...ZERO }, tutoring: { ...ZERO } });
 
 function toAmount(row: Row): UsageAmount {
   return {

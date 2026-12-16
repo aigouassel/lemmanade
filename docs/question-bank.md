@@ -14,7 +14,6 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 | `question`      | la banque : domaine, niveau, énoncé, solution, explication    | `id`                      |
 | `reference`     | les lectures d'une question (2 à 4 liens)                     | `id` → `question_id`      |
 | `quiz_question` | quelle question occupe quel emplacement d'un quiz             | `(quiz_id, position)`     |
-| `answer`        | la réponse de l'utilisateur à un emplacement de son quiz      | `(quiz_id, position)`     |
 | `question_notion` | les notions d'une question, une ou plusieurs ([notions](notions.md#modèle-de-données)) | `(question_id, notion_id)` |
 
 - **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.

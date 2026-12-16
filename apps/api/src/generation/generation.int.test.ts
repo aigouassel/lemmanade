@@ -462,7 +462,7 @@ describe("DELETE /api/quizzes/:id", () => {
   it("refuses to remove a quiz with questions", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      const id = await createQuiz(tx, testUserId, "2026-12-01", [null, null, null]);
+      const id = await createQuiz(tx, testUserId, "2026-12-01");
 
       const res = await call(tx, "DELETE", `/quizzes/${id}`);
 

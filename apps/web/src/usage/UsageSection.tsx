@@ -85,10 +85,6 @@ function Total({ split }: { split: UsageSplit }) {
           <dd>{formatCost(split.generation)}</dd>
         </div>
         <div>
-          <dt>Correction</dt>
-          <dd>{formatCost(split.grading)}</dd>
-        </div>
-        <div>
           <dt>Tutorat</dt>
           <dd>{formatCost(split.tutoring)}</dd>
         </div>
@@ -112,7 +108,6 @@ function UsageTable({ period, buckets }: { period: UsagePeriod; buckets: UsageBu
   if (rows.length === 0) return <p className={styles.muted}>Aucun appel à Claude sur cette période.</p>;
 
   const generation = rows.reduce((sum, b) => sum + b.generation.costUsd, 0);
-  const grading = rows.reduce((sum, b) => sum + b.grading.costUsd, 0);
   const tutoring = rows.reduce((sum, b) => sum + b.tutoring.costUsd, 0);
   return (
     <div className={styles.tableWrapper}>
@@ -122,7 +117,6 @@ function UsageTable({ period, buckets }: { period: UsagePeriod; buckets: UsageBu
           <tr>
             <th scope="col">Période</th>
             <th scope="col">Génération</th>
-            <th scope="col">Correction</th>
             <th scope="col">Tutorat</th>
             <th scope="col">Total</th>
           </tr>
@@ -132,7 +126,6 @@ function UsageTable({ period, buckets }: { period: UsagePeriod; buckets: UsageBu
             <tr key={b.start}>
               <th scope="row">{longBucketLabel(period, b.start)}</th>
               <td>{cell(b.generation)}</td>
-              <td>{cell(b.grading)}</td>
               <td>{cell(b.tutoring)}</td>
               <td>{cell(totalOf(b))}</td>
             </tr>
@@ -142,9 +135,8 @@ function UsageTable({ period, buckets }: { period: UsagePeriod; buckets: UsageBu
           <tr>
             <th scope="row">Total ($US)</th>
             <td>{cell({ costUsd: generation })}</td>
-            <td>{cell({ costUsd: grading })}</td>
             <td>{cell({ costUsd: tutoring })}</td>
-            <td>{cell({ costUsd: generation + grading + tutoring })}</td>
+            <td>{cell({ costUsd: generation + tutoring })}</td>
           </tr>
         </tfoot>
       </table>

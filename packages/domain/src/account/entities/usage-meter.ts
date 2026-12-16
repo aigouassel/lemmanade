@@ -7,7 +7,7 @@ import type { CallUsage, UsageTotals } from "../types.ts";
  */
 
 /**
- * Adds up the calls of one task (a generation, a grading). Calls run in parallel: `record`
+ * Adds up the calls of one task (a generation, a tutor's reply). Calls run in parallel: `record`
  * only adds, so the order doesn't matter. A call aborted mid-flight reports nothing.
  * Mutable on purpose: every billed response is recorded as soon as it arrives, even when the
  * step then fails (a refusal, an unparseable answer), so a failed task still shows its cost.

@@ -17,7 +17,7 @@ export type ClaudeMessage = BetaMessage;
 export type ClaudeMessageParam = BetaMessageParam;
 export type ClaudeTool = BetaToolUnion;
 
-/** How hard Claude thinks (adaptive thinking): "high" to write and grade, "medium" to search. */
+/** How hard Claude thinks (adaptive thinking): "high" to write and tutor, "medium" to search. */
 export type Effort = "high" | "medium";
 
 /** One request: a system prompt (the business context), the conversation, and the depth. */

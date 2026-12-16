@@ -18,8 +18,8 @@ export const UsageAmount = z.object({
 });
 export type UsageAmount = z.infer<typeof UsageAmount>;
 
-/** Usage split by what it paid for: generating questions (quizzes and draws), grading answers, tutoring sessions. */
-export const UsageSplit = z.object({ generation: UsageAmount, grading: UsageAmount, tutoring: UsageAmount });
+/** Usage split by what it paid for: generating questions (quizzes and draws), tutoring sessions. */
+export const UsageSplit = z.object({ generation: UsageAmount, tutoring: UsageAmount });
 export type UsageSplit = z.infer<typeof UsageSplit>;
 
 /** One period of the report: `start` is its first day, in the requested time zone. */
@@ -43,7 +43,7 @@ export const USAGE_ERRORS = {
   invalidTimeZone: "invalid_time_zone",
 } as const;
 
-/** Sum of two amounts (e.g. generation + grading). */
+/** Sum of two amounts (e.g. generation + tutoring). */
 export function addUsage(a: UsageAmount, b: UsageAmount): UsageAmount {
   return {
     costUsd: a.costUsd + b.costUsd,

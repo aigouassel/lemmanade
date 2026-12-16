@@ -8,11 +8,11 @@
  * No references in the seed: the product never shows an unverified URL.
  * Quiz content stays in French: it is user-facing text.
  */
-import type { Domain, Grade, Level } from "@terramath/sdk";
+import type { Domain, Level } from "@terramath/sdk";
 import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
 import { addToBank, fillSlots } from "@terramath/db/quiz";
-import { answer, question, quiz, userProfile } from "@terramath/db/schema";
+import { question, quiz, userProfile } from "@terramath/db/schema";
 
 type SeedQuestion = {
   domain: Domain;
@@ -20,10 +20,6 @@ type SeedQuestion = {
   statement: string;
   solution: string;
   explanation: string;
-  userAnswer?: {
-    content: string;
-    grading?: { grade: Grade; verdict: string; feedback: string };
-  };
 };
 
 const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuestion] }[] = [
@@ -37,14 +33,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Non, elle diverge.",
         explanation:
           "$t \\mapsto \\frac{1}{t \\ln t}$ est positive et décroissante sur $[2, +\\infty[$, donc la série a la nature de l'intégrale. Or $\\int_2^X \\frac{dt}{t \\ln t} = \\ln \\ln X - \\ln \\ln 2 \\to +\\infty$.",
-        userAnswer: {
-          content: "Elle diverge, par comparaison avec l'intégrale de $\\frac{1}{t \\ln t}$ qui vaut $\\ln \\ln X$.",
-          grading: {
-            grade: "correct",
-            verdict: "Juste.",
-            feedback: "Raisonnement complet : la décroissance de $\\frac{1}{t\\ln t}$ justifie la comparaison série-intégrale.",
-          },
-        },
       },
       {
         domain: "groups",
@@ -53,15 +41,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Oui.",
         explanation:
           "Par l'équation aux classes, le centre $Z(G)$ d'un $p$-groupe est non trivial. Si $|Z(G)| = p$, alors $G/Z(G)$ est d'ordre $p$ donc cyclique, ce qui force $G$ abélien, donc $Z(G) = G$ : contradiction. Ainsi $Z(G) = G$.",
-        userAnswer: {
-          content: "Oui, car le centre d'un $p$-groupe n'est pas trivial.",
-          grading: {
-            grade: "partial",
-            verdict: "Conclusion juste, argument incomplet.",
-            feedback:
-              "Le centre non trivial ne suffit pas : il faut exclure $|Z(G)| = p$. Dans ce cas $G/Z(G)$ serait cyclique, et un groupe dont le quotient par le centre est cyclique est abélien.",
-          },
-        },
       },
       {
         domain: "functional-analysis",
@@ -71,7 +50,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Faiblement vers $0$, mais pas en norme.",
         explanation:
           "Pour tout $x \\in \\ell^2$, $\\langle x, e_n \\rangle = x_n \\to 0$ car $\\sum |x_n|^2 < \\infty$. En revanche $\\|e_n - e_m\\| = \\sqrt{2}$ pour $n \\ne m$ : la suite n'est pas de Cauchy.",
-        userAnswer: { content: "Faiblement vers $0$ (Bessel), mais pas en norme car $\\|e_n\\| = 1$." },
       },
     ],
   },
@@ -85,10 +63,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "$9$.",
         explanation:
           "Modulo $10$, les puissances de $7$ cyclent avec période $4$ : $7, 9, 3, 1$. Comme $2026 \\equiv 2 \\pmod 4$, $7^{2026} \\equiv 7^2 \\equiv 9 \\pmod{10}$.",
-        userAnswer: {
-          content: "$7^4 \\equiv 1 \\pmod{10}$ et $2026 = 4 \\cdot 506 + 2$, donc $9$.",
-          grading: { grade: "correct", verdict: "Juste.", feedback: "Exactement l'argument attendu." },
-        },
       },
       {
         domain: "topology",
@@ -97,14 +71,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Oui.",
         explanation:
           "C'est la connexité de $\\mathbb{R}$. Si $A$ est ouvert-fermé, non vide et distinct de $\\mathbb{R}$, prendre $a \\in A$, $b \\notin A$ avec $a < b$, et $s = \\sup\\{x \\in [a,b] : [a,x] \\subset A\\}$ : la fermeture donne $s \\in A$, l'ouverture permet de dépasser $s$, contradiction.",
-        userAnswer: {
-          content: "Oui, parce que $\\mathbb{R}$ est connexe (c'est un intervalle).",
-          grading: {
-            grade: "correct",
-            verdict: "Juste.",
-            feedback: "Correct : les connexes de $\\mathbb{R}$ sont les intervalles, et c'est exactement la définition de la connexité.",
-          },
-        },
       },
       {
         domain: "probability",
@@ -114,15 +80,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Non : $\\bar X_n$ suit encore la loi de Cauchy standard.",
         explanation:
           "La fonction caractéristique est $\\varphi(t) = e^{-|t|}$, donc $\\varphi_{\\bar X_n}(t) = \\varphi(t/n)^n = e^{-|t|}$. La loi ne dépend pas de $n$ et n'est pas un Dirac. La loi des grands nombres ne s'applique pas : $X_1$ n'est pas intégrable.",
-        userAnswer: {
-          content: "Oui, vers $0$, par la loi des grands nombres et la symétrie de la loi.",
-          grading: {
-            grade: "incorrect",
-            verdict: "Faux : piège classique.",
-            feedback:
-              "La loi des grands nombres exige $\\mathbb{E}|X_1| < \\infty$, ce qui est faux pour la loi de Cauchy. Par fonction caractéristique, $\\bar X_n$ a la même loi que $X_1$ pour tout $n$.",
-          },
-        },
       },
     ],
   },
@@ -136,15 +93,6 @@ const QUIZZES: { date: string; questions: [SeedQuestion, SeedQuestion, SeedQuest
         solution: "Oui ; le rang maximal est $\\lfloor n/2 \\rfloor$.",
         explanation:
           "$A^2 = 0$ équivaut à $\\operatorname{Im} A \\subset \\operatorname{Ker} A$, d'où $\\operatorname{rg} A \\le n - \\operatorname{rg} A$. Le rang $\\lfloor n/2 \\rfloor$ est atteint par une matrice diagonale par blocs $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$.",
-        userAnswer: {
-          content: "Oui, par exemple $E_{12}$.",
-          grading: {
-            grade: "partial",
-            verdict: "Première partie juste, rang maximal absent.",
-            feedback:
-              "L'exemple est bon. Pour le rang : $\\operatorname{Im} A \\subset \\operatorname{Ker} A$ donne $\\operatorname{rg} A \\le \\lfloor n/2 \\rfloor$, borne atteinte par blocs.",
-          },
-        },
       },
       {
         domain: "complex-analysis",
@@ -175,7 +123,7 @@ async function seed(email: string) {
 
     await tx.insert(userProfile).values({ id: userId }).onConflictDoNothing();
 
-    // Cascading FKs delete the quizzes' slots and answers; the questions stay in the bank.
+    // Cascading FKs delete the quizzes' slots; the questions stay in the bank.
     await tx.delete(quiz).where(eq(quiz.userId, userId));
 
     for (const q of QUIZZES) {
@@ -183,7 +131,7 @@ async function seed(email: string) {
       if (!created) throw new Error(`Could not insert the quiz of ${q.date}`);
 
       const ids: string[] = [];
-      for (const { userAnswer: _, ...sq } of q.questions) {
+      for (const sq of q.questions) {
         // Re-seeding reuses the seed's questions already in the bank instead of duplicating them.
         const [existing] = await tx
           .select({ id: question.id })
@@ -193,20 +141,6 @@ async function seed(email: string) {
         ids.push(existing?.id ?? (await addToBank(tx, [sq], "verified"))[0]!);
       }
       await fillSlots(tx, created.id, ids);
-
-      const answers = q.questions.flatMap((sq, i) =>
-        sq.userAnswer
-          ? [
-              {
-                quizId: created.id,
-                position: i + 1,
-                content: sq.userAnswer.content,
-                ...(sq.userAnswer.grading && { ...sq.userAnswer.grading, gradedAt: new Date() }),
-              },
-            ]
-          : [],
-      );
-      if (answers.length > 0) await tx.insert(answer).values(answers);
     }
   });
 

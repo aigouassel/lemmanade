@@ -1,8 +1,6 @@
 import {
   DOMAINS,
   GENERATION_FAILURES,
-  GRADES,
-  GRADING_STATUSES,
   LEVELS,
   NOTION_LINK_KINDS,
   QUESTION_STATUSES,
@@ -20,7 +18,6 @@ import {
   check,
   customType,
   date,
-  foreignKey,
   index,
   integer,
   jsonb,
@@ -41,14 +38,12 @@ import {
  */
 export const levelEnum = pgEnum("level", LEVELS);
 export const domainEnum = pgEnum("domain", DOMAINS);
-export const gradeEnum = pgEnum("grade", GRADES);
 export const scopeEnum = pgEnum("scope", SCOPES);
 export const questionStatusEnum = pgEnum("question_status", QUESTION_STATUSES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
-export const gradingStatusEnum = pgEnum("grading_status", GRADING_STATUSES);
 /** What a batch of Claude calls was for. */
-export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "grading", "tutoring"]);
+export const usagePurposeEnum = pgEnum("usage_purpose", ["generation", "tutoring"]);
 export const replyStatusEnum = pgEnum("reply_status", REPLY_STATUSES);
 export const notionLinkKindEnum = pgEnum("notion_link_kind", NOTION_LINK_KINDS);
 export const sheetKindEnum = pgEnum("sheet_kind", SHEET_KINDS);
@@ -199,43 +194,6 @@ export const reference = pgTable(
   (t) => [index("reference_question_idx").on(t.questionId)],
 );
 
-/*
- * The user's answer to a quiz slot. The user is implicit (the quiz owner).
- * An answer is either ungraded (grade, verdict, feedback, graded_at all NULL) or graded
- * (all four set): the check constraint makes any in-between state impossible.
- */
-export const answer = pgTable(
-  "answer",
-  {
-    quizId: uuid("quiz_id").notNull(),
-    position: smallint("position").notNull(),
-    content: text("content").notNull(),
-    grade: gradeEnum("grade"),
-    verdict: text("verdict"),
-    feedback: text("feedback"),
-    gradedAt: timestamp("graded_at", { withTimezone: true }),
-    // A correction running in the background, or failed; the result only lands if `content`
-    // is still the text that was sent for grading.
-    gradingStatus: gradingStatusEnum("grading_status"),
-    gradingFailure: generationFailureEnum("grading_failure"),
-    updatedAt: timestampNow("updated_at"),
-  },
-  (t) => [
-    primaryKey({ columns: [t.quizId, t.position] }),
-    foreignKey({ columns: [t.quizId, t.position], foreignColumns: [quizQuestion.quizId, quizQuestion.position] }).onDelete(
-      "cascade",
-    ),
-    check(
-      "answer_grading_complete_check",
-      sql`(${t.grade} is null and ${t.verdict} is null and ${t.feedback} is null and ${t.gradedAt} is null)
-       or (${t.grade} is not null and ${t.verdict} is not null and ${t.feedback} is not null and ${t.gradedAt} is not null)`,
-    ),
-    check("answer_grading_failure_check", sql`(${t.gradingStatus} is not distinct from 'failed') = (${t.gradingFailure} is not null)`),
-    // A graded answer has nothing running or failed: one correction per version of the answer.
-    check("answer_graded_or_grading_check", sql`${t.grade} is null or ${t.gradingStatus} is null`),
-  ],
-);
-
 /** Raw bytes. Drizzle has no built-in `bytea`; postgres.js reads and writes it as a Buffer. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
@@ -266,8 +224,8 @@ export const anthropicKey = pgTable(
 );
 
 /*
- * Consumption of Claude calls made with a user's key: one row per task (a generation, later a
- * grading), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
+ * Consumption of Claude calls made with a user's key: one row per task (a generation, a tutor's
+ * reply), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
  * the day (packages/claude/src/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
  * then set to NULL, and the spending stays on record. The draw of an exercise has no quiz: its row
  * names the draw instead; the reply of a tutoring session names the session.

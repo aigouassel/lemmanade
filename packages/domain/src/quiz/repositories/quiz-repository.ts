@@ -1,7 +1,7 @@
 import type { QuizPlan } from "../entities/plan-quiz.ts";
 import type { Quiz } from "../entities/quiz.ts";
 import type { QuizCriteria } from "../value-objects/quiz-criteria.ts";
-import type { AnswerDecision, BankCandidate, Composition, QuizUsage, RegistryEntry } from "../types.ts";
+import type { BankCandidate, Composition, QuizUsage, RegistryEntry } from "../types.ts";
 
 /**
  * A user's quizzes. Each method is one atomic operation: the aggregate's boundary is the
@@ -25,7 +25,7 @@ export interface QuizRepository {
   listRegistry(userId: string): Promise<RegistryEntry[]>;
   /** One quiz of the user as the registry shows it (it must exist). */
   summary(userId: string, quizId: string): Promise<RegistryEntry>;
-  /** The user's quiz with its questions and answers; `null`: no such quiz for this user. */
+  /** The user's quiz with its questions; `null`: no such quiz for this user. */
   findById(userId: string, quizId: string): Promise<Quiz | null>;
   /** Any user's quiz by its slug; `null`: no such quiz. */
   findBySlug(slug: string): Promise<Quiz | null>;
@@ -33,11 +33,6 @@ export interface QuizRepository {
   randomReadySlug(): Promise<string | null>;
   /** What Claude calls cost the quiz, all tasks together; `null`: no call recorded. */
   usage(quizId: string): Promise<QuizUsage | null>;
-  /**
-   * Stores the answer the quiz decided on, only if the stored one is still `previous` (a
-   * concurrent request may have changed it since it was read). Whether it was stored.
-   */
-  saveAnswer(quizId: string, position: number, decision: AnswerDecision): Promise<boolean>;
   /** Removes a quiz that is removable (failed). Whether it was removed. */
   remove(quiz: Quiz): Promise<boolean>;
 }

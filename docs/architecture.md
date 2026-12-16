@@ -37,7 +37,7 @@ contexte il parle.
 | --- | --- |
 | `@terramath/domain/curriculum` | le noyau partagé : `LEVELS`, `DOMAINS` (niveaux et branches des mathématiques) |
 | `@terramath/domain/study` | notions, graphe, fiches : voir ci-dessous |
-| `@terramath/domain/quiz` | questions de la banque, quiz, réponses, correction : `GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`… |
+| `@terramath/domain/quiz` | questions de la banque, quiz, tirages, séances de tutorat : `QUIZ_STATUSES`, `GENERATION_FAILURES`, `REPLY_STATUSES`… |
 | `@terramath/domain/account` | la clé BYOK (`AnthropicKeyRepository`, `replaceKey`), la consommation (`UsageMeter`, `UsageRepository`, le rapport) |
 
 `@terramath/sdk` réexporte ce vocabulaire : le front n'a pas à changer ses imports.
@@ -78,8 +78,8 @@ mémoire (`tests/sheet.test.ts`), sans base.
   ne change jamais (une nouvelle valeur remplace l'ancienne). `equals` compare les valeurs, `props` est privé
   et non énumérable (une clé n'apparaît jamais par accident dans un journal), `format()` dit ce qu'ils
   montrent. Comme une entité, un objet valeur a `create` (vérifie les règles) et `restore` (une valeur lue en
-  base, où elle a été vérifiée). Ce sont `NotionSlug`, `AnthropicKey` et `Answer`. `Reference`, `Slot`,
-  `Grading` et `UsageTotals` restent des types : ils ne portent aucune règle. Les identifiants (`SheetId`,
+  base, où elle a été vérifiée). Ce sont `NotionSlug`, `AnthropicKey` et `QuizCriteria`. `Reference`, `Slot`
+  et `UsageTotals` restent des types : ils ne portent aucune règle. Les identifiants (`SheetId`,
   `userId`…) restent des `string`, validés par Zod à la frontière. Dans les fichiers de notions, les liens et
   les URL, un slug voyage comme sa chaîne ; `sdk` valide la même forme avec `NOTION_SLUG_PATTERN`, défini
   une seule fois dans le domaine.
@@ -89,9 +89,9 @@ mémoire (`tests/sheet.test.ts`), sans base.
 
 - **La concurrence se règle à la sauvegarde, les règles sur les entités.** Un cas d'usage charge l'agrégat,
   le laisse décider, puis sauvegarde **sous condition** que l'état stocké soit encore celui qu'il a lu
-  (`UPDATE … WHERE content = <lu> AND grading_status = <lu>`). Si rien n'est mis à jour, une autre requête
-  est passée avant : `answerQuestion` redécide sur le nouvel état (trois essais au plus), `startGrading`
-  répond « correction en cours ». Pas de colonne `version`, donc pas de migration.
+  (un tour inséré sur une position encore libre, une réplique relancée seulement si elle est encore
+  `failed`). Si rien n'est écrit, une autre requête est passée avant : `sendTutoringMessage` répond « réplique
+  en cours », `retryTutoringReply` « rien à relancer ». Pas de colonne `version`, donc pas de migration.
 - **Les transitions d'une génération restent dans le `GenerationRepository`** : la tâche de fond ne charge
   pas l'agrégat, elle n'a que l'id du quiz. Une génération qui aboutit passe le quiz à `ready` (`complete`),
   une génération qui échoue le passe à `failed` (`fail`, et `markInterrupted` au démarrage) : un quiz terminé
@@ -102,8 +102,8 @@ mémoire (`tests/sheet.test.ts`), sans base.
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
   projections du domaine** (`QuizRepository.listRegistry(userId)`).
-- **Claude est un adaptateur.** La génération et la correction vivent dans `@terramath/claude`, qui
-  implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, `Tutor`, plus tard `SheetWriter` et
+- **Claude est un adaptateur.** La génération et le tuteur vivent dans `@terramath/claude`, qui
+  implémente des ports du domaine (`QuestionWriter`, `Tutor`, plus tard `SheetWriter` et
   `SheetReviewer`).
 - **Une opération atomique = une méthode de repository.** La frontière de l'agrégat est celle de la
   transaction : `QuizRepository.compose` verrouille l'utilisateur, choisit, crée et place dans sa
@@ -152,30 +152,27 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 
 | Domaine (`packages/domain/src/quiz/`) | Contenu |
 | --- | --- |
-| `entities/question.ts` | `Question` : `format()` la montre entière, solution comprise ; `gradingInput` |
-| `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
-| `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
+| `entities/question.ts` | `Question` : `format()` la montre entière, solution comprise |
+| `entities/quiz.ts` | l'agrégat `Quiz` : trois questions à lire avec leur corrigé ; `isOwnedBy` (seul l'auteur voit le coût), `isRemovable` (seulement un quiz échoué) |
 | `entities/tutoring-session.ts` | l'agrégat `TutoringSession` : une séance de tutorat sur un exercice, ses tours (un message et sa réplique : `pending`, `ready` ou `failed`) ; `send` et `retry` décident (un tour à la fois, une réplique échouée se relance avant tout nouveau message), ou disent pourquoi c'est refusé ; `format()` ne montre ni son propriétaire ni la solution |
 | `entities/generation-error.ts` | `GenerationError` |
 | `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau et ceux du dessous, ou ce niveau seul), `allows`, `InvalidQuizCriteriaError` |
 | `entities/plan-quiz.ts` | `planQuiz` : les trois questions d'un quiz sur mesure, prises dans la banque autant que possible, puis le domaine et le niveau de celles à générer ; `QUIZ_SIZE` |
-| `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, questions et solutions sans ses réponses pour les autres) |
-| `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |
+| `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète, avec le coût, pour l'auteur ; questions et solutions pour les autres) |
+| `usecases/remove-quiz.ts` | charger l'agrégat, le laisser décider, supprimer sous condition |
 | `usecases/compose-quiz.ts` | `composeQuiz` (sur des `QuizCriteria`, planifié par `planQuiz`), `todayInParis` |
 | `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, avec ses solutions, pour les visiteurs |
 | `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
 | `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les questions manquantes d'un quiz), au plus `MAX_ATTEMPTS` brouillons par question, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine préféré : la notion choisie par `pickDrawNotion`), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
-| `usecases/run-grading.ts` | la tâche `runGrading` |
 | `usecases/tutoring.ts` | le tutorat ([Tuteur conversationnel](tutoring.md)) : `readTutoring` (la séance la plus récente), `sendTutoringMessage` (ouvre une séance s'il n'y en a pas ; seulement sur un exercice vérifié), `retryTutoringReply`, `restartTutoring` (une nouvelle séance, les autres gardées), la tâche `runTutoringReply` (coût enregistré avant la réplique) |
-| `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
+| `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `remove` |
 | `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |
-| `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
 | `repositories/tutoring-repository.ts` | `TutoringRepository` : `latest`, `open`, `addExchange` (refusé si la position est prise : deux messages qui se croisent), `retry` seulement sur une réplique échouée, `saveReply` et `fail` seulement sur une réplique en attente, `markInterrupted` |
 | `repositories/draw-repository.ts` | `DrawRepository` : `candidates` (les notions d'un programme et leur nombre d'exercices), `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
-| `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader` ; `Tutor`, avec `TutoringInput`, `TutoringTurn` et `TutorReply`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
+| `types.ts` | le vocabulaire (`QUIZ_STATUSES`, `GENERATION_FAILURES`, `REPLY_STATUSES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `Tutor`, avec `TutoringInput`, `TutoringTurn` et `TutorReply`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 
 Les tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
 qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tests/tasks.test.ts`, `tests/draw.test.ts`) :
@@ -186,7 +183,7 @@ l'ordre des écritures y est vérifié.
 Le package n'exporte qu'**une classe**, `ClaudeModule` (et ses types). Elle prend sa configuration en
 constructeur (`new ClaudeModule({ apiKey, meter })`, la clé de l'utilisateur et le compteur où chaque
 réponse est chiffrée) et expose **une méthode par besoin métier**, qui rend le port du domaine qu'elle
-implémente : `questionWriting()` → `QuestionWriter`, `answerGrading()` → `AnswerGrader`, `tutoring()` → `Tutor`. Ce qui ne demande
+implémente : `questionWriting()` → `QuestionWriter`, `tutoring()` → `Tutor`. Ce qui ne demande
 pas de clé est statique : `verifyKey`, `classifyFailure`, `priceCall`.
 
 Un besoin métier, c'est un **contexte de prompt** : son `system`, ce qu'on lui envoie, sa sortie. Chacun a
@@ -196,7 +193,6 @@ son dossier ; un module métier n'importe jamais un autre module métier, tous p
 | --- | --- |
 | `claude-module.ts` | la façade `ClaudeModule` : elle assemble les modules sur une même passerelle |
 | `question-writing/` | `ClaudeQuestionWriter` (rédaction, vérification à l'aveugle en deux tours, recherche web et filtre des URL vues), ses prompts, `references.ts` |
-| `answer-grading/` | `ClaudeAnswerGrader`, ses prompts |
 | `tutoring/` | `ClaudeTutor`, ses prompts, `conversation` (la séance telle que Claude la lit) |
 | `anthropic/gateway.ts` | l'interface `AnthropicGateway` (`create`, `parse` : une réponse libre ou structurée, toujours chiffrée), `assertNotRefused` |
 | `anthropic/sdk-gateway.ts` | `SdkAnthropicGateway` : la passerelle sur le SDK, le modèle et les réglages communs |
@@ -204,13 +200,13 @@ son dossier ; un module métier n'importe jamais un autre module métier, tous p
 | `anthropic/failure.ts` | une erreur du SDK → la raison d'échec du domaine |
 | `anthropic/pricing.ts` | les prix par modèle, `priceCall` |
 
-**Deux inversions de dépendance.** Le domaine définit les ports (`QuestionWriter`, `AnswerGrader`, `Tutor`) et le
+**Deux inversions de dépendance.** Le domaine définit les ports (`QuestionWriter`, `Tutor`) et le
 package les implémente : le métier ne connaît pas Claude. Dans le package, les classes métier reçoivent par
 leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur donner une fausse passerelle
-(voir `answer-grader.test.ts`), ou la vraie sur un `fetch` simulé (`test/anthropic.ts`).
+(voir `question-writer.test.ts`), ou la vraie sur un `fetch` simulé (`test/anthropic.ts`).
 
-`apps/api` dépend des ports (`createWriter`, `createGrader`, `createTutor` dans `AppDeps`) : `index.ts` y branche
-`new ClaudeModule({ apiKey, meter }).questionWriting()`, `.answerGrading()` et `.tutoring()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
+`apps/api` dépend des ports (`createWriter`, `createTutor` dans `AppDeps`) : `index.ts` y branche
+`new ClaudeModule({ apiKey, meter }).questionWriting()` et `.tutoring()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
 `packages/db/src/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
-`GenerationRepository`, `DrawRepository`, `GradingRepository` et `TutoringRepository` ; le `UsageRepository` du contexte `account` dans
+`GenerationRepository`, `DrawRepository` et `TutoringRepository` ; le `UsageRepository` du contexte `account` dans
 `packages/db/src/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

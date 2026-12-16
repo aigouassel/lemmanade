@@ -1,19 +1,13 @@
-import { GradeMark, Link, QuestionCard, Tag, type Grade } from "@terramath/ui";
+import { Link, QuestionCard, Tag } from "@terramath/ui";
 import type { Domain, Level } from "@terramath/sdk";
 import { useState, type ReactNode } from "react";
-import { BADGE_LABELS, DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
+import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
 import { Md } from "../math/Md.tsx";
 import { domainTone } from "./domainColors.ts";
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** "Partiel", "Non corrigée": a badge's label at the start of a line. */
-export const badgeLabel = (badge: Grade) => capitalize(BADGE_LABELS[badge]);
-
 /**
- * A question as a card (quiz page, discovery): its grade (when there is one), level and domain,
- * the statement always visible, and the rest folded away under the chevron.
- * Open by default; folded, the `summary` line stands in for the body.
+ * A question as a card (quiz page, discovery): its level and domain, the statement always
+ * visible, and the rest (its solution) folded away under the chevron. Open by default.
  * With an `exerciseId`, a link leads to the question's own page, as an exercise.
  */
 export function QuestionFrame({
@@ -22,8 +16,6 @@ export function QuestionFrame({
   domain,
   level,
   statement,
-  badge,
-  summary,
   children,
 }: {
   /** The question's id, for the link to /exercice/:id; none: no link. */
@@ -33,10 +25,7 @@ export function QuestionFrame({
   level: Level;
   /** Markdown + LaTeX. */
   statement: string;
-  /** The question's grade; none in discovery mode. */
-  badge?: Grade;
-  summary?: ReactNode;
-  /** The answer area; none for a read-only statement. */
+  /** What follows the statement: its solution. */
   children?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(true);
@@ -47,7 +36,6 @@ export function QuestionFrame({
       onExpandedChange={setExpanded}
       meta={
         <>
-          {badge && <GradeMark grade={badge} label={badgeLabel(badge)} showLabel size="sm" />}
           <Tag>{LEVEL_LABELS[level]}</Tag>
           <Tag tone={domainTone(domain)}>{DOMAIN_LABELS[domain]}</Tag>
           {exerciseId && (
@@ -60,7 +48,6 @@ export function QuestionFrame({
       statement={
         <Md>{statement}</Md>
       }
-      summary={summary}
     >
       {children}
     </QuestionCard>

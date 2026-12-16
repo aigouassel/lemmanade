@@ -1,11 +1,10 @@
-import { AnswerField, Banner, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
+import { Banner, Link, Page, PageTitle, Spinner, TextButton } from "@terramath/ui";
 import type { DiscoveryQuestion } from "@terramath/sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "@terramath/sdk";
 import { signInPath } from "../auth/returnPath.ts";
 import { useCurrentUser } from "../auth/useCurrentUser.ts";
-import { MathText } from "../math/MathText.tsx";
 import { QuestionFrame } from "../quiz/QuestionFrame.tsx";
 import { Solution } from "../quiz/Solution.tsx";
 import { formatDay } from "../quiz/formatDay.ts";
@@ -15,8 +14,8 @@ import styles from "./DiscoveryPage.module.css";
 
 /**
  * Discovery mode, open to everyone: an existing quiz, someone's, read by its slug
- * (/decouverte/:slug, so it can be shared). No Claude: each question comes with its reference
- * solution, folded, without a verdict. Nothing is saved.
+ * (/decouverte/:slug, so it can be shared): each statement with its reference solution, folded,
+ * and a link to its page as an exercise, where it is worked on with Claude. Nothing is saved.
  */
 export function DiscoveryPage() {
   const { slug = "" } = useParams();
@@ -40,7 +39,6 @@ export function DiscoveryPage() {
         <>
           <PageTitle meta={formatDay(state.quiz.date)}>{state.quiz.title}</PageTitle>
           {state.quiz.questions.map((q) => (
-            // Keyed by question: another quiz starts with blank answers.
             <DiscoveryCard key={q.id} question={q} />
           ))}
         </>
@@ -118,23 +116,16 @@ function DiscoveryBanner() {
   );
 }
 
-/** A question to try on one's own: a draft that goes nowhere, and the solution folded under it. */
+/** A question to read: its statement, its solution folded under it, and its page as an exercise. */
 function DiscoveryCard({ question }: { question: DiscoveryQuestion }) {
-  const [draft, setDraft] = useState("");
-
   return (
-    <QuestionFrame position={question.position} domain={question.domain} level={question.level} statement={question.statement}>
-      <AnswerField
-        id={`discovery-answer-${question.position}`}
-        label="Ta réponse"
-        hint="Markdown + LaTeX"
-        rows={5}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder="Écris ta réponse. Formules entre $…$ (en ligne) ou $$…$$ (centrées)."
-        preview={draft.trim() !== "" ? <MathText>{draft}</MathText> : undefined}
-        previewPlaceholder="L’aperçu s’affiche ici."
-      />
+    <QuestionFrame
+      exerciseId={question.id}
+      position={question.position}
+      domain={question.domain}
+      level={question.level}
+      statement={question.statement}
+    >
       <Solution reveal={question.reveal} />
     </QuestionFrame>
   );

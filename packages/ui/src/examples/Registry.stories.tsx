@@ -3,7 +3,6 @@ import preview from "../../.storybook/preview.tsx";
 import { AppHeader } from "../components/AppHeader/AppHeader.tsx";
 import { Banner } from "../components/Banner/Banner.tsx";
 import { Button } from "../components/Button/Button.tsx";
-import { GradeMark } from "../components/GradeMark/GradeMark.tsx";
 import { IconButton } from "../components/IconButton/IconButton.tsx";
 import { Link } from "../components/Link/Link.tsx";
 import { Logo } from "../components/Logo/Logo.tsx";
@@ -58,21 +57,13 @@ export const Ready = meta.story({
               status="ready"
               title="Wry Reasoning"
               href="#quiz-10"
-              score="0,5 / 3"
               cost="0,42 $US"
-              costDetail="Génération 0,21 $US · Correction 0,21 $US"
+              costDetail="Coût Claude, facturé sur ta clé : 9 000 tokens en entrée · 15 000 en sortie (réflexion comprise)"
               tags={
                 <>
                   <Tag tone="analysis">analyse réelle</Tag>
                   <Tag tone="algebra">algèbre linéaire</Tag>
                   <Tag tone="probability">probabilités</Tag>
-                </>
-              }
-              grades={
-                <>
-                  <GradeMark grade="partial" label="Partiel" />
-                  <GradeMark grade="ungraded" label="Non corrigée" />
-                  <GradeMark grade="empty" label="Sans réponse" />
                 </>
               }
             />
@@ -94,20 +85,12 @@ export const Ready = meta.story({
               status="ready"
               title="Odd Representation"
               href="#quiz-6"
-              score="1,5 / 3"
               cost="0,51 $US"
               tags={
                 <>
                   <Tag tone="algebra">groupes</Tag>
                   <Tag tone="arithmetic">combinatoire</Tag>
                   <Tag tone="geometry">topologie</Tag>
-                </>
-              }
-              grades={
-                <>
-                  <GradeMark grade="correct" label="Juste" />
-                  <GradeMark grade="incorrect" label="Faux" />
-                  <GradeMark grade="partial" label="Partiel" />
                 </>
               }
             />

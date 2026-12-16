@@ -1,5 +1,4 @@
 import preview from "../../../.storybook/preview.tsx";
-import { GradeMark } from "../GradeMark/GradeMark.tsx";
 import { Link } from "../Link/Link.tsx";
 import { Tag } from "../Tag/Tag.tsx";
 import { RegistryItem, RegistryList, RegistryRow } from "./RegistryRow.tsx";
@@ -15,21 +14,13 @@ const ready = (
     status="ready"
     title="Silent Orbit"
     href="#quiz"
-    score="1,5 / 3"
     cost="0,51 $US"
-    costDetail="Génération 0,22 $US · Correction 0,29 $US"
+    costDetail="Coût Claude, facturé sur ta clé : 12 000 tokens en entrée · 18 000 en sortie (réflexion comprise)"
     tags={
       <>
         <Tag tone="algebra">groupes</Tag>
         <Tag tone="probability">probabilités</Tag>
         <Tag tone="geometry">topologie</Tag>
-      </>
-    }
-    grades={
-      <>
-        <GradeMark grade="correct" label="Juste" />
-        <GradeMark grade="incorrect" label="Faux" />
-        <GradeMark grade="partial" label="Partiel" />
       </>
     }
   />
@@ -70,20 +61,12 @@ export const List = meta.story({
           status="ready"
           title="Thrifty Brook"
           href="#quiz-10"
-          score="0,5 / 3"
           cost="0,42 $US"
           tags={
             <>
               <Tag tone="analysis">analyse réelle</Tag>
               <Tag tone="algebra">algèbre linéaire</Tag>
               <Tag tone="probability">probabilités</Tag>
-            </>
-          }
-          grades={
-            <>
-              <GradeMark grade="partial" label="Partiel" />
-              <GradeMark grade="ungraded" label="Non corrigée" />
-              <GradeMark grade="empty" label="Sans réponse" />
             </>
           }
         />

@@ -8,7 +8,6 @@ import {
   NOTION_ERRORS,
   QUIZ_ERRORS,
   TUTORING_ERRORS,
-  type Badge,
   type Domain,
   type GenerationFailure,
   type Level,
@@ -99,16 +98,6 @@ export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3
 /** The two sheets of a notion, as the tabs of its page. */
 export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Cours", method: "Méthode" };
 
-export const BADGE_LABELS: Record<Badge, string> = {
-  correct: "juste",
-  partial: "partiel",
-  incorrect: "faux",
-  // Shown as wrong for now (issue #50).
-  off_topic: "faux",
-  ungraded: "non corrigée",
-  empty: "pas de réponse",
-};
-
 /** Why Claude could not prepare a quiz, shown on the failed row of the registry. */
 export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
   key_rejected: "Anthropic a refusé ta clé API : remplace-la dans les paramètres.",
@@ -129,15 +118,6 @@ export const DRAW_FAILURE_LABELS: Record<GenerationFailure, string> = {
     "Aucun brouillon n'a passé la vérification indépendante, même après plusieurs essais. Le dernier est gardé de côté : il sera vérifié de nouveau plus tard.",
   interrupted: "Le tirage a été interrompu (redémarrage du serveur).",
   internal: "Erreur inattendue pendant le tirage.",
-};
-
-/** Why a correction failed: the same reasons as a generation, said for a correction. */
-export const GRADING_FAILURE_LABELS: Record<GenerationFailure, string> = {
-  ...GENERATION_FAILURE_LABELS,
-  refused: "Claude a refusé de corriger cette réponse.",
-  unverified: "La correction n'a pas pu aboutir.",
-  interrupted: "La correction a été interrompue (redémarrage du serveur).",
-  internal: "Erreur inattendue pendant la correction.",
 };
 
 /** Why the tutor's reply failed: the same reasons as a generation, said for a reply. */
@@ -186,14 +166,6 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Cette notion n'existe pas.";
     case QUIZ_ERRORS.notReady:
       return "Ce quiz n'a pas (encore) de questions.";
-    case QUIZ_ERRORS.invalidAnswer:
-      return "Ta réponse est vide, ou trop longue (20 000 caractères au plus).";
-    case QUIZ_ERRORS.answerRequired:
-      return "Enregistre d'abord ta réponse.";
-    case QUIZ_ERRORS.alreadyGraded:
-      return "Cette réponse est déjà corrigée : modifie-la pour une nouvelle correction.";
-    case QUIZ_ERRORS.gradingInProgress:
-      return "Claude corrige déjà cette réponse.";
     case TUTORING_ERRORS.invalidMessage:
       return "Ton message est vide.";
     case TUTORING_ERRORS.replyInProgress:

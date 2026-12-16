@@ -1,37 +1,39 @@
-# Quiz : pages, génération, correction, consommation
+# Quiz : pages, génération, consommation
 
 Un **quiz** a trois questions, prises dans les domaines et les niveaux choisis par l'étudiant. Claude le
-prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz demandent un compte et une
-[clé Anthropic](accounts.md#clé-api-anthropic-byok).
+prépare quand la banque ne suffit pas. On n'y répond pas et Claude n'y corrige rien : chaque question s'y lit
+avec son corrigé, et se travaille avec le [tuteur](tutoring.md) sur sa page d'exercice. Les quiz demandent un
+compte et une [clé Anthropic](accounts.md#clé-api-anthropic-byok).
 
 À lire avec :
 
 - [Banque de questions](question-bank.md) : comment un quiz est composé, ce qui compte comme « vu », ce qui
   se passe quand une génération échoue, le coût affiché ;
 - [Mode découverte](discovery-mode.md) : essayer un quiz existant sans compte et sans Claude ;
-- [Exercices](exercises.md) : ce qui est décidé et pas encore construit (une question devient un exercice
-  public, les quiz rejoignent la page Exercices) ;
+- [Exercices](exercises.md) : une question vue comme un exercice public, sur sa propre page ;
+- [Tuteur conversationnel](tutoring.md) : travailler un exercice en dialogue avec Claude ;
 - [README de `@terramath/claude`](../packages/claude/README.md) : les appels à Claude eux-mêmes (rédaction,
   vérification à l'aveugle, références, modèles, prix) ;
 - [Architecture](architecture.md#le-contexte-quiz-et-terramathclaude) : où vit chaque règle dans le code.
 
 ## Les pages
 
-- **`/quiz`** est l'onglet « Quiz » de la [page Exercices](exercises.md#la-page-exercices). Il liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun, sous leurs totaux. Au-dessus, « Nouveau quiz » ouvre le [quiz sur mesure](#le-quiz-sur-mesure) ; dessous, en retrait, une phrase propose le [mode découverte](discovery-mode.md), un quiz déjà fait tiré au hasard, sans Claude. L'adresse est publique : un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ». Chaque quiz porte un
+- **`/quiz`** est l'onglet « Quiz » de la [page Exercices](exercises.md#la-page-exercices). Il liste les quiz de l'utilisateur, regroupés par jour, avec le coût de chacun. Au-dessus, « Nouveau quiz » ouvre le [quiz sur mesure](#le-quiz-sur-mesure) ; dessous, en retrait, une phrase propose le [mode découverte](discovery-mode.md), un quiz déjà fait tiré au hasard, sans Claude. L'adresse est publique : un visiteur y lit ce qu'est un quiz, avec « Créer un compte » et « Essayer en mode découverte ». Chaque quiz porte un
   titre tiré au hasard à sa création ([faker](https://fakerjs.dev/), un adjectif et un nom anglais : « Silent
   Orbit »).
 - **`/quiz/:slug`** est la page d'un quiz, le slug étant son titre en minuscules et tirets (`silent-orbit`),
   unique. Elle est **publique**, pour qu'un quiz se partage par son adresse :
   `GET /api/quizzes/by-slug/:slug` (jeton facultatif) donne à son auteur la page complète, et à tout autre **les
-  énoncés et leurs solutions, sans ses réponses**, avec un lien pour l'essayer en mode découverte. Seuls les quiz prêts ont une page.
-- **Réponses** : `PUT /api/quizzes/:id/answers/:position`, texte non vide de 20 000 caractères au plus. Modifier
-  une réponse efface sa correction ; renvoyer le même texte la garde.
-- **Solution** : elle arrive avec l'énoncé (solution, explication, références) et s'affiche **repliée**, que
-  la question ait une réponse ou non. Répondre d'abord est le choix de l'étudiant : rien ne l'impose, puisque
-  le corrigé est public sur la [page de l'exercice](exercises.md#la-page-dun-exercice).
+  énoncés et leurs solutions, sans son coût**, sous un bandeau qui dit où se travaillent ses questions. Seuls
+  les quiz prêts ont une page.
+- **Ce qu'elle montre** : pour chaque question, son énoncé et son **corrigé** (solution, explication,
+  références), qui arrive avec l'énoncé et s'affiche **replié** : chercher d'abord est le choix de l'étudiant.
+  **Rien à remplir** : on n'y répond pas, Claude n'y corrige rien. Pour son auteur, le titre est suivi du jour
+  et du coût du quiz.
 - **Vers l'exercice** : chaque question porte, à côté de ses tags, un lien « Voir l'exercice » vers sa
   [page d'exercice](exercises.md#la-page-dun-exercice) (`/exercice/:questionId`), pour l'auteur comme pour
-  tout autre. Chaque question de la page donne pour cela son `id`.
+  tout autre : c'est là qu'on la travaille avec le [tuteur](tutoring.md). Chaque question de la page donne pour
+  cela son `id`.
 - **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques. Voir
   [Tags de domaine](domain-tags.md).
 
@@ -83,33 +85,24 @@ d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
   dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour. Une
   génération échouée est comptée aussi. Une question reprise de la banque ne coûte rien.
 
-## Correction d'une réponse
+## Ni réponse ni correction
 
-- **Déclenchement** : « Faire corriger » sur une réponse enregistrée,
-  `POST /api/quizzes/:id/answers/:position/grading` (`202`). Une correction par version de la réponse.
-- **Ce que lit Claude** : l'énoncé, la solution de référence vérifiée, et la réponse. La réponse peut contenir
-  une demande (« rappelle-moi la définition… ») : Claude y répond. Une demande d'aide sans tentative compte
-  comme « faux ».
-- **Ce qu'il renvoie** : une note (juste, partiel, faux), un verdict court et une correction détaillée qui nomme
-  les théorèmes utilisés.
-- **Hors sujet** : ce qui n'a rien à voir avec l'exercice reçoit la note `off_topic`. Claude n'y répond pas ; le
-  texte affiché est un refus fixé par l'app (`OFF_TOPIC` dans `packages/claude/src/answer-grading/prompts.ts`). Le
-  web l'affiche pour l'instant comme « faux » ([#50](https://github.com/aigouassel/terramath/issues/50)).
-- **Tâche de fond** : `answer.grading_status` vaut `grading` pendant la correction, `failed` en cas d'échec. Le
-  résultat n'est écrit que si le texte corrigé est toujours celui de la réponse. Au démarrage, une correction
-  restée en cours est marquée `interrupted`.
-- **Coût** : enregistré dans `claude_usage` avec `purpose = 'grading'`, et compté dans le coût du quiz.
+Un quiz n'a pas toujours été ainsi : jusqu'en décembre 2026, on y écrivait sa réponse et Claude la corrigeait
+(une note juste, partiel ou faux, un verdict, une correction). Le [tuteur](tutoring.md) l'a remplacé : il
+accompagne l'étudiant pendant qu'il cherche, au lieu de noter le résultat. Les réponses et les corrections
+déjà enregistrées ont été supprimées, avec le coût des corrections
+([#95](https://github.com/aigouassel/terramath/issues/95)).
 
 ## Consommation
 
 - **Où** : la section **Consommation** des Paramètres (`/parametres/consommation`). En tête, le total depuis la
-  création du compte, puis la part de la génération, celle de la correction et celle du tutorat.
+  création du compte, puis la part de la génération et celle du tutorat.
 - **Par période** : `GET /api/usage?period=day|week|month&tz=<fuseau IANA>` renvoie les 30 derniers jours, 12
   dernières semaines ou 12 derniers mois, périodes vides incluses, chacun réparti entre génération (quiz et
-  tirages), correction et [tutorat](tutoring.md). Le découpage se fait dans le **fuseau du navigateur** ; les
+  tirages) et [tutorat](tutoring.md). Le découpage se fait dans le **fuseau du navigateur** ; les
   semaines commencent le lundi.
 - **Affichage** : un histogramme empilé dessiné en HTML/CSS, sans librairie de graphiques, avec le même détail en
-  tableau. Les trois couleurs (`--chart-generation`, `--chart-correction`, `--chart-tutoring`) sont vérifiées
-  ensemble pour les daltonismes, toutes les paires, dans les deux thèmes.
+  tableau. Les deux couleurs (`--chart-generation`, `--chart-tutoring`) sont vérifiées ensemble pour les
+  daltonismes, dans les deux thèmes.
 - **Montants** : une estimation, calculée avec la grille de prix figée à chaque appel
   (`packages/claude/src/anthropic/pricing.ts`). Le montant facturé fait foi dans la Console Anthropic.

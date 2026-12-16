@@ -11,7 +11,6 @@ import {
   AnthropicKeyInput,
   type AnthropicKeyStatus,
   maskAnthropicKey,
-  AnswerInput,
   QuizInput,
   NOTION_ERRORS,
   NotionSlug,
@@ -43,7 +42,6 @@ import {
 import { ClaudeModule } from "@terramath/claude";
 import { AnthropicKey, isValidTimeZone, replaceKey, UsageMeter, type KeyStatus, type KeyVerifier } from "@terramath/domain/account";
 import {
-  answerQuestion,
   composeQuiz,
   QuizCriteria,
   discoveryQuiz,
@@ -55,7 +53,6 @@ import {
   removeQuiz,
   runDraw,
   runGeneration,
-  runGrading,
   readTutoring,
   restartTutoring,
   retryTutoringReply,
@@ -65,8 +62,6 @@ import {
   startDraw,
   type DrawJob,
   type DrawRefusal,
-  startGrading,
-  type AnswerGrader,
   type QuestionWriter,
   type QuizUnavailable,
   type Tutor,
@@ -84,7 +79,6 @@ import {
   DrizzleBankRepository,
   DrizzleDrawRepository,
   DrizzleGenerationRepository,
-  DrizzleGradingRepository,
   DrizzleQuizRepository,
   DrizzleTutoringRepository,
   slugOf,
@@ -99,8 +93,6 @@ export type AppDeps = {
   verifyAnthropicKey: KeyVerifier;
   /** Writes questions on the user's own key (Claude in production), pricing each call on `meter`. */
   createWriter: (apiKey: string, meter: UsageMeter) => QuestionWriter;
-  /** The same, for grading answers. */
-  createGrader: (apiKey: string, meter: UsageMeter) => AnswerGrader;
   /** The same, for the tutor's replies. */
   createTutor: (apiKey: string, meter: UsageMeter) => Tutor;
   /** Starts a task the response does not wait for (a generation takes minutes). */
@@ -122,7 +114,6 @@ export function createApp(deps: AppDeps) {
   const bank = new DrizzleBankRepository(deps.db);
   const draws = new DrizzleDrawRepository(deps.db);
   const generations = new DrizzleGenerationRepository(deps.db);
-  const gradings = new DrizzleGradingRepository(deps.db);
   const tutoring = new DrizzleTutoringRepository(deps.db);
   // The account context's.
   const usage = new DrizzleUsageRepository(deps.db);
@@ -135,7 +126,7 @@ export function createApp(deps: AppDeps) {
   });
 
   // Discovery mode, public (no account): someone's ready quiz, drawn at random, then read by
-  // its slug (the page puts it in its URL). Its questions and solutions, never the owner's answers.
+  // its slug (the page puts it in its URL). Its questions and solutions, never what the quiz cost its owner.
   app.get("/discovery", async (c) => {
     const slug = await quizzes.randomReadySlug();
     return slug ? c.json({ slug } satisfies DiscoveryDraw) : c.json({ error: DISCOVERY_ERRORS.quizNotFound }, 404);
@@ -349,8 +340,8 @@ export function createApp(deps: AppDeps) {
   const refuse = (c: Context<AuthEnv>, reason: QuizUnavailable) =>
     c.json({ error: unavailable[reason][0] }, unavailable[reason][1]);
 
-  // A ready quiz by its slug, its shared URL: public. Its owner gets the full page (answers,
-  // solutions they unlocked), anyone else, signed in or not, the statements only.
+  // A ready quiz by its slug, its shared URL: public. Its owner gets the full page (with its
+  // cost), anyone else, signed in or not, the statements and their solutions.
   app.get("/quizzes/by-slug/:slug", identify(deps.verifyToken), async (c) => {
     const slug = QuizSlug.safeParse(c.req.param("slug"));
     if (!slug.success) return c.json({ error: QUIZ_ERRORS.notFound }, 404);
@@ -360,64 +351,12 @@ export function createApp(deps: AppDeps) {
     return c.json(page satisfies QuizBySlug);
   });
 
-  // A ready quiz for its page. Solutions are withheld until the question is answered.
+  // A ready quiz for its owner's page: its statements, their solutions and its cost.
   app.get("/quizzes/:id", authenticated, async (c) => {
     const id = QuizId.safeParse(c.req.param("id"));
     if (!id.success) return refuse(c, "not_found");
     const detail = await readQuiz(quizzes, c.get("identity").userId, id.data);
     return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
-  });
-
-  // Saves the answer to one question; answers with the whole quiz.
-  app.put(
-    "/quizzes/:id/answers/:position",
-    authenticated,
-    bodyLimit({ maxSize: 128 * 1024, onError: (c) => c.json({ error: QUIZ_ERRORS.invalidAnswer }, 413) }),
-    async (c) => {
-      const { userId } = c.get("identity");
-      const id = QuizId.safeParse(c.req.param("id"));
-      const position = Number(c.req.param("position"));
-      if (!id.success || !Number.isInteger(position)) return refuse(c, "not_found");
-
-      const input = AnswerInput.safeParse(await c.req.json().catch(() => null));
-      if (!input.success) return c.json({ error: QUIZ_ERRORS.invalidAnswer }, 400);
-
-      const saved = await answerQuestion(quizzes, userId, id.data, position, input.data.content);
-      if (saved !== "saved") return refuse(c, saved);
-      const detail = await readQuiz(quizzes, userId, id.data);
-      return typeof detail === "string" ? refuse(c, detail) : c.json(detail);
-    },
-  );
-
-  const gradingRefusals = {
-    answer_required: [QUIZ_ERRORS.answerRequired, 409],
-    already_graded: [QUIZ_ERRORS.alreadyGraded, 409],
-    grading_in_progress: [QUIZ_ERRORS.gradingInProgress, 409],
-  } as const;
-
-  // Asks Claude to grade a saved answer, in the background: answers at once with the quiz,
-  // the answer marked as being graded. The page polls until the correction lands.
-  app.post("/quizzes/:id/answers/:position/grading", authenticated, async (c) => {
-    const { userId } = c.get("identity");
-    const id = QuizId.safeParse(c.req.param("id"));
-    const position = Number(c.req.param("position"));
-    if (!id.success || !Number.isInteger(position)) return refuse(c, "not_found");
-
-    const apiKey = await keys.load(userId);
-    if (!apiKey) return c.json({ error: QUIZ_ERRORS.keyRequired }, 409);
-
-    const job = await startGrading(quizzes, gradings, userId, id.data, position);
-    if (typeof job === "string") {
-      if (job === "not_found" || job === "not_ready") return refuse(c, job);
-      const [error, status] = gradingRefusals[job];
-      return c.json({ error }, status);
-    }
-    const meter = new UsageMeter();
-    const grader = deps.createGrader(apiKey.reveal(), meter);
-    deps.runInBackground(() => runGrading({ grader, gradings, usage, meter, classify: ClaudeModule.classifyFailure }, job));
-
-    const detail = await readQuiz(quizzes, userId, id.data);
-    return typeof detail === "string" ? refuse(c, detail) : c.json(detail, 202);
   });
 
   // Removes a failed quiz from the registry. A quiz with questions keeps its history.

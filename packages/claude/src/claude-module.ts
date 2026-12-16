@@ -1,6 +1,5 @@
 import type { CallUsage, KeyVerdict, UsageMeter } from "@terramath/domain/account";
-import type { AnswerGrader, GenerationFailure, QuestionWriter, Tutor } from "@terramath/domain/quiz";
-import { ClaudeAnswerGrader } from "./answer-grading/answer-grader.ts";
+import type { GenerationFailure, QuestionWriter, Tutor } from "@terramath/domain/quiz";
 import { classifyFailure } from "./anthropic/failure.ts";
 import type { AnthropicGateway } from "./anthropic/gateway.ts";
 import { verifyAnthropicKey } from "./anthropic/key-verifier.ts";
@@ -28,11 +27,6 @@ export class ClaudeModule {
   /** Writing a question: write, check blind, find references (the domain chains them). */
   questionWriting(): QuestionWriter {
     return new ClaudeQuestionWriter(this.gateway);
-  }
-
-  /** Grading a user's answer. */
-  answerGrading(): AnswerGrader {
-    return new ClaudeAnswerGrader(this.gateway);
   }
 
   /** Tutoring: replying to a student working on an exercise. */

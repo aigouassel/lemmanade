@@ -31,7 +31,7 @@ async function resetTestAccount(tx: Db) {
   await tx.delete(claudeUsage).where(eq(claudeUsage.userId, testUserId));
 }
 
-function usageRow(userId: string, purpose: "generation" | "grading" | "tutoring", at: string, costMicroUsd: number) {
+function usageRow(userId: string, purpose: "generation" | "tutoring", at: string, costMicroUsd: number) {
   return {
     userId,
     purpose,
@@ -46,11 +46,10 @@ function usageRow(userId: string, purpose: "generation" | "grading" | "tutoring"
   };
 }
 
-/** A known history: three rows today (in Paris), one yesterday, one long ago. */
+/** A known history: two rows today (in Paris), one yesterday, one long ago. */
 async function seedHistory(tx: Db) {
   await tx.insert(claudeUsage).values([
     usageRow(testUserId, "generation", "2026-12-10T23:30:00Z", 100_000), // 00:30 on the 11th in Paris
-    usageRow(testUserId, "grading", "2026-12-11T10:00:00Z", 20_000),
     usageRow(testUserId, "tutoring", "2026-12-11T11:00:00Z", 30_000),
     usageRow(testUserId, "generation", "2026-12-10T12:00:00Z", 50_000),
     usageRow(testUserId, "generation", "2026-10-01T12:00:00Z", 1_000_000), // older than 30 days
@@ -71,12 +70,11 @@ describe("UsageRepository.report", () => {
       expect(today).toEqual({
         start: "2026-12-11",
         generation: { costUsd: 0.1, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
-        grading: { costUsd: 0.02, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
         tutoring: { costUsd: 0.03, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
       });
       expect(yesterday?.start).toBe("2026-12-10");
       expect(yesterday?.generation.costUsd).toBe(0.05);
-      expect(yesterday?.grading.calls).toBe(0);
+      expect(yesterday?.tutoring.calls).toBe(0);
     });
   });
 
@@ -116,14 +114,14 @@ describe("UsageRepository.report", () => {
       await seedHistory(tx);
       const other = await createThrowawayAccount(tx, "usage-other@terramath.local");
       await tx.insert(userProfile).values({ id: other });
-      await tx.insert(claudeUsage).values(usageRow(other, "grading", "2026-12-11T10:00:00Z", 999_000));
+      await tx.insert(claudeUsage).values(usageRow(other, "tutoring", "2026-12-11T10:00:00Z", 999_000));
 
       const report = await new DrizzleUsageRepository(tx).report(testUserId, "day", "Europe/Paris", NOW);
 
       expect(report?.total.generation.costUsd).toBe(1.15);
       expect(report?.total.generation.calls).toBe(6);
-      expect(report?.total.grading.costUsd).toBe(0.02);
-      expect(report?.buckets.at(-1)?.grading.costUsd).toBe(0.02);
+      expect(report?.total.tutoring.costUsd).toBe(0.03);
+      expect(report?.buckets.at(-1)?.tutoring.costUsd).toBe(0.03);
       expect(Date.parse(report!.since)).not.toBeNaN();
     });
   });
@@ -135,7 +133,7 @@ describe("UsageRepository.report", () => {
       const report = await new DrizzleUsageRepository(tx).report(testUserId, "month", "Europe/Paris", NOW);
 
       expect(report?.total.generation).toEqual({ costUsd: 0, inputTokens: 0, outputTokens: 0, webSearches: 0, calls: 0 });
-      expect(report?.buckets.every((b) => b.generation.calls === 0 && b.grading.calls === 0)).toBe(true);
+      expect(report?.buckets.every((b) => b.generation.calls === 0 && b.tutoring.calls === 0)).toBe(true);
     });
   });
 });

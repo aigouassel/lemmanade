@@ -4,8 +4,8 @@ Travailler un exercice **en dialogue avec Claude** : l'étudiant cherche, écrit
 questions, et Claude le guide par des questions et des indices plutôt qu'en lui donnant la réponse. C'est
 la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.md#étudier)).
 
-> **En partie construit.** Ce document décrit ce qui a été décidé le 16 décembre 2026. Le tuteur est en place ;
-> le quiz garde sa correction tant que [#95](https://github.com/aigouassel/terramath/issues/95) n'est pas fait.
+> **Construit.** Ce document décrit ce qui a été décidé le 16 décembre 2026 : le tuteur est en place, et le quiz
+> n'a plus de correction ([#95](https://github.com/aigouassel/terramath/issues/95)).
 >
 > | | Où ça en est |
 > | --- | --- |
@@ -16,7 +16,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | L'API et le contrat | fait ([#92](https://github.com/aigouassel/terramath/issues/92)) |
 > | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | fait ([#94](https://github.com/aigouassel/terramath/issues/94)) |
-> | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | à faire ([#95](https://github.com/aigouassel/terramath/issues/95)) |
+> | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | en cours, reste le design system ([#95](https://github.com/aigouassel/terramath/issues/95)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |
 >
 > Suivi : [#23](https://github.com/aigouassel/terramath/issues/23)
@@ -53,10 +53,9 @@ entre l'énoncé et le corrigé :
 - **Sans clé**, le champ est inactif, sous un bandeau qui mène à Paramètres › Compte.
 - **Un visiteur** lit en une phrase ce qu'un compte et une clé permettent, avec « Se connecter ».
 
-**C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affichera plus que les énoncés et leurs
-corrigés ; on n'y répondra plus et Claude n'y corrigera plus rien. Le lien « Voir l'exercice » de chaque question
-mène à sa page, où l'étudiant le travaille avec Claude. Le détail du quiz sans correction sera décrit dans
-[Quiz](quiz.md) quand il sera construit.
+**C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affiche que les énoncés et leurs
+corrigés ; on n'y répond pas et Claude n'y corrige rien ([Quiz](quiz.md#les-pages)). Le lien « Voir l'exercice »
+de chaque question mène à sa page, où l'étudiant le travaille avec Claude.
 
 **Pendant une réplique**, le fil montre « Claude réfléchit… » et le champ est inactif ; la page redemande l'état de la séance toutes
 les trois secondes, et le retrouve si l'étudiant revient plus tard. **Une réplique qui échoue** le dit (les

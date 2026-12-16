@@ -31,11 +31,11 @@ function call(tx: Db, method: string, path: string, body?: unknown) {
   });
 }
 
-/** Someone's ready quiz, answered: discovery must never show the answers. Its slug. */
+/** Someone's ready quiz: its slug. */
 async function someonesQuiz(tx: Db): Promise<string> {
   const owner = await createThrowawayAccount(tx, "owner@terramath.test");
   await tx.insert(userProfile).values({ id: owner });
-  const id = await createQuiz(tx, owner, "2026-12-11", [{ content: "OWNER-ANSWER", grade: "correct" }, null, null]);
+  const id = await createQuiz(tx, owner, "2026-12-11");
   const [row] = await tx.select({ slug: quiz.slug }).from(quiz).where(eq(quiz.id, id));
   return row!.slug;
 }
@@ -55,7 +55,7 @@ describe("GET /api/discovery", () => {
 });
 
 describe("GET /api/discovery/:slug", () => {
-  it("shows the quiz's title, day, statements and solutions, never its owner's answers", async () => {
+  it("shows the quiz's title, day, statements and solutions, never what it cost its owner", async () => {
     await inRolledBackTransaction(async (tx) => {
       const slug = await someonesQuiz(tx);
       const res = await call(tx, "GET", `/discovery/${slug}`);
@@ -68,7 +68,7 @@ describe("GET /api/discovery/:slug", () => {
         expect(Object.keys(q).sort()).toEqual(["domain", "id", "level", "position", "reveal", "statement"]);
         expect(Object.keys(q.reveal).sort()).toEqual(["explanation", "references", "solution"]);
       }
-      expect(JSON.stringify(body)).not.toMatch(/OWNER-ANSWER/);
+      expect(body).not.toHaveProperty("usage");
     });
   });
 
@@ -89,7 +89,7 @@ describe("GET /api/discovery/:slug", () => {
         (
           await tx.execute<{ n: string }>(
             sql`select (select count(*) from quiz) + (select count(*) from quiz_question)
-                     + (select count(*) from answer) + (select count(*) from claude_usage) + (select count(*) from question) as n`,
+                     + (select count(*) from claude_usage) + (select count(*) from question) as n`,
           )
         )[0]!.n;
       const before = await count();

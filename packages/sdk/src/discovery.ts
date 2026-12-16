@@ -19,7 +19,7 @@ export type DiscoveryQuestion = z.infer<typeof DiscoveryQuestion>;
 
 /**
  * Response of `GET /api/discovery/:slug`: an existing quiz, someone's, as a visitor sees it:
- * its title, its day and its questions, never its owner's answers.
+ * its title, its day and its questions, never what it cost its owner.
  */
 export const DiscoveryQuiz = z.object({
   title: z.string(),

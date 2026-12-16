@@ -8,7 +8,7 @@ import styles from "./UsageChart.module.css";
 type Props = { period: UsagePeriod; buckets: UsageBucket[] };
 
 /**
- * Cost per period, stacked: generation at the bottom, then grading, then tutoring on top. Hand-drawn in HTML/CSS
+ * Cost per period, stacked: generation at the bottom, tutoring on top. Hand-drawn in HTML/CSS
  * (no chart library): one column per period, a tooltip on hover or keyboard focus.
  */
 export function UsageChart({ period, buckets }: Props) {
@@ -24,10 +24,6 @@ export function UsageChart({ period, buckets }: Props) {
         <li>
           <span className={`${styles.swatch} ${styles.generation}`} aria-hidden="true" />
           Génération des quiz
-        </li>
-        <li>
-          <span className={`${styles.swatch} ${styles.grading}`} aria-hidden="true" />
-          Correction des réponses
         </li>
         <li>
           <span className={`${styles.swatch} ${styles.tutoring}`} aria-hidden="true" />
@@ -63,9 +59,6 @@ export function UsageChart({ period, buckets }: Props) {
                 {b.generation.costUsd > 0 && (
                   <span className={`${styles.segment} ${styles.generation}`} style={{ height: pct(b.generation.costUsd) }} />
                 )}
-                {b.grading.costUsd > 0 && (
-                  <span className={`${styles.segment} ${styles.grading}`} style={{ height: pct(b.grading.costUsd) }} />
-                )}
                 {b.tutoring.costUsd > 0 && (
                   <span className={`${styles.segment} ${styles.tutoring}`} style={{ height: pct(b.tutoring.costUsd) }} />
                 )}
@@ -86,10 +79,6 @@ export function UsageChart({ period, buckets }: Props) {
               <span>
                 <span className={`${styles.swatch} ${styles.generation}`} aria-hidden="true" /> Génération{" "}
                 <b>{formatCost(hovered.generation)}</b>
-              </span>
-              <span>
-                <span className={`${styles.swatch} ${styles.grading}`} aria-hidden="true" /> Correction{" "}
-                <b>{formatCost(hovered.grading)}</b>
               </span>
               <span>
                 <span className={`${styles.swatch} ${styles.tutoring}`} aria-hidden="true" /> Tutorat{" "}

@@ -85,8 +85,8 @@ Toutes les lectures de l'API passent par **TanStack Query**
   - `account` (quiz, consommation, clé API, étudiant) : **revalidées à chaque visite**, et **vidées quand
     l'utilisateur change** (déconnexion, session expirée, autre compte), par `useAccountCache`, appelé par
     `CurrentUserProvider`.
-- **Polling** : la liste des quiz se recharge toutes les 5 secondes tant qu'un quiz est en préparation, un quiz
-  toutes les 3 secondes tant qu'une correction tourne.
+- **Polling** : la liste des quiz se recharge toutes les 5 secondes tant qu'un quiz est en préparation, une
+  séance avec le tuteur toutes les 3 secondes tant qu'une réplique s'écrit.
 - **Après une action** : la réponse de l'API est écrite directement dans le cache ; ce qu'elle rend périmé est
   invalidé et se recharge.
 - **Échecs** : une erreur `4xx` n'est pas retentée, une panne réseau ou serveur l'est une fois. Des données déjà

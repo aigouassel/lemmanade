@@ -33,10 +33,6 @@
   background-color: var(--chart-generation);
 }
 
-.grading {
-  background-color: var(--chart-correction);
-}
-
 .tutoring {
   background-color: var(--chart-tutoring);
 }
