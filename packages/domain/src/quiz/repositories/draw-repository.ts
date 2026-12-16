@@ -1,9 +1,12 @@
-import type { DrawNotion, DrawView, DrawnQuestion, GenerationFailure } from "../types.ts";
+import type { Domain, Level } from "../../curriculum.ts";
+import type { DrawCandidate, DrawNotion, DrawView, DrawnQuestion, GenerationFailure } from "../types.ts";
 
 /** The draws of exercises. Each method is one atomic operation. */
 export interface DrawRepository {
   /** The notion a draw can work on; `null`: no notion has this slug. */
   notion(slug: string): Promise<DrawNotion | null>;
+  /** The notions of a domain at a level, each with its number of exercises. */
+  candidates(domain: Domain, level: Level): Promise<DrawCandidate[]>;
   /** Opens a draw on the notion, `generating`; its id, or `null`: this user already has one generating. */
   open(userId: string, notionId: string): Promise<string | null>;
   /**

@@ -51,13 +51,16 @@ import {
   runDraw,
   runGeneration,
   runGrading,
+  startDomainDraw,
   startDraw,
+  type DrawJob,
+  type DrawRefusal,
   startGrading,
   type AnswerGrader,
   type QuestionWriter,
   type QuizUnavailable,
 } from "@terramath/domain/quiz";
-import { listLibrary, NotionSlug as NotionSlugValue, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
+import { drawLevelOf, listLibrary, NotionSlug as NotionSlugValue, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
@@ -188,16 +191,35 @@ export function createApp(deps: AppDeps) {
     const apiKey = await keys.load(userId);
     if (!apiKey) return c.json({ error: DRAW_ERRORS.keyRequired }, 409);
 
-    const job = await startDraw(draws, userId, slug.data);
+    return launchDraw(c, apiKey.reveal(), await startDraw(draws, userId, slug.data));
+  });
+
+  // The same from a domain's page, for a student who favours the domain and has a level for it:
+  // the code chooses the notion in the programme of that level.
+  app.post("/domains/:domain/draws", authenticated, async (c) => {
+    const domain = Domain.safeParse(c.req.param("domain"));
+    if (!domain.success) return c.json({ error: STUDENT_ERRORS.domainNotFound }, 404);
+    const { userId } = c.get("identity");
+    const level = drawLevelOf(await students.find(userId), domain.data);
+    if (!level) return c.json({ error: DRAW_ERRORS.notInFocus }, 409);
+    const apiKey = await keys.load(userId);
+    if (!apiKey) return c.json({ error: DRAW_ERRORS.keyRequired }, 409);
+
+    return launchDraw(c, apiKey.reveal(), await startDomainDraw(draws, userId, { domain: domain.data, level }));
+  });
+
+  /** Answers a draw that could not start, or runs it in the background and answers 202. */
+  function launchDraw(c: Context<AuthEnv>, apiKey: string, job: DrawJob | DrawRefusal) {
     if (job === "unknown_notion") return c.json({ error: NOTION_ERRORS.notFound }, 404);
+    if (job === "no_notion") return c.json({ error: DRAW_ERRORS.noNotion }, 409);
     if (job === "draw_in_progress") return c.json({ error: DRAW_ERRORS.inProgress }, 409);
 
     const meter = new UsageMeter();
-    const writer = deps.createWriter(apiKey.reveal(), meter);
+    const writer = deps.createWriter(apiKey, meter);
     deps.runInBackground(() => runDraw({ writer, draws, usage, meter, classify: ClaudeModule.classifyFailure }, job));
-    const { slug: notionSlug, title } = job.notion;
-    return c.json({ id: job.drawId, notion: { slug: notionSlug, title }, status: "generating" } satisfies Draw, 202);
-  });
+    const { id: _, ...notion } = job.notion;
+    return c.json({ id: job.drawId, notion, status: "generating" } satisfies Draw, 202);
+  }
 
   // The user's most recent draw, with what it cost: generating, ready (its exercise) or failed.
   app.get("/draws/latest", authenticated, async (c) => {

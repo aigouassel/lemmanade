@@ -4,12 +4,14 @@ import type { UsageRepository } from "../../account/repositories/usage-repositor
 import { GenerationError } from "../entities/generation-error.ts";
 import type { DrawRepository } from "../repositories/draw-repository.ts";
 import type { Draft, DrawNotion, QuestionWriter } from "../types.ts";
-import { runDraw, startDraw } from "../usecases/draw-exercise.ts";
+import { pickDrawNotion } from "../entities/pick-draw-notion.ts";
+import { runDraw, startDomainDraw, startDraw } from "../usecases/draw-exercise.ts";
 import { MAX_ATTEMPTS } from "../usecases/generate-questions.ts";
 
 /* Drawing an exercise, with in-memory repositories: what is stored, and in which order. */
 
 const NOTION: DrawNotion = { id: "n1", slug: "riemann-series", title: "Séries de Riemann", domain: "series", level: "L1-L2" };
+const OTHER: DrawNotion = { id: "n2", slug: "alternating-series", title: "Séries alternées", domain: "series", level: "L1-L2" };
 const PRICED_CALL = { inputTokens: 10, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0, webSearches: 0, costMicroUsd: 500 };
 const classify = (e: unknown) => (e instanceof GenerationError ? e.failure : "internal");
 const draft = (n: number): Draft => ({ statement: `Statement ${n}`, solution: "Solution", explanation: "Explanation" });
@@ -25,6 +27,7 @@ function memory({ generating = false } = {}) {
   };
   const draws: DrawRepository = {
     notion: async (slug) => (slug === NOTION.slug ? NOTION : null),
+    candidates: async (_domain, level) => (level === "L1-L2" ? [{ ...OTHER, exercises: 4 }, { ...NOTION, exercises: 1 }] : []),
     open: vi.fn(async () => (generating ? null : "d1")),
     statementsToAvoid: vi.fn(async () => ["Already in the bank"]),
     complete: vi.fn(async (_id, drawn) => {
@@ -69,6 +72,38 @@ describe("startDraw", () => {
 
   it("refuses a second draw while one is generating", async () => {
     expect(await startDraw(memory({ generating: true }).draws, "u1", "riemann-series")).toBe("draw_in_progress");
+  });
+});
+
+describe("pickDrawNotion", () => {
+  const candidate = (id: string, exercises: number) => ({ ...NOTION, id, exercises });
+
+  it("takes a notion among those with the fewest exercises, at random", () => {
+    const candidates = [candidate("a", 3), candidate("b", 0), candidate("c", 0), candidate("d", 1)];
+
+    expect(pickDrawNotion(candidates, () => 0)?.id).toBe("b");
+    expect(pickDrawNotion(candidates, () => 0.99)?.id).toBe("c");
+  });
+
+  it("takes nothing from an empty programme", () => {
+    expect(pickDrawNotion([], () => 0)).toBeNull();
+  });
+});
+
+describe("startDomainDraw", () => {
+  it("opens a draw on the notion of the programme that has the fewest exercises", async () => {
+    const { draws } = memory();
+
+    expect(await startDomainDraw(draws, "u1", { domain: "series", level: "L1-L2" })).toEqual(JOB);
+    expect(draws.open).toHaveBeenCalledWith("u1", "n1");
+  });
+
+  it("refuses a level where the domain has no notion, and a second draw", async () => {
+    const { draws } = memory();
+
+    expect(await startDomainDraw(draws, "u1", { domain: "series", level: "M1" })).toBe("no_notion");
+    expect(draws.open).not.toHaveBeenCalled();
+    expect(await startDomainDraw(memory({ generating: true }).draws, "u1", { domain: "series", level: "L1-L2" })).toBe("draw_in_progress");
   });
 });
 

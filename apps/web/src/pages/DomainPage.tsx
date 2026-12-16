@@ -3,6 +3,7 @@ import {
   assumedBy,
   programmeOf,
   type Domain,
+  type ExerciseSummary,
   type Level,
   type NotionGraph,
 } from '@terramath/sdk';
@@ -13,6 +14,7 @@ import {
   Card,
   CardGrid,
   CardGridItem,
+  DataTable,
   EmptyState,
   Eyebrow,
   Link,
@@ -23,6 +25,7 @@ import {
   Section,
   Spinner,
   TextButton,
+  type DataTableColumn,
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -33,7 +36,12 @@ import {
   DOMAIN_LABELS_WITH_ARTICLE,
   LEVEL_LABELS,
 } from '../i18n/labels.ts';
+import { searchExercises } from '../exercises/bank.ts';
+import { DrawExercise } from '../exercises/DrawExercise.tsx';
+import { useExercises } from '../exercises/useExercises.ts';
+import { MathText } from '../math/MathText.tsx';
 import { domainBreadcrumb } from '../notions/breadcrumb.ts';
+import { NO_LIBRARY_FILTERS } from '../notions/library.ts';
 import {
   asksFullProgramme,
   countsByLevel,
@@ -569,7 +577,70 @@ function FocusedDomain({
           </CardGridItem>
         </CardGrid>
       </Section>
+      <FocusExercises domain={domain} level={level} />
       {fullProgramme}
     </>
+  );
+}
+
+const FOCUS_EXERCISE_COLUMNS: DataTableColumn<ExerciseSummary>[] = [
+  // The row header: the whole row leads to the exercise's page (DataTable's rowHref).
+  {
+    key: 'statement',
+    header: 'Énoncé',
+    rowHeader: true,
+    cell: (e) => <MathText>{e.statement}</MathText>,
+  },
+];
+
+/**
+ * The exercises of the programme in focus (the bank's, for this domain at this level), one
+ * statement per row, and under them the draw of a new one.
+ */
+function FocusExercises({ domain, level }: { domain: Domain; level: Level }) {
+  const bank = useExercises();
+  const exercises =
+    bank.kind === 'ok'
+      ? searchExercises(bank.data.exercises, {
+          ...NO_LIBRARY_FILTERS,
+          domains: [domain],
+          levels: [level],
+        })
+      : null;
+  return (
+    <Section
+      variant="default"
+      id="exercices"
+      title="Exercices"
+      subtitle={`Ceux du niveau ${LEVEL_LABELS[level]}.`}
+    >
+      {bank.kind === 'loading' && (
+        <div role="status" aria-label="Chargement des exercices">
+          <Spinner size={24} />
+        </div>
+      )}
+      {bank.kind !== 'loading' && !exercises && (
+        <Banner
+          variant="critical"
+          title="Les exercices n'ont pas pu être chargés."
+        />
+      )}
+      {exercises && exercises.length === 0 && (
+        <Prose>
+          <p>Aucun exercice à ce niveau pour l'instant.</p>
+        </Prose>
+      )}
+      {exercises && exercises.length > 0 && (
+        <DataTable
+          caption="Exercices du programme"
+          summary={`${exercises.length} exercice${exercises.length > 1 ? 's' : ''}`}
+          columns={FOCUS_EXERCISE_COLUMNS}
+          rows={exercises}
+          rowKey={(e) => e.id}
+          rowHref={(e) => `/exercice/${e.id}`}
+        />
+      )}
+      <DrawExercise on={{ kind: 'domain', domain, level }} />
+    </Section>
   );
 }

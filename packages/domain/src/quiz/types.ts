@@ -133,14 +133,17 @@ export type DrawNotion = { id: string; slug: string; title: string; domain: Doma
 /** What the background task of a draw needs. */
 export type DrawJob = { drawId: string; userId: string; notion: DrawNotion };
 
-/** Why a draw can't start. */
-export type DrawRefusal = "unknown_notion" | "draw_in_progress";
+/** A notion a draw from a domain's page may work on, with how many exercises already do (refused ones aside). */
+export type DrawCandidate = DrawNotion & { exercises: number };
+
+/** Why a draw can't start. `no_notion`: the domain has no notion at this level. */
+export type DrawRefusal = "unknown_notion" | "no_notion" | "draw_in_progress";
 
 /** A question for the bank with the notion it works on. */
 export type DrawnQuestion = { notionId: string; question: Slot & Draft & { references?: Reference[] } };
 
 /** A draw as its user sees it. `ready`: the exercise is verified, in the bank, on its notion. */
-export type DrawView = { id: string; notion: { slug: string; title: string } } & (
+export type DrawView = { id: string; notion: Omit<DrawNotion, "id"> } & (
   | { status: "generating" }
   | { status: "ready"; exerciseId: string; usage: QuizUsage | null }
   | { status: "failed"; failure: GenerationFailure; usage: QuizUsage | null }

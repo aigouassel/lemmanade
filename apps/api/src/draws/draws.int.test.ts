@@ -1,11 +1,11 @@
 import { ClaudeModule } from "@terramath/claude";
 import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 import { addToBank, DrizzleDrawRepository } from "@terramath/db/quiz";
-import { claudeUsage, exerciseDraw, notion, question, questionNotion, userProfile } from "@terramath/db/schema";
+import { claudeUsage, exerciseDraw, notion, question, questionNotion, student, studentDomainLevel, userProfile } from "@terramath/db/schema";
 import { AnthropicKey, type UsageMeter } from "@terramath/domain/account";
 import { GenerationError, MAX_ATTEMPTS, type Slot } from "@terramath/domain/quiz";
 import { DRAW_ERRORS, LatestDraw, NOTION_ERRORS, NotionDetail } from "@terramath/sdk";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { backgroundTasks, createTestApp, fakeWriter, testKeyring } from "../../test/app.ts";
 import { clearHistory, inRolledBackTransaction, TEST_EMAIL, testAccountId } from "../../test/db.ts";
@@ -82,7 +82,11 @@ describe("POST /api/notions/:slug/draws", () => {
 
       expect(res.status).toBe(202);
       const started = (await res.json()) as { id: string };
-      expect(started).toEqual({ id: started.id, notion: { slug: SLUG, title: target.title }, status: "generating" });
+      expect(started).toEqual({
+        id: started.id,
+        notion: { slug: SLUG, title: target.title, domain: target.domain, level: target.level },
+        status: "generating",
+      });
 
       await background.settle();
 
@@ -207,6 +211,79 @@ describe("POST /api/notions/:slug/draws", () => {
       const anonymous = await createTestApp(tx, issuer).request(`/api/notions/${SLUG}/draws`, { method: "POST" });
       expect(anonymous.status).toBe(401);
       expect((await createTestApp(tx, issuer).request("/api/draws/latest")).status).toBe(401);
+    });
+  });
+});
+
+describe("POST /api/domains/:domain/draws", () => {
+  const DOMAIN = "linear-algebra";
+
+  /** The test student: what they favour, their own level, and the level set for the domain. */
+  async function asStudent(tx: Db, favourites: ("linear-algebra" | "groups")[], level: "L1-L2" | "L3" | "M1" | null, domainLevel?: "L1-L2" | "L3" | "M1") {
+    await tx
+      .insert(student)
+      .values({ id: testUserId, level, favouriteDomains: favourites })
+      .onConflictDoUpdate({ target: student.id, set: { level, favouriteDomains: favourites } });
+    await tx.delete(studentDomainLevel).where(eq(studentDomainLevel.studentId, testUserId));
+    if (domainLevel) await tx.insert(studentDomainLevel).values({ studentId: testUserId, domain: DOMAIN, level: domainLevel });
+  }
+
+  it("draws on a notion of the domain at the student's level for it, one with the fewest exercises", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await asStudent(tx, [DOMAIN], "M1", "L1-L2");
+      const programme = await tx.select().from(notion).where(and(eq(notion.domain, DOMAIN), eq(notion.level, "L1-L2")));
+      // Every notion of the programme but one gets an exercise more than it.
+      const [spared, ...others] = programme;
+      const linked = await tx.select({ notionId: questionNotion.notionId }).from(questionNotion).where(inArray(questionNotion.notionId, programme.map((n) => n.id)));
+      const count = (id: string) => linked.filter((l) => l.notionId === id).length;
+      const most = Math.max(...programme.map((n) => count(n.id)));
+      for (const n of programme) {
+        const missing = most + (n === spared ? 0 : 1) - count(n.id);
+        const ids = await addToBank(tx, Array.from({ length: missing }, (_, i) => ({ domain: DOMAIN, level: "L1-L2" as const, statement: `Filler ${n.slug} ${i}`, solution: "S", explanation: "E" })), "pending");
+        if (ids.length > 0) await tx.insert(questionNotion).values(ids.map((questionId) => ({ questionId, notionId: n.id })));
+      }
+      expect(others.length).toBeGreaterThan(0);
+      const background = backgroundTasks();
+
+      const res = await call(tx, "POST", `/domains/${DOMAIN}/draws`, { runInBackground: background.runInBackground });
+
+      expect(res.status).toBe(202);
+      expect(await res.json()).toMatchObject({ status: "generating", notion: { slug: spared!.slug, domain: DOMAIN, level: "L1-L2" } });
+      await background.settle();
+      const draw = await latest(tx);
+      expect(draw).toMatchObject({ status: "ready", notion: { slug: spared!.slug } });
+      const onSpared = await questionsOn(tx, spared!.id);
+      expect(onSpared.some((q) => draw?.status === "ready" && q.id === draw.exerciseId && q.status === "verified")).toBe(true);
+    });
+  });
+
+  it("refuses a domain the student does not favour, or has no level for", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+
+      await asStudent(tx, ["groups"], "L3", "L3");
+      const notFavourite = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
+      expect(notFavourite.status).toBe(409);
+      expect(await notFavourite.json()).toEqual({ error: DRAW_ERRORS.notInFocus });
+
+      await asStudent(tx, [DOMAIN], null);
+      const noLevel = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
+      expect(noLevel.status).toBe(409);
+      expect(await noLevel.json()).toEqual({ error: DRAW_ERRORS.notInFocus });
+      expect(await latest(tx)).toBeNull();
+    });
+  });
+
+  it("asks for a key, and answers 404 for a domain that does not exist", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx, { withKey: false });
+      await asStudent(tx, [DOMAIN], "L3");
+
+      const noKey = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
+      expect(noKey.status).toBe(409);
+      expect(await noKey.json()).toEqual({ error: DRAW_ERRORS.keyRequired });
+      expect((await call(tx, "POST", "/domains/alchemy/draws")).status).toBe(404);
     });
   });
 });

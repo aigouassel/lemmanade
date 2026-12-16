@@ -170,7 +170,7 @@ function Exercises({ notion, exercises }: { notion: NotionNode; exercises: Notio
           rowHref={(e) => `/exercice/${e.id}`}
         />
       )}
-      <DrawExercise notion={notion} />
+      <DrawExercise on={{ kind: "notion", notion }} />
     </Section>
   );
 }

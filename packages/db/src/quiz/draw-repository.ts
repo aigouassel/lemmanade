@@ -1,4 +1,5 @@
-import type { DrawNotion, DrawRepository, DrawView, DrawnQuestion, GenerationFailure, QuestionStatus } from "@terramath/domain/quiz";
+import type { Domain, Level } from "@terramath/domain/curriculum";
+import type { DrawCandidate, DrawNotion, DrawRepository, DrawView, DrawnQuestion, GenerationFailure, QuestionStatus } from "@terramath/domain/quiz";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { claudeUsage, exerciseDraw, notion, question, questionNotion } from "../schema.ts";
@@ -14,6 +15,25 @@ export class DrizzleDrawRepository implements DrawRepository {
       .from(notion)
       .where(eq(notion.slug, slug));
     return found ?? null;
+  }
+
+  candidates(domain: Domain, level: Level): Promise<DrawCandidate[]> {
+    return this.db
+      .select({
+        id: notion.id,
+        slug: notion.slug,
+        title: notion.title,
+        domain: notion.domain,
+        level: notion.level,
+        // Pending ones count: an exercise awaiting its check already works on the notion.
+        exercises: sql<number>`(count(${question.id}) filter (where ${question.status} <> 'refused'))::int`,
+      })
+      .from(notion)
+      .leftJoin(questionNotion, eq(questionNotion.notionId, notion.id))
+      .leftJoin(question, eq(question.id, questionNotion.questionId))
+      .where(and(eq(notion.domain, domain), eq(notion.level, level)))
+      .groupBy(notion.id)
+      .orderBy(notion.slug);
   }
 
   async open(userId: string, notionId: string): Promise<string | null> {
@@ -84,6 +104,8 @@ export class DrizzleDrawRepository implements DrawRepository {
         questionId: exerciseDraw.questionId,
         slug: notion.slug,
         title: notion.title,
+        domain: notion.domain,
+        level: notion.level,
         costMicroUsd: usage.costMicroUsd,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
@@ -97,7 +119,7 @@ export class DrizzleDrawRepository implements DrawRepository {
       .limit(1);
     if (!row) return null;
 
-    const base = { id: row.id, notion: { slug: row.slug, title: row.title } };
+    const base = { id: row.id, notion: { slug: row.slug, title: row.title, domain: row.domain, level: row.level } };
     if (row.status === "generating") return { ...base, status: "generating" };
     const cost =
       row.costMicroUsd === null

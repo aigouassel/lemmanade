@@ -166,13 +166,13 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
 | `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les niveaux d'un quiz), au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
-| `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
+| `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine préféré : la notion choisie par `pickDrawNotion`), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
 | `usecases/run-grading.ts` | la tâche `runGrading` |
 | `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
 | `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |
 | `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
-| `repositories/draw-repository.ts` | `DrawRepository` : `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
+| `repositories/draw-repository.ts` | `DrawRepository` : `candidates` (les notions d'un programme et leur nombre d'exercices), `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
 | `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 
 Les tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)

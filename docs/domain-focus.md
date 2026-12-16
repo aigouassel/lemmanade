@@ -94,13 +94,17 @@ La page se lit de haut en bas, comme une séance de travail :
    ([#66](https://github.com/aigouassel/terramath/issues/66)) pré-rempli avec son option « mon niveau
    seulement », et non « ce niveau et en dessous ». C'est la seule action principale de la page, et son
    coût pour l'étudiant est dit sur place.
-5. **« Pour prendre du recul » : voir tout le domaine.** Le passage au programme complet, qui rappelle que
+5. **« Exercices » : ceux du niveau.** Le tableau des exercices de la banque pour ce domaine, à ce niveau,
+   chacun par son énoncé, la ligne menant à sa page ; dessous, « Tirer un exercice », une action secondaire,
+   qui fait rédiger par Claude un nouvel exercice sur une notion du programme
+   ([Exercices](exercises.md#depuis-la-page-dun-domaine-préféré)).
+6. **« Pour prendre du recul » : voir tout le domaine.** Le passage au programme complet, qui rappelle que
    le domaine reste dans les préférés. Il n'est proposé qu'ici, une fois, en bas de page.
 
 Chaque bloc est une `Section variant="default"` du design system : son titre est le surtitre du prototype
 (« Avant de commencer »), son sous-titre dit ce qu'il contient (« Ce que ce programme suppose. »).
 
-Chaque bloc mène à une action : ouvrir une notion, lancer un quiz, ouvrir la carte. Un bloc qui ne mène à
+Chaque bloc mène à une action : ouvrir une notion, lancer un quiz, ouvrir un exercice ou en tirer un, ouvrir la carte. Un bloc qui ne mène à
 rien n'a pas sa place.
 
 **Sans niveau à regarder** (ni niveau global, ni niveau réglé pour ce domaine), la page ne montre qu'une

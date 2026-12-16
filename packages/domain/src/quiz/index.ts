@@ -5,6 +5,7 @@
 export * from "./types.ts";
 export * from "./entities/choose-bank-slots.ts";
 export * from "./entities/generation-error.ts";
+export * from "./entities/pick-draw-notion.ts";
 export * from "./entities/pick-slots.ts";
 export * from "./entities/question.ts";
 export * from "./entities/quiz.ts";

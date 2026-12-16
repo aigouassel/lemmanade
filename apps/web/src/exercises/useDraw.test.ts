@@ -2,7 +2,7 @@ import type { Draw } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
 import { followDraw } from "./useDraw.ts";
 
-const notion = { slug: "riemann-series", title: "Séries de Riemann" };
+const notion = { slug: "riemann-series", title: "Séries de Riemann", domain: "series", level: "L1-L2" } as const;
 const ID = "3f0d6f0e-6f1b-4a54-9d6f-2f1f0a8f6b11";
 const generating: Draw = { id: ID, notion, status: "generating" };
 const ready: Draw = { id: ID, notion, status: "ready", exerciseId: "7c1e2b7a-0d0b-4a1c-8b53-5a0c2c0f3d22", usage: null };

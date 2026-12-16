@@ -1,4 +1,4 @@
-import { Draw, LatestDraw, NotionDetail } from "@terramath/sdk";
+import { Draw, ExerciseList, LatestDraw, NotionDetail, type Domain } from "@terramath/sdk";
 import { keys } from "@terramath/sdk/cache";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest, publicRequest } from "../api.ts";
@@ -23,13 +23,20 @@ export function followDraw(before: Followed | undefined, draw: Draw | null): Fol
   return { draw, followed: generating || wasFollowed, justEnded: wasFollowed && !generating && before.draw?.status === "generating" };
 }
 
+/** Where a draw starts from: the page of a notion, or the page of a favourite domain. */
+export type DrawTarget = { notion: string } | { domain: Domain };
+
 /**
- * The notion's page lists its exercises from a public resource the browser keeps five minutes:
- * read it again past that cache, so the new exercise is in the list at once.
+ * The lists that show exercises (a notion's, the bank's) come from public resources the browser
+ * keeps five minutes: read them again past that cache, so the new exercise is there at once.
  */
-async function refreshNotion(client: QueryClient, slug: string) {
-  const detail = NotionDetail.parse(await publicRequest("GET", `/notions/${encodeURIComponent(slug)}`, { fresh: true }));
-  client.setQueryData(keys.notion(slug), detail);
+async function refreshLists(client: QueryClient, slug: string) {
+  const [detail, bank] = await Promise.all([
+    publicRequest("GET", `/notions/${encodeURIComponent(slug)}`, { fresh: true }),
+    publicRequest("GET", "/exercises", { fresh: true }),
+  ]);
+  client.setQueryData(keys.notion(slug), NotionDetail.parse(detail));
+  client.setQueryData(keys.exercises(), ExerciseList.parse(bank));
 }
 
 /**
@@ -44,19 +51,20 @@ export function useDraw() {
     queryFn: async ({ signal }): Promise<Followed> => {
       const { draw } = LatestDraw.parse(await apiGet("/draws/latest", signal));
       const { justEnded, followed } = followDraw(client.getQueryData<Followed>(keys.latestDraw()), draw);
-      // It just ended under our eyes: its exercise joins the notion's list, its cost the usage.
+      // It just ended under our eyes: its exercise joins the lists, its cost the usage.
       if (draw && justEnded) {
         void client.invalidateQueries({ queryKey: ["account", "usage"] });
-        if (draw.status === "ready") await refreshNotion(client, draw.notion.slug).catch(() => {});
+        if (draw.status === "ready") await refreshLists(client, draw.notion.slug).catch(() => {});
       }
       return { draw, followed };
     },
     refetchInterval: (q) => (q.state.data?.draw?.status === "generating" ? POLL_INTERVAL_MS : false),
   });
 
-  /** Starts a draw on a notion; throws on a refusal (no key, a draw already generating). */
-  const start = async (slug: string) => {
-    const draw = Draw.parse(await apiRequest("POST", `/notions/${encodeURIComponent(slug)}/draws`));
+  /** Starts a draw; throws on a refusal (no key, a draw already generating, nothing to draw on). */
+  const start = async (target: DrawTarget) => {
+    const path = "notion" in target ? `/notions/${encodeURIComponent(target.notion)}/draws` : `/domains/${target.domain}/draws`;
+    const draw = Draw.parse(await apiRequest("POST", path));
     client.setQueryData<Followed>(keys.latestDraw(), { draw, followed: true });
   };
 

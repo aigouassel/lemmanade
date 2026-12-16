@@ -1,6 +1,8 @@
 import type { UsageMeter } from "../../account/entities/usage-meter.ts";
 import type { UsageRepository } from "../../account/repositories/usage-repository.ts";
 import type { DrawRepository } from "../repositories/draw-repository.ts";
+import type { Domain, Level } from "../../curriculum.ts";
+import { pickDrawNotion } from "../entities/pick-draw-notion.ts";
 import type { ClassifyFailure, DrawJob, DrawRefusal, DrawView, QuestionWriter, Slot, WritingOutcome } from "../types.ts";
 import { writeVerified } from "./generate-questions.ts";
 import { AVOID_PER_SLOT } from "./run-generation.ts";
@@ -15,6 +17,23 @@ import { AVOID_PER_SLOT } from "./run-generation.ts";
 export async function startDraw(draws: DrawRepository, userId: string, notionSlug: string): Promise<DrawJob | DrawRefusal> {
   const notion = await draws.notion(notionSlug);
   if (!notion) return "unknown_notion";
+  const drawId = await draws.open(userId, notion.id);
+  return drawId ? { drawId, userId, notion } : "draw_in_progress";
+}
+
+/**
+ * Opens a draw from a domain's page, at the level its student studies it at: the code chooses the
+ * notion in the programme of that level (`pickDrawNotion`), and the draw is then the one of that notion.
+ */
+export async function startDomainDraw(
+  draws: DrawRepository,
+  userId: string,
+  programme: { domain: Domain; level: Level },
+  random: () => number = Math.random,
+): Promise<DrawJob | DrawRefusal> {
+  const picked = pickDrawNotion(await draws.candidates(programme.domain, programme.level), random);
+  if (!picked) return "no_notion";
+  const { exercises: _, ...notion } = picked;
   const drawId = await draws.open(userId, notion.id);
   return drawId ? { drawId, userId, notion } : "draw_in_progress";
 }
