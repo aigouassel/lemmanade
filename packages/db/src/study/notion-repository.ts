@@ -5,7 +5,7 @@ import {
   type NotionRepository,
   type NotionSlug,
 } from "@terramath/domain/study";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../client.ts";
 import { notion, notionLink, question, questionNotion, sheet } from "../schema.ts";
@@ -66,7 +66,7 @@ export class DrizzleNotionRepository implements NotionRepository {
       this.db
         .select({ id: sheet.id, kind: sheet.kind })
         .from(sheet)
-        .where(and(eq(sheet.notionId, id), isNull(sheet.ownerId)))
+        .where(eq(sheet.notionId, id))
         .orderBy(asc(sheet.kind)),
     ]);
 

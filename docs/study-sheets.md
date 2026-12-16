@@ -1,9 +1,9 @@
 # Fiches et notions (conception)
 
-> **Statut : en partie implémenté.** Les notions, leur graphe, la page notion et les fiches en banque
-> (table `sheet`, lues sur la page de leur notion, premières fiches écrites à la main) existent ; la génération, la
-> relecture et les fiches privées pas encore. Ce document consigne les décisions prises et les
-> questions encore ouvertes.
+> **Statut : implémenté pour ce qui est retenu.** Les notions, leur graphe, la page notion et les fiches en
+> banque (table `sheet`, lues sur la page de leur notion, écrites à la main) existent. La génération et la
+> relecture des fiches par Claude, et les fiches privées sur mesure, sont abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)). Ce document
+> consigne les décisions prises et les questions encore ouvertes.
 
 ## Dans l'app aujourd'hui
 
@@ -15,10 +15,9 @@ l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, é
   `apps/api/src/db/sheets/`, un fichier par notion, et synchronisées par `db:seed-sheets` puis
   `db:seed-sheets:main` (validées : schéma du type, notion connue, une par type, formules fermées).
 - Une fiche se lit sur la page de sa notion (`/notions/:slug`, voir [Notions](notions.md#la-page-notion)), qui
-  la charge par `GET /api/sheets/:id` ; elle n'a pas de page à elle. Une fiche privée d'un autre répond comme
-  une fiche absente, `404`.
+  la charge par `GET /api/sheets/:id` (publique) ; elle n'a pas de page à elle.
 - La [bibliothèque](notions.md#la-bibliothèque) cherche parmi les notions qui ont une fiche.
-- **À venir** : génération et relecture critique par Claude, fiches privées sur mesure.
+- Les fiches ne sont ni générées par Claude ni faites sur mesure : ce projet est abandonné ([#19](https://github.com/aigouassel/terramath/issues/19)).
 
 ## Pourquoi
 
@@ -72,8 +71,7 @@ Deux types de liens :
 Les liens `prerequisite` forment un **graphe orienté sans cycle**. La base refuse un lien d'une notion
 vers elle-même (`check`). Un cycle plus long est refusé par l'application.
 
-Un lien vers une notion **sans fiche** est normal. C'est même une invitation : « pas encore de fiche,
-en générer une ? ».
+Un lien vers une notion **sans fiche** est normal.
 
 ### Deux types de fiches rédigées, et une page notion calculée
 
@@ -96,20 +94,15 @@ toujours à jour.
 Exemple de référence pour les trois formats : la diagonalisation (L2), avec la matrice
 $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ comme piège classique.
 
-### Fiches en banque et fiches privées
+### Toutes les fiches sont en banque
 
-- **En banque** : même modèle que la [banque de questions](question-bank.md). Une fiche générée et
-  vérifiée une fois (et payée sur la clé de quelqu'un) sert à tout le monde. Elle n'a pas d'auteur.
-- **Privée** : faite à la demande d'un utilisateur, sur mesure, **visible par lui seul**.
-  L'API vérifie ce droit de lecture : une fiche privée n'est jamais renvoyée à quelqu'un d'autre,
-  même si on devine son identifiant.
-
-Rendre une fiche privée publique est **reporté** (voir [Idées](ideas.md)). Pour l'instant, une fiche est
-soit en banque, soit privée.
+Une fiche écrite et relue une fois sert à tout le monde. Elle n'a pas d'auteur, et elle est publique.
+Les fiches privées, faites sur mesure à la demande d'un utilisateur et visibles par lui seul, sont
+abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)), comme l'idée de rendre une fiche privée publique (voir [Idées](ideas.md)).
 
 ### Une fiche a une seule notion, pour commencer
 
-Une fiche, en banque comme privée, est rattachée à **au moins une notion** : c'est ce qui la rend
+Une fiche est rattachée à **au moins une notion** : c'est ce qui la rend
 trouvable depuis une page notion. On commence par **exactement une** (colonne `sheet.notion_id`).
 
 Une demande qui chevauche deux notions (« compare diagonalisation et trigonalisation ») s'attache à
@@ -132,9 +125,8 @@ l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer 
    Puis le M1 : les 60 notions de M1 sans fiche, chacune avec son cours et sa méthode (sans question de quiz),
    chaque fiche relue par un second rédacteur, calculs refaits : 316 fiches en banque au total, pour 158 notions
    sur 347, dont les 74 de M1.
-4. **La génération d'une fiche en banque**, sur la clé de l'utilisateur, depuis la page d'une notion sans
-   fiche (« pas encore de fiche méthode, en générer une ? »).
-5. **Les fiches privées sur mesure**.
+Les deux étapes suivantes, la génération d'une fiche en banque sur la clé de l'utilisateur et les fiches
+privées sur mesure, sont abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)).
 
 Une première remédiation vient presque gratuitement : après une réponse fausse, un lien vers la page des
 notions de la question (`question_notion`).
@@ -143,21 +135,17 @@ notions de la question (`question_notion`).
 
 Une fiche n'est pas un Markdown libre : c'est un contenu **découpé en éléments**, chacun en Markdown avec
 LaTeX. Par exemple, pour `course` : des définitions, des théorèmes (énoncé et idée de preuve), des exemples ;
-pour `method` : quand l'utiliser, les étapes, les pièges, un contre-exemple. Le détail se fixera avec les
-premières fiches écrites à la main.
+pour `method` : quand l'utiliser, les étapes, les pièges, un contre-exemple. Le schéma est dans
+`packages/sdk/src/sheet.ts`.
 
-Deux raisons : la vérification peut rejeter **un élément précis** plutôt que la fiche entière, et l'interface
-rend chaque élément avec les composants du DS qui existent déjà (`Statement`, `Proof`).
+La raison : l'interface rend chaque élément avec les composants du DS qui existent déjà (`Statement`, `Proof`).
 
-### Vérifier une fiche : une relecture critique
+### Relire une fiche
 
 Une question a une réponse : on la résout à l'aveugle et on compare. Une fiche n'en a pas, c'est une suite
-d'affirmations. Elle est donc **relue de façon critique** dans une conversation neuve : chaque définition,
-chaque énoncé, chaque piège est-il exact et bien posé ? Un refus fait régénérer (3 essais au plus), comme
-pour les questions.
-
-Les **fiches privées sont vérifiées aussi** : une erreur de maths est aussi grave dans une fiche personnelle.
-Le coût retombe sur la clé de son auteur.
+d'affirmations. Chaque fiche écrite à la main est donc **relue par un second rédacteur**, calculs refaits :
+chaque définition, chaque énoncé, chaque piège est-il exact et bien posé ? La relecture par Claude, dans une
+conversation neuve, prévue pour les fiches générées, est abandonnée avec elles ([#19](https://github.com/aigouassel/terramath/issues/19)).
 
 ## Modèle de données
 
@@ -165,30 +153,23 @@ Le coût retombe sur la clé de son auteur.
 notion           id, slug, domain, level, title        vocabulaire partagé
 notion_link      from_notion_id → to_notion_id, kind   le graphe (prerequisite | related)
 question_notion  question_id ↔ notion_id               une question touche plusieurs notions
-sheet            id, notion_id, kind, owner_id?, content (jsonb), created_at, updated_at
+sheet            id, notion_id, kind, content (jsonb), created_at, updated_at
 ```
 
 - `content` suit le schéma partagé de son type (`packages/sdk/src/sheet.ts`, `SheetBody`) : la base ne sait
   que c'est du JSON, l'API le valide à chaque écriture et à chaque lecture.
-- La banque garde **une fiche par notion et par type** : index unique partiel sur `(notion_id, kind)` où
-  `owner_id` est vide. Une notion qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
-
-- `owner_id` vide : fiche en banque. Renseigné : fiche privée de cet utilisateur.
-- Règle d'accès : « la fiche est en banque, ou elle m'appartient ». Une fiche privée d'un autre répond comme une
-  fiche absente (`404`), pour qu'un identifiant deviné n'apprenne rien.
+- La banque garde **une fiche par notion et par type** : index unique sur `(notion_id, kind)`. Une notion
+  qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
 - Aucune table existante n'est modifiée.
 
 ## Questions ouvertes
 
-1. **Que demande-t-on pour une fiche sur mesure ?** Une notion précise, un angle (« la compacité avec des
-   exemples en dimension finie »), ou une fiche construite à partir de ses erreurs ? Les trois mènent à
-   des interfaces différentes.
-2. **Quelle remédiation construire en premier ?** Après une erreur, qu'est-ce qui manque le plus :
+1. **Quelle remédiation construire en premier ?** Après une erreur, qu'est-ce qui manque le plus :
    comprendre l'erreur, voir la méthode, revoir le cours, ou s'entraîner sur une question proche ?
    Ce qui existe déjà : `verdict` et `feedback` de la correction, `explanation` et références de la
    question, possibilité de modifier sa réponse (la correction est alors effacée).
-3. **Où vivent « erreurs fréquentes » et « ce qu'on te demandera »** de la page notion : dans `notion`,
+2. **Où vivent « erreurs fréquentes » et « ce qu'on te demandera »** de la page notion : dans `notion`,
    ou dans une petite fiche dédiée ?
-4. **Comment une question générée reçoit-elle ses notions ?** Le graphe et le rattachement des questions
+3. **Comment une question générée reçoit-elle ses notions ?** Le graphe et le rattachement des questions
    existantes sont écrits à la main ([Notions](notions.md)). Une question générée par Claude n'a pas de
    notion : faut-il que le pipeline de génération choisisse ses notions dans le graphe, et vérifie ce choix ?

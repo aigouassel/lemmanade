@@ -64,6 +64,6 @@ export type SheetLibrary = z.infer<typeof SheetLibrary>;
 
 /** Error codes of the sheet routes, in `{ error }` bodies. */
 export const SHEET_ERRORS = {
-  /** 404: no such sheet, or one this reader may not see (a private sheet of someone else). */
+  /** 404: no such sheet. */
   notFound: "sheet_not_found",
 } as const;

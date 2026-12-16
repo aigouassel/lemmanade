@@ -396,9 +396,8 @@ export const exerciseDraw = pgTable(
 );
 
 /**
- * Study sheets (docs/study-sheets.md). `owner_id` empty: a sheet of the bank, shared by everyone;
- * set: a private sheet, seen by its owner only. The content is checked by the shared SheetBody
- * schema against `kind` on every write: the database only knows it is JSON.
+ * Study sheets (docs/study-sheets.md), all in the bank, shared by everyone. The content is checked
+ * by the shared SheetBody schema against `kind` on every write: the database only knows it is JSON.
  */
 export const sheet = pgTable(
   "sheet",
@@ -409,15 +408,13 @@ export const sheet = pgTable(
       .notNull()
       .references(() => notion.id, { onDelete: "restrict" }),
     kind: sheetKindEnum("kind").notNull(),
-    ownerId: uuid("owner_id").references(() => userProfile.id, { onDelete: "cascade" }),
     content: jsonb("content").$type<SheetBody["content"]>().notNull(),
     createdAt: timestampNow("created_at"),
     updatedAt: timestampNow("updated_at"),
   },
   (t) => [
     index("sheet_notion_idx").on(t.notionId),
-    index("sheet_owner_idx").on(t.ownerId),
     // The bank holds one sheet per notion and kind.
-    uniqueIndex("sheet_bank_notion_kind_idx").on(t.notionId, t.kind).where(sql`${t.ownerId} is null`),
+    uniqueIndex("sheet_notion_kind_idx").on(t.notionId, t.kind),
   ],
 );

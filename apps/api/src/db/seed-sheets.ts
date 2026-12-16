@@ -8,7 +8,7 @@
  * already there is replaced by the file's version. Sheets of the bank that no file holds
  * (generated later) are left alone. One transaction.
  */
-import { inArray, isNull, sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { validateSheets } from "../sheets/validate.ts";
@@ -47,7 +47,6 @@ try {
           .values(HANDWRITTEN_SHEETS.map((s) => ({ notionId: idOf.get(s.notion)!, kind: s.kind, content: s.content })))
           .onConflictDoUpdate({
             target: [sheet.notionId, sheet.kind],
-            targetWhere: isNull(sheet.ownerId),
             set: { content: sql`excluded.content`, updatedAt: sql`now()` },
           })
           .returning({ created: sql<boolean>`(xmax = 0)` }),

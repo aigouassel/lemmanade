@@ -62,7 +62,7 @@ import {
   type QuestionWriter,
   type QuizUnavailable,
 } from "@terramath/domain/quiz";
-import { drawLevelOf, listLibrary, NotionSlug as NotionSlugValue, readSheet, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
+import { drawLevelOf, listLibrary, NotionSlug as NotionSlugValue, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
@@ -168,10 +168,10 @@ export function createApp(deps: AppDeps) {
     return c.json({ sheets: libraryOut(await listLibrary(sheets)) } satisfies SheetLibrary);
   });
 
-  // Public for now: bank sheets only. Private sheets will need the reader's account.
+  // Public: every sheet is in the bank.
   app.get("/sheets/:id", async (c) => {
     const id = SheetId.safeParse(c.req.param("id"));
-    const found = id.success ? await readSheet(sheets, id.data, null) : null;
+    const found = id.success ? await sheets.findById(id.data) : null;
     if (!found) return c.json({ error: SHEET_ERRORS.notFound }, 404);
     c.header("Cache-Control", "public, max-age=300");
     return c.json(sheetOut(found));

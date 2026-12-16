@@ -1,12 +1,12 @@
 import { NotionDetail, SheetDetail, SheetLibrary } from "@terramath/sdk";
-import { asc, eq, isNull, notExists } from "drizzle-orm";
+import { asc, eq, notExists } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../../test/app.ts";
-import { inRolledBackTransaction, testAccountId } from "../../test/db.ts";
+import { inRolledBackTransaction } from "../../test/db.ts";
 import { createTestIssuer } from "../../test/jwt.ts";
 import type { Db } from "../db/client.ts";
 import { sqlClient } from "../db/client.ts";
-import { notion, sheet, userProfile } from "@terramath/db/schema";
+import { notion, sheet } from "@terramath/db/schema";
 import { TAYLOR_EXPANSIONS_METHOD } from "../db/sheets/taylor-expansions.ts";
 
 /* Bank sheets, public, against the real database (Neon dev branch); each test inserts its own. */
@@ -38,24 +38,20 @@ async function freeNotion(tx: Db): Promise<Target> {
   return target;
 }
 
-/** A method sheet on the target notion, in the bank (`ownerId` null) or private. */
-async function insertSheet(tx: Db, target: Target, ownerId: string | null) {
-  if (ownerId) await tx.insert(userProfile).values({ id: ownerId }).onConflictDoNothing();
+/** A method sheet on the target notion. */
+async function insertSheet(tx: Db, target: Target) {
   const [row] = await tx
     .insert(sheet)
-    .values({ notionId: target.id, kind: "method", ownerId, content: TAYLOR_EXPANSIONS_METHOD.content })
+    .values({ notionId: target.id, kind: "method", content: TAYLOR_EXPANSIONS_METHOD.content })
     .returning({ id: sheet.id });
   return row!.id;
 }
 
 describe("GET /api/sheets", () => {
-  it("lists every bank sheet with its notion, never a private one, without an account", async () => {
+  it("lists every sheet with its notion, without an account", async () => {
     await inRolledBackTransaction(async (tx) => {
       const target = await freeNotion(tx);
-      const shared = await insertSheet(tx, target, null);
-      await tx.delete(sheet).where(eq(sheet.id, shared));
-      const privateId = await insertSheet(tx, target, await testAccountId());
-      const bank = await insertSheet(tx, target, null);
+      const bank = await insertSheet(tx, target);
 
       const res = await createTestApp(tx, issuer).request("/api/sheets");
       expect(res.status).toBe(200);
@@ -64,8 +60,7 @@ describe("GET /api/sheets", () => {
 
       const ids = sheets.map((s) => s.id);
       expect(ids).toContain(bank);
-      expect(ids).not.toContain(privateId);
-      expect(sheets).toHaveLength(await tx.$count(sheet, isNull(sheet.ownerId)));
+      expect(sheets).toHaveLength(await tx.$count(sheet));
       const titles = sheets.map((s) => s.notion.title);
       expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
     });
@@ -76,7 +71,7 @@ describe("GET /api/sheets/:id", () => {
   it("serves a bank sheet with its notion, without an account", async () => {
     await inRolledBackTransaction(async (tx) => {
       const target = await freeNotion(tx);
-      const id = await insertSheet(tx, target, null);
+      const id = await insertSheet(tx, target);
       const res = await createTestApp(tx, issuer).request(`/api/sheets/${id}`);
 
       expect(res.status).toBe(200);
@@ -87,21 +82,15 @@ describe("GET /api/sheets/:id", () => {
     });
   });
 
-  it("lists bank sheets on their notion's page, and hides private ones", async () => {
+  it("lists sheets on their notion's page", async () => {
     await inRolledBackTransaction(async (tx) => {
       const target = await freeNotion(tx);
-      const bank = await insertSheet(tx, target, null);
-      await tx.delete(sheet).where(eq(sheet.id, bank));
-      const privateId = await insertSheet(tx, target, await testAccountId());
       const app = createTestApp(tx, issuer);
 
       const detail = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
       expect(detail.sheets).toEqual([]);
-      const res = await app.request(`/api/sheets/${privateId}`);
-      expect(res.status).toBe(404);
-      expect(await res.json()).toEqual({ error: "sheet_not_found" });
 
-      const shared = await insertSheet(tx, target, null);
+      const shared = await insertSheet(tx, target);
       const again = NotionDetail.parse(await (await app.request(`/api/notions/${target.slug}`)).json());
       expect(again.sheets).toEqual([{ id: shared, kind: "method" }]);
     });
@@ -112,6 +101,7 @@ describe("GET /api/sheets/:id", () => {
       for (const id of ["00000000-0000-4000-8000-000000000000", "not-a-uuid"]) {
         const res = await createTestApp(tx, issuer).request(`/api/sheets/${id}`);
         expect(res.status).toBe(404);
+        expect(await res.json()).toEqual({ error: "sheet_not_found" });
       }
     });
   });

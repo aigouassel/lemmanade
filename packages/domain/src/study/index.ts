@@ -14,4 +14,3 @@ export * from "./repositories/notion-repository.ts";
 export * from "./repositories/sheet-repository.ts";
 export * from "./repositories/student-repository.ts";
 export * from "./usecases/list-library.ts";
-export * from "./usecases/read-sheet.ts";

@@ -3,15 +3,12 @@ import type { CourseContent, MethodContent, SheetBody, SheetId, SheetKind, Sheet
 import type { Notion, NotionFormat } from "./notion.ts";
 
 /** What a sheet is made of. */
-export type SheetProperties = { id: SheetId; notion: Notion; ownerId: string | null; body: SheetBody };
+export type SheetProperties = { id: SheetId; notion: Notion; body: SheetBody };
 
-/** What a sheet shows of itself (`Sheet.format`): its notion and its content; its owner stays inside. */
-export type SheetFormat = Omit<SheetProperties, "notion" | "ownerId" | "body"> & { notion: NotionFormat } & SheetBody;
+/** What a sheet shows of itself (`Sheet.format`): its notion and its content. */
+export type SheetFormat = Omit<SheetProperties, "notion" | "body"> & { notion: NotionFormat } & SheetBody;
 
-/**
- * A sheet and the notion it belongs to. Without owner it belongs to the bank, shared by
- * everyone; with one, it is a private sheet, made on request for its owner.
- */
+/** A sheet of the bank, shared by everyone, and the notion it belongs to. */
 export class Sheet extends Entity<SheetProperties, SheetFormat> {
   private constructor(props: SheetProperties) {
     super(props);
@@ -32,25 +29,12 @@ export class Sheet extends Entity<SheetProperties, SheetFormat> {
   }
 
   /** A sheet read from storage, where its content was validated when written. */
-  static restore({ id, notion, ownerId, body }: SheetProperties): Sheet {
-    return new Sheet({ id, notion, ownerId, body });
+  static restore({ id, notion, body }: SheetProperties): Sheet {
+    return new Sheet({ id, notion, body });
   }
 
   get kind(): SheetKind {
     return this.props.body.kind;
-  }
-
-  /** Shared by everyone, rather than private to its owner. */
-  get isInBank(): boolean {
-    return this.props.ownerId === null;
-  }
-
-  /**
-   * Who may read it: anyone for a bank sheet, only its owner for a private one. A visitor
-   * (`viewerId` null) reads the bank only.
-   */
-  isReadableBy(viewerId: string | null): boolean {
-    return this.isInBank || this.props.ownerId === viewerId;
   }
 
   /** The paths of its texts that leave a formula open ("steps.2.detail"); empty when all close. */
