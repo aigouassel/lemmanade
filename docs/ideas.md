@@ -44,7 +44,7 @@ disproportionnée : un niveau déclaré suffit pour savoir à qui on s'adresse.
 
 Suivi : [#25](https://github.com/aigouassel/terramath/issues/25) (fermée : le niveau est en place), puis [#52](https://github.com/aigouassel/terramath/issues/52) pour la suite.
 
-## Fiches publiques et auteurs
+## Fiches publiques et auteurs (abandonnée)
 
 Une fiche privée pourrait être **rendue publique** par son auteur :
 
@@ -58,4 +58,4 @@ une fiche modifiée après publication ? Combien de fiches publiques par notion 
 Reporté parce que ça ouvre la porte à une dimension sociale (profils, utilisateurs qui se
 connaissent et se suivent) qui dépasse le premier jalon.
 
-Suivi : [#26](https://github.com/aigouassel/terramath/issues/26)
+Suivi : [#26](https://github.com/aigouassel/terramath/issues/26), fermée.
