@@ -50,7 +50,6 @@ Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une �
 
 - Répétition espacée ([#21](https://github.com/aigouassel/terramath/issues/21))
 - Tuteur conversationnel ([#23](https://github.com/aigouassel/terramath/issues/23))
-- Session intense ([#24](https://github.com/aigouassel/terramath/issues/24))
 - Fiches publiques et auteurs ([#26](https://github.com/aigouassel/terramath/issues/26))
 
 La mise en place du domaine (DDD) et de `@terramath/claude` est suivie dans [#20](https://github.com/aigouassel/terramath/issues/20) ([architecture](architecture.md)), les entités et repositories en classes dans [#27](https://github.com/aigouassel/terramath/issues/27).

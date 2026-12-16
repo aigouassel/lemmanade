@@ -20,12 +20,12 @@ Les cinq pistes envisagées pour passer de l'évaluation à l'étude. Les pistes
 
 Suivi : [#21](https://github.com/aigouassel/terramath/issues/21), [#23](https://github.com/aigouassel/terramath/issues/23) (une épopée par piste) ; [#22](https://github.com/aigouassel/terramath/issues/22), fermée, pour le parcours par notion.
 
-## Session intense
+## Session intense (abandonnée)
 
 Un mode de révision avant un partiel, **indépendant du profil** de l'utilisateur : une session
 concentrée sur un ensemble de notions, sur une période courte.
 
-Suivi : [#24](https://github.com/aigouassel/terramath/issues/24)
+Suivi : [#24](https://github.com/aigouassel/terramath/issues/24), fermée.
 
 ## Niveau de l'utilisateur
 
