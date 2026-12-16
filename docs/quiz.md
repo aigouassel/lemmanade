@@ -49,6 +49,8 @@ d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
 À savoir :
 
 - **Redémarrage de l'API** : les quiz restés `generating` passent `failed` / `interrupted` au démarrage.
+- **Hors d'un quiz** : [tirer un exercice](exercises.md#tirer-un-exercice) depuis une notion est une
+  génération à part, d'une seule question, avec la même politique de vérification et le même décompte du coût.
 - **Coût** : chaque réponse de Claude (refus compris) est comptée, puis la génération entière est enregistrée
   dans `claude_usage` : tokens bruts, recherches web, et coût en micro-dollars figé aux prix du jour. Une
   génération échouée est comptée aussi. Une question reprise de la banque ne coûte rien.

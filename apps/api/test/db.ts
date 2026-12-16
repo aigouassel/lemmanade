@@ -1,7 +1,7 @@
 import type { Grade } from "@terramath/sdk";
 import { asc, eq, ne, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { answer, question, quiz, quizQuestion, reference } from "@terramath/db/schema";
+import { answer, exerciseDraw, question, quiz, quizQuestion, reference } from "@terramath/db/schema";
 import { addToBank, fillSlots } from "@terramath/db/quiz";
 
 /** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
@@ -82,6 +82,7 @@ export async function createQuiz(
 /** Starts a user from scratch: no quizzes (the bank itself is untouched). */
 export async function clearHistory(tx: Db, userId: string): Promise<void> {
   await tx.delete(quiz).where(eq(quiz.userId, userId));
+  await tx.delete(exerciseDraw).where(eq(exerciseDraw.userId, userId));
 }
 
 /** The questions of a quiz, slot by slot. */

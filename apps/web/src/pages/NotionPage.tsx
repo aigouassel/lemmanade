@@ -24,6 +24,7 @@ import {
   LEVEL_LABELS,
   SHEET_KIND_LABELS,
 } from '../i18n/labels.ts';
+import { DrawExercise } from '../exercises/DrawExercise.tsx';
 import { MathText } from '../math/MathText.tsx';
 import { notionBreadcrumb } from '../notions/breadcrumb.ts';
 import { mapViewToParams } from '../notions/filters.ts';
@@ -115,7 +116,7 @@ export function NotionPage() {
               />
             )}
             <SheetContent key={sheet.id} id={sheet.id} />
-            <Exercises exercises={state.data.exercises} />
+            <Exercises notion={state.data.notion} exercises={state.data.exercises} />
           </div>
           <InTheGraphCard data={state.data} />
         </div>
@@ -128,7 +129,7 @@ export function NotionPage() {
           <div className={styles.columns}>
             <InTheGraph data={state.data} />
           </div>
-          <Exercises exercises={state.data.exercises} />
+          <Exercises notion={state.data.notion} exercises={state.data.exercises} />
         </>
       )}
     </Page>
@@ -150,9 +151,9 @@ const EXERCISE_COLUMNS: DataTableColumn<NotionExercise>[] = [
 
 /**
  * The exercises that touch the notion (verified bank questions), one statement per row; the row
- * leads to the exercise's page, where its solution is.
+ * leads to the exercise's page, where its solution is. Under them, drawing a new one.
  */
-function Exercises({ exercises }: { exercises: NotionExercise[] }) {
+function Exercises({ notion, exercises }: { notion: NotionNode; exercises: NotionExercise[] }) {
   return (
     <Section variant="default" id={EXERCISES_ID} title="Exercices">
       {exercises.length === 0 ? (
@@ -169,6 +170,7 @@ function Exercises({ exercises }: { exercises: NotionExercise[] }) {
           rowHref={(e) => `/exercice/${e.id}`}
         />
       )}
+      <DrawExercise notion={notion} />
     </Section>
   );
 }

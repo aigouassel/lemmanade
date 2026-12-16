@@ -31,6 +31,18 @@ describe("write", () => {
     expect(requests[0]).toMatchObject({ model: "claude-opus-5-5", fallbacks: "default", output_config: { effort: "high" } });
   });
 
+  it("names the notion a drawn exercise must work on, and only then", async () => {
+    const { steps, requests } = fakeAnthropic(json(DRAFT), json(DRAFT));
+
+    await steps.write({ ...SLOT, notion: "Séries de Riemann" }, [], [], signal());
+    await steps.write(SLOT, [], [], signal());
+
+    const [drawn, plain] = requests.map((r) => JSON.stringify(r));
+    expect(drawn).toContain("Notion: Séries de Riemann.");
+    expect(drawn).toContain("must work on this notion");
+    expect(plain).not.toContain("Notion:");
+  });
+
   it("fails as \"refused\" when Claude declines, and still records the billed call", async () => {
     const { steps, meter } = fakeAnthropic(message([], "refusal"));
 

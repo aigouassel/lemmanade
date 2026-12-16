@@ -4,8 +4,8 @@ Une question de la banque n'est plus seulement une pièce de quiz : c'est un **e
 l'avance, avec son corrigé, comme sur une feuille de TD. Les exercices se trouvent là où on étudie (la page
 d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 
-> **À construire.** Ce document décrit ce qui a été décidé le 16 décembre 2026 ; rien n'est en place. Les autres documents décrivent toujours le comportement actuel :
-> ce qu'ils disent et qui changera est listé dans [Ce que ça change](#ce-que-ça-change).
+> **En construction.** Ce document décrit ce qui a été décidé le 16 décembre 2026. Tout est en place, sauf le
+> tirage depuis un domaine préféré.
 >
 > | | Où ça en est |
 > | --- | --- |
@@ -13,7 +13,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 > | La page d'un exercice | fait ([#81](https://github.com/aigouassel/terramath/issues/81)) |
 > | La section « Exercices » de la page d'une notion | fait ([#82](https://github.com/aigouassel/terramath/issues/82)) |
 > | La page Exercices : la banque et les quiz | fait ([#83](https://github.com/aigouassel/terramath/issues/83)) |
-> | Tirer un exercice depuis une notion | à faire ([#84](https://github.com/aigouassel/terramath/issues/84)) |
+> | Tirer un exercice depuis une notion | fait ([#84](https://github.com/aigouassel/terramath/issues/84)) |
 > | Tirer un exercice depuis un domaine préféré | à faire ([#85](https://github.com/aigouassel/terramath/issues/85)) |
 >
 > Suivi : [#79](https://github.com/aigouassel/terramath/issues/79)
@@ -93,11 +93,69 @@ Tirer, c'est faire rédiger un nouvel exercice par Claude. Cela coûte une gén�
 - **Depuis la page d'une notion** : l'exercice porte sur cette notion, dans son domaine et à son niveau.
 - **Depuis la page d'un domaine**, si et seulement si l'étudiant est connecté, que le domaine est dans ses
   [domaines préférés](domain-focus.md), et que le niveau de ce domaine est défini. Claude choisit alors la ou
-  les notions de l'exercice dans le programme de ce niveau.
+  les notions de l'exercice dans le programme de ce niveau. À construire
+  ([#85](https://github.com/aigouassel/terramath/issues/85)).
 - **Nulle part ailleurs.**
 
 L'étudiant attend la génération **et** la vérification : un exercice tiré n'apparaît, pour lui comme pour les
 autres, qu'une fois vérifié. Une fois vérifié, il rejoint la banque et sert à tout le monde.
+
+### Depuis la page d'une notion
+
+Sous la liste des exercices de la notion (`apps/web/src/exercises/DrawExercise.tsx`) :
+
+- **Un étudiant connecté, avec sa clé** voit le bouton « Tirer un exercice », et une phrase qui dit que le
+  tirage utilise sa clé et que son coût s'affichera sur place.
+- **Sans clé**, le bouton est inactif, sous un bandeau qui mène à Paramètres › Compte.
+- **Un visiteur** lit en une phrase ce qu'un compte et une clé permettent, avec « Se connecter ».
+
+**Pendant le tirage**, le bouton laisse place à « Claude rédige un exercice sur cette notion, puis le
+vérifie ». L'étudiant reste sur la page, ou la quitte : la page redemande l'état du tirage toutes les trois
+secondes tant qu'il est en cours, et le retrouve en revenant.
+
+**Un tirage à la fois** par étudiant, toutes notions confondues (un quiz en préparation ne compte pas). Sur
+une autre notion, la page dit sur quelle notion Claude rédige déjà, avec un lien, et n'offre pas de bouton.
+
+**Quand il aboutit**, l'exercice rejoint la liste de la notion, et un bandeau « Ton exercice est prêt. »
+donne son coût et le lien « Ouvrir l'exercice ». **Quand il échoue**, un bandeau dit pourquoi (les raisons
+d'une [génération](quiz.md#génération-dun-quiz), dites pour un tirage), ce qu'il a coûté, et le bouton
+devient « Réessayer ». Ces bandeaux ne s'affichent que pour un tirage que la page a vu en cours : un tirage
+déjà terminé à l'ouverture de la page ne dit rien, son exercice est dans la liste et son coût dans la
+[consommation](quiz.md#consommation), qui le compte avec les générations.
+
+### Ce que fait un tirage
+
+`POST /api/notions/:slug/draws` (compte requis) ouvre le tirage et répond `202` avec
+`{ id, notion: { slug, title }, status: "generating" }`, puis Claude travaille en tâche de fond, sur la clé de
+l'étudiant. La route refuse par `409 anthropic_key_required` sans clé, `409 draw_in_progress` si un tirage
+est déjà en cours, `404 notion_not_found` pour une notion inconnue. `GET /api/draws/latest` donne le dernier
+tirage de l'utilisateur, `{ draw }` (`null` s'il n'a jamais tiré) : `generating`, `ready` avec `exerciseId` et
+`usage`, ou `failed` avec `failure` et `usage`.
+
+Le tirage (`runDraw`, dans `packages/domain/src/quiz/usecases/draw-exercise.ts`) suit la politique de
+vérification d'un quiz, sur une seule question :
+
+1. **Ce que Claude évite** : au plus 20 énoncés de la banque, ceux de la notion d'abord, puis ceux de son
+   domaine et de son niveau, du plus récent au plus ancien ; les questions refusées n'y figurent pas.
+2. **Rédaction** dans le domaine et au niveau de la notion, dont le titre est donné à Claude : l'exercice
+   doit s'en servir, pas seulement la citer.
+3. **Vérification à l'aveugle**, trois brouillons au plus, chaque refus renvoyé au rédacteur.
+4. **Le coût est enregistré** dans `claude_usage` (colonne `draw_id`), quelle que soit l'issue, avant que le
+   tirage quitte `generating`.
+5. **Vérifié** : l'exercice entre dans la banque `verified`, rattaché à sa notion (`question_notion`), avec
+   ses références, et le tirage passe à `ready`, d'un seul tenant.
+6. **Aucun brouillon ne passe la vérification** : le tirage échoue (`unverified`), mais le dernier brouillon
+   n'est pas jeté. Il entre dans la banque `pending`, rattaché à sa notion et sans référence : personne ne le
+   reçoit, et la tâche de vérification de l'[atelier](question-workshop.md#vérifier-à-laveugle) le reprendra,
+   pour le valider ou le refuser. Il compte dans le [frein](question-workshop.md#le-frein) de l'atelier.
+7. **Tout autre échec** (clé refusée, crédit épuisé, Anthropic indisponible, refus de Claude) ne laisse rien
+   dans la banque.
+
+Un tirage vit dans la table `exercise_draw` : son étudiant, sa notion, son statut (les trois d'un quiz), sa
+raison d'échec, et la question qu'il a donnée. Un index unique partiel garantit un seul tirage `generating`
+par étudiant, même si deux clics se croisent. Au redémarrage de l'API, les tirages restés `generating`
+passent `failed` / `interrupted`. Un tirage ne quitte `generating` qu'une fois : si un tirage interrompu
+aboutit quand même, il reste échoué, et son exercice, vérifié et payé, rejoint la banque.
 
 ## Les quiz
 
@@ -113,21 +171,9 @@ le choix de celui qui étudie ([Quiz](quiz.md#les-pages), [Mode découverte](dis
 Le [quiz sur mesure](https://github.com/aigouassel/terramath/issues/66) reste prévu, après les exercices :
 ils en sont le prérequis.
 
-## Ce que ça change
-
-Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand ces décisions seront en place :
-
-| Aujourd'hui | Où c'est écrit | Ce qui est décidé |
-| --- | --- | --- |
-| Une question générée par Claude n'a pas de notion | [État actuel des notions](notions.md#état-actuel) | Un exercice tiré naît avec ses notions |
-| La génération en tâche de fond (statut, échec, « une à la fois ») est portée par le quiz | [Génération d'un quiz](quiz.md#génération-dun-quiz) | Tirer un exercice seul demande ce mécanisme hors d'un quiz |
-
 ## À préciser
 
 Ce qui n'a pas été tranché, et le sera au moment de construire ; chaque point est repris dans son issue :
 
-- **L'attente d'un tirage** : ce que voit l'étudiant pendant la génération et la vérification, ce qui se passe
-  en cas d'échec ou de refus, et le coût affiché. La génération d'un quiz vérifie déjà chaque question à
-  l'aveugle avant de l'écrire `verified` ; un tirage peut suivre le même chemin.
 - **Le [quiz du mode focus](https://github.com/aigouassel/terramath/issues/71)** : sa place à côté du tirage
   depuis la page d'un domaine préféré.

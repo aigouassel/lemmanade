@@ -68,7 +68,9 @@ renvoyer le même lot ne crée rien en double.
 ### Le frein
 
 Au plus **12 questions** attendent leur vérification à la fois. Au-delà, tout dépôt est refusé
-(`backlog_full`) : si la tâche de vérification ne tourne plus, la rédaction s'arrête d'elle-même.
+(`backlog_full`) : si la tâche de vérification ne tourne plus, la rédaction s'arrête d'elle-même. Le
+brouillon qu'un [tirage non vérifié](exercises.md#ce-que-fait-un-tirage) laisse en attente compte parmi
+elles, sans jamais être refusé pour autant : le frein ne retient que les dépôts de la tâche de rédaction.
 
 ## Vérifier, à l'aveugle
 

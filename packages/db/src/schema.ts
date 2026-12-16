@@ -266,7 +266,8 @@ export const anthropicKey = pgTable(
  * Consumption of Claude calls made with a user's key: one row per task (a generation, later a
  * grading), successful or not. Tokens are stored raw, and the cost is frozen at the prices of
  * the day (packages/claude/src/pricing.ts). A row outlives the removal of its failed quiz: `quiz_id` is
- * then set to NULL, and the spending stays on record.
+ * then set to NULL, and the spending stays on record. The draw of an exercise has no quiz: its row
+ * names the draw instead.
  */
 export const claudeUsage = pgTable(
   "claude_usage",
@@ -276,6 +277,7 @@ export const claudeUsage = pgTable(
       .notNull()
       .references(() => userProfile.id, { onDelete: "cascade" }),
     quizId: uuid("quiz_id").references(() => quiz.id, { onDelete: "set null" }),
+    drawId: uuid("draw_id").references(() => exerciseDraw.id, { onDelete: "set null" }),
     purpose: usagePurposeEnum("purpose").notNull(),
     calls: integer("calls").notNull(),
     inputTokens: integer("input_tokens").notNull(),
@@ -287,7 +289,11 @@ export const claudeUsage = pgTable(
     costMicroUsd: bigint("cost_micro_usd", { mode: "number" }).notNull(),
     createdAt: timestampNow("created_at"),
   },
-  (t) => [index("claude_usage_quiz_idx").on(t.quizId), index("claude_usage_user_idx").on(t.userId, t.createdAt)],
+  (t) => [
+    index("claude_usage_quiz_idx").on(t.quizId),
+    index("claude_usage_draw_idx").on(t.drawId),
+    index("claude_usage_user_idx").on(t.userId, t.createdAt),
+  ],
 );
 
 /*
@@ -353,6 +359,40 @@ export const questionNotion = pgTable(
       .references(() => notion.id, { onDelete: "restrict" }),
   },
   (t) => [primaryKey({ columns: [t.questionId, t.notionId] }), index("question_notion_notion_idx").on(t.notionId)],
+);
+
+/*
+ * The draw of an exercise (docs/exercises.md): a student has Claude write a new one on a notion.
+ * A generation of its own, outside any quiz, with a quiz's three states. `question_id` is the
+ * exercise it gave: verified once the draw is ready; for a failed draw, the last draft, kept
+ * `pending` when no check agreed with it. A draw goes with its question.
+ */
+export const exerciseDraw = pgTable(
+  "exercise_draw",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => userProfile.id, { onDelete: "cascade" }),
+    notionId: uuid("notion_id")
+      .notNull()
+      .references(() => notion.id, { onDelete: "cascade" }),
+    status: quizStatusEnum("status").notNull().default("generating"),
+    failure: generationFailureEnum("failure"),
+    questionId: uuid("question_id").references(() => question.id, { onDelete: "cascade" }),
+    createdAt: timestampNow("created_at"),
+  },
+  (t) => [
+    // A page follows its user's latest draw.
+    index("exercise_draw_user_idx").on(t.userId, t.createdAt.desc()),
+    index("exercise_draw_question_idx").on(t.questionId),
+    // A failure reason exactly when the draw failed, and an exercise whenever it is ready.
+    check("exercise_draw_failure_check", sql`(${t.status} = 'failed') = (${t.failure} is not null)`),
+    check("exercise_draw_ready_check", sql`${t.status} <> 'ready' or ${t.questionId} is not null`),
+    // At most one draw at a time per user: the database refuses a second one, even when two
+    // requests race.
+    uniqueIndex("exercise_draw_one_generating_per_user_idx").on(t.userId).where(sql`${t.status} = 'generating'`),
+  ],
 );
 
 /**

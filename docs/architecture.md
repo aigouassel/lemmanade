@@ -97,7 +97,8 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
   pas l'agrégat, elle n'a que l'id du quiz. Une génération qui aboutit passe le quiz à `ready` (`complete`),
   une génération qui échoue le passe à `failed` (`fail`, et `markInterrupted` au démarrage) : un quiz terminé
   ou échoué n'est jamais `generating`. `fail` et `markInterrupted` n'écrivent que sur un quiz encore en
-  préparation ; `complete` n'a pas cette garde.
+  préparation ; `complete` n'a pas cette garde. Le `DrawRepository` d'un tirage suit le même modèle, et
+  son `complete` a la garde : un tirage ne quitte `generating` qu'une fois.
 - **Des repositories partout.** Toute lecture et toute écriture passent par un repository du domaine. Pour
   ne pas perdre les requêtes optimisées (le registre en une jointure, la carte des notions), un repository
   peut exposer, à côté de `load` et `save` pour un agrégat, des **méthodes de lecture qui renvoient des
@@ -163,17 +164,19 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `usecases/compose-quiz.ts` | `composeQuiz`, `todayInParis` |
 | `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, avec ses solutions, pour les visiteurs |
 | `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
-| `usecases/generate-questions.ts` | la politique de vérification : `generateQuestions`, au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
+| `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les niveaux d'un quiz), au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
+| `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
 | `usecases/run-grading.ts` | la tâche `runGrading` |
 | `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `saveAnswer` (seulement si la réponse lue n'a pas changé), `remove` |
 | `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |
 | `repositories/grading-repository.ts` | `GradingRepository` : `markStarted` sans double départ, `saveResult` et `fail` seulement sur le texte corrigé |
 | `repositories/generation-repository.ts` | `GenerationRepository` |
+| `repositories/draw-repository.ts` | `DrawRepository` : `open` (refusé si un tirage est en cours), `statementsToAvoid`, `complete` et `fail` seulement sur un tirage encore `generating`, `latest`, `markInterrupted` |
 | `types.ts` | le vocabulaire (`GRADES`, `BADGES`, `QUIZ_STATUSES`, `GENERATION_FAILURES`…), les ports vers Claude (`QuestionWriter` : `write`, `check`, `findReferences` ; `AnswerGrader`), `Slot`, `Draft`, `Reference`, `GeneratedQuestion`, `GradingInput`, `GradingResult` et les projections de lecture (`RegistryEntry`, `QuizPage`…), de simples types |
 
-Les deux tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
-qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tests/tasks.test.ts`) :
+Les tâches reçoivent un `ClassifyFailure` : c'est l'adaptateur (`ClaudeModule.classifyFailure` de `@terramath/claude`)
+qui sait traduire ses erreurs en raison d'échec du domaine. Elles se testent en mémoire (`tests/tasks.test.ts`, `tests/draw.test.ts`) :
 l'ordre des écritures y est vérifié.
 
 ### `@terramath/claude` : un module par besoin métier
@@ -206,5 +209,5 @@ leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur 
 `apps/api` dépend des ports (`createWriter`, `createGrader` dans `AppDeps`) : `index.ts` y branche
 `new ClaudeModule({ apiKey, meter }).questionWriting()` et `.answerGrading()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
 `packages/db/src/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
-`GenerationRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
+`GenerationRepository`, `DrawRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
 `packages/db/src/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

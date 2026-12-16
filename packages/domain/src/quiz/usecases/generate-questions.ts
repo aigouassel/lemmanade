@@ -1,5 +1,5 @@
 import { GenerationError } from "../entities/generation-error.ts";
-import type { GeneratedQuestion, GenerationOutcome, QuestionWriter, Rejection, Slot } from "../types.ts";
+import type { GeneratedQuestion, GenerationOutcome, QuestionWriter, Rejection, Slot, WritingOutcome } from "../types.ts";
 
 /** Drafts per slot: the first one plus two regenerations after a failed check. */
 export const MAX_ATTEMPTS = 3;
@@ -41,26 +41,45 @@ export async function generateQuestions(
   return failure ? { generated, failure: failure.reason } : { generated };
 }
 
+/** One question of a quiz: verified, or the slot fails as `unverified` and its drafts are dropped. */
 async function generateQuestion(
   writer: QuestionWriter,
   slot: Slot,
   avoid: readonly string[],
   signal: AbortSignal,
 ): Promise<GeneratedQuestion> {
+  const outcome = await writeVerified(writer, slot, avoid, signal);
+  if ("verified" in outcome) return outcome.verified;
+  throw new GenerationError("unverified");
+}
+
+/**
+ * The verification policy on one slot: write → independent check → (regenerate if the check
+ * disagrees) → references. Ends on a verified question, or on the last draft once every attempt
+ * was refused: the caller decides what an unverified draft is worth.
+ */
+export async function writeVerified(
+  writer: QuestionWriter,
+  slot: Slot,
+  avoid: readonly string[],
+  signal: AbortSignal,
+): Promise<WritingOutcome> {
   const rejected: Rejection[] = [];
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const draft = await writer.write(slot, avoid, rejected, signal);
+  let draft = await writer.write(slot, avoid, rejected, signal);
+  for (let attempt = 1; ; attempt++) {
     const check = await writer.check(slot, draft, signal);
     if (check.agrees) {
-      // References are a bonus: a quiz without them is still a good quiz.
-      const references = await writer.findReferences(slot, draft, signal).catch((e: unknown) => {
+      const verified = draft;
+      // References are a bonus: a question without them is still a good question.
+      const references = await writer.findReferences(slot, verified, signal).catch((e: unknown) => {
         if (signal.aborted) throw e;
         console.warn(`[generation] references skipped for ${slot.domain}:`, e);
         return [];
       });
-      return { ...slot, ...draft, references };
+      return { verified: { ...slot, ...verified, references } };
     }
+    if (attempt === MAX_ATTEMPTS) return { unverified: draft };
     rejected.push({ statement: draft.statement, issue: check.issue });
+    draft = await writer.write(slot, avoid, rejected, signal);
   }
-  throw new GenerationError("unverified");
 }

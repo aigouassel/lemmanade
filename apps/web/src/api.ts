@@ -4,7 +4,8 @@ import { isSessionRefusal, reportSessionRefused } from "./auth/sessionRefused.ts
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
-type Options = { body?: unknown; signal?: AbortSignal };
+/** `fresh`: past the browser's own cache, for a public resource that has just changed (they are served `max-age=300`). */
+type Options = { body?: unknown; signal?: AbortSignal; fresh?: boolean };
 
 /**
  * Authenticated call to our API: adds the Neon Auth JWT as `Authorization: Bearer`, sends
@@ -43,6 +44,7 @@ async function send(method: Method, path: string, options: Options, token?: stri
     },
     ...(options.body !== undefined && { body: JSON.stringify(options.body) }),
     ...(options.signal && { signal: options.signal }),
+    ...(options.fresh && { cache: "reload" as const }),
   });
   if (!res.ok) {
     const body: unknown = await res.json().catch(() => undefined);

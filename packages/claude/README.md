@@ -30,6 +30,10 @@ fait les appels. Pour un niveau à générer :
 4. **Références** via `web_search` et `web_fetch` : seules les URL renvoyées par les serveurs d'Anthropic sont
    gardées. Une question sans référence reste publiée.
 
+Pour un [exercice tiré sur une notion](../../docs/exercises.md#ce-que-fait-un-tirage), le `Slot` porte aussi le
+titre de la notion (`notion`) : les trois étapes le nomment, et le rédacteur reçoit en plus la consigne que
+l'exercice s'en serve vraiment. Le domaine et le niveau sont alors ceux de la notion.
+
 ## Corriger une réponse
 
 `ClaudeAnswerGrader` (Opus 5.5, effort `high`) reçoit l'énoncé, la solution de référence et la réponse, et

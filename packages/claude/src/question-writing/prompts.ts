@@ -30,7 +30,9 @@ const LEVEL_GUIDES: Record<Level, string> = {
   M1: "M1, the first year of a master's in mathematics",
 };
 
-const describeSlot = (slot: Slot) => `Domain: ${DOMAIN_TOPICS[slot.domain]}.\nLevel: ${LEVEL_GUIDES[slot.level]}.`;
+/** Where the question stands: its domain, its level and, for a drawn exercise, its notion (a title of the notion graph, in French). */
+const describeSlot = (slot: Slot) =>
+  [`Domain: ${DOMAIN_TOPICS[slot.domain]}.`, `Level: ${LEVEL_GUIDES[slot.level]}.`, ...(slot.notion ? [`Notion: ${slot.notion}.`] : [])].join("\n");
 
 const FORMAT = `Write in French. Write mathematics in LaTeX between $…$ (inline) or $$…$$ (display); everything else is plain text, without Markdown.`;
 
@@ -51,6 +53,9 @@ Fields:
 
 export function writerPrompt(slot: Slot, avoid: readonly string[], rejected: readonly Rejection[]): string {
   const parts = [describeSlot(slot)];
+  if (slot.notion) {
+    parts.push("The exercise must work on this notion: solving it has to use the notion, not merely mention it.");
+  }
   if (avoid.length > 0) {
     parts.push(
       `The question bank already holds the questions below. Do not write any of them again, nor a close variant.\n<previous_questions>\n${avoid.map((s) => `<question>${s}</question>`).join("\n")}\n</previous_questions>`,

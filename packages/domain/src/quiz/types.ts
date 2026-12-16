@@ -69,8 +69,11 @@ export type GradingStatus = (typeof GRADING_STATUSES)[number];
 /** A reading reference shown with a question's solution. Its URL was seen, never invented. */
 export type Reference = { title: string; url: string; source: string; scope: ReferenceScope; note?: string | undefined };
 
-/** One of the three questions to write: its domain and level are chosen by code, not by Claude. */
-export type Slot = { domain: Domain; level: Level };
+/**
+ * A question to write: its domain and level are chosen by code, not by Claude. A drawn exercise
+ * also names the notion it must work on, by its title.
+ */
+export type Slot = { domain: Domain; level: Level; notion?: string };
 
 /** A question as Claude writes it, before any check. Plain text with LaTeX between `$…$`. */
 export type Draft = { statement: string; solution: string; explanation: string };
@@ -90,6 +93,9 @@ export type QuestionWriter = {
 };
 
 export type GeneratedQuestion = Slot & Draft & { references: Reference[] };
+
+/** How writing one question ended: verified by the blind check, or its last draft, refused like the others. */
+export type WritingOutcome = { verified: GeneratedQuestion } | { unverified: Draft };
 
 /**
  * What a generation produced: the questions completed (written, verified, referenced), in
@@ -115,6 +121,30 @@ export type ExerciseSummary = { id: string; domain: Domain; level: Level; statem
 
 /** A verified bank question read as an exercise: all of it, and its notions. */
 export type Exercise = QuestionFormat & { notions: ExerciseNotion[] };
+
+/*
+ * Drawing an exercise: a student has Claude write a new one on a notion. A generation of its
+ * own, outside any quiz, with the same three states and the same failures.
+ */
+
+/** The notion a draw works on. */
+export type DrawNotion = { id: string; slug: string; title: string; domain: Domain; level: Level };
+
+/** What the background task of a draw needs. */
+export type DrawJob = { drawId: string; userId: string; notion: DrawNotion };
+
+/** Why a draw can't start. */
+export type DrawRefusal = "unknown_notion" | "draw_in_progress";
+
+/** A question for the bank with the notion it works on. */
+export type DrawnQuestion = { notionId: string; question: Slot & Draft & { references?: Reference[] } };
+
+/** A draw as its user sees it. `ready`: the exercise is verified, in the bank, on its notion. */
+export type DrawView = { id: string; notion: { slug: string; title: string } } & (
+  | { status: "generating" }
+  | { status: "ready"; exerciseId: string; usage: QuizUsage | null }
+  | { status: "failed"; failure: GenerationFailure; usage: QuizUsage | null }
+);
 
 /** Claude's correction of one version of an answer. */
 export type Grading = { grade: Grade; verdict: string; feedback: string; gradedAt: Date };

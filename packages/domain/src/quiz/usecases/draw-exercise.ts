@@ -1,0 +1,76 @@
+import type { UsageMeter } from "../../account/entities/usage-meter.ts";
+import type { UsageRepository } from "../../account/repositories/usage-repository.ts";
+import type { DrawRepository } from "../repositories/draw-repository.ts";
+import type { ClassifyFailure, DrawJob, DrawRefusal, DrawView, QuestionWriter, Slot, WritingOutcome } from "../types.ts";
+import { writeVerified } from "./generate-questions.ts";
+import { AVOID_PER_SLOT } from "./run-generation.ts";
+
+/*
+ * Drawing an exercise: a student has Claude write a new one on a notion, in the notion's domain
+ * and at its level. One draw at a time per user. The exercise joins the bank only once the blind
+ * check agrees with it, like any generated question: it then serves everyone.
+ */
+
+/** Opens a draw on a notion: the job to run in the background, or why it can't start. */
+export async function startDraw(draws: DrawRepository, userId: string, notionSlug: string): Promise<DrawJob | DrawRefusal> {
+  const notion = await draws.notion(notionSlug);
+  if (!notion) return "unknown_notion";
+  const drawId = await draws.open(userId, notion.id);
+  return drawId ? { drawId, userId, notion } : "draw_in_progress";
+}
+
+/** The user's most recent draw: the one their page follows. */
+export function latestDraw(draws: DrawRepository, userId: string): Promise<DrawView | null> {
+  return draws.latest(userId);
+}
+
+/**
+ * Writes and verifies the exercise of a draw. Never throws: a failure is stored on the draw.
+ * Its cost is recorded whatever the outcome, and before the draw leaves `generating`, so the
+ * page never shows a finished draw without its cost.
+ *
+ * When no draft passes the check, the last one is not lost: it enters the bank `pending`, on its
+ * notion, where nobody is served it until the workshop's verifier agrees. Any other failure
+ * (the key, the credit, the network) leaves nothing behind.
+ */
+export async function runDraw(
+  deps: { writer: QuestionWriter; draws: DrawRepository; usage: UsageRepository; meter: UsageMeter; classify: ClassifyFailure },
+  job: DrawJob,
+): Promise<void> {
+  const { draws } = deps;
+  const { drawId, userId, notion } = job;
+  const slot: Slot = { domain: notion.domain, level: notion.level, notion: notion.title };
+  let outcome: WritingOutcome | undefined;
+  let failure: { reason: unknown } | undefined;
+  try {
+    const avoid = await draws.statementsToAvoid(notion, AVOID_PER_SLOT);
+    // Never aborted today; kept so a step can still be cancelled (a timeout, a shutdown).
+    outcome = await writeVerified(deps.writer, slot, avoid, new AbortController().signal);
+  } catch (e) {
+    failure = { reason: e };
+  }
+
+  await deps.usage.record({ userId, drawId, purpose: "generation" }, deps.meter.totals);
+
+  if (outcome && "verified" in outcome) {
+    try {
+      return await draws.complete(drawId, { notionId: notion.id, question: outcome.verified });
+    } catch (e) {
+      failure = { reason: e };
+    }
+  }
+
+  if (outcome && "unverified" in outcome) {
+    try {
+      return await draws.fail(drawId, "unverified", { notionId: notion.id, question: { ...slot, ...outcome.unverified } });
+    } catch (e) {
+      // The draft is lost, not the draw: it must still leave `generating`.
+      console.error(`[draw] ${drawId}: unverified draft not kept in the bank:`, e);
+      return draws.fail(drawId, "unverified");
+    }
+  }
+
+  const reason = deps.classify(failure?.reason);
+  if (reason === "internal") console.error(`[draw] ${drawId} failed:`, failure?.reason);
+  await draws.fail(drawId, reason);
+}

@@ -3,6 +3,7 @@ import {
   ANTHROPIC_KEY_ERRORS,
   STUDENT_ERRORS,
   DISCOVERY_ERRORS,
+  DRAW_ERRORS,
   EXERCISE_ERRORS,
   NOTION_ERRORS,
   QUIZ_ERRORS,
@@ -119,6 +120,16 @@ export const GENERATION_FAILURE_LABELS: Record<GenerationFailure, string> = {
   internal: "Erreur inattendue pendant la génération.",
 };
 
+/** Why the draw of an exercise failed: the same reasons as a generation, said for a draw. */
+export const DRAW_FAILURE_LABELS: Record<GenerationFailure, string> = {
+  ...GENERATION_FAILURE_LABELS,
+  refused: "Claude a refusé de rédiger cet exercice.",
+  unverified:
+    "Aucun brouillon n'a passé la vérification indépendante, même après plusieurs essais. Le dernier est gardé de côté : il sera vérifié de nouveau plus tard.",
+  interrupted: "Le tirage a été interrompu (redémarrage du serveur).",
+  internal: "Erreur inattendue pendant le tirage.",
+};
+
 /** Why a correction failed: the same reasons as a generation, said for a correction. */
 export const GRADING_FAILURE_LABELS: Record<GenerationFailure, string> = {
   ...GENERATION_FAILURE_LABELS,
@@ -143,6 +154,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Ce domaine n'existe pas.";
     case QUIZ_ERRORS.keyRequired:
       return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
+    case DRAW_ERRORS.inProgress:
+      return "Claude rédige déjà un exercice : attends qu'il ait fini.";
     case QUIZ_ERRORS.generationInProgress:
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:

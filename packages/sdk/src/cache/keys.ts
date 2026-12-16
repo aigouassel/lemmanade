@@ -22,6 +22,8 @@ export const keys = {
   // Under "account" even when public: what it holds depends on who asks (the owner sees more),
   // so it goes at sign-out.
   quiz: (slug: string) => ["account", "quizzes", slug] as const,
+  // The user's latest draw of an exercise, which the page of a notion follows.
+  latestDraw: () => ["account", "draws", "latest"] as const,
   usage: (period: UsagePeriod, timeZone: string) => ["account", "usage", period, timeZone] as const,
   anthropicKey: () => ["account", "anthropic-key"] as const,
   student: () => ["account", "student"] as const,
