@@ -24,6 +24,8 @@ export const keys = {
   quiz: (slug: string) => ["account", "quizzes", slug] as const,
   // The user's latest draw of an exercise, which the page of a notion follows.
   latestDraw: () => ["account", "draws", "latest"] as const,
+  // The user's most recent tutoring session on an exercise, which its page follows.
+  tutoring: (questionId: string) => ["account", "tutoring", questionId] as const,
   usage: (period: UsagePeriod, timeZone: string) => ["account", "usage", period, timeZone] as const,
   anthropicKey: () => ["account", "anthropic-key"] as const,
   student: () => ["account", "student"] as const,

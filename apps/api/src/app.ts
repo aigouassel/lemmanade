@@ -34,6 +34,9 @@ import {
   StudentDomainsInput,
   StudentLevelInput,
   type StudentOut,
+  TUTORING_ERRORS,
+  TutoringMessageInput,
+  type TutoringState,
   USAGE_ERRORS,
   UsagePeriod,
 } from "@terramath/sdk";
@@ -53,6 +56,11 @@ import {
   runDraw,
   runGeneration,
   runGrading,
+  readTutoring,
+  restartTutoring,
+  retryTutoringReply,
+  runTutoringReply,
+  sendTutoringMessage,
   startDomainDraw,
   startDraw,
   type DrawJob,
@@ -61,6 +69,9 @@ import {
   type AnswerGrader,
   type QuestionWriter,
   type QuizUnavailable,
+  type Tutor,
+  type TutoringJob,
+  type TutoringRefusal,
 } from "@terramath/domain/quiz";
 import { drawLevelOf, listLibrary, NotionSlug as NotionSlugValue, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
@@ -75,6 +86,7 @@ import {
   DrizzleGenerationRepository,
   DrizzleGradingRepository,
   DrizzleQuizRepository,
+  DrizzleTutoringRepository,
   slugOf,
 } from "@terramath/db/quiz";
 import { DrizzleNotionRepository, DrizzleSheetRepository, DrizzleStudentRepository } from "@terramath/db/study";
@@ -89,6 +101,8 @@ export type AppDeps = {
   createWriter: (apiKey: string, meter: UsageMeter) => QuestionWriter;
   /** The same, for grading answers. */
   createGrader: (apiKey: string, meter: UsageMeter) => AnswerGrader;
+  /** The same, for the tutor's replies. */
+  createTutor: (apiKey: string, meter: UsageMeter) => Tutor;
   /** Starts a task the response does not wait for (a generation takes minutes). */
   runInBackground: (task: () => Promise<void>) => void;
 };
@@ -109,6 +123,7 @@ export function createApp(deps: AppDeps) {
   const draws = new DrizzleDrawRepository(deps.db);
   const generations = new DrizzleGenerationRepository(deps.db);
   const gradings = new DrizzleGradingRepository(deps.db);
+  const tutoring = new DrizzleTutoringRepository(deps.db);
   // The account context's.
   const usage = new DrizzleUsageRepository(deps.db);
   const keys = new DrizzleAnthropicKeyRepository(deps.db, deps.keyring);
@@ -226,6 +241,78 @@ export function createApp(deps: AppDeps) {
   // The user's most recent draw, with what it cost: generating, ready (its exercise) or failed.
   app.get("/draws/latest", authenticated, async (c) => {
     return c.json({ draw: await latestDraw(draws, c.get("identity").userId) } satisfies LatestDraw);
+  });
+
+  // Working on an exercise with the tutor (docs/tutoring.md): the student's most recent session,
+  // its messages, and the tutor's replies, written in the background on the student's own key.
+  // Every route answers with the session as it now stands; the page polls while a reply is pending.
+  const tutoringRefusals = {
+    exercise_not_found: [TUTORING_ERRORS.notFound, 404],
+    empty_message: [TUTORING_ERRORS.invalidMessage, 400],
+    reply_in_progress: [TUTORING_ERRORS.replyInProgress, 409],
+    reply_failed: [TUTORING_ERRORS.replyFailed, 409],
+    nothing_to_retry: [TUTORING_ERRORS.nothingToRetry, 409],
+  } as const;
+
+  const tutoringState = async (userId: string, questionId: string): Promise<TutoringState> => ({
+    session: await readTutoring(tutoring, userId, questionId),
+  });
+
+  /** Answers a reply that could not start, or runs it in the background and answers 202 with the session. */
+  async function launchReply(c: Context<AuthEnv>, apiKey: string, questionId: string, job: TutoringJob | TutoringRefusal) {
+    if (typeof job === "string") {
+      const [error, status] = tutoringRefusals[job];
+      return c.json({ error }, status);
+    }
+    const meter = new UsageMeter();
+    const tutor = deps.createTutor(apiKey, meter);
+    deps.runInBackground(() => runTutoringReply({ tutor, tutoring, usage, meter, classify: ClaudeModule.classifyFailure }, job));
+    return c.json((await tutoringState(job.userId, questionId)) satisfies TutoringState, 202);
+  }
+
+  app.get("/exercises/:id/tutoring", authenticated, async (c) => {
+    const id = Exercise.shape.id.safeParse(c.req.param("id"));
+    if (!id.success) return c.json({ error: TUTORING_ERRORS.notFound }, 404);
+    return c.json((await tutoringState(c.get("identity").userId, id.data)) satisfies TutoringState);
+  });
+
+  app.post(
+    "/exercises/:id/tutoring/messages",
+    authenticated,
+    // A guard for the server, not a limit of the session: far above any message a student writes.
+    bodyLimit({ maxSize: 128 * 1024, onError: (c) => c.json({ error: TUTORING_ERRORS.invalidMessage }, 413) }),
+    async (c) => {
+      const id = Exercise.shape.id.safeParse(c.req.param("id"));
+      if (!id.success) return c.json({ error: TUTORING_ERRORS.notFound }, 404);
+      const input = TutoringMessageInput.safeParse(await c.req.json().catch(() => null));
+      if (!input.success) return c.json({ error: TUTORING_ERRORS.invalidMessage }, 400);
+      const { userId } = c.get("identity");
+      const apiKey = await keys.load(userId);
+      if (!apiKey) return c.json({ error: TUTORING_ERRORS.keyRequired }, 409);
+
+      const job = await sendTutoringMessage({ bank, tutoring }, userId, id.data, input.data.message, new Date());
+      return launchReply(c, apiKey.reveal(), id.data, job);
+    },
+  );
+
+  // Runs again the reply that failed, on the same message.
+  app.post("/exercises/:id/tutoring/retry", authenticated, async (c) => {
+    const id = Exercise.shape.id.safeParse(c.req.param("id"));
+    if (!id.success) return c.json({ error: TUTORING_ERRORS.notFound }, 404);
+    const { userId } = c.get("identity");
+    const apiKey = await keys.load(userId);
+    if (!apiKey) return c.json({ error: TUTORING_ERRORS.keyRequired }, 409);
+
+    return launchReply(c, apiKey.reveal(), id.data, await retryTutoringReply(tutoring, userId, id.data));
+  });
+
+  // A new, empty session; the earlier ones are kept, no longer shown. No key needed: nothing is asked of Claude.
+  app.post("/exercises/:id/tutoring/restart", authenticated, async (c) => {
+    const id = Exercise.shape.id.safeParse(c.req.param("id"));
+    if (!id.success) return c.json({ error: TUTORING_ERRORS.notFound }, 404);
+    const session = await restartTutoring({ bank, tutoring }, c.get("identity").userId, id.data);
+    if (session === "exercise_not_found") return c.json({ error: TUTORING_ERRORS.notFound }, 404);
+    return c.json({ session } satisfies TutoringState, 201);
   });
 
   // A new quiz on the criteria of the body, or, without a body, on the student's profile: taken

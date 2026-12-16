@@ -209,8 +209,8 @@ package les implémente : le métier ne connaît pas Claude. Dans le package, le
 leur constructeur une `AnthropicGateway`, pas le SDK : leurs tests peuvent leur donner une fausse passerelle
 (voir `answer-grader.test.ts`), ou la vraie sur un `fetch` simulé (`test/anthropic.ts`).
 
-`apps/api` dépend des ports (`createWriter`, `createGrader` dans `AppDeps`) : `index.ts` y branche
-`new ClaudeModule({ apiKey, meter }).questionWriting()` et `.answerGrading()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
+`apps/api` dépend des ports (`createWriter`, `createGrader`, `createTutor` dans `AppDeps`) : `index.ts` y branche
+`new ClaudeModule({ apiKey, meter }).questionWriting()`, `.answerGrading()` et `.tutoring()` en production, les tests des faux. Le `QuizRepository` est implémenté avec Drizzle dans
 `packages/db/src/quiz/` (le registre reste une seule jointure, groupée en mémoire), avec
-`GenerationRepository`, `DrawRepository` et `GradingRepository` ; le `UsageRepository` du contexte `account` dans
+`GenerationRepository`, `DrawRepository`, `GradingRepository` et `TutoringRepository` ; le `UsageRepository` du contexte `account` dans
 `packages/db/src/account/`. Au démarrage, `index.ts` appelle leur `markInterrupted`.

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { createApp, type AppDeps } from "../src/app.ts";
 import { createKeyring } from "../src/byok/keyring.ts";
 import type { Db } from "../src/db/client.ts";
-import type { AnswerGrader, QuestionWriter } from "@terramath/domain/quiz";
+import type { AnswerGrader, QuestionWriter, Tutor } from "@terramath/domain/quiz";
 import type { createTestIssuer } from "./jwt.ts";
 
 /** A throwaway master key: tests never touch the real BYOK_MASTER_KEYS. */
@@ -23,6 +23,11 @@ export function fakeWriter(overrides: Partial<QuestionWriter> = {}): QuestionWri
 /** A grader that answers at once, without Claude. */
 export function fakeGrader(grade: AnswerGrader["grade"] = async () => ({ grade: "partial", verdict: "Verdict", feedback: "Feedback" })): AnswerGrader {
   return { grade };
+}
+
+/** A tutor that replies at once, without Claude. */
+export function fakeTutor(reply: Tutor["reply"] = async () => ({ offTopic: false, text: "Que sais-tu des séries de Riemann ?" })): Tutor {
+  return { reply };
 }
 
 /**
@@ -57,6 +62,7 @@ export function createTestApp(
     verifyAnthropicKey: async () => "valid",
     createWriter: () => fakeWriter(),
     createGrader: () => fakeGrader(),
+    createTutor: () => fakeTutor(),
     runInBackground: (task) => void task(),
     ...overrides,
   });

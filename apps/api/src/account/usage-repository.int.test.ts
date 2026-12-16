@@ -31,7 +31,7 @@ async function resetTestAccount(tx: Db) {
   await tx.delete(claudeUsage).where(eq(claudeUsage.userId, testUserId));
 }
 
-function usageRow(userId: string, purpose: "generation" | "grading", at: string, costMicroUsd: number) {
+function usageRow(userId: string, purpose: "generation" | "grading" | "tutoring", at: string, costMicroUsd: number) {
   return {
     userId,
     purpose,
@@ -46,11 +46,12 @@ function usageRow(userId: string, purpose: "generation" | "grading", at: string,
   };
 }
 
-/** A known history: two rows today (in Paris), one yesterday, one long ago. */
+/** A known history: three rows today (in Paris), one yesterday, one long ago. */
 async function seedHistory(tx: Db) {
   await tx.insert(claudeUsage).values([
     usageRow(testUserId, "generation", "2026-12-10T23:30:00Z", 100_000), // 00:30 on the 11th in Paris
     usageRow(testUserId, "grading", "2026-12-11T10:00:00Z", 20_000),
+    usageRow(testUserId, "tutoring", "2026-12-11T11:00:00Z", 30_000),
     usageRow(testUserId, "generation", "2026-12-10T12:00:00Z", 50_000),
     usageRow(testUserId, "generation", "2026-10-01T12:00:00Z", 1_000_000), // older than 30 days
   ]);
@@ -71,6 +72,7 @@ describe("UsageRepository.report", () => {
         start: "2026-12-11",
         generation: { costUsd: 0.1, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
         grading: { costUsd: 0.02, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
+        tutoring: { costUsd: 0.03, inputTokens: 115, outputTokens: 50, webSearches: 1, calls: 2 },
       });
       expect(yesterday?.start).toBe("2026-12-10");
       expect(yesterday?.generation.costUsd).toBe(0.05);

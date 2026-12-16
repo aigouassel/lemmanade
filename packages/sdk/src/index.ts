@@ -7,5 +7,6 @@ export * from "./exercise.ts";
 export * from "./notion.ts";
 export * from "./sheet.ts";
 export * from "./student.ts";
+export * from "./tutoring.ts";
 export * from "./api-error.ts";
 export * from "./workshop.ts";

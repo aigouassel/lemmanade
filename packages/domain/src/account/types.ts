@@ -29,8 +29,8 @@ export type UsageTotals = CallUsage & { calls: number };
 /** What Claude calls cost over some span of time. Input tokens include cache reads and writes. */
 export type UsageAmount = { costUsd: number; inputTokens: number; outputTokens: number; webSearches: number; calls: number };
 
-/** Usage split by what it paid for: generating quizzes, grading answers. */
-export type UsageSplit = { generation: UsageAmount; grading: UsageAmount };
+/** Usage split by what it paid for: generating questions, grading answers, tutoring. */
+export type UsageSplit = { generation: UsageAmount; grading: UsageAmount; tutoring: UsageAmount };
 
 /** One period of the report: `start` is its first day (`YYYY-MM-DD`) in the report's time zone. */
 export type UsageBucket = UsageSplit & { start: string };

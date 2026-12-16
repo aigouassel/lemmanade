@@ -12,7 +12,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | Le tuteur dans `@terramath/claude` : prompt | fait ([#89](https://github.com/aigouassel/terramath/issues/89)) |
 > | La séance dans le domaine : règles, cas d'usage | fait ([#90](https://github.com/aigouassel/terramath/issues/90)) |
 > | La base : séances, répliques, coût | fait ([#91](https://github.com/aigouassel/terramath/issues/91)) |
-> | L'API et le contrat | à faire ([#92](https://github.com/aigouassel/terramath/issues/92)) |
+> | L'API et le contrat | fait ([#92](https://github.com/aigouassel/terramath/issues/92)) |
 > | Le fil de conversation dans le design system | à faire ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | à faire ([#94](https://github.com/aigouassel/terramath/issues/94)) |
 > | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | à faire ([#95](https://github.com/aigouassel/terramath/issues/95)) |
@@ -87,6 +87,31 @@ L'app ne mesure pas la réussite de l'étudiant : une séance n'a ni note, ni st
 Ce qui n'a rien à voir avec l'exercice ni avec les mathématiques qu'il mobilise reçoit un refus **fixé par
 l'app**, jamais rédigé par Claude : la réplique est enregistrée « hors sujet », sans texte, et la page
 affiche le refus.
+
+## L'API
+
+Les routes de la séance demandent un compte ; elles répondent toutes par l'état de la séance,
+`{ session }` (`TutoringState` dans `packages/sdk/src/tutoring.ts`), `null` avant le premier message.
+Une séance donne son `id`, son exercice (`questionId`), sa date et ses tours ; chaque tour, sa position (à
+partir de 1), son message, sa date et sa réplique : `pending`, `ready` avec son texte (ou `offTopic: true`,
+sans texte), ou `failed` avec sa raison. Ni le propriétaire ni la solution n'y figurent.
+
+| Route | Ce qu'elle fait |
+| --- | --- |
+| `GET /api/exercises/:id/tutoring` | La séance la plus récente de l'étudiant sur l'exercice. |
+| `POST /api/exercises/:id/tutoring/messages` | Envoie `{ message }` (une séance s'ouvre s'il n'y en a pas) : `202`, la réplique s'écrit en tâche de fond, sur la clé de l'étudiant. |
+| `POST /api/exercises/:id/tutoring/retry` | Relance la réplique qui a échoué, sur le même message : `202`. |
+| `POST /api/exercises/:id/tutoring/restart` | Ouvre une nouvelle séance, vide : `201`. Sans clé : rien n'est demandé à Claude. |
+
+Les refus (`TUTORING_ERRORS`) : `404 exercise_not_found` pour un exercice inconnu ou non vérifié,
+`409 anthropic_key_required` sans clé, `400 invalid_message` pour un message vide ou un corps mal formé,
+`409 reply_in_progress` tant que la dernière réplique s'écrit, `409 reply_failed` tant qu'une réplique
+échouée n'est pas relancée, `409 nothing_to_retry` pour relancer une réplique qui n'a pas échoué. Un corps
+de plus de 128 Ko est refusé (`413`) : une protection du serveur, pas une limite de la séance.
+
+Chaque réplique est comptée dans `claude_usage` (`purpose = 'tutoring'`, colonne `tutoring_session_id`)
+avant d'être enregistrée, qu'elle aboutisse ou non. Au redémarrage de l'API, une réplique restée en
+attente passe `failed` / `interrupted`.
 
 ## Les approfondissements
 

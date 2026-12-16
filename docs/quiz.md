@@ -105,8 +105,9 @@ d'essais, quels domaines) est dans `packages/domain/src/quiz/`.
 - **Où** : la section **Consommation** des Paramètres (`/parametres/consommation`). En tête, le total depuis la
   création du compte, puis la part de la génération et celle de la correction.
 - **Par période** : `GET /api/usage?period=day|week|month&tz=<fuseau IANA>` renvoie les 30 derniers jours, 12
-  dernières semaines ou 12 derniers mois, périodes vides incluses. Le découpage se fait dans le **fuseau du
-  navigateur** ; les semaines commencent le lundi.
+  dernières semaines ou 12 derniers mois, périodes vides incluses, chacun réparti entre génération (quiz et
+  tirages), correction et [tutorat](tutoring.md). Le découpage se fait dans le **fuseau du navigateur** ; les
+  semaines commencent le lundi.
 - **Affichage** : un histogramme empilé dessiné en HTML/CSS, sans librairie de graphiques, avec le même détail en
   tableau. Les deux couleurs viennent d'une palette vérifiée pour les daltonismes, dans les deux thèmes.
 - **Montants** : une estimation, calculée avec la grille de prix figée à chaque appel

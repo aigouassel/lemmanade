@@ -7,16 +7,18 @@ import { neonAuthVerifier } from "./auth.ts";
 import { createKeyring } from "./byok/keyring.ts";
 import { db, sqlClient } from "./db/client.ts";
 import { env } from "./env.ts";
-import { DrizzleDrawRepository, DrizzleGenerationRepository, DrizzleGradingRepository } from "@terramath/db/quiz";
+import { DrizzleDrawRepository, DrizzleGenerationRepository, DrizzleGradingRepository, DrizzleTutoringRepository } from "@terramath/db/quiz";
 import { withWebApp } from "./web/serve-web.ts";
 
-// Generations, draws and corrections run inside this process: those of a previous process will never finish.
+// Generations, draws, corrections and tutor replies run inside this process: those of a previous process will never finish.
 const interrupted = await new DrizzleGenerationRepository(db).markInterrupted();
 if (interrupted > 0) console.log(`Marked ${interrupted} interrupted generation(s) as failed.`);
 const interruptedDraws = await new DrizzleDrawRepository(db).markInterrupted();
 if (interruptedDraws > 0) console.log(`Marked ${interruptedDraws} interrupted draw(s) as failed.`);
 const interruptedGradings = await new DrizzleGradingRepository(db).markInterrupted();
 if (interruptedGradings > 0) console.log(`Marked ${interruptedGradings} interrupted correction(s) as failed.`);
+const interruptedReplies = await new DrizzleTutoringRepository(db).markInterrupted();
+if (interruptedReplies > 0) console.log(`Marked ${interruptedReplies} interrupted tutor reply(ies) as failed.`);
 
 const app = createApp({
   db,
@@ -27,7 +29,8 @@ const app = createApp({
   // The app depends on the domain's ports; Claude is plugged in here, one module per task.
   createWriter: (apiKey, meter) => new ClaudeModule({ apiKey, meter }).questionWriting(),
   createGrader: (apiKey, meter) => new ClaudeModule({ apiKey, meter }).answerGrading(),
-  // runGeneration, runDraw and runGrading store their own failures; this only catches a failure to store one.
+  createTutor: (apiKey, meter) => new ClaudeModule({ apiKey, meter }).tutoring(),
+  // runGeneration, runDraw, runGrading and runTutoringReply store their own failures; this only catches a failure to store one.
   runInBackground: (task) => {
     task().catch((e: unknown) => console.error("[background] task failed:", e));
   },

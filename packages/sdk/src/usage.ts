@@ -18,8 +18,8 @@ export const UsageAmount = z.object({
 });
 export type UsageAmount = z.infer<typeof UsageAmount>;
 
-/** Usage split by what it paid for: generating quizzes, grading answers. */
-export const UsageSplit = z.object({ generation: UsageAmount, grading: UsageAmount });
+/** Usage split by what it paid for: generating questions (quizzes and draws), grading answers, tutoring sessions. */
+export const UsageSplit = z.object({ generation: UsageAmount, grading: UsageAmount, tutoring: UsageAmount });
 export type UsageSplit = z.infer<typeof UsageSplit>;
 
 /** One period of the report: `start` is its first day, in the requested time zone. */
