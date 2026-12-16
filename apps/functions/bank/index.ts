@@ -1,5 +1,6 @@
 import { createDb } from "@terramath/db";
 import { DrizzleWorkshopRepository, urlLoads } from "@terramath/db/quiz";
+import { DrizzleSheetWorkshopRepository } from "@terramath/db/study";
 import { z } from "zod";
 import { createBankApp } from "./app.ts";
 import { hmacTickets } from "./tickets.ts";
@@ -28,6 +29,7 @@ const { db } = createDb(env.DATABASE_URL, { max: 3 });
 
 export default createBankApp({
   workshop: new DrizzleWorkshopRepository(db),
+  sheets: new DrizzleSheetWorkshopRepository(db),
   keys: { writer: env.WRITER_KEY, verifier: env.VERIFIER_KEY },
   checkUrl: urlLoads,
   tickets: hmacTickets(env.TICKET_SECRET),

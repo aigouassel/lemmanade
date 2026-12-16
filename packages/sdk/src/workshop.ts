@@ -40,7 +40,7 @@ export const VerdictBody = z.discriminatedUnion("agrees", [
 ]);
 export type VerdictBody = z.infer<typeof VerdictBody>;
 
-/** Error codes of the workshop routes, in `{ error }` bodies. */
+/** Error codes of the workshop routes, questions and sheets alike, in `{ error }` bodies. */
 export const WORKSHOP_ERRORS = {
   /** 401: no key, or an unknown one. */
   unauthorized: "unauthorized",
@@ -52,4 +52,6 @@ export const WORKSHOP_ERRORS = {
   notPending: "question_not_pending",
   /** 403: the ticket is not the one issued for this question. */
   invalidTicket: "invalid_ticket",
+  /** 404: no such pending sheet (unknown, or already verified or refused). */
+  sheetNotPending: "sheet_not_pending",
 } as const;
