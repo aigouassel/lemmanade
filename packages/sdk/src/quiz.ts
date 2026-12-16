@@ -173,6 +173,8 @@ export const Reveal = z.object({
 export type Reveal = z.infer<typeof Reveal>;
 
 export const QuestionDetail = z.object({
+  /** The question's id: its page as an exercise, at /exercice/:id. */
+  id: z.uuid(),
   position: z.number().int().min(1).max(3),
   domain: Domain,
   level: Level,
@@ -200,7 +202,7 @@ export const PublicQuiz = z.object({
   title: z.string(),
   slug: QuizSlug,
   date: z.iso.date(),
-  questions: z.array(QuestionDetail.pick({ position: true, domain: true, level: true, statement: true, reveal: true })).length(3),
+  questions: z.array(QuestionDetail.pick({ id: true, position: true, domain: true, level: true, statement: true, reveal: true })).length(3),
 });
 export type PublicQuiz = z.infer<typeof PublicQuiz>;
 

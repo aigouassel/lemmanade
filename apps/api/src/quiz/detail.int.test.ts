@@ -155,7 +155,7 @@ describe("GET /api/quizzes/by-slug/:slug", () => {
         const body = await res.json();
         expect(body.access).toBe("public");
         expect(Object.keys(body.quiz).sort()).toEqual(["date", "questions", "slug", "title"]);
-        expect(Object.keys(body.quiz.questions[0]).sort()).toEqual(["domain", "level", "position", "reveal", "statement"]);
+        expect(Object.keys(body.quiz.questions[0]).sort()).toEqual(["domain", "id", "level", "position", "reveal", "statement"]);
         expect(JSON.stringify(body)).not.toMatch(/MY-ANSWER/);
       }
     });

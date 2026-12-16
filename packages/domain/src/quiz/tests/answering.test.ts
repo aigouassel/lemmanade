@@ -173,7 +173,7 @@ describe("readQuizBySlug", () => {
       const page = await readQuizBySlug(new InMemoryQuizRepository(quiz(graded)), viewer, "silent-orbit");
       if (typeof page === "string" || page.access !== "public") throw new Error("expected the public page");
       // No `answer` key at all: the owner's answers never leave their own page.
-      expect(Object.keys(page.quiz.questions[0]!).sort()).toEqual(["domain", "level", "position", "reveal", "statement"]);
+      expect(Object.keys(page.quiz.questions[0]!).sort()).toEqual(["domain", "id", "level", "position", "reveal", "statement"]);
       expect(page.quiz.questions[0]!.reveal.solution).toBe("Convergente.");
     }
   });

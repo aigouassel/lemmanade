@@ -29,6 +29,9 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 - **Solution** : elle arrive avec l'énoncé (solution, explication, références) et s'affiche **repliée**, que
   la question ait une réponse ou non. Répondre d'abord est le choix de l'étudiant : rien ne l'impose, puisque
   le corrigé est public sur la [page de l'exercice](exercises.md#la-page-dun-exercice).
+- **Vers l'exercice** : chaque question porte, à côté de ses tags, un lien « Voir l'exercice » vers sa
+  [page d'exercice](exercises.md#la-page-dun-exercice) (`/exercice/:questionId`), pour l'auteur comme pour
+  tout autre. Chaque question de la page donne pour cela son `id`.
 - **Tags** : la couleur d'un domaine dépend de sa branche des mathématiques. Voir
   [Tags de domaine](domain-tags.md).
 

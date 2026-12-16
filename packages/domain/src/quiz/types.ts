@@ -227,6 +227,8 @@ export type AnswerState = {
 };
 
 export type QuestionPage = {
+  /** The question's id: its page as an exercise. */
+  id: string;
   position: number;
   domain: Domain;
   level: Level;
@@ -255,7 +257,7 @@ export type PublicQuizPage = {
   title: string;
   slug: string;
   date: string;
-  questions: { position: number; domain: Domain; level: Level; statement: string; reveal: Solution }[];
+  questions: { id: string; position: number; domain: Domain; level: Level; statement: string; reveal: Solution }[];
 };
 
 /** A quiz page found by its slug: the owner's full page, or the public one. */

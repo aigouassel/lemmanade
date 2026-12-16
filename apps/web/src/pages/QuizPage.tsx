@@ -128,6 +128,7 @@ function QuizQuestion({ question, badge, onSave, onGrade }: { question: Question
 
   return (
     <QuestionFrame
+      exerciseId={question.id}
       position={question.position}
       domain={question.domain}
       level={question.level}
@@ -250,7 +251,7 @@ function PublicQuizView({ quiz }: { quiz: PublicQuiz }) {
         Tu vois ses questions et leurs solutions ; ses réponses restent à son auteur.
       </Banner>
       {quiz.questions.map((q) => (
-        <QuestionFrame key={q.position} position={q.position} domain={q.domain} level={q.level} statement={q.statement}>
+        <QuestionFrame key={q.position} exerciseId={q.id} position={q.position} domain={q.domain} level={q.level} statement={q.statement}>
           <Solution reveal={q.reveal} />
         </QuestionFrame>
       ))}

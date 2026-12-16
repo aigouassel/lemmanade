@@ -39,6 +39,7 @@ export function publicPage(quiz: Quiz): PublicQuizPage {
     slug,
     date,
     questions: slots.map(({ position, question }) => ({
+      id: question.id,
       position,
       domain: question.domain,
       level: question.level,
@@ -58,6 +59,7 @@ async function ownerPage(quizzes: QuizRepository, quiz: Quiz): Promise<QuizPage>
     usage: await quizzes.usage(id),
     fromBank: slots.filter((s) => s.fromBank).length,
     questions: slots.map(({ position, question, answer }) => ({
+      id: question.id,
       position,
       domain: question.domain,
       level: question.level,
