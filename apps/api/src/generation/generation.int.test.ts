@@ -8,7 +8,7 @@ import type { AppDeps } from "../app.ts";
 import { AnthropicKey } from "@terramath/domain/account";
 import { DrizzleAnthropicKeyRepository } from "@terramath/db/account";
 import { sqlClient, type Db } from "../db/client.ts";
-import { claudeUsage, question, quiz, userProfile } from "@terramath/db/schema";
+import { claudeUsage, question, quiz, student, userProfile } from "@terramath/db/schema";
 import { addToBank } from "@terramath/db/quiz";
 import type { Slot } from "@terramath/domain/quiz";
 import { ClaudeModule } from "@terramath/claude";
@@ -35,11 +35,15 @@ afterAll(async () => {
 });
 
 /**
- * The test account with an empty registry, an empty-looking bank and, unless told otherwise,
- * a saved key.
+ * The test account with an empty registry, an empty-looking bank, no level nor favourite domain
+ * (a quiz without criteria then draws from everything) and, unless told otherwise, a saved key.
  */
 async function resetTestAccount(tx: Db, { withKey = true } = {}) {
   await tx.insert(userProfile).values({ id: testUserId }).onConflictDoNothing();
+  await tx
+    .insert(student)
+    .values({ id: testUserId })
+    .onConflictDoUpdate({ target: student.id, set: { level: null, favouriteDomains: [] } });
   await clearHistory(tx, testUserId);
   await hideBank(tx);
   if (withKey) await new DrizzleAnthropicKeyRepository(tx, testKeyring).save(testUserId, AnthropicKey.create(USER_KEY));
@@ -61,10 +65,22 @@ async function bankQuestion(
   return id!;
 }
 
-async function call(tx: Db, method: string, path: string, overrides: Partial<AppDeps> = {}, sub = testUserId) {
+async function call(tx: Db, method: string, path: string, overrides: Partial<AppDeps> = {}, body?: unknown) {
   const app = createTestApp(tx, issuer, overrides);
-  const token = await issuer.sign(sub, { email: TEST_EMAIL });
-  return app.request(`/api${path}`, { method, headers: { Authorization: `Bearer ${token}` } });
+  const token = await issuer.sign(testUserId, { email: TEST_EMAIL });
+  const headers = { Authorization: `Bearer ${token}`, ...(body !== undefined && { "Content-Type": "application/json" }) };
+  return app.request(`/api${path}`, { method, headers, ...(body !== undefined && { body: JSON.stringify(body) }) });
+}
+
+/** A writer that records the slots it is given, each statement unique. */
+function recordingWriter(written: Slot[]) {
+  return () =>
+    fakeWriter({
+      write: async (slot) => {
+        written.push(slot);
+        return { statement: `New ${slot.domain} ${slot.level} ${written.length}`, solution: "S", explanation: "E" };
+      },
+    });
 }
 
 describe("POST /api/quizzes", () => {
@@ -87,7 +103,7 @@ describe("POST /api/quizzes", () => {
       const [stored] = await tx.select().from(quiz).where(eq(quiz.id, created.id));
       expect(stored).toMatchObject({ status: "ready", failure: null });
       const questions = await quizQuestions(tx, created.id);
-      expect(questions.map((q) => q.level)).toEqual(["L1-L2", "L3", "M1"]);
+      expect(questions).toHaveLength(3);
       expect(new Set(questions.map((q) => q.domain)).size).toBe(3);
       expect(await quizReferences(tx, created.id)).toHaveLength(3);
     });
@@ -152,31 +168,32 @@ describe("POST /api/quizzes", () => {
   it("shows the writer what the bank already holds for its slot, newest first, refused questions left out", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      // Nothing verified, so the three levels are generated; every domain has L3 questions waiting.
-      for (const domain of DOMAINS) {
+      // Nothing verified, so the three questions are generated; L3 questions wait in two domains.
+      for (const domain of ["groups", "series"] as const) {
         const older = await bankQuestion(tx, "L3", domain, `Older ${domain}`, "pending");
         await tx.update(question).set({ createdAt: new Date("2025-01-01T00:00:00Z") }).where(eq(question.id, older));
         await bankQuestion(tx, "L3", domain, `Newer ${domain}`, "pending");
         await bankQuestion(tx, "L3", domain, `Refused ${domain}`, "refused");
       }
-      const avoided = new Map<Slot["level"], { domain: Domain; avoid: readonly string[] }>();
+      const avoided: { slot: Slot; avoid: readonly string[] }[] = [];
       const background = backgroundTasks();
       const createWriter = () =>
         fakeWriter({
           write: async (slot, avoid) => {
-            avoided.set(slot.level, { domain: slot.domain, avoid });
-            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
+            avoided.push({ slot, avoid });
+            return { statement: `New ${slot.domain} ${avoided.length}`, solution: "S", explanation: "E" };
           },
         });
 
-      await call(tx, "POST", "/quizzes", { createWriter, runInBackground: background.runInBackground });
+      const criteria = { domains: ["groups", "series", "topology"], levels: ["L3"] };
+      await call(tx, "POST", "/quizzes", { createWriter, runInBackground: background.runInBackground }, criteria);
       await background.settle();
 
-      const l3 = avoided.get("L3")!;
-      expect(l3.avoid).toEqual([`Newer ${l3.domain}`, `Older ${l3.domain}`]);
-      // The bank holds nothing at the two other levels.
-      expect(avoided.get("L1-L2")!.avoid).toEqual([]);
-      expect(avoided.get("M1")!.avoid).toEqual([]);
+      const avoidOf = (domain: Domain) => avoided.find((a) => a.slot.domain === domain)!.avoid;
+      expect(avoidOf("groups")).toEqual(["Newer groups", "Older groups"]);
+      expect(avoidOf("series")).toEqual(["Newer series", "Older series"]);
+      // The bank holds nothing for topology.
+      expect(avoidOf("topology")).toEqual([]);
     });
   });
 });
@@ -197,14 +214,10 @@ describe("composing a quiz from the bank", () => {
 
       expect(res.status).toBe(201);
       const created = await res.json();
-      expect(created).toMatchObject({
-        status: "ready",
-        domains: ["series", "groups", "topology"],
-        usage: null,
-        fromBank: 3,
-      });
+      expect(created).toMatchObject({ status: "ready", usage: null, fromBank: 3 });
+      expect([...created.domains].sort()).toEqual(["groups", "series", "topology"]);
       expect(createWriter).not.toHaveBeenCalled();
-      expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual(ids);
+      expect((await quizQuestions(tx, created.id)).map((q) => q.id).sort()).toEqual([...ids].sort());
       expect(await tx.select().from(claudeUsage).where(eq(claudeUsage.quizId, created.id))).toHaveLength(0);
     });
   });
@@ -222,7 +235,7 @@ describe("composing a quiz from the bank", () => {
         runInBackground: background.runInBackground,
       });
 
-      // Two levels have nothing verified: they are left to the generation.
+      // Only one verified question: the two others are left to the generation.
       expect(res.status).toBe(202);
       const created = await res.json();
       expect((await quizQuestions(tx, created.id)).map((q) => q.id)).toEqual([verified]);
@@ -233,32 +246,25 @@ describe("composing a quiz from the bank", () => {
     });
   });
 
-  it("takes what the bank holds and generates only the missing levels, in other domains", async () => {
+  it("takes what the bank holds first and generates only the rest, in other domains", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const fromBank = await bankQuestion(tx, "L3", "series");
       const written: Slot[] = [];
       const background = backgroundTasks();
-      const createWriter = () =>
-        fakeWriter({
-          write: async (slot) => {
-            written.push(slot);
-            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
-          },
-        });
 
-      const res = await call(tx, "POST", "/quizzes", { createWriter, runInBackground: background.runInBackground });
+      const res = await call(tx, "POST", "/quizzes", { createWriter: recordingWriter(written), runInBackground: background.runInBackground });
       expect(res.status).toBe(202);
       await background.settle();
 
-      expect(written.map((s) => s.level).sort()).toEqual(["L1-L2", "M1"]);
+      expect(written).toHaveLength(2);
       expect(written.map((s) => s.domain)).not.toContain("series");
       const id = (await res.json()).id;
       const [stored] = await tx.select().from(quiz).where(eq(quiz.id, id));
       expect(stored).toMatchObject({ status: "ready" });
       const questions = await quizQuestions(tx, id);
-      expect(questions.map((q) => q.level)).toEqual(["L1-L2", "L3", "M1"]);
-      expect(questions[1]!.id).toBe(fromBank);
+      expect(questions).toHaveLength(3);
+      expect(questions[0]!.id).toBe(fromBank);
       expect(new Set(questions.map((q) => q.domain)).size).toBe(3);
       const [summary] = (await (await call(tx, "GET", "/quizzes")).json()) as { fromBank: number }[];
       expect(summary).toMatchObject({ id, fromBank: 1 });
@@ -281,26 +287,28 @@ describe("composing a quiz from the bank", () => {
 
       expect([first.status, second.status]).toEqual([201, 201]);
       expect(createWriter).not.toHaveBeenCalled();
-      expect((await quizQuestions(tx, (await first.json()).id)).map((q) => q.id)).toEqual(ids);
-      expect((await quizQuestions(tx, (await second.json()).id)).map((q) => q.id)).toEqual(ids);
+      const served = async (res: Response) => (await quizQuestions(tx, (await res.json()).id)).map((q) => q.id).sort();
+      expect(await served(first)).toEqual([...ids].sort());
+      expect(await served(second)).toEqual([...ids].sort());
     });
   });
 
-  it("lets the other levels finish after a failure, keeps them in the bank and serves them to the next quiz", async () => {
+  it("lets the other questions finish after a failure, keeps them in the bank and serves them to the next quiz", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       const background = backgroundTasks();
-      // M1 is rejected at once; the two other levels only finish afterwards.
-      const failingM1 = () =>
+      const criteria = { domains: ["groups", "series", "topology"], levels: ["L3"] };
+      // Topology is rejected at once; the two other questions only finish afterwards.
+      const failingTopology = () =>
         fakeWriter({
           check: async (slot) => {
-            if (slot.level === "M1") return { agrees: false, issue: "Wrong." };
+            if (slot.domain === "topology") return { agrees: false, issue: "Wrong." };
             await new Promise((resolve) => setTimeout(resolve, 5));
             return { agrees: true };
           },
         });
 
-      const failed = await call(tx, "POST", "/quizzes", { createWriter: failingM1, runInBackground: background.runInBackground });
+      const failed = await call(tx, "POST", "/quizzes", { createWriter: failingTopology, runInBackground: background.runInBackground }, criteria);
       await background.settle();
 
       const failedId = (await failed.json()).id;
@@ -308,25 +316,80 @@ describe("composing a quiz from the bank", () => {
       expect(stored).toMatchObject({ status: "failed", failure: "unverified" });
       expect(await quizQuestions(tx, failedId)).toHaveLength(0);
       const kept = await tx
-        .select({ id: question.id, level: question.level })
+        .select({ id: question.id, domain: question.domain })
         .from(question)
         .where(inArray(question.statement, DOMAINS.map((d) => `Statement (${d})`)));
-      expect(kept.map((q) => q.level).sort()).toEqual(["L1-L2", "L3"]);
+      expect(kept.map((q) => q.domain).sort()).toEqual(["groups", "series"]);
 
       const written: Slot[] = [];
-      const createWriter = () =>
-        fakeWriter({
-          write: async (slot) => {
-            written.push(slot);
-            return { statement: `New ${slot.domain}`, solution: "S", explanation: "E" };
-          },
-        });
-      const next = await call(tx, "POST", "/quizzes", { createWriter, runInBackground: background.runInBackground });
+      const next = await call(tx, "POST", "/quizzes", { createWriter: recordingWriter(written), runInBackground: background.runInBackground }, criteria);
       await background.settle();
 
-      expect(written.map((s) => s.level)).toEqual(["M1"]);
+      expect(written).toEqual([{ domain: "topology", level: "L3" }]);
       const nextIds = (await quizQuestions(tx, (await next.json()).id)).map((q) => q.id);
       expect(nextIds).toEqual(expect.arrayContaining(kept.map((q) => q.id)));
+    });
+  });
+});
+
+describe("a custom quiz", () => {
+  it("keeps to the chosen domain and level: a single domain fills the whole quiz", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await bankQuestion(tx, "L3", "probability");
+      await bankQuestion(tx, "M1", "groups");
+      const fits = await bankQuestion(tx, "M1", "probability");
+      const written: Slot[] = [];
+      const background = backgroundTasks();
+
+      const res = await call(
+        tx,
+        "POST",
+        "/quizzes",
+        { createWriter: recordingWriter(written), runInBackground: background.runInBackground },
+        { domains: ["probability"], levels: ["M1"] },
+      );
+      expect(res.status).toBe(202);
+      await background.settle();
+
+      const questions = await quizQuestions(tx, (await res.json()).id);
+      expect(questions.map((q) => [q.domain, q.level])).toEqual(Array(3).fill(["probability", "M1"]));
+      expect(questions[0]!.id).toBe(fits);
+      expect(written).toEqual(Array(2).fill({ domain: "probability", level: "M1" }));
+    });
+  });
+
+  it("starts from the student's profile without a body: favourite domains, their level and those below", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+      await tx
+        .update(student)
+        .set({ level: "L1-L2", favouriteDomains: ["groups", "series", "topology"] })
+        .where(eq(student.id, testUserId));
+      // Above the student's level: never served.
+      await bankQuestion(tx, "L3", "groups");
+      const written: Slot[] = [];
+      const background = backgroundTasks();
+
+      await call(tx, "POST", "/quizzes", { createWriter: recordingWriter(written), runInBackground: background.runInBackground });
+      await background.settle();
+
+      expect(written.map((s) => s.level)).toEqual(["L1-L2", "L1-L2", "L1-L2"]);
+      expect(written.map((s) => s.domain).sort()).toEqual(["groups", "series", "topology"]);
+    });
+  });
+
+  it("refuses criteria without a domain or with an unknown level, and creates nothing", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      await resetTestAccount(tx);
+
+      for (const body of [{ domains: [], levels: ["L3"] }, { domains: ["groups"], levels: ["L4"] }, "not criteria"]) {
+        const res = await call(tx, "POST", "/quizzes", {}, body);
+
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: QUIZ_ERRORS.invalidCriteria });
+      }
+      expect(await tx.select().from(quiz).where(eq(quiz.userId, testUserId))).toHaveLength(0);
     });
   });
 });

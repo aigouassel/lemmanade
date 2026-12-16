@@ -26,8 +26,7 @@ function memory() {
     report: async () => null,
   };
   const generations: GenerationRepository = {
-    domainsInQuiz: async () => ["series"],
-    statementsInBank: async () => new Map(),
+    statementsInBank: async (slots) => slots.map(() => []),
     complete: vi.fn(async (_q, generated) => {
       log.push(`complete:${generated.length}`);
     }),
@@ -56,25 +55,30 @@ function writer(meter: UsageMeter, failOn?: Slot["level"]): QuestionWriter {
 }
 
 describe("runGeneration", () => {
-  it("records the cost, then completes the quiz with the missing levels", async () => {
+  const MISSING: Slot[] = [
+    { domain: "groups", level: "L3" },
+    { domain: "topology", level: "M1" },
+  ];
+
+  it("records the cost, then completes the quiz with the questions it misses", async () => {
     const { log, usage, generations } = memory();
     const meter = new UsageMeter();
 
     await runGeneration(
       { writer: writer(meter), generations, usage, meter, classify },
-      { quizId: "q", userId: "u", missing: ["L3", "M1"] },
+      { quizId: "q", userId: "u", missing: MISSING },
     );
 
     expect(log).toEqual(["usage:generation:1000", "complete:2"]);
   });
 
-  it("keeps the questions already verified in the bank when a level fails, and fails the quiz", async () => {
+  it("keeps the questions already verified in the bank when a slot fails, and fails the quiz", async () => {
     const { log, usage, generations } = memory();
     const meter = new UsageMeter();
 
     await runGeneration(
       { writer: writer(meter, "M1"), generations, usage, meter, classify },
-      { quizId: "q", userId: "u", missing: ["L3", "M1"] },
+      { quizId: "q", userId: "u", missing: MISSING },
     );
 
     // The failed draft was billed too: its cost is counted.

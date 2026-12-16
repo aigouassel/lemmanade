@@ -19,10 +19,10 @@ test/                    de quoi simuler les réponses d'Anthropic
 ## Générer une question
 
 Le domaine décide de la politique (`packages/domain/src/quiz/` : quels domaines, combien d'essais) ; ce package
-fait les appels. Pour un niveau à générer :
+fait les appels. Pour une question à générer :
 
-1. **Domaine choisi par le code**, pas par Claude : au hasard, hors domaines déjà dans le quiz
-   (`pickSlots`, dans le domaine).
+1. **Domaine et niveau choisis par le code**, pas par Claude : le plan du quiz les donne (`planQuiz`, dans
+   le domaine).
 2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés que la banque
    contient déjà pour ce domaine et ce niveau.
 3. **Vérification à l'aveugle** : dans une conversation neuve, Claude résout l'énoncé *sans voir* la solution,

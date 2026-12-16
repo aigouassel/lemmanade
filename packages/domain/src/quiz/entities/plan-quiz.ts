@@ -6,8 +6,8 @@ import type { QuizCriteria } from "../value-objects/quiz-criteria.ts";
 export const QUIZ_SIZE = 3;
 
 /**
- * The questions of a new quiz, in their order: those taken from the bank, then those Claude
- * still has to write, whose domain and level are chosen here, by code.
+ * The questions of a new quiz, in their order: those taken from the bank (in a random order),
+ * then those Claude still has to write, whose domain and level are chosen here, by code.
  */
 export type QuizPlan = { fromBank: BankCandidate[]; toGenerate: Slot[] };
 
@@ -52,7 +52,8 @@ export function planQuiz(candidates: readonly BankCandidate[], criteria: QuizCri
   for (let size = Math.min(QUIZ_SIZE, kept.length); size >= 0; size--) {
     const best = combinations(kept, size).filter(valid);
     if (best.length > 0) {
-      fromBank = best[Math.floor(random() * best.length)]!;
+      // Shuffled: the bank questions don't always come in the curriculum's order.
+      fromBank = shuffle(best[Math.floor(random() * best.length)]!, random);
       break;
     }
   }

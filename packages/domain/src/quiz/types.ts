@@ -3,7 +3,7 @@ import type { Question, QuestionFormat } from "./entities/question.ts";
 import type { Answer } from "./value-objects/answer.ts";
 
 /*
- * The quiz context: bank questions, quizzes of three levels, answers and their grading.
+ * The quiz context: bank questions, quizzes of three questions, answers and their grading.
  */
 
 /** Whether a reference covers the whole topic or this question only. */
@@ -158,8 +158,8 @@ export type AnswerGradingRefusal = "already_graded" | "grading_in_progress";
 /** A verified bank question, a candidate for a quiz. */
 export type BankCandidate = { id: string; level: Level; domain: Domain };
 
-/** A new quiz, and the levels Claude still has to generate (none: the quiz is ready). */
-export type Composition = { id: string; date: string; title: string; missing: Level[] };
+/** A new quiz, and the questions Claude still has to write, by domain and level (none: the quiz is ready). */
+export type Composition = { id: string; date: string; title: string; missing: Slot[] };
 
 /** What the grader needs: the question, its expected solution, and the user's answer. */
 export type GradingInput = {
@@ -266,7 +266,7 @@ export type QuizPageBySlug = { access: "owner"; quiz: QuizPage } | { access: "pu
 /** Why a quiz page can't be served: not this user's quiz, or no questions (generating / failed). */
 export type QuizUnavailable = "not_found" | "not_ready";
 
-/** One question of a quiz, in its slot (1 to 3, one per level), with the user's answer. */
+/** One question of a quiz, in its slot (1 to 3, those taken from the bank first), with the user's answer. */
 export type QuizSlot = {
   position: number;
   question: Question;

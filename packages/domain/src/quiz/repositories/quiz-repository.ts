@@ -1,5 +1,6 @@
-import type { Level } from "../../curriculum.ts";
+import type { QuizPlan } from "../entities/plan-quiz.ts";
 import type { Quiz } from "../entities/quiz.ts";
+import type { QuizCriteria } from "../value-objects/quiz-criteria.ts";
 import type { AnswerDecision, BankCandidate, Composition, QuizUsage, RegistryEntry } from "../types.ts";
 
 /**
@@ -8,15 +9,17 @@ import type { AnswerDecision, BankCandidate, Composition, QuizUsage, RegistryEnt
  */
 export interface QuizRepository {
   /**
-   * Creates a quiz dated `date` from verified bank questions, chosen by `choose` among one
-   * random candidate per level and domain; a question may come back from one quiz to the next.
-   * Complete, it is ready at once; otherwise it is generating, with its bank questions in
-   * their slots. One composition at a time per user. `null` when a quiz is already generating.
+   * Creates a quiz dated `date` planned by `plan` from verified bank questions that fit the
+   * criteria, at most `QUIZ_SIZE` random ones per domain and level; a question may come back
+   * from one quiz to the next. Complete, it is ready at once; otherwise it is generating, with
+   * its bank questions in the first slots. One composition at a time per user. `null` when a
+   * quiz is already generating.
    */
   compose(
     userId: string,
     date: string,
-    choose: (candidates: BankCandidate[]) => ReadonlyMap<Level, BankCandidate>,
+    criteria: QuizCriteria,
+    plan: (candidates: BankCandidate[]) => QuizPlan,
   ): Promise<Composition | null>;
   /** The user's registry, newest first. */
   listRegistry(userId: string): Promise<RegistryEntry[]>;

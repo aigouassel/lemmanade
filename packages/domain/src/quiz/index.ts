@@ -1,12 +1,10 @@
 /*
- * @terramath/domain/quiz: bank questions, quizzes of three levels, answers and their grading.
+ * @terramath/domain/quiz: bank questions, quizzes of three questions, answers and their grading.
  * One entry per context: an import says which context it speaks of (see docs/architecture.md).
  */
 export * from "./types.ts";
-export * from "./entities/choose-bank-slots.ts";
 export * from "./entities/generation-error.ts";
 export * from "./entities/pick-draw-notion.ts";
-export * from "./entities/pick-slots.ts";
 export * from "./entities/plan-quiz.ts";
 export * from "./entities/question.ts";
 export * from "./entities/quiz.ts";

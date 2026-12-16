@@ -1,6 +1,6 @@
 # Quiz : pages, génération, correction, consommation
 
-Un **quiz** a trois questions, une par niveau (L1–L2, L3, M1), dans trois domaines différents. Claude le
+Un **quiz** a trois questions, prises dans les domaines et les niveaux choisis par l'étudiant. Claude le
 prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz demandent un compte et une
 [clé Anthropic](accounts.md#clé-api-anthropic-byok).
 
@@ -40,11 +40,15 @@ prépare quand la banque ne suffit pas, puis corrige chaque réponse. Les quiz d
 « Nouveau quiz » appelle `POST /api/quizzes`, qui **compose** le quiz à partir de la
 [banque de questions](question-bank.md#composer-un-quiz), partagée par tous les utilisateurs.
 
+- **Ses critères** : le corps `{ "domains": [...], "levels": [...] }` (`QuizInput`), au moins un domaine et un
+  niveau ; sinon `400 { "error": "invalid_quiz_criteria" }`. **Sans corps**, le quiz part du profil : les
+  domaines préférés (tous s'il n'y en a pas), le niveau de l'étudiant et ceux du dessous (tous s'il n'en a pas
+  déclaré).
 - **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
-- **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les niveaux
-  manquants**. Le quiz passe ensuite `ready` ou `failed` (avec une raison).
+- **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les
+  questions manquantes**. Le quiz passe ensuite `ready` ou `failed` (avec une raison).
 
-Pour chaque niveau à générer, le code choisit le domaine, puis Claude rédige la question, la vérifie à
+Pour chaque question à générer, le code choisit le domaine et le niveau, puis Claude rédige la question, la vérifie à
 l'aveugle et lui cherche des références : ces étapes sont décrites dans le
 [README de `@terramath/claude`](../packages/claude/README.md#générer-une-question). La politique (combien
 d'essais, quels domaines) est dans `packages/domain/src/quiz/`.

@@ -107,8 +107,8 @@ propriétaire, et `readSheet` décide. Elle se teste en mémoire (`tests/sheet.t
   implémente des ports du domaine (`QuestionWriter`, `AnswerGrader`, plus tard `SheetWriter` et
   `SheetReviewer`).
 - **Une opération atomique = une méthode de repository.** La frontière de l'agrégat est celle de la
-  transaction : `QuizRepository.compose` verrouille l'utilisateur, choisit, crée, place et marque vu dans sa
-  propre transaction, et le domaine lui passe la règle de choix (`chooseBankSlots`). Le domaine n'ouvre
+  transaction : `QuizRepository.compose` verrouille l'utilisateur, choisit, crée et place dans sa
+  propre transaction, et le domaine lui passe la règle de choix (`planQuiz`). Le domaine n'ouvre
   jamais de transaction ; pas de port `UnitOfWork`.
 - **La politique de vérification reste dans le domaine.** « Une question n'entre dans la banque qu'après
   une résolution indépendante qui confirme sa réponse, en 3 essais au plus » est une règle métier : la boucle
@@ -157,16 +157,14 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
 | `entities/generation-error.ts` | `GenerationError` |
-| `entities/pick-slots.ts` | `pickSlots` : les domaines des questions à générer, tirés au hasard par le code, pas par Claude |
-| `entities/choose-bank-slots.ts` | `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `positionOf` |
 | `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau et ceux du dessous, ou ce niveau seul), `allows`, `InvalidQuizCriteriaError` |
 | `entities/plan-quiz.ts` | `planQuiz` : les trois questions d'un quiz sur mesure, prises dans la banque autant que possible, puis le domaine et le niveau de celles à générer ; `QUIZ_SIZE` |
 | `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, questions et solutions sans ses réponses pour les autres) |
 | `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |
-| `usecases/compose-quiz.ts` | `composeQuiz`, `todayInParis` |
+| `usecases/compose-quiz.ts` | `composeQuiz` (sur des `QuizCriteria`, planifié par `planQuiz`), `todayInParis` |
 | `usecases/discovery-quiz.ts` | `discoveryQuiz` : un quiz prêt lu par son slug, avec ses solutions, pour les visiteurs |
 | `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
-| `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les niveaux d'un quiz), au plus `MAX_ATTEMPTS` brouillons par niveau, chaque rejet renvoyé au rédacteur |
+| `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les questions manquantes d'un quiz), au plus `MAX_ATTEMPTS` brouillons par question, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
 | `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine préféré : la notion choisie par `pickDrawNotion`), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
 | `usecases/run-grading.ts` | la tâche `runGrading` |

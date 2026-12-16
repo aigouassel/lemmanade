@@ -18,19 +18,19 @@ export const MAX_ATTEMPTS = 3;
  * A failure from the credit or the network makes them fail too, so letting them run costs
  * little; a question that never passes its check says nothing about the other slots.
  *
- * @param avoid per domain, statements the bank already holds for the slot of that domain
+ * @param avoid per slot, in the same order, statements the bank already holds for its domain and level
  */
 export async function generateQuestions(
   writer: QuestionWriter,
   slots: readonly Slot[],
-  avoid: ReadonlyMap<string, readonly string[]>,
+  avoid: readonly (readonly string[])[],
 ): Promise<GenerationOutcome> {
   // Never aborted today; kept so a step can still be cancelled (a timeout, a shutdown).
   const signal = new AbortController().signal;
   let failure: { reason: unknown } | undefined;
   const results = await Promise.all(
-    slots.map((slot) =>
-      generateQuestion(writer, slot, avoid.get(slot.domain) ?? [], signal).catch((e: unknown) => {
+    slots.map((slot, i) =>
+      generateQuestion(writer, slot, avoid[i] ?? [], signal).catch((e: unknown) => {
         // The first failure is the one reported on the quiz.
         failure ??= { reason: e };
         return null;

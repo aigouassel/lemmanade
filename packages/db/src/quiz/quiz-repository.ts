@@ -1,13 +1,14 @@
-import { LEVELS, type Domain } from "@terramath/domain/curriculum";
-import type { Level } from "@terramath/domain/curriculum";
+import type { Domain } from "@terramath/domain/curriculum";
 import {
   Answer,
-  positionOf,
   Question,
   Quiz,
+  QUIZ_SIZE,
   type AnswerDecision,
   type BankCandidate,
   type Composition,
+  type QuizCriteria,
+  type QuizPlan,
   type QuizRepository,
   type QuizUsage,
   type RegistryEntry,
@@ -88,7 +89,8 @@ export class DrizzleQuizRepository implements QuizRepository {
   async compose(
     userId: string,
     date: string,
-    choose: (candidates: BankCandidate[]) => ReadonlyMap<Level, BankCandidate>,
+    criteria: QuizCriteria,
+    plan: (candidates: BankCandidate[]) => QuizPlan,
   ): Promise<Composition | null> {
   return this.db.transaction(async (tx) => {
     // One composition at a time per user: the second of two clicks waits here until the first
@@ -102,16 +104,31 @@ export class DrizzleQuizRepository implements QuizRepository {
       .limit(1);
     if (running) return null;
 
-    // One random question per (level, domain): enough to choose the best assignment.
-    // Only verified ones: a pending or refused question is never served.
-    const candidates = await tx
-      .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
+    // Up to QUIZ_SIZE random questions per (level, domain) that fit the criteria: enough for any
+    // plan, a single domain at a single level included. Only verified ones: a pending or
+    // refused question is never served.
+    const ranked = tx
+      .select({
+        id: question.id,
+        level: question.level,
+        domain: question.domain,
+        rank: sql<number>`row_number() over (partition by ${question.level}, ${question.domain} order by random())`.as("rank"),
+      })
       .from(question)
-      .where(eq(question.status, "verified"))
-      .orderBy(question.level, question.domain, sql`random()`);
+      .where(
+        and(
+          eq(question.status, "verified"),
+          inArray(question.domain, [...criteria.domains]),
+          inArray(question.level, [...criteria.levels]),
+        ),
+      )
+      .as("ranked");
+    const candidates = await tx
+      .select({ id: ranked.id, level: ranked.level, domain: ranked.domain })
+      .from(ranked)
+      .where(sql`${ranked.rank} <= ${QUIZ_SIZE}`);
 
-    const picks = choose(candidates);
-    const missing = LEVELS.filter((level) => !picks.has(level));
+    const { fromBank, toGenerate: missing } = plan(candidates);
 
     const [created] = await tx
       .insert(quiz)
@@ -123,12 +140,12 @@ export class DrizzleQuizRepository implements QuizRepository {
     // The partial unique index `quiz_one_generating_per_user_idx` stays the last safeguard.
     if (!created) return null;
 
-    const taken = [...picks.values()];
+    // The bank questions take the first slots; the generated ones will fill the rest.
     await placeInQuiz(
       tx,
       created.id,
-      taken.map((c) => c.id),
-      taken.map((c) => positionOf(c.level)),
+      fromBank.map((c) => c.id),
+      fromBank.map((_, i) => i + 1),
     );
     return { ...created, missing };
   });

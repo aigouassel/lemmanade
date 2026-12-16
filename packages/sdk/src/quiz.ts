@@ -213,8 +213,18 @@ export const QuizBySlug = z.discriminatedUnion("access", [
 ]);
 export type QuizBySlug = z.infer<typeof QuizBySlug>;
 
+/**
+ * Body of `POST /api/quizzes`, a custom quiz: the domains and the levels its questions may come
+ * from, at least one of each. Without a body, the quiz starts from the student's profile
+ * (their favourite domains, their level and those below it).
+ */
+export const QuizInput = z.object({ domains: z.array(Domain).min(1), levels: z.array(Level).min(1) });
+export type QuizInput = z.infer<typeof QuizInput>;
+
 /** Error codes of the quiz routes, in `{ error }` bodies. */
 export const QUIZ_ERRORS = {
+  /** 400: a body that is not a custom quiz's criteria (no domain, no level, an unknown value). */
+  invalidCriteria: "invalid_quiz_criteria",
   /** 409: no Anthropic key saved, and generating a quiz needs one. */
   keyRequired: "anthropic_key_required",
   /** 409: a generation is already running for this user (one at a time). */

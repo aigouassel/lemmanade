@@ -25,7 +25,7 @@ function fakeSteps(overrides: Partial<QuestionWriter> = {}): QuestionWriter {
 
 describe("generateQuestions", () => {
   it("writes, checks and references one question per slot, in slot order", async () => {
-    const outcome = await generateQuestions(fakeSteps(), SLOTS, new Map());
+    const outcome = await generateQuestions(fakeSteps(), SLOTS, []);
 
     expect(outcome).not.toHaveProperty("failure");
     const questions = outcome.generated;
@@ -37,9 +37,9 @@ describe("generateQuestions", () => {
     expect(questions.every((q) => q.references.length === 1)).toBe(true);
   });
 
-  it("gives each slot the statements already asked in its domain", async () => {
+  it("gives each slot the statements already asked at its domain and level", async () => {
     const steps = fakeSteps();
-    await generateQuestions(steps, SLOTS, new Map([["groups", ["Old question"]]]));
+    await generateQuestions(steps, SLOTS, [[], ["Old question"], []]);
 
     expect(steps.write).toHaveBeenCalledWith(SLOTS[1], ["Old question"], [], expect.any(AbortSignal));
     expect(steps.write).toHaveBeenCalledWith(SLOTS[0], [], [], expect.any(AbortSignal));
@@ -54,7 +54,7 @@ describe("generateQuestions", () => {
       ),
     });
 
-    const [first] = (await generateQuestions(steps, SLOTS.slice(0, 1), new Map())).generated;
+    const [first] = (await generateQuestions(steps, SLOTS.slice(0, 1), [])).generated;
 
     expect(first!.statement).toBe("series #2");
     expect(steps.write).toHaveBeenLastCalledWith(
@@ -68,7 +68,7 @@ describe("generateQuestions", () => {
   it(`fails as "unverified" after ${MAX_ATTEMPTS} rejected drafts`, async () => {
     const steps = fakeSteps({ check: vi.fn(async () => ({ agrees: false as const, issue: "no" })) });
 
-    expect(await generateQuestions(steps, SLOTS.slice(0, 1), new Map())).toEqual({
+    expect(await generateQuestions(steps, SLOTS.slice(0, 1), [])).toEqual({
       generated: [],
       failure: new GenerationError("unverified"),
     });
@@ -87,7 +87,7 @@ describe("generateQuestions", () => {
       }),
     });
 
-    const outcome = await generateQuestions(steps, SLOTS, new Map());
+    const outcome = await generateQuestions(steps, SLOTS, []);
 
     expect(outcome.generated.map((q) => q.domain)).toEqual(["series", "topology"]);
     expect(outcome.failure).toEqual(new GenerationError("refused"));
@@ -103,7 +103,7 @@ describe("generateQuestions", () => {
       }),
     });
 
-    expect(await generateQuestions(steps, SLOTS, new Map())).toEqual({
+    expect(await generateQuestions(steps, SLOTS, [])).toEqual({
       generated: [],
       failure: new GenerationError("insufficient_credit"),
     });
@@ -113,7 +113,7 @@ describe("generateQuestions", () => {
     const steps = fakeSteps({ findReferences: vi.fn(async () => Promise.reject(new Error("search down"))) });
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    const { generated } = await generateQuestions(steps, SLOTS, new Map());
+    const { generated } = await generateQuestions(steps, SLOTS, []);
 
     expect(generated.map((q) => q.references)).toEqual([[], [], []]);
   });

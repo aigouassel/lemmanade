@@ -1,7 +1,7 @@
 # Banque de questions
 
 Une question n'appartient pas à un quiz : elle vit dans une **banque partagée par tous les utilisateurs**.
-Un quiz n'est qu'une sélection de trois questions de la banque, une par niveau. Une question générée et
+Un quiz n'est qu'une sélection de trois questions de la banque. Une question générée et
 vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à tous, autant de fois qu'elle est tirée.
 
 > **À venir.** Il est décidé qu'une question devienne un **exercice**, public avec son corrigé : voir
@@ -52,20 +52,31 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 
 ## Composer un quiz
 
-`POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/usecases/compose-quiz.ts` ; la transaction dans `QuizRepository.compose`) :
+`POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/usecases/compose-quiz.ts` ; la transaction dans
+`QuizRepository.compose`) compose un quiz **sur des critères** : des domaines et des niveaux, au moins un de
+chaque (`QuizCriteria`). Ils viennent du corps de la requête ([Quiz](quiz.md#génération-dun-quiz)) ou, sans
+corps, du profil de l'étudiant. Le plan des trois questions est décidé d'un coup, par le code (`planQuiz`) :
 
-1. **Pour chaque niveau**, une question **vérifiée** de la banque, tirée au hasard : un hasard pur, sans
-   préférence pour ce que l'utilisateur n'a pas encore rencontré. Une même question peut donc revenir d'un
-   quiz à l'autre. Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
-   celles qui remplissent le plus de niveaux, puis on en tire une au hasard (`chooseBankSlots`).
-2. **Quiz complet** : il est prêt tout de suite (`201`), sans appel à Claude. Coût : 0.
-3. **Quiz incomplet** : il passe `generating` (`202`), ses questions de la banque déjà en place, et Claude
-   génère **seulement les niveaux manquants**. Leurs domaines sont tirés **au hasard** parmi ceux qui ne sont
-   pas déjà dans le quiz (`pickSlots`). Ce cas ne se produit que si un niveau n'a aucune question vérifiée.
+1. **Les domaines** : à partir de trois domaines choisis, les trois questions sont dans trois domaines
+   différents. Avec moins de trois, chaque domaine choisi est dans le quiz, et l'un revient : un seul domaine
+   remplit tout le quiz.
+2. **Les niveaux** sont pris parmi ceux permis, sans place réservée à un niveau : avec « L3 et en dessous »,
+   un quiz peut avoir trois questions L3.
+3. **La banque d'abord** : parmi les questions **vérifiées** qui conviennent (au plus trois tirées au hasard
+   par domaine et par niveau), on garde les combinaisons qui en prennent le plus, puis on en tire une au
+   hasard. Un hasard pur, sans préférence pour ce que l'utilisateur n'a pas encore rencontré : une même
+   question peut revenir d'un quiz à l'autre, jamais deux fois dans le même. Ces questions prennent les
+   premières places du quiz, dans un ordre tiré au hasard.
+4. **Quiz complet** : il est prêt tout de suite (`201`), sans appel à Claude. Coût : 0.
+5. **Quiz incomplet** : il passe `generating` (`202`), ses questions de la banque déjà en place, et Claude
+   rédige **seulement les questions manquantes**, sur le domaine et le niveau que le plan leur a donnés,
+   dans les domaines choisis encore absents du quiz d'abord. Elles prennent les places restantes.
+
+Rien de ces critères n'est gardé : un quiz ne retient pas qu'il était sur mesure.
 
 ### Ce que Claude évite d'écrire
 
-Pour chaque niveau à générer, le rédacteur reçoit les énoncés que **la banque contient déjà** pour ce domaine
+Pour chaque question à générer, le rédacteur reçoit les énoncés que **la banque contient déjà** pour ce domaine
 et ce niveau, les plus récents d'abord, 20 au plus (`AVOID_PER_SLOT`), quel que soit l'utilisateur : il n'écrit
 ni l'un d'eux ni une variante proche. Les questions refusées n'y figurent pas (`statementsInBank`).
 
