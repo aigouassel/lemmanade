@@ -52,14 +52,15 @@ contexte il parle.
 | `entities/programme.ts` | `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
 | `entities/sheet.ts` | `Sheet` (`summary`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
 | `entities/student.ts` | `favouriteDomainsOf` |
-| `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) |
+| `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts` |
 | `repositories/notion-repository.ts` | le port `NotionRepository` (`graph`, `neighbourhood`) |
-| `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`) |
+| `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`), qui ne lit que les fiches vérifiées |
+| `repositories/sheet-workshop-repository.ts` | le port `SheetWorkshopRepository` (`lackingSheets`, `takenKinds`, `countPending`, `addPending`, `pending`, `settle`) |
 | `repositories/student-repository.ts` | le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
-| `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`), `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
+| `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`, `SHEET_STATUSES`), les types de l'atelier de fiches, `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |
 
 Leurs implémentations Drizzle sont dans `packages/db/src/study/`. Les règles des fiches se testent en
-mémoire (`tests/sheet.test.ts`), sans base.
+mémoire (`tests/sheet.test.ts`, `tests/sheet-workshop.test.ts`), sans base.
 
 ## Les décisions
 

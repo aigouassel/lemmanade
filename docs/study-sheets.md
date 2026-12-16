@@ -1,8 +1,9 @@
 # Fiches et notions (conception)
 
 > **Statut : implémenté pour ce qui est retenu.** Les notions, leur graphe, la page notion et les fiches en
-> banque (table `sheet`, lues sur la page de leur notion, écrites à la main) existent. La génération et la
-> relecture des fiches par Claude, et les fiches privées sur mesure, sont abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)). Ce document
+> banque (table `sheet`, lues sur la page de leur notion) existent : écrites à la main, ou par l'[atelier de
+> fiches](sheet-workshop.md), deux tâches Claude planifiées qui rédigent et vérifient ([#100](https://github.com/aigouassel/terramath/issues/100)). La génération
+> des fiches par Claude sur la clé de l'utilisateur, et les fiches privées sur mesure, sont abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)). Ce document
 > consigne les décisions prises et les questions encore ouvertes.
 
 ## Dans l'app aujourd'hui
@@ -11,13 +12,19 @@ Une **fiche** est écrite pour une notion, en deux types : la **fiche de cours**
 l'idée de leur preuve, exemples) et la **fiche méthode** (quand l'utiliser, étapes, pièges, exemple traité).
 
 - Son contenu est **structuré** (`packages/sdk/src/sheet.ts`), chaque texte en Markdown avec LaTeX.
-- La banque en garde **une par notion et par type**. Elles sont écrites à la main dans
-  `apps/api/src/db/sheets/`, un fichier par notion, et synchronisées par `db:seed-sheets` puis
-  `db:seed-sheets:main` (validées : schéma du type, notion connue, une par type, formules fermées).
+- La banque en garde **une par notion et par type**. Elle a deux sources :
+  - **à la main**, dans `apps/api/src/db/sheets/`, un fichier par notion, synchronisées par `db:seed-sheets`
+    puis `db:seed-sheets:main` (validées : schéma du type, notion connue, une par type, formules fermées) ;
+  - **l'[atelier de fiches](sheet-workshop.md)**, pour les notions qui n'en ont pas : une tâche Claude rédige,
+    une autre vérifie, et la fonction Neon `bank` écrit directement sur `main`.
+- Une fiche a un **statut** : seule une fiche `verified` est servie. Une fiche écrite à la main l'est
+  d'emblée ; une fiche de l'atelier entre `pending`, jusqu'au verdict de la vérification
+  ([Le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)).
 - Une fiche se lit sur la page de sa notion (`/notions/:slug`, voir [Notions](notions.md#la-page-notion)), qui
   la charge par `GET /api/sheets/:id` (publique) ; elle n'a pas de page à elle.
-- La [bibliothèque](notions.md#la-bibliothèque) cherche parmi les notions qui ont une fiche.
-- Les fiches ne sont ni générées par Claude ni faites sur mesure : ce projet est abandonné ([#19](https://github.com/aigouassel/terramath/issues/19)).
+- La [bibliothèque](notions.md#la-bibliothèque) cherche parmi les notions qui ont une fiche vérifiée.
+- Les fiches ne sont ni générées à la demande d'un utilisateur ni faites sur mesure : ce projet est abandonné
+  ([#19](https://github.com/aigouassel/terramath/issues/19)). L'atelier de fiches écrit en banque, pour tout le monde.
 
 ## Pourquoi
 
@@ -125,8 +132,11 @@ l'une, et le lien `related` mène à l'autre. Le choix est réversible : passer 
    Puis le M1 : les 60 notions de M1 sans fiche, chacune avec son cours et sa méthode (sans question de quiz),
    chaque fiche relue par un second rédacteur, calculs refaits : 316 fiches en banque au total, pour 158 notions
    sur 347, dont les 74 de M1.
-Les deux étapes suivantes, la génération d'une fiche en banque sur la clé de l'utilisateur et les fiches
-privées sur mesure, sont abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)).
+4. **L'[atelier de fiches](sheet-workshop.md)** ([#100](https://github.com/aigouassel/terramath/issues/100)) : deux tâches Claude planifiées écrivent et vérifient les
+   fiches des 189 notions qui n'en ont pas, domaine par domaine, puis celles des notions à venir.
+
+La génération d'une fiche en banque sur la clé de l'utilisateur et les fiches privées sur mesure sont
+abandonnées ([#19](https://github.com/aigouassel/terramath/issues/19)).
 
 Une première remédiation vient presque gratuitement : après une réponse fausse, un lien vers la page des
 notions de la question (`question_notion`).
@@ -144,8 +154,9 @@ La raison : l'interface rend chaque élément avec les composants du DS qui exis
 
 Une question a une réponse : on la résout à l'aveugle et on compare. Une fiche n'en a pas, c'est une suite
 d'affirmations. Chaque fiche écrite à la main est donc **relue par un second rédacteur**, calculs refaits :
-chaque définition, chaque énoncé, chaque piège est-il exact et bien posé ? La relecture par Claude, dans une
-conversation neuve, prévue pour les fiches générées, est abandonnée avec elles ([#19](https://github.com/aigouassel/terramath/issues/19)).
+chaque définition, chaque énoncé, chaque piège est-il exact et bien posé ? Pour une fiche de l'atelier, ce
+second rédacteur est la tâche de vérification, qui accepte la fiche ou la refuse avec un motif
+([Vérifier](sheet-workshop.md#vérifier)).
 
 ## Modèle de données
 
@@ -153,13 +164,15 @@ conversation neuve, prévue pour les fiches générées, est abandonnée avec el
 notion           id, slug, domain, level, title        vocabulaire partagé
 notion_link      from_notion_id → to_notion_id, kind   le graphe (prerequisite | related)
 question_notion  question_id ↔ notion_id               une question touche plusieurs notions
-sheet            id, notion_id, kind, content (jsonb), created_at, updated_at
+sheet            id, notion_id, kind, content (jsonb), status, refusal_reason, created_at, updated_at
 ```
 
 - `content` suit le schéma partagé de son type (`packages/sdk/src/sheet.ts`, `SheetBody`) : la base ne sait
   que c'est du JSON, l'API le valide à chaque écriture et à chaque lecture.
-- La banque garde **une fiche par notion et par type** : index unique sur `(notion_id, kind)`. Une notion
-  qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
+- La banque garde **une fiche par notion et par type**, quel que soit son statut : index unique sur
+  `(notion_id, kind)`. Une notion qui a des fiches ne peut pas être supprimée (`ON DELETE RESTRICT`).
+- `status` (`pending`, `verified`, `refused`) vaut `pending` par défaut : une écriture qui l'oublie ne sert
+  rien. `refusal_reason` est rempli si et seulement si la fiche est refusée (contrainte `check`).
 - Aucune table existante n'est modifiée.
 
 ## Questions ouvertes

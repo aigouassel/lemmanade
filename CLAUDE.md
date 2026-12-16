@@ -11,7 +11,7 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base, scripts de données
-apps/functions   Les fonctions Neon : `bank`, par laquelle les tâches Claude planifiées alimentent la banque (docs/question-workshop.md)
+apps/functions   Les fonctions Neon : `bank`, par laquelle les tâches Claude planifiées alimentent la banque en questions et en fiches (docs/question-workshop.md, docs/sheet-workshop.md)
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/kernel  Entity, Aggregate et ValueObject, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md
@@ -75,7 +75,7 @@ Toute l'UI de `apps/web` passe par `@terramath/ui`. Principes et utilisation : [
 
 ## Base de données : dev et main
 
-Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production), dont `dev` est l'enfant. **`main` est la source de la banque** : l'API en production et les tâches Claude de l'atelier ([docs/question-workshop.md](docs/question-workshop.md)) y écrivent directement, et `dev` n'en a qu'une copie, qui prend du retard. Aucune question ne doit être perdue : chacune a été vérifiée, et payée sur une clé Anthropic ou sur l'abonnement Claude d'Audrey.
+Deux branches Neon : `dev` (développement, tests d'intégration) et `main` (la production), dont `dev` est l'enfant. **`main` est la source de la banque** : l'API en production et les tâches Claude des ateliers ([questions](docs/question-workshop.md), [fiches](docs/sheet-workshop.md)) y écrivent directement, et `dev` n'en a qu'une copie, qui prend du retard. Aucune question ne doit être perdue : chacune a été vérifiée, et payée sur une clé Anthropic ou sur l'abonnement Claude d'Audrey.
 
 Ce qui naît en `dev` monte toujours vers `main`. **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
@@ -101,7 +101,7 @@ Dans l'autre sens, `dev` se remet à jour depuis `main` par une réinitialisatio
 
 Une fonctionnalité, une route, un script ou un composant qui change met à jour sa doc dans la même tâche, **là où l'information vit**. Une information vit à un seul endroit ; les autres fichiers y renvoient par un lien, sans la répéter.
 
-- **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `exercises.md` (une question vue comme un exercice public ; à l'écran « exercice », dans le code `question`), `question-workshop.md` (les tâches Claude qui alimentent la banque, la fonction Neon), `tutoring.md` (le tuteur conversationnel : séances sur un exercice), `discovery-mode.md`, `domain-focus.md` (domaines en focus, niveau par domaine), `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
+- **Le comportement du produit va dans `docs/`, par sujet** : ce que fait une page, une règle, un parcours, une route de l'API. `accounts.md` (connexion, étudiant, paramètres, clé Anthropic), `notions.md` (graphe, carte, domaines, page d'une notion, bibliothèque), `study-sheets.md` (fiches), `quiz.md` (pages des quiz, génération, correction, consommation), `question-bank.md`, `exercises.md` (une question vue comme un exercice public ; à l'écran « exercice », dans le code `question`), `question-workshop.md` (les tâches Claude qui alimentent la banque en questions, la fonction Neon), `sheet-workshop.md` (les tâches Claude qui écrivent et vérifient les fiches), `tutoring.md` (le tuteur conversationnel : séances sur un exercice), `discovery-mode.md`, `domain-focus.md` (domaines en focus, niveau par domaine), `architecture.md`, `deployment.md`. Un sujet qui n'a pas de fichier en reçoit un.
 - **Le fonctionnement d'un workspace va dans son README** (`apps/web`, `apps/api`, `apps/functions`, `packages/claude`, `packages/db`, `packages/domain`, `packages/sdk`, `packages/ui`) : sa structure, ses variables, ses scripts, ses tests, ses conventions techniques. Pour le design system, la story aussi.
 - **Le `README.md` racine reste une synthèse.** Il ne décrit aucune fonctionnalité : il ne change que si la liste des pages, la liste des workspaces ou des documents, les commandes de démarrage ou les commandes à la racine changent. Ne jamais y ajouter le détail d'une fonctionnalité, même en une ligne : mettre un lien.
 - **Vérifier ce que le changement rend faux ailleurs** : les autres documents du sujet, `docs/roadmap.md`, `docs/ideas.md`, et les liens vers une section renommée ou déplacée.

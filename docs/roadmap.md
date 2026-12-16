@@ -22,6 +22,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/terramath/issues/18))
 - [x] Fiches des fondations de L1-L2 : cours et méthode de 50 notions de plus, les plus reliées du graphe, chaque lot relu ([#57](https://github.com/aigouassel/terramath/issues/57))
 - [x] Fiches de M1 : cours et méthode des 60 notions de M1 sans fiche, chacune relue ; 316 fiches en banque, 158 notions sur 347 ([#63](https://github.com/aigouassel/terramath/issues/63))
+- [ ] Atelier de fiches : deux tâches Claude planifiées rédigent et vérifient les fiches des 189 notions qui n'en ont pas, domaine par domaine ([atelier](sheet-workshop.md)) ([#100](https://github.com/aigouassel/terramath/issues/100))
 - ~~Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives~~ : abandonné, on ne répond plus dans un quiz ([#28](https://github.com/aigouassel/terramath/issues/28))
 - [ ] Revoir la carte des notions : rendu, clic sur une notion, relecture du graphe, fiches au dernier palier de zoom ([#30](https://github.com/aigouassel/terramath/issues/30))
 - [ ] Lexique : sur une fiche, « Activer le lexique » permet de survoler un terme pour revoir sa définition ([#31](https://github.com/aigouassel/terramath/issues/31))

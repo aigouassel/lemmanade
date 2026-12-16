@@ -15,7 +15,8 @@ Tâche « rédaction »                    Tâche « vérification »
 
 La fonction ne génère rien et n'appelle pas Claude : tout le jugement (rédiger, résoudre, comparer) est dans
 les tâches, toutes les règles mécaniques dans la fonction. Son code et son déploiement :
-[apps/functions](../apps/functions/README.md).
+[apps/functions](../apps/functions/README.md). La même fonction, avec les mêmes clés, sert aussi
+l'[atelier de fiches](sheet-workshop.md).
 
 ## Qui appelle
 

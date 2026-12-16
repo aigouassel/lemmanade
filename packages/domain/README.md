@@ -11,8 +11,8 @@ Le package n'a pas de point d'entrée global : un import dit de quel contexte il
 | Import | Contenu |
 | --- | --- |
 | `@terramath/domain/curriculum` | le noyau partagé : niveaux et domaines |
-| `@terramath/domain/study` | notions, graphe, programme d'un domaine, fiches, étudiant |
-| `@terramath/domain/quiz` | questions de la banque, quiz, réponses, génération, correction, atelier de questions |
+| `@terramath/domain/study` | notions, graphe, programme d'un domaine, fiches, atelier de fiches, étudiant |
+| `@terramath/domain/quiz` | questions de la banque, quiz, génération, tirages, tutorat, atelier de questions |
 | `@terramath/domain/account` | la clé Anthropic, la consommation |
 
 Un accès à la base est un **port** : son interface est ici (`src/<contexte>/repositories/<nom>-repository.ts`), son implémentation Drizzle dans `packages/db/src/<contexte>/`. Les appels à Claude sont des

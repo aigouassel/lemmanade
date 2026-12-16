@@ -57,8 +57,8 @@ d'ici délèguent à ce package.
 
 ### Règle : rien de ce qui est payé en dev n'est perdu
 
-`main` est la source de la banque : l'API en production et les tâches Claude de l'atelier
-([Atelier de questions](../../docs/question-workshop.md)) y écrivent directement. `dev`, branche enfant de `main`,
+`main` est la source de la banque : l'API en production et les tâches Claude des ateliers
+([questions](../../docs/question-workshop.md), [fiches](../../docs/sheet-workshop.md)) y écrivent directement. `dev`, branche enfant de `main`,
 n'en a qu'une copie. Chaque question est vérifiée et payée, sur une clé Anthropic ou sur un abonnement Claude.
 **Quand une session a introduit une migration ou généré des questions en `dev`, avant sa fin :**
 
@@ -70,8 +70,8 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 - `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
 - La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
   énoncé) est ignorée.
-- Seule la banque est copiée (`question`, `reference`) : quiz et séances de tutorat dépendent des comptes,
-  propres à chaque branche.
+- Seules les questions de la banque sont copiées (`question`, `reference`) : quiz et séances de tutorat
+  dépendent des comptes, propres à chaque branche, et les fiches de l'atelier s'écrivent sur `main`.
 - **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
   `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).
 - **Fiches** : après les notions, `db:seed-sheets` puis `db:seed-sheets:main`.
@@ -104,7 +104,7 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 | `db:seed <email>` | (ré)initialise 3 quiz d'exemple pour un compte |
 | `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` |
 | `db:seed-notions` / `db:seed-notions:main` | synchronise le graphe de notions de `src/db/notions/` |
-| `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/` |
+| `db:seed-sheets` / `db:seed-sheets:main` | synchronise les fiches écrites à la main de `src/db/sheets/`, en `verified` ; celles de l'[atelier de fiches](../../docs/sheet-workshop.md) ne sont pas touchées, sauf celle de même notion et de même type, remplacée |
 | `db:backfill-quiz-titles` (`:main`) | donne un titre aux quiz qui n'en ont pas |
 | `db:studio` | explorateur Drizzle Studio |
 

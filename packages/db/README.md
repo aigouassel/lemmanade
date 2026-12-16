@@ -14,7 +14,7 @@ src/migrations.ts      latestMigration() : la dernière migration du dépôt
 src/check-neon-auth.ts le préalable de `migrate` : Neon Auth est activé sur la branche visée
 src/account/           clé Anthropic, profil, consommation ; le type Keyring
 src/quiz/              banque, quiz, génération, tirage d'un exercice, tutorat ; écritures de la banque (bank.ts), contrôle des liens de référence (url-loads.ts), titres des quiz (title.ts)
-src/study/             notions, fiches, étudiant
+src/study/             notions, fiches (lectures publiques et atelier de fiches), étudiant
 drizzle/               les migrations SQL et leur journal
 ```
 
@@ -26,7 +26,7 @@ drizzle/               les migrations SQL et leur journal
 | `@terramath/db/schema` | les tables et les enums |
 | `@terramath/db/account` | `DrizzleAnthropicKeyRepository`, `DrizzleProfileRepository`, `DrizzleUsageRepository`, `Keyring`, `SealedSecret` |
 | `@terramath/db/quiz` | `DrizzleBankRepository`, `DrizzleDrawRepository`, `DrizzleQuizRepository`, `DrizzleTutoringRepository`, `DrizzleGenerationRepository`, `DrizzleWorkshopRepository`, `addToBank`, `placeInQuiz`, `fillSlots`, `drawQuizTitle`, `slugOf` |
-| `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleStudentRepository` |
+| `@terramath/db/study` | `DrizzleNotionRepository`, `DrizzleSheetRepository`, `DrizzleSheetWorkshopRepository`, `DrizzleStudentRepository` |
 
 ## Conventions
 

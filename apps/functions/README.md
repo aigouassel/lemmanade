@@ -1,9 +1,9 @@
 # @terramath/functions
 
 Les [fonctions Neon](https://neon.com/docs/compute/functions/overview) de TerraMath : du code déployé sur
-une branche Neon, à côté de la base. Il y en a une, `bank`, la porte d'entrée de la banque de questions pour
-les tâches Claude planifiées. Ce qu'elle fait est décrit dans
-[Atelier de questions](../../docs/question-workshop.md).
+une branche Neon, à côté de la base. Il y en a une, `bank`, la porte d'entrée de la banque pour les tâches
+Claude planifiées : les questions et les fiches. Ce qu'elle fait est décrit dans
+[Atelier de questions](../../docs/question-workshop.md) et [Atelier de fiches](../../docs/sheet-workshop.md).
 
 ```
 bank/index.ts        l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
@@ -13,7 +13,8 @@ scripts/deploy.mjs   le déploiement sur une branche
 test/                de quoi tester contre la base
 ```
 
-La fonction ne contient aucune règle : elle branche `@terramath/domain` (les règles),
+La fonction ne contient aucune règle : elle branche `@terramath/domain` (les règles, des contextes `quiz` et
+`study`),
 `@terramath/db` (la base, et le contrôle des liens `urlLoads`, partagé avec `db:seed-bank`) et
 `@terramath/sdk` (le contrat), comme le fait `apps/api`.
 

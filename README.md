@@ -47,6 +47,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | Les exercices : une question publique avec son corrigé, la page Exercices, tirer un exercice (à construire) | [Exercices](docs/exercises.md) |
 | Travailler un exercice en dialogue avec Claude (à construire) | [Tuteur conversationnel](docs/tutoring.md) |
 | Les tâches Claude qui rédigent et vérifient des questions | [Atelier de questions](docs/question-workshop.md) |
+| Les tâches Claude qui rédigent et vérifient des fiches | [Atelier de fiches](docs/sheet-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
 | La couleur des domaines | [Tags de domaine](docs/domain-tags.md) |
 | Le citron, et sa page | [Le citron, objet mathématique](docs/citron-mathematique.md) |
