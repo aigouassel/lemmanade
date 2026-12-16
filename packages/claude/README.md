@@ -21,10 +21,10 @@ test/                    de quoi simuler les réponses d'Anthropic
 Le domaine décide de la politique (`packages/domain/src/quiz/` : quels domaines, combien d'essais) ; ce package
 fait les appels. Pour un niveau à générer :
 
-1. **Domaine choisi par le code**, pas par Claude : les moins récemment vus par l'utilisateur, hors domaines
-   déjà dans le quiz (`pickSlots`, dans le domaine).
-2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés déjà posés dans
-   le domaine.
+1. **Domaine choisi par le code**, pas par Claude : au hasard, hors domaines déjà dans le quiz
+   (`pickSlots`, dans le domaine).
+2. **Rédaction** par Claude Opus 5.5 (effort `high`, sortie structurée), en évitant les énoncés que la banque
+   contient déjà pour ce domaine et ce niveau.
 3. **Vérification à l'aveugle** : dans une conversation neuve, Claude résout l'énoncé *sans voir* la solution,
    puis compare. En cas de désaccord, la question est régénérée (3 essais au plus, sinon échec `unverified`).
 4. **Références** via `web_search` et `web_fetch` : seules les URL renvoyées par les serveurs d'Anthropic sont

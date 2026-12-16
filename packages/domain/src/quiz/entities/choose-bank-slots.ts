@@ -3,8 +3,8 @@ import type { Level } from "../../curriculum.ts";
 import type { BankCandidate } from "../types.ts";
 
 /*
- * Composing a new quiz: each level is taken from the shared bank when it holds a question the
- * user has never seen; only the levels left empty are generated.
+ * Composing a new quiz: each level is taken from the shared bank when it holds a verified
+ * question; only the levels left empty are generated.
  */
 
 /** The slot of a level in a quiz: L1-L2 → 1, L3 → 2, M1 → 3. */
@@ -15,7 +15,6 @@ export function positionOf(level: Level): number {
 /**
  * Chooses which bank questions fill which levels: as many levels as possible, with three
  * different domains (a quiz never repeats one), at random among the best assignments.
- * Rotation of domains only applies to what is generated, not to what is taken from the bank.
  *
  * @param random injectable for tests (returns a number in [0, 1))
  */

@@ -6,17 +6,17 @@ import type { GenerationRepository } from "../repositories/generation-repository
 import type { ClassifyFailure, GeneratedQuestion, QuestionWriter } from "../types.ts";
 import { generateQuestions } from "./generate-questions.ts";
 
-/** Statements shown to the writer per domain, so it doesn't ask the same question twice. */
-export const AVOID_PER_DOMAIN = 20;
+/** Bank statements shown to the writer per slot, so it doesn't write a question the bank already holds. */
+export const AVOID_PER_SLOT = 20;
 
 /**
- * Generates the levels a composed quiz still misses, in the least recently seen domains not
- * already in the quiz, under the verification policy. Never throws: a failure is stored on
+ * Generates the levels a composed quiz still misses, in domains drawn at random among those
+ * not already in the quiz, under the verification policy. Never throws: a failure is stored on
  * the quiz. Its cost is recorded whatever the outcome, and before the quiz leaves
  * `generating`, so the registry never shows a finished quiz without its cost.
  *
  * When a level fails, the questions already completed still join the bank (verified and paid
- * for, they will serve this user's next quiz or anyone else's); the quiz itself fails.
+ * for, they will serve a later quiz, this user's or anyone else's); the quiz itself fails.
  */
 export async function runGeneration(
   deps: {
@@ -34,13 +34,9 @@ export async function runGeneration(
   let generated: GeneratedQuestion[] = [];
   let failure: { reason: unknown } | undefined;
   try {
-    const { inQuiz, lastUsed } = await generations.context(userId, quizId);
-    const slots = pickSlots(lastUsed, deps.random ?? Math.random, { levels: missing, exclude: inQuiz });
-    const avoid = await generations.alreadyAsked(
-      userId,
-      slots.map((s) => s.domain),
-      AVOID_PER_DOMAIN,
-    );
+    const inQuiz = await generations.domainsInQuiz(quizId);
+    const slots = pickSlots(deps.random ?? Math.random, { levels: missing, exclude: inQuiz });
+    const avoid = await generations.statementsInBank(slots, AVOID_PER_SLOT);
     const outcome = await generateQuestions(deps.writer, slots, avoid);
     generated = outcome.generated;
     if ("failure" in outcome) failure = { reason: outcome.failure };
@@ -52,7 +48,7 @@ export async function runGeneration(
 
   if (!failure) {
     try {
-      return await generations.complete(userId, quizId, generated);
+      return await generations.complete(quizId, generated);
     } catch (e) {
       failure = { reason: e };
     }

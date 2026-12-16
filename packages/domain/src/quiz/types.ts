@@ -81,7 +81,7 @@ export type Rejection = { statement: string; issue: string };
 export type CheckResult = { agrees: true } | { agrees: false; issue: string };
 
 export type QuestionWriter = {
-  /** Writes a new question for the slot, avoiding questions already asked and rejected drafts. */
+  /** Writes a new question for the slot, avoiding questions the bank already holds and rejected drafts. */
   write(slot: Slot, avoid: readonly string[], rejected: readonly Rejection[], signal: AbortSignal): Promise<Draft>;
   /** Solves the statement without seeing the draft's answer, then compares. */
   check(slot: Slot, draft: Draft, signal: AbortSignal): Promise<CheckResult>;
@@ -113,7 +113,7 @@ export type Grading = { grade: Grade; verdict: string; feedback: string; gradedA
 /** Why a correction can't start on an answer that exists. */
 export type AnswerGradingRefusal = "already_graded" | "grading_in_progress";
 
-/** A bank question the user has never seen. */
+/** A verified bank question, a candidate for a quiz. */
 export type BankCandidate = { id: string; level: Level; domain: Domain };
 
 /** A new quiz, and the levels Claude still has to generate (none: the quiz is ready). */

@@ -9,7 +9,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 >
 > | | Où ça en est |
 > | --- | --- |
-> | Abandonner la règle « jamais deux fois la même question » | à faire ([#80](https://github.com/aigouassel/terramath/issues/80)) |
+> | Abandonner la règle « jamais deux fois la même question » | fait ([#80](https://github.com/aigouassel/terramath/issues/80)) |
 > | La page d'un exercice | à faire ([#81](https://github.com/aigouassel/terramath/issues/81)) |
 > | La section « Exercices » de la page d'une notion | à faire ([#82](https://github.com/aigouassel/terramath/issues/82)) |
 > | La page Exercices : la banque et les quiz | à faire ([#83](https://github.com/aigouassel/terramath/issues/83)) |
@@ -75,8 +75,9 @@ autres, qu'une fois vérifié. Une fois vérifié, il rejoint la banque et sert 
 ## Les quiz
 
 Ils gardent leur fonctionnement, pour le visiteur (mode découverte) comme pour l'étudiant connecté. Une seule
-règle saute : **« jamais deux fois la même question »**, abandonnée pour tous. Un quiz se compose à partir
-des exercices vérifiés de la banque, qu'ils aient déjà été vus ou non.
+règle a sauté : **« jamais deux fois la même question »**, abandonnée pour tous. Un quiz se compose à partir
+des exercices vérifiés de la banque, par un hasard pur, qu'ils aient déjà été rencontrés ou non
+([Composer un quiz](question-bank.md#composer-un-quiz)).
 
 Le [quiz sur mesure](https://github.com/aigouassel/terramath/issues/66) reste prévu, après les exercices :
 ils en sont le prérequis.
@@ -87,7 +88,6 @@ Ce que les autres documents décrivent aujourd'hui, et qui devra changer quand c
 
 | Aujourd'hui | Où c'est écrit | Ce qui est décidé |
 | --- | --- | --- |
-| Un quiz ne reprend que des questions que l'utilisateur n'a jamais vues | [Composer un quiz](question-bank.md#composer-un-quiz) | La règle disparaît, pour tous |
 | La solution n'arrive qu'après une réponse | [Quiz](quiz.md#les-pages), [Mode découverte](discovery-mode.md#pourquoi-exiger-une-réponse-pour-révéler-la-solution), [Architecture](architecture.md#les-décisions) (`solutionFor`) | Elle est publique sur la page de l'exercice |
 | Les questions d'une notion restent cachées, seul leur nombre s'affiche | [La page notion](notions.md#la-page-notion) | Elles sont listées, chacune avec sa page |
 | `/quiz` est une page à part | [Quiz](quiz.md#les-pages) | Les quiz vivent sur la page Exercices |
@@ -100,9 +100,6 @@ Ce qui n'a pas été tranché, et le sera au moment de construire ; chaque point
 
 - **Les adresses** : celle de la page Exercices, et ce que devient `/quiz` (les pages `/quiz/:slug` sont
   partagées par leur adresse).
-- **Le tirage au sein d'un quiz**, une fois la règle abandonnée : un hasard pur, ou une préférence pour les
-  exercices pas encore rencontrés.
-- **La table `question_seen`** : elle ne sert plus à composer ; la garder comme historique, ou la retirer.
 - **Dans un quiz et en mode découverte**, la solution reste-t-elle retenue jusqu'à la réponse, alors qu'elle
   est lisible sur la page de l'exercice ?
 - **L'attente d'un tirage** : ce que voit l'étudiant pendant la génération et la vérification, ce qui se passe

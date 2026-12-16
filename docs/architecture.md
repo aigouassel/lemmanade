@@ -156,7 +156,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `value-objects/answer.ts` | `Answer` : `edit` (le même texte garde tout, un texte changé perd sa correction), `badge` et `Answer.badgeOf`, `gradingRefusal` |
 | `entities/quiz.ts` | l'agrégat `Quiz` : `answer` et `startGrading` décident, ou disent pourquoi c'est refusé ; `isRemovable` (seulement un quiz échoué) |
 | `entities/generation-error.ts` | `GenerationError` |
-| `entities/pick-slots.ts` | `pickSlots` : les domaines vus le moins récemment, une règle du produit décidée par le code |
+| `entities/pick-slots.ts` | `pickSlots` : les domaines des questions à générer, tirés au hasard par le code, pas par Claude |
 | `entities/choose-bank-slots.ts` | `chooseBankSlots` (le plus de niveaux possible, trois domaines différents), `positionOf` |
 | `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète pour l'auteur, énoncés seuls pour les autres) |
 | `usecases/answer-question.ts`, `start-grading.ts`, `remove-quiz.ts` | charger l'agrégat, le laisser décider, sauvegarder sous condition |

@@ -1,7 +1,7 @@
 import type { Grade } from "@terramath/sdk";
-import { asc, eq, sql, TransactionRollbackError } from "drizzle-orm";
+import { asc, eq, ne, sql, TransactionRollbackError } from "drizzle-orm";
 import { db, type Db } from "../src/db/client.ts";
-import { answer, question, questionSeen, quiz, quizQuestion, reference } from "@terramath/db/schema";
+import { answer, question, quiz, quizQuestion, reference } from "@terramath/db/schema";
 import { addToBank, fillSlots } from "@terramath/db/quiz";
 
 /** Neon Auth test account of the dev branch (created once, see apps/api/README.md). */
@@ -61,7 +61,7 @@ export async function createQuiz(
     })),
     "verified",
   );
-  await fillSlots(tx, userId, q.id, ids);
+  await fillSlots(tx, q.id, ids);
 
   const rows = answers.flatMap((a, i) =>
     a
@@ -79,10 +79,9 @@ export async function createQuiz(
   return q.id;
 }
 
-/** Starts a user from scratch: no quizzes, and no question seen (the bank itself is untouched). */
+/** Starts a user from scratch: no quizzes (the bank itself is untouched). */
 export async function clearHistory(tx: Db, userId: string): Promise<void> {
   await tx.delete(quiz).where(eq(quiz.userId, userId));
-  await tx.delete(questionSeen).where(eq(questionSeen.userId, userId));
 }
 
 /** The questions of a quiz, slot by slot. */
@@ -107,14 +106,10 @@ export async function quizReferences(tx: Db, quizId: string) {
 }
 
 /**
- * Makes the shared bank look empty to a user: every question already in it counts as seen
- * long ago (1970, so it never looks like a recent domain). Tests run against the dev branch,
- * whose bank holds real questions.
+ * Makes the shared bank look empty: every question already in it becomes refused, so it is
+ * neither served nor shown to the writer. Tests run against the dev branch, whose bank holds
+ * real questions; the transaction of the test is rolled back, so they are never changed.
  */
-export async function hideBank(tx: Db, userId: string): Promise<void> {
-  await tx.execute(
-    sql`insert into question_seen (user_id, question_id, seen_at)
-        select ${userId}, id, 'epoch'::timestamptz from question
-        on conflict do nothing`,
-  );
+export async function hideBank(tx: Db): Promise<void> {
+  await tx.update(question).set({ status: "refused" }).where(ne(question.status, "refused"));
 }

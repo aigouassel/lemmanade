@@ -12,11 +12,11 @@ import {
   type QuizUsage,
   type RegistryEntry,
 } from "@terramath/domain/quiz";
-import { and, asc, desc, eq, inArray, isNull, notExists, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { drawQuizTitle, slugOf } from "./title.ts";
 import type { Db } from "../client.ts";
-import { answer, claudeUsage, question, questionSeen, quiz, quizQuestion, reference, userProfile } from "../schema.ts";
-import { markSeen, placeInQuiz } from "./bank.ts";
+import { answer, claudeUsage, question, quiz, quizQuestion, reference, userProfile } from "../schema.ts";
+import { placeInQuiz } from "./bank.ts";
 
 /**
  * Whether a question of a quiz came from the bank: it existed before the quiz was created,
@@ -91,8 +91,8 @@ export class DrizzleQuizRepository implements QuizRepository {
     choose: (candidates: BankCandidate[]) => ReadonlyMap<Level, BankCandidate>,
   ): Promise<Composition | null> {
   return this.db.transaction(async (tx) => {
-    // One composition at a time per user, so two clicks can't both take the same bank question:
-    // the second one waits here until the first is committed, then sees its choices as seen.
+    // One composition at a time per user: the second of two clicks waits here until the first
+    // is committed, then sees its quiz if it is generating.
     await tx.select({ id: userProfile.id }).from(userProfile).where(eq(userProfile.id, userId)).for("update");
 
     const [running] = await tx
@@ -102,22 +102,12 @@ export class DrizzleQuizRepository implements QuizRepository {
       .limit(1);
     if (running) return null;
 
-    // One random unseen question per (level, domain): enough to choose the best assignment.
+    // One random question per (level, domain): enough to choose the best assignment.
     // Only verified ones: a pending or refused question is never served.
     const candidates = await tx
       .selectDistinctOn([question.level, question.domain], { id: question.id, level: question.level, domain: question.domain })
       .from(question)
-      .where(
-        and(
-          eq(question.status, "verified"),
-          notExists(
-            tx
-              .select({ one: sql`1` })
-              .from(questionSeen)
-              .where(and(eq(questionSeen.userId, userId), eq(questionSeen.questionId, question.id))),
-          ),
-        ),
-      )
+      .where(eq(question.status, "verified"))
       .orderBy(question.level, question.domain, sql`random()`);
 
     const picks = choose(candidates);
@@ -140,13 +130,6 @@ export class DrizzleQuizRepository implements QuizRepository {
       taken.map((c) => c.id),
       taken.map((c) => positionOf(c.level)),
     );
-    if (missing.length === 0) {
-      await markSeen(
-        tx,
-        userId,
-        taken.map((c) => c.id),
-      );
-    }
     return { ...created, missing };
   });
   }

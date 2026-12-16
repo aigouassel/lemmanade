@@ -31,7 +31,7 @@ les réponses de son auteur.
 | Ce qu'on en voit                  | titre, jour, énoncés : **jamais** les réponses ni les corrections de son auteur            |
 | Après une réponse                 | la solution neutre complète : solution, explication, références                           |
 | Limite d'accès                    | **aucune** : la banque est de fait publique                                               |
-| Inscription après la découverte   | les questions vues en découverte sont **oubliées** : le compte démarre à zéro             |
+| Inscription après la découverte   | rien n'est gardé de la découverte : le compte démarre sans quiz ni réponse                |
 
 ## API
 
@@ -46,7 +46,7 @@ Trois routes **publiques**, sans authentification (la lecture dans `discoveryQui
   `{ solution, explanation, references }`. La réponse doit être non vide (20 000 caractères au plus),
   sinon `400 invalid_answer` ; une question inconnue donne `404 question_not_found`.
 
-**Lecture seule** : aucune de ces routes n'écrit en base (ni quiz, ni réponse, ni question vue, ni
+**Lecture seule** : aucune de ces routes n'écrit en base (ni quiz, ni réponse, ni
 consommation). La réponse envoyée à `reveal` sert seulement à vérifier qu'il y en a une, puis est oubliée.
 
 Côté front : `apps/web/src/pages/DiscoveryPage.tsx` et `apps/web/src/quiz/useDiscovery.ts`. Les appels

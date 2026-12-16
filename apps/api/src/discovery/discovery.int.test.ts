@@ -101,7 +101,7 @@ describe("GET /api/discovery/:slug", () => {
       const count = async () =>
         (
           await tx.execute<{ n: string }>(
-            sql`select (select count(*) from quiz) + (select count(*) from quiz_question) + (select count(*) from question_seen)
+            sql`select (select count(*) from quiz) + (select count(*) from quiz_question)
                      + (select count(*) from answer) + (select count(*) from claude_usage) + (select count(*) from question) as n`,
           )
         )[0]!.n;

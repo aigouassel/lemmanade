@@ -135,7 +135,7 @@ export const quiz = pgTable(
 
 /*
  * The question bank, shared by every user: a question lives on its own and can be served in
- * several quizzes (one per user who has never seen it). See docs/question-bank.md.
+ * several quizzes, the same user's included. See docs/question-bank.md.
  */
 export const question = pgTable(
   "question",
@@ -178,24 +178,6 @@ export const quizQuestion = pgTable(
     index("quiz_question_question_idx").on(t.questionId),
     check("quiz_question_position_check", sql`${t.position} between 1 and 3`),
   ],
-);
-
-/*
- * The questions a user has seen, kept when the quiz is removed: a question is never served
- * twice to the same user. Written when a quiz becomes ready (its questions become visible).
- */
-export const questionSeen = pgTable(
-  "question_seen",
-  {
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => userProfile.id, { onDelete: "cascade" }),
-    questionId: uuid("question_id")
-      .notNull()
-      .references(() => question.id, { onDelete: "cascade" }),
-    seenAt: timestampNow("seen_at"),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
 );
 
 export const reference = pgTable(

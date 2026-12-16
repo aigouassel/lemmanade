@@ -8,9 +8,9 @@ import type { AnswerDecision, BankCandidate, Composition, QuizUsage, RegistryEnt
  */
 export interface QuizRepository {
   /**
-   * Creates a quiz dated `date` from bank questions the user has never seen, chosen by
-   * `choose` among one random candidate per level and domain. Complete, it is ready at once
-   * and its questions are marked seen; otherwise it is generating, with its bank questions in
+   * Creates a quiz dated `date` from verified bank questions, chosen by `choose` among one
+   * random candidate per level and domain; a question may come back from one quiz to the next.
+   * Complete, it is ready at once; otherwise it is generating, with its bank questions in
    * their slots. One composition at a time per user. `null` when a quiz is already generating.
    */
   compose(

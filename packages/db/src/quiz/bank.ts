@@ -1,6 +1,6 @@
 import type { Domain, Level, QuestionStatus, Reference } from "@terramath/sdk";
 import type { Db } from "../client.ts";
-import { question, questionSeen, quizQuestion, reference } from "../schema.ts";
+import { question, quizQuestion, reference } from "../schema.ts";
 
 /** A question to add to the bank, with its references. */
 export type NewQuestion = {
@@ -35,22 +35,12 @@ export async function placeInQuiz(db: Db, quizId: string, questionIds: string[],
   await db.insert(quizQuestion).values(questionIds.map((questionId, i) => ({ quizId, position: positions[i]!, questionId })));
 }
 
-/** Records that the user has seen these questions: from now on they are never served to them again. */
-export async function markSeen(db: Db, userId: string, questionIds: string[]): Promise<void> {
-  if (questionIds.length === 0) return;
-  await db
-    .insert(questionSeen)
-    .values(questionIds.map((questionId) => ({ userId, questionId })))
-    .onConflictDoNothing();
-}
-
-/** Puts bank questions in slots 1, 2, 3 of a ready quiz, seen by the user (seed and tests). */
-export async function fillSlots(db: Db, userId: string, quizId: string, questionIds: string[]): Promise<void> {
+/** Puts bank questions in slots 1, 2, 3 of a quiz (seed and tests). */
+export async function fillSlots(db: Db, quizId: string, questionIds: string[]): Promise<void> {
   await placeInQuiz(
     db,
     quizId,
     questionIds,
     questionIds.map((_, i) => i + 1),
   );
-  await markSeen(db, userId, questionIds);
 }

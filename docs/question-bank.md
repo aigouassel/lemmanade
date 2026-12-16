@@ -2,10 +2,10 @@
 
 Une question n'appartient pas à un quiz : elle vit dans une **banque partagée par tous les utilisateurs**.
 Un quiz n'est qu'une sélection de trois questions de la banque, une par niveau. Une question générée et
-vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à tous ceux qui ne l'ont jamais vue.
+vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à tous, autant de fois qu'elle est tirée.
 
-> **À venir.** Il est décidé qu'une question devienne un **exercice**, public avec son corrigé, et que la
-> règle « jamais vue » disparaisse : voir [Exercices](exercises.md). Ce document décrit le comportement actuel.
+> **À venir.** Il est décidé qu'une question devienne un **exercice**, public avec son corrigé : voir
+> [Exercices](exercises.md). Ce document décrit le comportement actuel.
 
 ## Modèle de données
 
@@ -15,13 +15,13 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 | `reference`     | les lectures d'une question (2 à 4 liens)                     | `id` → `question_id`      |
 | `quiz_question` | quelle question occupe quel emplacement d'un quiz             | `(quiz_id, position)`     |
 | `answer`        | la réponse de l'utilisateur à un emplacement de son quiz      | `(quiz_id, position)`     |
-| `question_seen` | les questions qu'un utilisateur a déjà vues, et quand         | `(user_id, question_id)`  |
 | `question_notion` | les notions d'une question, une ou plusieurs ([notions](notions.md#modèle-de-données)) | `(question_id, notion_id)` |
 
 - **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.
 - **Statut d'une question** (`question.status`) : voir [Le statut d'une question](#le-statut-dune-question).
 - **Une question ne disparaît pas avec son quiz** : `quiz_question → question` est en `ON DELETE RESTRICT`.
-- **`question_seen` est un journal, pas un état** : retirer un quiz n'efface pas ce que l'utilisateur a vu.
+- **Rien ne retient ce qu'un utilisateur a déjà rencontré** : la table `question_seen`, qui le faisait, a été
+  retirée avec la règle « jamais deux fois la même question » (`packages/db/drizzle/0019_drop_question_seen.sql`).
 
 Schéma : `packages/db/src/schema.ts`. Migration qui a introduit la banque en conservant toutes les données :
 `packages/db/drizzle/0008_question_bank.sql`.
@@ -51,26 +51,26 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 
 `POST /api/quizzes` (`composeQuiz`, `packages/domain/src/quiz/usecases/compose-quiz.ts` ; la transaction dans `QuizRepository.compose`) :
 
-1. **Pour chaque niveau**, une question **vérifiée** de la banque que l'utilisateur n'a **jamais vue**, tirée au hasard.
-   Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
+1. **Pour chaque niveau**, une question **vérifiée** de la banque, tirée au hasard : un hasard pur, sans
+   préférence pour ce que l'utilisateur n'a pas encore rencontré. Une même question peut donc revenir d'un
+   quiz à l'autre. Les trois domaines du quiz sont toujours différents. Parmi toutes les combinaisons possibles, on garde
    celles qui remplissent le plus de niveaux, puis on en tire une au hasard (`chooseBankSlots`).
 2. **Quiz complet** : il est prêt tout de suite (`201`), sans appel à Claude. Coût : 0.
 3. **Quiz incomplet** : il passe `generating` (`202`), ses questions de la banque déjà en place, et Claude
-   génère **seulement les niveaux manquants**. Leurs domaines sont les **moins récemment vus** par
-   l'utilisateur (jamais vus d'abord), en excluant ceux déjà dans le quiz (`pickSlots`).
+   génère **seulement les niveaux manquants**. Leurs domaines sont tirés **au hasard** parmi ceux qui ne sont
+   pas déjà dans le quiz (`pickSlots`). Ce cas ne se produit que si un niveau n'a aucune question vérifiée.
 
-La rotation des domaines ne s'applique donc qu'à ce qui est généré. Ce qui vient de la banque est tiré au hasard.
+### Ce que Claude évite d'écrire
 
-### Ce qui compte comme « vu »
-
-Les questions d'un quiz sont marquées vues **quand il devient prêt**. Un quiz qui échoue n'a jamais été
-vu : ses questions de la banque restent disponibles pour le quiz suivant.
+Pour chaque niveau à générer, le rédacteur reçoit les énoncés que **la banque contient déjà** pour ce domaine
+et ce niveau, les plus récents d'abord, 20 au plus (`AVOID_PER_SLOT`), quel que soit l'utilisateur : il n'écrit
+ni l'un d'eux ni une variante proche. Les questions refusées n'y figurent pas (`statementsInBank`).
 
 ### Concurrence
 
 - **Une composition à la fois par utilisateur** : un verrou de ligne (`SELECT … FOR UPDATE` sur
-  `user_profile`) fait attendre le second de deux clics simultanés, qui voit alors les choix du premier.
-  Sans lui, deux quiz pourraient piocher la même question.
+  `user_profile`) fait attendre le second de deux clics simultanés, qui voit alors le quiz du premier s'il
+  est en génération.
 - **Une génération à la fois** : l'index unique partiel `quiz_one_generating_per_user_idx` reste le dernier
   garde-fou.
 
@@ -81,8 +81,8 @@ ou de réseau les fera échouer de toute façon ; une question qui ne passe pas 
 dit rien des autres niveaux.
 
 - Le quiz passe `failed`, avec la raison du **premier** échec.
-- Les questions **terminées** rejoignent la banque : vérifiées et payées, elles serviront au prochain quiz
-  de l'utilisateur ou à celui de quelqu'un d'autre. Elles ne sont ni placées dans le quiz échoué, ni vues.
+- Les questions **terminées** rejoignent la banque : vérifiées et payées, elles serviront à un prochain quiz,
+  le sien ou celui de quelqu'un d'autre. Elles ne sont pas placées dans le quiz échoué.
 
 ## Coût affiché
 
@@ -110,8 +110,8 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 
 - `packages/domain/src/quiz/tests/composition.test.ts` : choix des emplacements (domaines distincts, maximum de niveaux, hasard).
 - `apps/api/src/generation/generation.int.test.ts`, « composing a quiz from the bank » : quiz entièrement issu
-  de la banque, quiz mixte, questions non vérifiées jamais servies, questions déjà vues, deux quiz sans
-  question commune, échecs.
+  de la banque, quiz mixte, questions non vérifiées jamais servies, deux quiz de suite avec les mêmes
+  questions, échecs.
 - Les tests d'intégration tournent sur la branche `dev`, dont la banque contient de vraies questions :
-  `hideBank` (`apps/api/test/db.ts`) les marque comme vues en 1970 par le compte de test, pour qu'elle paraisse
-  vide sans fausser la rotation des domaines.
+  `hideBank` (`apps/api/test/db.ts`) les passe toutes en `refused` dans la transaction du test, qui est
+  annulée, pour que la banque paraisse vide.

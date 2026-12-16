@@ -18,7 +18,7 @@ export const MAX_ATTEMPTS = 3;
  * A failure from the credit or the network makes them fail too, so letting them run costs
  * little; a question that never passes its check says nothing about the other slots.
  *
- * @param avoid per domain, statements already asked to this user
+ * @param avoid per domain, statements the bank already holds for the slot of that domain
  */
 export async function generateQuestions(
   writer: QuestionWriter,

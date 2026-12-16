@@ -70,7 +70,7 @@ pnpm --filter @terramath/api db:copy-bank      # puis : questions + références
 - `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
 - La copie est idempotente : une question déjà présente sur `main` (même `id`, ou même niveau, domaine et
   énoncé) est ignorée.
-- Seule la banque est copiée (`question`, `reference`) : quiz, réponses et questions vues dépendent des comptes,
+- Seule la banque est copiée (`question`, `reference`) : quiz et réponses dépendent des comptes,
   propres à chaque branche.
 - **Notions** : quand les fichiers de notions changent, ou après avoir copié de nouvelles questions, lancer
   `db:seed-notions` puis `db:seed-notions:main` ([Notions](../../docs/notions.md#synchroniser-une-branche)).

@@ -134,6 +134,13 @@
       "when": 1797365918419,
       "tag": "0018_question_status",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797407549754,
+      "tag": "0019_drop_question_seen",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@ export type QuestionProperties = {
 export type QuestionFormat = Omit<QuestionProperties, "solution" | "explanation" | "references">;
 
 /**
- * A question of the shared bank: verified once, then served to anyone who has never seen it.
+ * A question of the shared bank: verified once, then served to anyone, as often as it is drawn.
  * Plain text with LaTeX between `$…$`.
  */
 export class Question extends Entity<QuestionProperties, QuestionFormat> {

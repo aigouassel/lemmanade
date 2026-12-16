@@ -26,9 +26,9 @@ function memory() {
     report: async () => null,
   };
   const generations: GenerationRepository = {
-    context: async () => ({ inQuiz: ["series"], lastUsed: new Map() }),
-    alreadyAsked: async () => new Map(),
-    complete: vi.fn(async (_u, _q, generated) => {
+    domainsInQuiz: async () => ["series"],
+    statementsInBank: async () => new Map(),
+    complete: vi.fn(async (_q, generated) => {
       log.push(`complete:${generated.length}`);
     }),
     keepInBank: vi.fn(async (generated) => {

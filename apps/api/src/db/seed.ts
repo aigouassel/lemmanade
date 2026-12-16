@@ -12,7 +12,7 @@ import type { Domain, Grade, Level } from "@terramath/sdk";
 import { and, eq, sql } from "drizzle-orm";
 import { db, sqlClient } from "./client.ts";
 import { addToBank, fillSlots } from "@terramath/db/quiz";
-import { answer, question, questionSeen, quiz, userProfile } from "@terramath/db/schema";
+import { answer, question, quiz, userProfile } from "@terramath/db/schema";
 
 type SeedQuestion = {
   domain: Domain;
@@ -176,9 +176,7 @@ async function seed(email: string) {
     await tx.insert(userProfile).values({ id: userId }).onConflictDoNothing();
 
     // Cascading FKs delete the quizzes' slots and answers; the questions stay in the bank.
-    // The account starts afresh: it has seen nothing.
     await tx.delete(quiz).where(eq(quiz.userId, userId));
-    await tx.delete(questionSeen).where(eq(questionSeen.userId, userId));
 
     for (const q of QUIZZES) {
       const [created] = await tx.insert(quiz).values({ userId, date: q.date }).returning({ id: quiz.id });
@@ -194,7 +192,7 @@ async function seed(email: string) {
           .limit(1);
         ids.push(existing?.id ?? (await addToBank(tx, [sq], "verified"))[0]!);
       }
-      await fillSlots(tx, userId, created.id, ids);
+      await fillSlots(tx, created.id, ids);
 
       const answers = q.questions.flatMap((sq, i) =>
         sq.userAnswer

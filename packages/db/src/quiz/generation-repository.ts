@@ -1,30 +1,44 @@
 import type { Domain } from "@terramath/domain/curriculum";
-import { positionOf, type GenerationFailure, type GenerationRepository } from "@terramath/domain/quiz";
-import { and, desc, eq, inArray, max } from "drizzle-orm";
+import { positionOf, type GenerationFailure, type GenerationRepository, type Slot } from "@terramath/domain/quiz";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "../client.ts";
-import { question, questionSeen, quiz, quizQuestion } from "../schema.ts";
-import { addToBank, markSeen, placeInQuiz } from "./bank.ts";
+import { question, quiz, quizQuestion } from "../schema.ts";
+import { addToBank, placeInQuiz } from "./bank.ts";
 import type { GeneratedQuestion } from "@terramath/domain/quiz";
 
 /** The storage side of generations, in Postgres with Drizzle. */
 export class DrizzleGenerationRepository implements GenerationRepository {
   constructor(private readonly db: Db) {}
 
-  async context(userId: string, quizId: string): Promise<{ inQuiz: Domain[]; lastUsed: Map<Domain, Date> }> {
+  async domainsInQuiz(quizId: string): Promise<Domain[]> {
     const fromBank = await this.db
       .select({ domain: question.domain })
       .from(quizQuestion)
       .innerJoin(question, eq(question.id, quizQuestion.questionId))
       .where(eq(quizQuestion.quizId, quizId));
-    return { inQuiz: fromBank.map((q) => q.domain), lastUsed: await domainsLastUsed(this.db, userId) };
+    return fromBank.map((q) => q.domain);
   }
 
-  alreadyAsked(userId: string, domains: Domain[], perDomain: number): Promise<Map<Domain, string[]>> {
-    return statementsAlreadyAsked(this.db, userId, domains, perDomain);
+  async statementsInBank(slots: readonly Slot[], perSlot: number): Promise<Map<Domain, string[]>> {
+    const byDomain = new Map<Domain, string[]>();
+    // At most three slots: one short query each, so the limit applies per slot.
+    for (const slot of slots) {
+      const rows = await this.db
+        .select({ statement: question.statement })
+        .from(question)
+        .where(and(eq(question.domain, slot.domain), eq(question.level, slot.level), ne(question.status, "refused")))
+        .orderBy(desc(question.createdAt))
+        .limit(perSlot);
+      byDomain.set(
+        slot.domain,
+        rows.map((r) => r.statement),
+      );
+    }
+    return byDomain;
   }
 
-  complete(userId: string, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
-    return completeQuiz(this.db, userId, quizId, generated);
+  complete(quizId: string, generated: GeneratedQuestion[]): Promise<void> {
+    return completeQuiz(this.db, quizId, generated);
   }
 
   async keepInBank(generated: GeneratedQuestion[]): Promise<void> {
@@ -49,39 +63,8 @@ export class DrizzleGenerationRepository implements GenerationRepository {
   }
 }
 
-/** When the user last saw a question of each domain (removed quizzes included). */
-async function domainsLastUsed(db: Db, userId: string): Promise<Map<Domain, Date>> {
-  const rows = await db
-    .select({ domain: question.domain, last: max(questionSeen.seenAt) })
-    .from(questionSeen)
-    .innerJoin(question, eq(question.id, questionSeen.questionId))
-    .where(eq(questionSeen.userId, userId))
-    .groupBy(question.domain);
-  return new Map(rows.flatMap((r) => (r.last ? [[r.domain, r.last] as const] : [])));
-}
-
-async function statementsAlreadyAsked(db: Db, userId: string, domains: Domain[], perDomain: number): Promise<Map<Domain, string[]>> {
-  const rows = await db
-    .select({ domain: question.domain, statement: question.statement })
-    .from(questionSeen)
-    .innerJoin(question, eq(question.id, questionSeen.questionId))
-    .where(and(eq(questionSeen.userId, userId), inArray(question.domain, domains)))
-    .orderBy(desc(questionSeen.seenAt));
-
-  const byDomain = new Map<Domain, string[]>();
-  for (const { domain, statement } of rows) {
-    const list = byDomain.get(domain) ?? [];
-    if (list.length < perDomain) list.push(statement);
-    byDomain.set(domain, list);
-  }
-  return byDomain;
-}
-
-/**
- * Adds the generated questions to the bank and to their slots, then marks every question of
- * the quiz seen (those from the bank included) and the quiz ready, all or nothing.
- */
-async function completeQuiz(db: Db, userId: string, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
+/** Adds the generated questions to the bank and to their slots, then marks the quiz ready, all or nothing. */
+async function completeQuiz(db: Db, quizId: string, generated: GeneratedQuestion[]): Promise<void> {
   await db.transaction(async (tx) => {
     const ids = await addToBank(tx, generated, "verified");
     await placeInQuiz(
@@ -89,12 +72,6 @@ async function completeQuiz(db: Db, userId: string, quizId: string, generated: G
       quizId,
       ids,
       generated.map((q) => positionOf(q.level)),
-    );
-    const slots = await tx.select({ id: quizQuestion.questionId }).from(quizQuestion).where(eq(quizQuestion.quizId, quizId));
-    await markSeen(
-      tx,
-      userId,
-      slots.map((s) => s.id),
     );
     await tx.update(quiz).set({ status: "ready" }).where(eq(quiz.id, quizId));
   });

@@ -53,7 +53,7 @@ export function writerPrompt(slot: Slot, avoid: readonly string[], rejected: rea
   const parts = [describeSlot(slot)];
   if (avoid.length > 0) {
     parts.push(
-      `This reader has already been asked the questions below. Do not ask any of them again, nor a close variant.\n<previous_questions>\n${avoid.map((s) => `<question>${s}</question>`).join("\n")}\n</previous_questions>`,
+      `The question bank already holds the questions below. Do not write any of them again, nor a close variant.\n<previous_questions>\n${avoid.map((s) => `<question>${s}</question>`).join("\n")}\n</previous_questions>`,
     );
   }
   if (rejected.length > 0) {
