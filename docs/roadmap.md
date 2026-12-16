@@ -28,7 +28,6 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Bibliothèque : une ligne par notion, cochée pour chaque type de fiche, sans filtre par type ([#33](https://github.com/aigouassel/terramath/issues/33))
 - [x] Accueil visiteur : pitch « étudier les maths » (explorer, étudier, s'entraîner) ; le registre devient « Les quiz » sur `/quiz` ([#38](https://github.com/aigouassel/terramath/issues/38))
 - [x] Page des quiz : regroupés par jour, chaque quiz avec un titre faker ([#39](https://github.com/aigouassel/terramath/issues/39))
-- [ ] Fiches en favori : un bouton sur la fiche, un filtre « Mes favoris » dans la bibliothèque ([#32](https://github.com/aigouassel/terramath/issues/32))
 - [x] Carte « Terra incognita » : domaines en grille, trois niveaux de vue (Continent, Région, Lieu), fiche d'une notion au survol, brume sur les notions voilées ([#34](https://github.com/aigouassel/terramath/issues/34))
 - [x] Niveau de l'utilisateur : déclaré dans une modale d'accueil ou les paramètres, stocké par étudiant, la carte voile les notions des autres niveaux ([#25](https://github.com/aigouassel/terramath/issues/25))
 - [x] Filtres de la carte : panneau sur la carte, plusieurs niveaux et domaines, voiler ou masquer, focus sur une notion ; la vue liste et la barre d'outils retirées ([#51](https://github.com/aigouassel/terramath/issues/51))
