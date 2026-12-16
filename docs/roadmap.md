@@ -16,13 +16,13 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Le citron mathématique : `/citron`, le citron comme objet mathématique, énoncés et preuves ([#12](https://github.com/aigouassel/terramath/issues/12))
 - [x] Affichage : thème, contraste, animations, taille du texte, couleurs pour daltoniens, gardés sur l'appareil ([#13](https://github.com/aigouassel/terramath/issues/13))
 - [ ] Citron interactif : un curseur sur $a/r$ qui redessine le profil, de la sphère au fuseau ([#14](https://github.com/aigouassel/terramath/issues/14))
-- [ ] Approfondissements : fil de questions de suivi sous chaque correction ([#15](https://github.com/aigouassel/terramath/issues/15))
+- ~~Approfondissements : fil de questions de suivi sous chaque correction~~ : abandonné, remplacé par le [tuteur](tutoring.md#les-approfondissements) ([#15](https://github.com/aigouassel/terramath/issues/15))
 - [x] Notions : 347 notions reliées en graphe (prérequis, « à explorer »), questions de la banque rattachées ([notions](notions.md)) ([#16](https://github.com/aigouassel/terramath/issues/16))
 - [x] Carte des notions : `/carte`, publique, zoom sémantique (domaines puis notions), filtres par niveau et domaine, vue liste ([#17](https://github.com/aigouassel/terramath/issues/17))
 - [x] Fiches en banque : contenu structuré, pages `/fiches/:id`, 94 fiches écrites à la main (cours et méthode de 45 notions, trois par domaine, avec deux questions chacune) ([#18](https://github.com/aigouassel/terramath/issues/18))
 - [x] Fiches des fondations de L1-L2 : cours et méthode de 50 notions de plus, les plus reliées du graphe, chaque lot relu ([#57](https://github.com/aigouassel/terramath/issues/57))
 - [x] Fiches de M1 : cours et méthode des 60 notions de M1 sans fiche, chacune relue ; 316 fiches en banque, 158 notions sur 347 ([#63](https://github.com/aigouassel/terramath/issues/63))
-- [ ] Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives ([#28](https://github.com/aigouassel/terramath/issues/28))
+- ~~Plusieurs tentatives par question : nouvelle réponse sans écraser la précédente, carrousel des tentatives~~ : abandonné, on ne répond plus dans un quiz ([#28](https://github.com/aigouassel/terramath/issues/28))
 - [ ] Revoir la carte des notions : rendu, clic sur une notion, relecture du graphe, fiches au dernier palier de zoom ([#30](https://github.com/aigouassel/terramath/issues/30))
 - [ ] Lexique : sur une fiche, « Activer le lexique » permet de survoler un terme pour revoir sa définition ([#31](https://github.com/aigouassel/terramath/issues/31))
 - [x] Bibliothèque : une ligne par notion, cochée pour chaque type de fiche, sans filtre par type ([#33](https://github.com/aigouassel/terramath/issues/33))
@@ -40,6 +40,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Domaines en focus : la page d'un domaine préféré s'ouvre sur un seul niveau, en tableau de bord ; un niveau par domaine ; l'index des domaines devient l'accueil de l'étudiant connecté ([conception](domain-focus.md)) ([#67](https://github.com/aigouassel/terramath/issues/67))
 - [x] Exercices : une question de la banque devient un exercice public avec son corrigé, listé sur sa notion et sur une page Exercices qui accueille aussi les quiz ; tirer un exercice ; fin de la règle « jamais deux fois » ([conception](exercises.md)) ([#79](https://github.com/aigouassel/terramath/issues/79))
 - [x] Quiz sur mesure : l'étudiant choisit ses domaines et ses niveaux, à partir de son profil ; le mode découverte proposé en retrait ([quiz](quiz.md#le-quiz-sur-mesure)) ([#66](https://github.com/aigouassel/terramath/issues/66))
+- [ ] Tuteur conversationnel : sur la page d'un exercice, une séance avec Claude qui guide par des questions et des indices ; le quiz n'affiche plus que l'énoncé et le corrigé ([conception](tutoring.md)) ([#23](https://github.com/aigouassel/terramath/issues/23))
 - [ ] Page d'une notion : sa place dans le programme de son domaine, avec la notion précédente et la suivante, pour tous (pas d'issue pour l'instant)
 
 ## Épopées à investiguer
@@ -47,6 +48,5 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 Les idées mises de côté dans [ideas.md](ideas.md), chacune suivie comme une épopée :
 
 - Répétition espacée ([#21](https://github.com/aigouassel/terramath/issues/21))
-- Tuteur conversationnel ([#23](https://github.com/aigouassel/terramath/issues/23))
 
 La mise en place du domaine (DDD) et de `@terramath/claude` est suivie dans [#20](https://github.com/aigouassel/terramath/issues/20) ([architecture](architecture.md)), les entités et repositories en classes dans [#27](https://github.com/aigouassel/terramath/issues/27).

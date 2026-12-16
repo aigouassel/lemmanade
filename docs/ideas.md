@@ -8,15 +8,14 @@ Chaque idée est suivie comme une épopée (issue `[EPIC]`) dans le projet GitHu
 ## Étudier
 
 Les cinq pistes envisagées pour passer de l'évaluation à l'étude. Les pistes 1 (remédiation) et 5
-(fiches) forment le premier jalon. Le parcours par notion est abandonné ; les autres restent ouvertes.
+(fiches) forment le premier jalon. Le parcours par notion est abandonné, le tuteur conversationnel décidé ; la répétition espacée reste ouverte.
 
 - **Répétition espacée** : l'app retient les questions ratées et les repropose au bon moment, à la
   manière d'Anki, mais pour des exercices.
 - **Parcours par notion** (abandonné) : un niveau de maîtrise par notion, calculé à partir des réponses,
   et une progression qui suit le graphe des prérequis.
-- **Tuteur conversationnel** : travailler un exercice en dialogue, Claude guidant par des questions
-  plutôt qu'en donnant la réponse. Le plus riche, mais le plus coûteux en BYOK et le plus difficile à
-  garder fiable en maths.
+- **Tuteur conversationnel** (décidé) : travailler un exercice en dialogue, Claude guidant par des
+  questions plutôt qu'en donnant la réponse. Sorti des idées : voir [Tuteur conversationnel](tutoring.md).
 
 Suivi : [#21](https://github.com/aigouassel/terramath/issues/21), [#23](https://github.com/aigouassel/terramath/issues/23) (une épopée par piste) ; [#22](https://github.com/aigouassel/terramath/issues/22), fermée, pour le parcours par notion.
 

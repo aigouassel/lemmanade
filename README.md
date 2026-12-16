@@ -45,6 +45,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | Les pages des quiz, la génération, la correction, la consommation | [Quiz](docs/quiz.md) |
 | La composition d'un quiz à partir de la banque partagée | [Banque de questions](docs/question-bank.md) |
 | Les exercices : une question publique avec son corrigé, la page Exercices, tirer un exercice (à construire) | [Exercices](docs/exercises.md) |
+| Travailler un exercice en dialogue avec Claude (à construire) | [Tuteur conversationnel](docs/tutoring.md) |
 | Les tâches Claude qui rédigent et vérifient des questions | [Atelier de questions](docs/question-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
 | La couleur des domaines | [Tags de domaine](docs/domain-tags.md) |
