@@ -3,7 +3,7 @@
 Les scripts d'outillage du dépôt : ils ne font partie ni de l'app ni d'un package, et se lancent depuis la racine.
 
 ```
-src/check-css-vars.ts   échoue si une var(--…) du front ou du design system n'est définie nulle part
+src/check-css-vars.ts   échoue si une var(--…) n'est définie nulle part, dans le src/ de chaque workspace qui a du CSS
 src/sample-titles.ts    affiche des titres tirés de faker, pour juger ses listes de mots
 ```
 

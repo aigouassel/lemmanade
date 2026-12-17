@@ -10,23 +10,37 @@
  *             (the foundations stories name tokens that way, for TokenValue), which may
  *             also be a prefix completed in code ("--color-warn" → --color-warn-bg).
  *   Skipped:  `var(--name, fallback)`: a fallback makes the variable optional on purpose.
+ *   Scanned:  the src/ of every workspace that holds CSS. The others are left out: a "--force"
+ *             CLI flag in a backend string would read as an undefined variable.
  *
  * Run: pnpm check:css-vars (Node runs the TypeScript directly).
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = join(import.meta.dirname, "../..");
-const SOURCES = ["packages/ui/src", "apps/web/src"];
 
 /** `var(--name)`: must be defined. A string literal may also be a prefix the code completes. */
 type Use = { name: string; file: string; line: number; prefixAllowed: boolean };
+
+/** The workspace directories, relative to ROOT, as pnpm resolves pnpm-workspace.yaml. */
+function listWorkspaces(): string[] {
+  // Run from ROOT: inside a workspace, `pnpm ls -r` would list only the projects below it.
+  const output = execFileSync("pnpm", ["ls", "--recursive", "--depth", "-1", "--json"], { cwd: ROOT, encoding: "utf8" });
+  const projects = JSON.parse(output) as { path: string }[];
+  return projects.map(({ path }) => relative(ROOT, path)).filter((dir) => dir !== "");
+}
 
 function listFiles(dir: string): string[] {
   return readdirSync(join(ROOT, dir), { recursive: true, encoding: "utf8" })
     .filter((path) => /\.(css|tsx?)$/.test(path))
     .map((path) => join(dir, path));
 }
+
+const SOURCES = listWorkspaces()
+  .map((dir) => join(dir, "src"))
+  .filter((src) => existsSync(join(ROOT, src)) && listFiles(src).some((file) => file.endsWith(".css")));
 
 function lineOf(text: string, index: number): number {
   let line = 1;
@@ -69,4 +83,4 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`CSS variables: ${used.length} uses, ${defined.size} definitions, none missing.`);
+console.log(`CSS variables in ${SOURCES.join(", ")}: ${used.length} uses, ${defined.size} definitions, none missing.`);
