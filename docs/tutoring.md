@@ -47,12 +47,16 @@ Sur la [page d'un exercice](exercises.md#la-page-dun-exercice), dans la section 
 référence : « ou bien », puis le chemin vers Claude (`apps/web/src/exercises/TutoringEntry.tsx`).
 
 - **Un étudiant connecté, avec sa clé**, y trouve un bouton discret, « Travailler avec Claude », ou « Reprendre
-  avec Claude » quand une séance a déjà commencé. Le bouton ouvre la conversation : la page passe en mode
+  avec Claude » quand une séance a déjà commencé. Le bouton ouvre la conversation et ramène la page sur l'énoncé : elle passe en mode
   conversation, `?claude` dans l'adresse, qu'un rechargement garde et que le bouton retour du navigateur
   referme (`apps/web/src/exercises/StudentExercise.tsx`). La page ne s'ouvre jamais d'elle-même dans ce mode.
-- **En mode conversation**, il voit le fil de la séance (vide au départ), un champ pour écrire
-  (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu), « Envoyer », et une phrase qui
-  dit que Claude guide sans donner la réponse et que chaque réplique utilise sa clé. Dans le fil, ses messages
+- **En mode conversation**, la page s'élargit sur deux colonnes : l'exercice à gauche (énoncé, corrigé,
+  lectures), la solution de référence dépliée si elle ne l'était pas, la conversation à droite, dans un panneau « Travailler avec Claude » qui reste à l'écran pendant
+  que l'exercice défile. Le fil défile seul dans le panneau, s'ouvre sur le dernier message et suit les
+  nouveaux ; le champ reste en bas. « Fermer » ramène à la vue par défaut. Sous 960 px de large, le panneau
+  passe sous l'exercice. Dans le panneau, sous son titre, une phrase dit que Claude guide par des questions
+  et des indices, sans donner la réponse ; puis le fil de la séance (vide au départ), un champ pour écrire
+  (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu) et « Envoyer ». Dans le fil, ses messages
   sont signés « Toi », à l'encre bleue, et les répliques « Claude » (`apps/web/src/exercises/Tutoring.tsx`,
   sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message. Si la
   clé vient à manquer, le champ devient inactif, sous un bandeau qui mène à Paramètres › Compte.

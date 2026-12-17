@@ -1,0 +1,59 @@
+/* The conversation mode: the exercise, then the conversation; side by side when there is room. */
+.layout {
+  --panel-top: var(--space-4);
+
+  display: grid;
+  gap: var(--space-6);
+  /* Brought into view when the conversation opens: as far from the top as the sticky panel. */
+  scroll-margin-top: var(--panel-top);
+}
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* The conversation: its title and "Fermer", then the thread and the field, in a set height. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: calc(100dvh - 2 * var(--panel-top));
+}
+
+/* The title and "Fermer" on one line, then what Claude does, right under them. */
+.panelHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+}
+
+/* Side by side, the conversation stays in view while the exercise scrolls. */
+@media (width >= 960px) {
+  .layout {
+    /* The conversation takes the larger share: it is where the student works. */
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .panel {
+    position: sticky;
+    top: var(--panel-top);
+  }
+}

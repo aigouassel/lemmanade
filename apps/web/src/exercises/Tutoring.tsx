@@ -11,7 +11,8 @@ import { isReplying, useTutoring } from "./useTutoring.ts";
 
 /**
  * Working on an exercise with Claude (docs/tutoring.md), for a signed-in student: the thread, what
- * follows its last message, and the field to write the next one. The student writes where they
+ * follows its last message, and the field to write the next one. It fills the height of the panel
+ * it sits in: the thread scrolls, the field stays at the bottom. The student writes where they
  * stand, Claude guides them with questions and hints, on the student's own key.
  */
 export function Tutoring({ questionId }: { questionId: string }) {
@@ -60,27 +61,30 @@ export function Tutoring({ questionId }: { questionId: string }) {
 
   return (
     <div className={styles.tutoring}>
-      {session && session.exchanges.length > 0 && (
-        <Conversation label="Ta séance avec Claude">
-          {session.exchanges.map((exchange) => (
-            <Exchange key={exchange.position} exchange={exchange} />
-          ))}
-          {replying && <ProgressNote title="Claude réfléchit…">Quelques secondes, parfois une minute.</ProgressNote>}
-          {failed && (
-            <Banner
-              variant="critical"
-              title="Claude n'a pas pu répondre."
-              action={
-                <TextButton onClick={() => void run("retry", retry)} disabled={busy !== null || missingKey}>
-                  Réessayer
-                </TextButton>
-              }
-            >
-              {TUTORING_FAILURE_LABELS[failed]} <FailureAction failure={failed} />
-            </Banner>
-          )}
-        </Conversation>
-      )}
+      {/* The thread takes the room the field leaves, and scrolls in it. */}
+      <div className={styles.thread}>
+        {session && session.exchanges.length > 0 && (
+          <Conversation label="Ta séance avec Claude" scroll>
+            {session.exchanges.map((exchange) => (
+              <Exchange key={exchange.position} exchange={exchange} />
+            ))}
+            {replying && <ProgressNote title="Claude réfléchit…">Quelques secondes, parfois une minute.</ProgressNote>}
+            {failed && (
+              <Banner
+                variant="critical"
+                title="Claude n'a pas pu répondre."
+                action={
+                  <TextButton onClick={() => void run("retry", retry)} disabled={busy !== null || missingKey}>
+                    Réessayer
+                  </TextButton>
+                }
+              >
+                {TUTORING_FAILURE_LABELS[failed]} <FailureAction failure={failed} />
+              </Banner>
+            )}
+          </Conversation>
+        )}
+      </div>
 
       {missingKey && (
         <Banner
@@ -132,10 +136,6 @@ export function Tutoring({ questionId }: { questionId: string }) {
           )}
         </div>
       </form>
-
-      <p className={styles.note}>
-        Claude te guide par des questions et des indices, sans te donner la réponse. Chaque réplique utilise ta clé API Anthropic.
-      </p>
     </div>
   );
 }

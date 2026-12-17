@@ -69,11 +69,29 @@ export function ExerciseStatement({ exercise }: { exercise: Exercise }) {
   );
 }
 
-/** The reference solution, folded; `children` follow it, inside the section. */
-export function ExerciseSolution({ exercise, children }: { exercise: Exercise; children?: ReactNode }) {
+/**
+ * The reference solution, folded unless the view says otherwise (`expanded`); `children` follow
+ * it, inside the section.
+ */
+export function ExerciseSolution({
+  exercise,
+  expanded,
+  onExpandedChange,
+  children,
+}: {
+  exercise: Exercise;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
+  children?: ReactNode;
+}) {
   return (
     <Section variant="default" title="Corrigé">
-      <Solution reveal={exercise} withReferences={false} />
+      <Solution
+        reveal={exercise}
+        withReferences={false}
+        expanded={expanded}
+        onExpandedChange={onExpandedChange}
+      />
       {children}
     </Section>
   );
