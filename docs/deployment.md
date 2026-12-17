@@ -14,7 +14,7 @@ déploiement se lance de **deux façons** : à la main depuis le dashboard Rende
 | Configuration | `render.yaml` (Blueprint) | Toute la config du service, versionnée. Les secrets y sont déclarés sans valeur. |
 | Déclencheur manuel | Dashboard Render, *Manual Deploy* | Déploie le dernier commit de `main`, sans repasser par la CI. |
 | Déclencheur par tag | `.github/workflows/deploy.yml` | Sur un tag `v*` : les vérifications de `ci.yml` (typecheck, variables CSS, tests unitaires), puis appel du deploy hook Render. |
-| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`, comparé par `scripts/storybook-changes.sh`), build et publication sur https://aigouassel.github.io/terramath/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
+| Storybook | GitHub Pages, `.github/workflows/storybook.yml` | Indépendant de Render : quand `ci.yml` est vert sur un push sur `main` (`workflow_run`), et si `packages/ui` (ou lockfile, `.nvmrc`, ce workflow) a changé depuis le commit en ligne (`build-sha.txt`, comparé par `.github/workflows/storybook-changes.sh`), build et publication sur https://aigouassel.github.io/terramath/. Source Pages du dépôt : *GitHub Actions* (déjà réglée). |
 
 **Pourquoi un seul service ?** La génération et les répliques du tuteur tournent en tâche de fond dans le
 processus Node : il faut un serveur permanent, pas des fonctions serverless. Et en servant le front

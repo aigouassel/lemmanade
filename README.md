@@ -71,6 +71,7 @@ construit, comment il se lance et comment il se teste.
 | `packages/db` | La base, avec Drizzle : schéma, migrations, repositories | [packages/db](packages/db/README.md) |
 | `packages/sdk` | Le SDK de l'API : le contrat (schémas Zod, types) et le cache des lectures | [packages/sdk](packages/sdk/README.md) |
 | `packages/ui` | Design system « Carnet » : tokens, composants, Storybook | [packages/ui](packages/ui/README.md) : règles, composants, tests de stories |
+| `scripts` | L'outillage du dépôt : la vérification des variables CSS, les titres d'exemple | [scripts](scripts/README.md) |
 
 - `@terramath/kernel`, `@terramath/domain`, `@terramath/db`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
   de build.

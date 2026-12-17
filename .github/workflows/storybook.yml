@@ -5,9 +5,9 @@
 #
 # Why workflow_run rather than push: CI already runs on every push. Waiting for its result instead
 # of calling ci.yml again means the checks run once. workflow_run cannot filter on paths, hence the
-# `changes` job and scripts/storybook-changes.sh. The live site's build-sha.txt says which commit it
-# was built from; the Pages deployment record cannot (for a workflow_run, it records whatever main
-# points to when the run starts, not the commit built).
+# `changes` job and storybook-changes.sh, beside this file. The live site's build-sha.txt says which
+# commit it was built from; the Pages deployment record cannot (for a workflow_run, it records
+# whatever main points to when the run starts, not the commit built).
 name: Storybook
 
 on:
@@ -51,9 +51,9 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            scripts/storybook-changes.sh --force
+            .github/workflows/storybook-changes.sh --force
           else
-            scripts/storybook-changes.sh
+            .github/workflows/storybook-changes.sh
           fi
 
   build:

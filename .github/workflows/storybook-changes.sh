@@ -10,7 +10,7 @@
 # Prints `sha=<HEAD>` and `publish=true|false`, appended to $GITHUB_OUTPUT in a workflow, and the
 # reason to $GITHUB_STEP_SUMMARY. Needs the full history (checkout with fetch-depth: 0).
 #
-# Run: scripts/storybook-changes.sh [--force]   (--force: publish whatever changed, e.g. manual run)
+# Run: .github/workflows/storybook-changes.sh [--force]   (--force: publish whatever changed, e.g. manual run)
 
 set -euo pipefail
 
@@ -24,7 +24,7 @@ WATCHED=(
   pnpm-workspace.yaml
   .nvmrc
   .github/workflows/storybook.yml
-  scripts/storybook-changes.sh
+  .github/workflows/storybook-changes.sh
 )
 
 force=false

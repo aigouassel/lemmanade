@@ -16,7 +16,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "../..");
 const SOURCES = ["packages/ui/src", "apps/web/src"];
 
 /** `var(--name)`: must be defined. A string literal may also be a prefix the code completes. */

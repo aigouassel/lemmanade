@@ -1,0 +1,16 @@
+{
+  "name": "@terramath/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "check:css-vars": "node src/check-css-vars.ts",
+    "sample-titles": "node src/sample-titles.ts"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@types/node": "^24",
+    "typescript": "^7.0.2"
+  }
+}
