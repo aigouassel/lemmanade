@@ -4,7 +4,9 @@ import type {
   CellCoverage,
   KnownStatement,
   PendingQuestion,
+  QuestionStatusCounts,
   ReferenceAnswer,
+  RefusedQuestion,
   SubmittedQuestion,
   Verdict,
 } from "../types.ts";
@@ -31,4 +33,8 @@ export interface WorkshopRepository {
   referenceAnswer(questionId: string): Promise<ReferenceAnswer | null>;
   /** Makes a pending question `verified` or `refused`; `false`: it was not pending. */
   settle(questionId: string, verdict: Verdict): Promise<boolean>;
+  /** How many questions are at each status, every status present. */
+  countByStatus(): Promise<QuestionStatusCounts>;
+  /** The `limit` latest refused questions, most recently written first. */
+  refused(limit: number): Promise<RefusedQuestion[]>;
 }

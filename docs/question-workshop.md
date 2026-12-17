@@ -110,6 +110,7 @@ pas son prompt :
 | Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
 | Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
 | Les routes, les jetons | `apps/functions/src/questions/` ; les clés : `apps/functions/src/auth.ts` |
+| Les derniers refus, en lecture seule | `scripts/src/workshop/refused-questions.ts` ([scripts](../scripts/README.md#les-refus-des-ateliers)) |
 
 ## Tests
 

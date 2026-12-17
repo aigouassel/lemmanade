@@ -75,6 +75,22 @@ function fakeWorkshop(graph: GraphNotion[], stored: Stored[] = []) {
       if (!verdict.agrees) s.reason = verdict.reason;
       return true;
     },
+    async countByStatus() {
+      const counts = { pending: 0, verified: 0, refused: 0 };
+      for (const s of stored) counts[s.status]++;
+      return counts;
+    },
+    async refused(limit) {
+      // The fake has no dates: the order of storage stands for time, latest last.
+      return stored
+        .filter((s) => s.status === "refused")
+        .reverse()
+        .slice(0, limit)
+        .flatMap((s) => {
+          const n = bySlug.get(s.notion);
+          return n && s.reason ? [{ id: s.id, kind: s.kind, notion: plain(n), reason: s.reason, refusedAt: new Date(0) }] : [];
+        });
+    },
   };
   return { workshop, stored };
 }

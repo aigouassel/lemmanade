@@ -1,4 +1,5 @@
 import { notion, sheet } from '@terramath/db/schema';
+import { DrizzleSheetWorkshopRepository } from '@terramath/db/study';
 import type { SheetKind } from '@terramath/sdk';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -129,6 +130,49 @@ describe('the sheet workshop against the database', () => {
           })
         ).status
       ).toBe(404);
+    });
+  });
+
+  it('lists the refusals that stand, latest first, and counts the sheets by status', async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const call = bankOn(tx);
+      const workshop = new DrizzleSheetWorkshopRepository(tx);
+      const brief = await (
+        await call('GET', '/sheets/brief', 'writer-key')
+      ).json();
+      const target = brief.notions[0];
+      const kind: SheetKind = target.missing[0];
+      const before = await workshop.countByStatus();
+
+      const { results } = await (
+        await call('POST', '/sheets', 'writer-key', {
+          sheets: [sheetOf(target.slug, kind)],
+        })
+      ).json();
+      const id: string = results[0].id;
+      await call('POST', `/sheets/pending/${id}/verdict`, 'verifier-key', {
+        agrees: false,
+        reason: 'Le théorème est faux.',
+      });
+
+      expect(await workshop.countByStatus()).toEqual({
+        ...before,
+        refused: before.refused + 1,
+      });
+      const [latest] = await workshop.refused(1);
+      expect(latest).toMatchObject({
+        id,
+        kind,
+        notion: { slug: target.slug, title: target.title },
+        reason: 'Le théorème est faux.',
+      });
+
+      // Written again, it is pending: no longer a refusal that stands.
+      await call('POST', '/sheets', 'writer-key', {
+        sheets: [sheetOf(target.slug, kind, 'Mieux.')],
+      });
+      const standing = await workshop.refused(before.refused + 1);
+      expect(standing.map((s) => s.id)).not.toContain(id);
     });
   });
 

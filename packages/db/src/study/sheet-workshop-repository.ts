@@ -2,14 +2,16 @@ import {
   SHEET_KINDS,
   type NotionLackingSheets,
   type PendingSheet,
+  type RefusedSheet,
   type SheetKind,
+  type SheetStatusCounts,
   type SheetVerdict,
   type SheetWorkshopRepository,
   type SubmittedSheet,
   type WorkshopNotion,
 } from "@terramath/domain/study";
 import { SheetBody } from "@terramath/sdk";
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { notion, notionLink, sheet } from "../schema.ts";
 
@@ -118,6 +120,29 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
       .where(and(eq(sheet.id, sheetId), eq(sheet.status, "pending")))
       .returning({ id: sheet.id });
     return settled.length === 1;
+  }
+
+  async countByStatus(): Promise<SheetStatusCounts> {
+    const rows = await this.db.select({ status: sheet.status, count: count() }).from(sheet).groupBy(sheet.status);
+    // Every status present, at 0 when no sheet has it; a new status fails to typecheck here.
+    const counts: SheetStatusCounts = { pending: 0, verified: 0, refused: 0 };
+    for (const row of rows) counts[row.status] = row.count;
+    return counts;
+  }
+
+  async refused(limit: number): Promise<RefusedSheet[]> {
+    const rows = await this.db
+      .select({ id: sheet.id, kind: sheet.kind, notion: notionColumns, reason: sheet.refusalReason, refusedAt: sheet.updatedAt })
+      .from(sheet)
+      .innerJoin(notion, eq(notion.id, sheet.notionId))
+      .where(eq(sheet.status, "refused"))
+      // A verdict stamps updated_at: it is the moment of the refusal.
+      .orderBy(desc(sheet.updatedAt), desc(sheet.id))
+      .limit(limit);
+    return rows.flatMap(({ reason, notion: n, ...r }) =>
+      // sheet_refusal_reason_check: a refused sheet always has its reason.
+      reason === null ? [] : [{ ...r, notion: plain(n), reason }],
+    );
   }
 
   /** Notion id → the notions it needs first (its incoming `prerequisite` links), by slug. */

@@ -337,6 +337,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   scripts:
+    dependencies:
+      '@terramath/db':
+        specifier: workspace:*
+        version: link:../packages/db
     devDependencies:
       '@faker-js/faker':
         specifier: ^10.6.0
@@ -344,6 +348,9 @@ importers:
       '@types/node':
         specifier: ^24
         version: 24.19.5
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

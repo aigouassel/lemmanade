@@ -40,6 +40,8 @@ const workshop: SheetWorkshopRepository = {
     },
   ],
   settle: async (id) => id === SHEET,
+  countByStatus: async () => ({ pending: 1, verified: 0, refused: 0 }),
+  refused: async () => [],
 };
 
 const call = caller(testBank({ sheets: { workshop } }));

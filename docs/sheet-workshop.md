@@ -120,6 +120,7 @@ monte pas. `dev` retrouve les fiches de `main` par une réinitialisation depuis 
 | Le port vers la base, et son implémentation | `SheetWorkshopRepository` (`packages/domain`), `DrizzleSheetWorkshopRepository` (`packages/db/src/study/`) |
 | Le contrat : corps des requêtes | `packages/sdk/src/sheet-workshop.ts` ; codes d'erreur : `WORKSHOP_ERRORS` (`workshop.ts`) |
 | Les routes | `apps/functions/src/sheets/` ; les clés : `apps/functions/src/auth.ts` |
+| Les derniers refus, en lecture seule | `scripts/src/workshop/refused-sheets.ts` ([scripts](../scripts/README.md#les-refus-des-ateliers)) |
 
 ## Tests
 

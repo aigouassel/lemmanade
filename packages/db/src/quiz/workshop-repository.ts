@@ -4,12 +4,14 @@ import type {
   CellCoverage,
   KnownStatement,
   PendingQuestion,
+  QuestionStatusCounts,
   ReferenceAnswer,
+  RefusedQuestion,
   SubmittedQuestion,
   Verdict,
   WorkshopRepository,
 } from "@terramath/domain/quiz";
-import { and, asc, count, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { notion, question, questionNotion } from "../schema.ts";
 import { addToBank } from "./bank.ts";
@@ -123,5 +125,34 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       .where(and(eq(question.id, questionId), eq(question.status, "pending")))
       .returning({ id: question.id });
     return settled.length === 1;
+  }
+
+  async countByStatus(): Promise<QuestionStatusCounts> {
+    const rows = await this.db.select({ status: question.status, count: count() }).from(question).groupBy(question.status);
+    // Every status present, at 0 when no question has it; a new status fails to typecheck here.
+    const counts: QuestionStatusCounts = { pending: 0, verified: 0, refused: 0 };
+    for (const row of rows) counts[row.status] = row.count;
+    return counts;
+  }
+
+  refused(limit: number): Promise<RefusedQuestion[]> {
+    return this.db
+      .select({
+        id: question.id,
+        level: question.level,
+        domain: question.domain,
+        statement: question.statement,
+        // A question with no notion gets an empty list, not `{NULL}`.
+        notions: sql<string[]>`coalesce(array_agg(${notion.slug} order by ${notion.slug}) filter (where ${notion.slug} is not null), '{}')`,
+        reason: question.refusalReason,
+        writtenAt: question.createdAt,
+      })
+      .from(question)
+      .leftJoin(questionNotion, eq(questionNotion.questionId, question.id))
+      .leftJoin(notion, eq(notion.id, questionNotion.notionId))
+      .where(eq(question.status, "refused"))
+      .groupBy(question.id)
+      .orderBy(desc(question.createdAt), desc(question.id))
+      .limit(limit);
   }
 }

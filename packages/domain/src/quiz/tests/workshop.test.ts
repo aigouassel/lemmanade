@@ -64,6 +64,27 @@ function fakeWorkshop(stored: Stored[] = []) {
       if (!verdict.agrees) q.reason = verdict.reason;
       return true;
     },
+    async countByStatus() {
+      const counts = { pending: 0, verified: 0, refused: 0 };
+      for (const q of stored) counts[q.status]++;
+      return counts;
+    },
+    async refused(limit) {
+      // The fake has no dates: the order of storage stands for time, latest last.
+      return stored
+        .filter((q) => q.status === "refused")
+        .reverse()
+        .slice(0, limit)
+        .map(({ id, level, domain, statement, notions, reason }) => ({
+          id,
+          level,
+          domain,
+          statement,
+          notions,
+          reason: reason ?? null,
+          writtenAt: new Date(0),
+        }));
+    },
   };
   return { workshop, stored };
 }

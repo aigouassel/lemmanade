@@ -155,6 +155,12 @@ export type PendingSheet = { id: SheetId; notion: WorkshopNotion; prerequisites:
 /** The verifier's judgement on a sheet. A refusal says why, for the writer's next attempt. */
 export type SheetVerdict = { agrees: true } | { agrees: false; reason: string };
 
+/** How many sheets of the bank are at each status. */
+export type SheetStatusCounts = Record<SheetStatus, number>;
+
+/** A sheet the verifier refused, as a report lists it: its notion, the reason, when it was refused. */
+export type RefusedSheet = { id: SheetId; kind: SheetKind; notion: WorkshopNotion; reason: string; refusedAt: Date };
+
 /**
  * A user as someone who studies, by what they tell of themselves: the level they identify with
  * (`null` when they declared none: the app is then not tailored to a level), and the domains

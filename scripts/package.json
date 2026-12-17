@@ -6,11 +6,19 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "check:css-vars": "node src/check-css-vars.ts",
-    "sample-titles": "node src/sample-titles.ts"
+    "sample-titles": "node src/sample-titles.ts",
+    "refused-sheets": "tsx --env-file=../apps/api/.env src/workshop/refused-sheets.ts",
+    "refused-sheets:main": "DB_TARGET=main pnpm refused-sheets",
+    "refused-questions": "tsx --env-file=../apps/api/.env src/workshop/refused-questions.ts",
+    "refused-questions:main": "DB_TARGET=main pnpm refused-questions"
+  },
+  "dependencies": {
+    "@terramath/db": "workspace:*"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "@types/node": "^24",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

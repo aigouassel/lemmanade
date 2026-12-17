@@ -19,6 +19,8 @@ export const idleQuestions: BankDeps["questions"] = {
     pending: async () => [],
     referenceAnswer: async () => null,
     settle: async () => false,
+    countByStatus: async () => ({ pending: 0, verified: 0, refused: 0 }),
+    refused: async () => [],
   } satisfies WorkshopRepository,
   checkUrl: async () => true,
   tickets: hmacTickets("ticket-secret"),
@@ -33,6 +35,8 @@ export const idleSheets: BankDeps["sheets"] = {
     addPending: async () => [],
     pending: async () => [],
     settle: async () => false,
+    countByStatus: async () => ({ pending: 0, verified: 0, refused: 0 }),
+    refused: async () => [],
   } satisfies SheetWorkshopRepository,
 };
 

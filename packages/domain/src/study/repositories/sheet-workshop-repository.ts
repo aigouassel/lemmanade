@@ -1,4 +1,12 @@
-import type { NotionLackingSheets, PendingSheet, SheetKind, SheetVerdict, SubmittedSheet } from "../types.ts";
+import type {
+  NotionLackingSheets,
+  PendingSheet,
+  RefusedSheet,
+  SheetKind,
+  SheetStatusCounts,
+  SheetVerdict,
+  SubmittedSheet,
+} from "../types.ts";
 
 /** The sheets of the bank as the sheet workshop uses them: what is missing, what awaits its check. */
 export interface SheetWorkshopRepository {
@@ -22,4 +30,11 @@ export interface SheetWorkshopRepository {
   pending(): Promise<PendingSheet[]>;
   /** Makes a pending sheet `verified` or `refused`; `false`: it was not pending. */
   settle(sheetId: string, verdict: SheetVerdict): Promise<boolean>;
+  /** How many sheets are at each status, every status present. */
+  countByStatus(): Promise<SheetStatusCounts>;
+  /**
+   * The `limit` latest refused sheets, most recently refused first. A refused sheet written again
+   * is pending, no longer refused: only the refusals that stand are listed.
+   */
+  refused(limit: number): Promise<RefusedSheet[]>;
 }

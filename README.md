@@ -71,7 +71,7 @@ construit, comment il se lance et comment il se teste.
 | `packages/db` | La base, avec Drizzle : schéma, migrations, repositories | [packages/db](packages/db/README.md) |
 | `packages/sdk` | Le SDK de l'API : le contrat (schémas Zod, types) et le cache des lectures | [packages/sdk](packages/sdk/README.md) |
 | `packages/ui` | Design system « Carnet » : tokens, composants, Storybook | [packages/ui](packages/ui/README.md) : règles, composants, tests de stories |
-| `scripts` | L'outillage du dépôt : la vérification des variables CSS, les titres d'exemple | [scripts](scripts/README.md) |
+| `scripts` | L'outillage du dépôt : la vérification des variables CSS, les refus des ateliers | [scripts](scripts/README.md) |
 
 - `@terramath/kernel`, `@terramath/domain`, `@terramath/db`, `@terramath/sdk` et `@terramath/ui` sont consommés **en sources TypeScript**, sans étape
   de build.
@@ -110,6 +110,7 @@ Les variables et la base : [apps/api](apps/api/README.md).
 | `pnpm design-sync` | ouvre Claude Code sur `/design-sync` ([packages/ui](packages/ui/README.md#synchronisation-avec-claude-design)) |
 | `pnpm build` | build de production du front |
 | `pnpm sample-titles` | affiche des titres de quiz d'exemple, pour juger les listes de mots |
+| `pnpm refused-sheets:main` / `pnpm refused-questions:main` | les derniers refus des ateliers sur `main` (sans `:main`, sur `dev`) ([scripts](scripts/README.md#les-refus-des-ateliers)) |
 
 Les commandes de la base (`db:*`) sont dans [apps/api](apps/api/README.md#scripts).
 

@@ -15,6 +15,8 @@ const workshop: WorkshopRepository = {
   pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement" }],
   referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E" } : null),
   settle: async (id) => id === ID,
+  countByStatus: async () => ({ pending: 1, verified: 0, refused: 0 }),
+  refused: async () => [],
 };
 
 const call = caller(testBank({ questions: { ...idleQuestions, workshop } }));

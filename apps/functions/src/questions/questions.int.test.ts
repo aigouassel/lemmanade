@@ -1,3 +1,4 @@
+import { DrizzleWorkshopRepository } from "@terramath/db/quiz";
 import { notion, question, questionNotion, reference } from "@terramath/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -76,6 +77,50 @@ describe("the question workshop against the database", () => {
 
       const [refused] = await tx.select().from(question).where(eq(question.id, id));
       expect(refused).toMatchObject({ status: "refused", refusalReason: "I find T, not S" });
+    });
+  });
+
+  it("lists the latest refusals with their notions, and counts the questions by status", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const call = bankOn(tx);
+      const workshop = new DrizzleWorkshopRepository(tx);
+      const [someNotion] = await tx.select().from(notion).limit(1);
+      const before = await workshop.countByStatus();
+
+      const { results } = await (
+        await call("POST", "/questions", "writer-key", {
+          questions: [
+            {
+              level: someNotion!.level,
+              domain: someNotion!.domain,
+              statement: "Workshop test, to refuse and list",
+              solution: "S",
+              explanation: "E",
+              references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic" }],
+              notions: [someNotion!.slug],
+            },
+          ],
+        })
+      ).json();
+      const id: string = results[0].id;
+      expect(await workshop.countByStatus()).toEqual({ ...before, pending: before.pending + 1 });
+
+      const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "T" })).json();
+      await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: false, ticket: opened.ticket, reason: "I find T, not S" });
+
+      expect(await workshop.countByStatus()).toEqual({ ...before, refused: before.refused + 1 });
+      // Written in this transaction, after every question of the bank: the latest.
+      expect(await workshop.refused(1)).toEqual([
+        {
+          id,
+          level: someNotion!.level,
+          domain: someNotion!.domain,
+          statement: "Workshop test, to refuse and list",
+          notions: [someNotion!.slug],
+          reason: "I find T, not S",
+          writtenAt: expect.any(Date),
+        },
+      ]);
     });
   });
 });

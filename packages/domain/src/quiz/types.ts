@@ -316,3 +316,19 @@ export type ReferenceAnswer = { solution: string; explanation: string };
 
 /** The verifier's judgement, after comparing its own answer with the reference. */
 export type Verdict = { agrees: true } | { agrees: false; reason: string };
+
+/** How many questions of the bank are at each status. */
+export type QuestionStatusCounts = Record<QuestionStatus, number>;
+
+/**
+ * A question the verifier refused, as a report lists it: its notions by slug, and the reason
+ * (the column allows none, a verdict always gives one). A question has no verdict date: `writtenAt`
+ * is the closest there is.
+ */
+export type RefusedQuestion = BankCell & {
+  id: string;
+  statement: string;
+  notions: string[];
+  reason: string | null;
+  writtenAt: Date;
+};
