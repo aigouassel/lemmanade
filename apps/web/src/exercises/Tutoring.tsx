@@ -112,13 +112,15 @@ export function Tutoring({ questionId }: { questionId: string }) {
           id={`tutoring-${questionId}`}
           label={session && session.exchanges.length > 0 ? "Ton message" : "Où en es-tu ?"}
           hint="Markdown + LaTeX"
-          rows={4}
+          compact
+          rows={2}
+          maxRows={8}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           disabled={!canWrite}
           placeholder="Une tentative, une question, « je bloque »… Formules entre $…$ ou $$…$$."
-          preview={draft.trim() !== "" ? <MathText>{draft}</MathText> : undefined}
-          previewPlaceholder="L’aperçu de ton message s’affiche ici."
+          // The preview only shows what typing cannot: a formula, rendered.
+          preview={draft.includes("$") ? <MathText>{draft}</MathText> : undefined}
         />
         <div className={styles.actions}>
           <Button

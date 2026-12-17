@@ -50,3 +50,23 @@ export const Disabled = meta.story({
   name: "Inactif (une réplique s’écrit)",
   render: () => <AnswerField {...common} disabled actions={<Button disabled>Envoyer</Button>} />,
 });
+
+/** One frame, for a narrow panel: the field grows with the text, the preview appears with a formula. */
+export const Compact = meta.story({
+  name: "Compact (panneau)",
+  render: function Render() {
+    const [value, setValue] = useState(MESSAGE);
+    return (
+      <AnswerField
+        {...common}
+        compact
+        rows={2}
+        maxRows={8}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        preview={value.includes("$") ? renderedMessage : undefined}
+        actions={<Button>Envoyer</Button>}
+      />
+    );
+  },
+});

@@ -56,7 +56,11 @@ référence : « ou bien », puis le chemin vers Claude (`apps/web/src/exercises
   nouveaux ; le champ reste en bas. « Fermer » ramène à la vue par défaut. Sous 960 px de large, le panneau
   passe sous l'exercice. Dans le panneau, sous son titre, une phrase dit que Claude guide par des questions
   et des indices, sans donner la réponse ; puis le fil de la séance (vide au départ), un champ pour écrire
-  (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu) et « Envoyer ». Dans le fil, ses messages
+  (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX), qui commence à deux lignes et grandit
+  avec le texte, et « Envoyer ». Dès que le message contient une formule, son aperçu rendu apparaît dans le
+  même cadre, sous un trait pointillé. Le panneau a la hauteur de l'écran ; un long message l'allonge plutôt que
+  de masquer le fil, qui garde toujours l'équivalent de huit lignes de réplique visibles, et il reprend sa
+  hauteur une fois le message envoyé. Dans le fil, ses messages
   sont signés « Toi », à l'encre bleue, et les répliques « Claude » (`apps/web/src/exercises/Tutoring.tsx`,
   sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message. Si la
   clé vient à manquer, le champ devient inactif, sous un bandeau qui mène à Paramètres › Compte.

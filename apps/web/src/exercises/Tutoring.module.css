@@ -1,18 +1,23 @@
-/* The thread, then the field and its actions; the whole height of the panel. */
+/* The thread, then the field and its actions; at least the rest of the panel, more while a long
+   message is being written. */
 .tutoring {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-4);
-  min-height: 0;
 }
 
-/* Takes what the field and the note leave; the conversation scrolls inside it. */
+/* Takes what the field leaves, and never less than about eight lines of replies: a long message
+   makes the panel taller rather than hide the thread. Its messages do not size it (contain: size),
+   the conversation scrolls inside it. */
 .thread {
+  --thread-min-height: calc(8 * var(--text-reply) * var(--leading-reply));
+
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: var(--thread-min-height);
+  contain: size;
 }
 
 .form {

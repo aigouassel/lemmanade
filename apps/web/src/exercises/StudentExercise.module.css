@@ -15,12 +15,13 @@
   min-width: 0;
 }
 
-/* The conversation: its title and "Fermer", then the thread and the field, in a set height. */
+/* The conversation: its title and "Fermer", then the thread and the field. The height of the
+   screen, and taller while a long message is being written (the thread keeps its minimum). */
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  height: calc(100dvh - 2 * var(--panel-top));
+  min-height: calc(100dvh - 2 * var(--panel-top));
 }
 
 /* The title and "Fermer" on one line, then what Claude does, right under them. */
