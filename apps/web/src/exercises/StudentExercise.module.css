@@ -38,6 +38,20 @@
   gap: var(--space-3);
 }
 
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+/* "Revoir l'exercice": the exercise and its solution, one under the other, over the conversation. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
 .panelNote {
   margin: 0;
   color: var(--color-text-muted);
@@ -45,8 +59,24 @@
   line-height: var(--leading-meta);
 }
 
+/* Narrow: no room for two columns. The conversation takes the page, under the app's header;
+   the exercise comes back over it, on demand. */
+@media (width < 960px) {
+  .besideOnly {
+    display: none;
+  }
+
+  .panel {
+    min-height: calc(100dvh - var(--header-height) - var(--space-5) - var(--space-8));
+  }
+}
+
 /* Side by side, the conversation stays in view while the exercise scrolls. */
 @media (width >= 960px) {
+  .narrowOnly {
+    display: none;
+  }
+
   .layout {
     /* The conversation takes the larger share: it is where the student works. */
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);

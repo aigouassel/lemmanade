@@ -17,7 +17,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | fait ([#94](https://github.com/aigouassel/terramath/issues/94)) |
 > | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | fait ([#95](https://github.com/aigouassel/terramath/issues/95)) |
-> | La conversation en colonne sur la page d'un exercice | en cours ([#101](https://github.com/aigouassel/terramath/issues/101)) |
+> | La conversation en colonne sur la page d'un exercice | fait ([#101](https://github.com/aigouassel/terramath/issues/101)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |
 >
 > Suivi : [#23](https://github.com/aigouassel/terramath/issues/23)
@@ -53,8 +53,9 @@ référence : « ou bien », puis le chemin vers Claude (`apps/web/src/exercises
 - **En mode conversation**, la page s'élargit sur deux colonnes : l'exercice à gauche (énoncé, corrigé,
   lectures), la solution de référence dépliée si elle ne l'était pas, la conversation à droite, dans un panneau « Travailler avec Claude » qui reste à l'écran pendant
   que l'exercice défile. Le fil défile seul dans le panneau, s'ouvre sur le dernier message et suit les
-  nouveaux ; le champ reste en bas. « Fermer » ramène à la vue par défaut. Sous 960 px de large, le panneau
-  passe sous l'exercice. Dans le panneau, sous son titre, une phrase dit que Claude guide par des questions
+  nouveaux ; le champ reste en bas. « Fermer » ramène à la vue par défaut. Sous 960 px de large (un téléphone),
+  il n'y a pas la place pour deux colonnes : la conversation occupe seule la page, et « Revoir l'exercice »,
+  dans l'en-tête du panneau, ouvre l'énoncé et la solution par-dessus, le brouillon gardé. Dans le panneau, sous son titre, une phrase dit que Claude guide par des questions
   et des indices, sans donner la réponse ; puis le fil de la séance (vide au départ), un champ pour écrire
   (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX), qui commence à deux lignes et grandit
   avec le texte, et « Envoyer ». Dès que le message contient une formule, son aperçu rendu apparaît dans le

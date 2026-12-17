@@ -1,6 +1,6 @@
 import type { Exercise } from '@terramath/sdk';
-import { Button, Card, Page, SectionTitle } from '@terramath/ui';
-import { X } from 'lucide-react';
+import { Button, Card, Dialog, Page, SectionTitle } from '@terramath/ui';
+import { BookOpen, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -19,7 +19,8 @@ const CONVERSATION_PARAM = 'claude';
 /**
  * The page of an exercise for a signed-in student. By default, the exercise and its solution, with
  * the way to Claude under it; with `?claude` in the address, the conversation with Claude in a
- * column beside the exercise, its solution unfolded. The mode lives in the address: a reload
+ * column beside the exercise, its solution unfolded; on a narrow screen, alone on the page, the
+ * exercise a button away ("Revoir l'exercice"). The mode lives in the address: a reload
  * keeps it, and the browser's back button closes it.
  */
 export function StudentExercise({ exercise }: { exercise: Exercise }) {
@@ -27,6 +28,8 @@ export function StudentExercise({ exercise }: { exercise: Exercise }) {
   const conversing = params.has(CONVERSATION_PARAM);
   // Kept across both modes; opening the conversation unfolds it, to keep an eye on it while talking.
   const [solutionExpanded, setSolutionExpanded] = useState(conversing);
+  // On a narrow screen the conversation takes the whole page: the exercise comes back over it.
+  const [reviewing, setReviewing] = useState(false);
 
   // Opened by the button (not by a reload, nor the back button): once the page has taken its two
   // columns, bring their top into view, the statement level with the conversation.
@@ -72,9 +75,11 @@ export function StudentExercise({ exercise }: { exercise: Exercise }) {
 
   return (
     <Page width="wider">
-      <ExerciseHeader exercise={exercise} />
+      <div className={styles.besideOnly}>
+        <ExerciseHeader exercise={exercise} />
+      </div>
       <div ref={columns} className={styles.layout}>
-        <div className={styles.exercise}>
+        <div className={`${styles.exercise} ${styles.besideOnly}`}>
           <ExerciseStatement exercise={exercise} />
           <ExerciseSolution
             exercise={exercise}
@@ -91,14 +96,28 @@ export function StudentExercise({ exercise }: { exercise: Exercise }) {
           <header className={styles.panelHeader}>
             <div className={styles.panelTitle}>
               <SectionTitle id="tutoring-title">Travailler avec Claude</SectionTitle>
-              <Button
-                variant="invisible"
-                size="sm"
-                leadingIcon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
-                onClick={() => setConversing(false)}
-              >
-                Fermer
-              </Button>
+              <div className={styles.panelActions}>
+                <div className={styles.narrowOnly}>
+                  <Button
+                    variant="invisible"
+                    size="sm"
+                    leadingIcon={
+                      <BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+                    }
+                    onClick={() => setReviewing(true)}
+                  >
+                    Revoir l'exercice
+                  </Button>
+                </div>
+                <Button
+                  variant="invisible"
+                  size="sm"
+                  leadingIcon={<X size={18} strokeWidth={1.75} aria-hidden="true" />}
+                  onClick={() => setConversing(false)}
+                >
+                  Fermer
+                </Button>
+              </div>
             </div>
             <p className={styles.panelNote}>
               Claude te guide par des questions et des indices, sans te donner la
@@ -108,6 +127,22 @@ export function StudentExercise({ exercise }: { exercise: Exercise }) {
           <Tutoring questionId={exercise.id} />
         </Card>
       </div>
+      <Dialog
+        open={reviewing}
+        onClose={() => setReviewing(false)}
+        title="L'exercice"
+        width="wide"
+        draggable={false}
+      >
+        <div className={styles.review}>
+          <ExerciseStatement exercise={exercise} />
+          <ExerciseSolution
+            exercise={exercise}
+            expanded={solutionExpanded}
+            onExpandedChange={setSolutionExpanded}
+          />
+        </div>
+      </Dialog>
     </Page>
   );
 }
