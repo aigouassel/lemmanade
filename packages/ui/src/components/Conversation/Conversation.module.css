@@ -4,6 +4,18 @@
   gap: var(--space-5);
 }
 
+/* Scrolls within the height its container gives it; the messages keep their own height. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll > * {
+  flex-shrink: 0;
+}
+
 .message {
   display: flex;
   flex-direction: column;

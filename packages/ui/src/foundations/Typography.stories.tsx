@@ -32,7 +32,7 @@ const ROLES: Role[] = [
   { name: "Titre de carte", usage: "Solution, références", text: "--text-card-title", leading: "--leading-card-title", style: { fontFamily: serif, fontWeight: "var(--weight-semibold)" }, sample: "Pour aller plus loin" },
   { name: "Phrase mise en avant", usage: "Chapeau, état vide", text: "--text-lead", leading: "--leading-lead", style: { fontFamily: serif, fontStyle: "italic" }, sample: "Du L1 au M1, une notion à la fois." },
   {
-    name: "Énoncé, réplique",
+    name: "Énoncé, correction",
     usage: "Tout le texte mathématique",
     text: "--text-body",
     leading: "--leading-body",
@@ -41,6 +41,18 @@ const ROLES: Role[] = [
       <>
         Soit <M>{"f : [0,1] \\to \\mathbb R"}</M> continue telle que <M>{"\\int_0^1 f(x)x^n\\,dx = 0"}</M> pour tout{" "}
         <M>n</M>. Montrer que <M>{"f = 0"}</M>.
+      </>
+    ),
+  },
+  {
+    name: "Réplique",
+    usage: "La voix qui répond dans une conversation (Claude)",
+    text: "--text-reply",
+    leading: "--leading-reply",
+    style: { fontFamily: serif },
+    sample: (
+      <>
+        Que le terme général tende vers <M>0</M> est nécessaire, mais est-ce suffisant ?
       </>
     ),
   },

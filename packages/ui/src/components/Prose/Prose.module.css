@@ -6,6 +6,11 @@
   overflow-wrap: break-word;
 }
 
+.reply {
+  font-size: var(--text-reply);
+  line-height: var(--leading-reply);
+}
+
 .prose > :first-child {
   margin-top: 0;
 }

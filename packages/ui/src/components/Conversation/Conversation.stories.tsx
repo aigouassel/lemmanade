@@ -99,3 +99,20 @@ export const Failed = meta.story({
     ),
   },
 });
+
+/** In a panel of fixed height: the thread scrolls on its own and opens on the latest message. */
+export const Scrolling = meta.story({
+  name: "Défilement",
+  decorators: [(Story) => <div style={{ display: "flex", flexDirection: "column", height: 320 }}>{Story()}</div>],
+  args: {
+    label: "Conversation avec Claude",
+    scroll: true,
+    children: (
+      <>
+        <Opening />
+        <Opening />
+        <Opening />
+      </>
+    ),
+  },
+});

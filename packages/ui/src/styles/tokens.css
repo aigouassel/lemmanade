@@ -102,6 +102,8 @@
   --leading-lead: 1.45;
   --text-body: calc(16px * var(--text-scale)); /* what is read: statements, corrections */
   --leading-body: 1.55;
+  --text-reply: calc(15px * var(--text-scale)); /* the answering voice of a conversation: Claude's replies */
+  --leading-reply: 1.5;
   --text-ui-lg: calc(15px * var(--text-scale)); /* what is handled: buttons, inputs, menu items, interface paragraphs */
   --text-ui: calc(14px * var(--text-scale)); /* default interface text, forms */
   --leading-ui: 1.5;
