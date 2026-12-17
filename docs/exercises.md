@@ -46,9 +46,9 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 son niveau. Dessous, une ligne discrète nomme ses **notions**, en liens vers leurs pages (« Notions : … » ; une
 notion d'un autre niveau ou d'un autre domaine le dit entre parenthèses ; pas de ligne pour un exercice sans
 notion). Puis l'**énoncé**, le **corrigé** (la solution de la banque, **repliée** comme dans un
-quiz : chercher d'abord est le choix par défaut), **« Travailler avec Claude »**, une séance avec le
-[tuteur](tutoring.md) pour un étudiant connecté (un visiteur voit à la place une invitation à se connecter), et
-**« Pour aller plus loin »**, ses lectures, visibles d'emblée, que le corrigé soit replié ou non. On n'y répond pas : on y travaille l'exercice avec Claude.
+quiz : chercher d'abord est le choix par défaut) et, sous la solution, « ou bien » et le chemin vers le
+[tuteur](tutoring.md#où-elle-se-trouve) pour un étudiant connecté (un visiteur voit à la place, après le corrigé,
+une invitation à se connecter), puis **« Pour aller plus loin »**, ses lectures, visibles d'emblée, que le corrigé soit replié ou non. On n'y répond pas : on y travaille l'exercice avec Claude.
 
 Elle lit `GET /api/exercises/:id`, sans compte (`Cache-Control: public, max-age=300`) :
 `{ id, domain, level, statement, solution, explanation, references, notions: [{ slug, domain, level, title }] }`,

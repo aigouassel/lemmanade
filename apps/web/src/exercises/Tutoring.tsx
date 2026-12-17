@@ -134,8 +134,7 @@ export function Tutoring({ questionId }: { questionId: string }) {
       </form>
 
       <p className={styles.note}>
-        Claude te guide par des questions et des indices, sans te donner la réponse : le corrigé est juste en dessous. Chaque réplique
-        utilise ta clé API Anthropic.
+        Claude te guide par des questions et des indices, sans te donner la réponse. Chaque réplique utilise ta clé API Anthropic.
       </p>
     </div>
   );

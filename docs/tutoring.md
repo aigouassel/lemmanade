@@ -17,6 +17,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 > | Le fil de conversation dans le design system | fait ([#93](https://github.com/aigouassel/terramath/issues/93)) |
 > | La section « Travailler avec Claude » sur la page d'un exercice | fait ([#94](https://github.com/aigouassel/terramath/issues/94)) |
 > | Le quiz sans correction : l'énoncé et le corrigé, rien d'autre | fait ([#95](https://github.com/aigouassel/terramath/issues/95)) |
+> | La conversation en colonne sur la page d'un exercice | en cours ([#101](https://github.com/aigouassel/terramath/issues/101)) |
 > | Borner et montrer le coût d'une séance | plus tard ([#96](https://github.com/aigouassel/terramath/issues/96)) |
 >
 > Suivi : [#23](https://github.com/aigouassel/terramath/issues/23)
@@ -42,17 +43,26 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 
 ## Où elle se trouve
 
-Sur la [page d'un exercice](exercises.md#la-page-dun-exercice), une section **« Travailler avec Claude »**,
-après le corrigé :
+Sur la [page d'un exercice](exercises.md#la-page-dun-exercice), dans la section du corrigé, sous la solution de
+référence : « ou bien », puis le chemin vers Claude (`apps/web/src/exercises/TutoringEntry.tsx`).
 
-- **Un étudiant connecté, avec sa clé**, voit le fil de la séance (vide au départ), un champ pour écrire
+- **Un étudiant connecté, avec sa clé**, y trouve un bouton discret, « Travailler avec Claude », ou « Reprendre
+  avec Claude » quand une séance a déjà commencé. Le bouton ouvre la conversation : la page passe en mode
+  conversation, `?claude` dans l'adresse, qu'un rechargement garde et que le bouton retour du navigateur
+  referme (`apps/web/src/exercises/StudentExercise.tsx`). La page ne s'ouvre jamais d'elle-même dans ce mode.
+- **En mode conversation**, il voit le fil de la séance (vide au départ), un champ pour écrire
   (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu), « Envoyer », et une phrase qui
   dit que Claude guide sans donner la réponse et que chaque réplique utilise sa clé. Dans le fil, ses messages
   sont signés « Toi », à l'encre bleue, et les répliques « Claude » (`apps/web/src/exercises/Tutoring.tsx`,
-  sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message.
-- **Sans clé**, le champ est inactif, sous un bandeau qui mène à Paramètres › Compte.
-- **Un visiteur** n'a pas la section, qu'il ne pourrait pas utiliser : à sa place, une carte dit en une phrase
-  ce qu'un compte et une clé permettent, avec le lien « Se connecter » en fin de phrase (`apps/web/src/exercises/VisitorExercise.tsx`).
+  sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message. Si la
+  clé vient à manquer, le champ devient inactif, sous un bandeau qui mène à Paramètres › Compte.
+- **Sans clé**, à la place du bouton, un bandeau « Ajoute ta clé API Anthropic. » dit ce que Claude apporte,
+  avec « Ajouter ma clé », qui ouvre Paramètres › Compte dans un nouvel onglet. Quand l'étudiant revient sur
+  l'onglet de l'exercice, le statut de sa clé est relu : la clé qu'il vient d'ajouter fait apparaître le bouton,
+  sans recharger la page (comme toute donnée du compte, voir
+  le cache des lectures dans [`packages/sdk`](../packages/sdk/README.md)).
+- **Un visiteur** n'a rien sous la solution : après le corrigé, une carte dit en une phrase ce qu'un compte
+  et une clé permettent, avec le lien « Se connecter » en fin de phrase (`apps/web/src/exercises/VisitorExercise.tsx`).
 
 **C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affiche que les énoncés et leurs
 corrigés ; on n'y répond pas et Claude n'y corrige rien ([Quiz](quiz.md#les-pages)). Le lien « Voir l'exercice »

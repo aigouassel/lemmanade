@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { focusManager, QueryObserver } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api-error.ts";
-import { shouldRetry } from "./query-client.ts";
+import { keys } from "./keys.ts";
+import { createQueryClient, shouldRetry } from "./query-client.ts";
 import { queryState } from "./query-state.ts";
 import { accountChanged } from "./use-account-cache.ts";
 
@@ -47,5 +49,30 @@ describe("accountChanged", () => {
     expect(accountChanged(undefined, "u1")).toBe(false);
     expect(accountChanged(undefined, null)).toBe(false);
     expect(accountChanged("u1", undefined)).toBe(false);
+  });
+});
+
+describe("createQueryClient", () => {
+  it("reads the account's data again when the window regains focus, and leaves fresh public data alone", async () => {
+    const client = createQueryClient();
+    client.mount();
+    const reads = { account: 0, public: 0 };
+    const account = new QueryObserver(client, { queryKey: keys.anthropicKey(), queryFn: async () => ++reads.account });
+    const publicData = new QueryObserver(client, { queryKey: keys.notionGraph(), queryFn: async () => ++reads.public });
+    const stop = [account.subscribe(() => {}), publicData.subscribe(() => {})];
+    try {
+      await vi.waitFor(() => expect(reads).toEqual({ account: 1, public: 1 }));
+
+      // The student leaves for the settings tab, adds a key, and comes back.
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+
+      await vi.waitFor(() => expect(reads.account).toBe(2));
+      expect(reads.public).toBe(1);
+    } finally {
+      stop.forEach((unsubscribe) => unsubscribe());
+      focusManager.setFocused(undefined);
+      client.unmount();
+    }
   });
 });
