@@ -46,6 +46,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | La composition d'un quiz à partir de la banque partagée | [Banque de questions](docs/question-bank.md) |
 | Les exercices : une question publique avec son corrigé, la page Exercices, tirer un exercice (à construire) | [Exercices](docs/exercises.md) |
 | Travailler un exercice en dialogue avec Claude (à construire) | [Tuteur conversationnel](docs/tutoring.md) |
+| L'ajout du niveau M2 : décisions, questions ouvertes, avancement (en pause) | [Niveau M2](docs/m2.md) |
 | Les tâches Claude qui rédigent et vérifient des questions | [Atelier de questions](docs/question-workshop.md) |
 | Les tâches Claude qui rédigent et vérifient des fiches | [Atelier de fiches](docs/sheet-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
