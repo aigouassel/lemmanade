@@ -1,15 +1,26 @@
-import { Banner, Breadcrumb, EmptyState, Link, LinkButton, Page, PageTitle, Section, Spinner, Tag } from "@terramath/ui";
-import type { Exercise } from "@terramath/sdk";
-import { SearchX } from "lucide-react";
-import { useParams } from "react-router";
-import { Tutoring } from "../exercises/Tutoring.tsx";
-import { useExercise } from "../exercises/useExercise.ts";
-import { DOMAIN_LABELS, LEVEL_LABELS } from "../i18n/labels.ts";
-import { Md } from "../math/Md.tsx";
-import { capitalized } from "../notions/filters.ts";
-import { domainTone } from "../quiz/domainColors.ts";
-import { References, Solution } from "../quiz/Solution.tsx";
-import styles from "./ExercisePage.module.css";
+import type { Exercise } from '@terramath/sdk';
+import {
+  Banner,
+  Breadcrumb,
+  EmptyState,
+  Link,
+  LinkButton,
+  Page,
+  PageTitle,
+  Section,
+  Spinner,
+  Tag,
+} from '@terramath/ui';
+import { SearchX } from 'lucide-react';
+import { useParams } from 'react-router';
+import { Tutoring } from '../exercises/Tutoring.tsx';
+import { useExercise } from '../exercises/useExercise.ts';
+import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
+import { Md } from '../math/Md.tsx';
+import { capitalized } from '../notions/filters.ts';
+import { domainTone } from '../quiz/domainColors.ts';
+import { References, Solution } from '../quiz/Solution.tsx';
+import styles from './ExercisePage.module.css';
 
 /**
  * The page of an exercise (/exercice/:questionId), open to everyone: a verified question of the
@@ -17,17 +28,21 @@ import styles from "./ExercisePage.module.css";
  * signed-in student), its solution (folded), then its readings.
  */
 export function ExercisePage() {
-  const { questionId = "" } = useParams();
+  const { questionId = '' } = useParams();
   const state = useExercise(questionId);
 
-  if (state.kind === "loading") {
+  if (state.kind === 'loading') {
     return (
-      <div className={styles.status} role="status" aria-label="Chargement de l'exercice">
+      <div
+        className={styles.status}
+        role="status"
+        aria-label="Chargement de l'exercice"
+      >
         <Spinner size={24} />
       </div>
     );
   }
-  if (state.kind === "missing") {
+  if (state.kind === 'missing') {
     return (
       <EmptyState
         as="h1"
@@ -35,11 +50,12 @@ export function ExercisePage() {
         title="Cet exercice n'existe pas."
         action={<LinkButton href="/domaines">Voir les domaines</LinkButton>}
       >
-        Le lien est peut-être incomplet, ou l'exercice a été retiré de la banque.
+        Le lien est peut-être incomplet, ou l'exercice a été retiré de la
+        banque.
       </EmptyState>
     );
   }
-  if (state.kind === "error") {
+  if (state.kind === 'error') {
     return (
       <Page>
         <Banner variant="critical" title="L'exercice n'a pas pu être chargé.">
@@ -54,14 +70,19 @@ export function ExercisePage() {
     <Page>
       <Breadcrumb
         items={[
-          { label: "Domaines", href: "/domaines" },
-          { label: capitalized(DOMAIN_LABELS[exercise.domain]), href: `/domaines/${exercise.domain}` },
-          { label: "Exercice" },
+          { label: 'Domaines', href: '/domaines' },
+          {
+            label: capitalized(DOMAIN_LABELS[exercise.domain]),
+            href: `/domaines/${exercise.domain}`,
+          },
+          { label: 'Exercice' },
         ]}
       />
       <div className={styles.title}>
         <PageTitle>Exercice</PageTitle>
-        <Tag tone={domainTone(exercise.domain)}>{DOMAIN_LABELS[exercise.domain]}</Tag>
+        <Tag tone={domainTone(exercise.domain)}>
+          {DOMAIN_LABELS[exercise.domain]}
+        </Tag>
         <Tag>{LEVEL_LABELS[exercise.level]}</Tag>
       </div>
       {exercise.notions.length > 0 && <NotionLine exercise={exercise} />}
@@ -70,12 +91,12 @@ export function ExercisePage() {
         <Md>{exercise.statement}</Md>
       </Section>
 
-      <Section variant="default" title="Travailler avec Claude">
-        <Tutoring questionId={exercise.id} />
-      </Section>
-
       <Section variant="default" title="Corrigé">
         <Solution reveal={exercise} withReferences={false} />
+      </Section>
+
+      <Section variant="default" title="Travailler avec Claude">
+        <Tutoring questionId={exercise.id} />
       </Section>
 
       {/* Visible whether the solution is folded or not: readings on the topic. */}
@@ -91,7 +112,7 @@ export function ExercisePage() {
 function NotionLine({ exercise }: { exercise: Exercise }) {
   return (
     <p className={styles.notions}>
-      {exercise.notions.length > 1 ? "Notions : " : "Notion : "}
+      {exercise.notions.length > 1 ? 'Notions : ' : 'Notion : '}
       {exercise.notions.map((n, i) => {
         const other = [
           n.level !== exercise.level ? LEVEL_LABELS[n.level] : null,
@@ -99,11 +120,11 @@ function NotionLine({ exercise }: { exercise: Exercise }) {
         ].filter((x) => x !== null);
         return (
           <span key={n.slug}>
-            {i > 0 && ", "}
+            {i > 0 && ', '}
             <Link href={`/notions/${n.slug}`} tone="inherit">
               {n.title}
             </Link>
-            {other.length > 0 && ` (${other.join(", ")})`}
+            {other.length > 0 && ` (${other.join(', ')})`}
           </span>
         );
       })}
