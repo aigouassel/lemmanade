@@ -48,7 +48,7 @@ référence : « ou bien », puis le chemin vers Claude (`apps/web/src/exercises
 
 - **Un étudiant connecté, avec sa clé**, y trouve un bouton discret, « Travailler avec Claude », ou « Reprendre
   avec Claude » quand une séance a déjà commencé. Le bouton ouvre la conversation et ramène la page sur l'énoncé : elle passe en mode
-  conversation, `?claude` dans l'adresse, qu'un rechargement garde et que le bouton retour du navigateur
+  conversation, `?claude=open` dans l'adresse, qu'un rechargement garde et que le bouton retour du navigateur
   referme (`apps/web/src/exercises/StudentExercise.tsx`). La page ne s'ouvre jamais d'elle-même dans ce mode.
 - **En mode conversation**, la page s'élargit sur deux colonnes : l'exercice à gauche (énoncé, corrigé,
   lectures), la solution de référence dépliée si elle ne l'était pas, la conversation à droite, dans un panneau « Travailler avec Claude » qui reste à l'écran pendant

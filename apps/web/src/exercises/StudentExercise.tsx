@@ -13,19 +13,20 @@ import styles from './StudentExercise.module.css';
 import { Tutoring } from './Tutoring.tsx';
 import { TutoringEntry } from './TutoringEntry.tsx';
 
-/** In the address, the conversation with Claude is open: `?claude`. */
+/** In the address, the conversation with Claude is open: `?claude=open`. */
 const CONVERSATION_PARAM = 'claude';
+const CONVERSATION_OPEN = 'open';
 
 /**
  * The page of an exercise for a signed-in student. By default, the exercise and its solution, with
- * the way to Claude under it; with `?claude` in the address, the conversation with Claude in a
+ * the way to Claude under it; with `?claude=open` in the address, the conversation with Claude in a
  * column beside the exercise, its solution unfolded; on a narrow screen, alone on the page, the
  * exercise a button away ("Revoir l'exercice"). The mode lives in the address: a reload
  * keeps it, and the browser's back button closes it.
  */
 export function StudentExercise({ exercise }: { exercise: Exercise }) {
   const [params, setParams] = useSearchParams();
-  const conversing = params.has(CONVERSATION_PARAM);
+  const conversing = params.get(CONVERSATION_PARAM) === CONVERSATION_OPEN;
   // Kept across both modes; opening the conversation unfolds it, to keep an eye on it while talking.
   const [solutionExpanded, setSolutionExpanded] = useState(conversing);
   // On a narrow screen the conversation takes the whole page: the exercise comes back over it.
@@ -44,7 +45,7 @@ export function StudentExercise({ exercise }: { exercise: Exercise }) {
   const setConversing = (open: boolean) =>
     setParams((current) => {
       const next = new URLSearchParams(current);
-      if (open) next.set(CONVERSATION_PARAM, '');
+      if (open) next.set(CONVERSATION_PARAM, CONVERSATION_OPEN);
       else next.delete(CONVERSATION_PARAM);
       return next;
     });
