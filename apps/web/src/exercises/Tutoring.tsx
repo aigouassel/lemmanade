@@ -1,9 +1,7 @@
 import type { TutoringExchange } from "@terramath/sdk";
-import { AnswerField, Banner, Button, Card, Conversation, ConversationMessage, Link, ProgressNote, Prose, Spinner, TextButton } from "@terramath/ui";
+import { AnswerField, Banner, Button, Conversation, ConversationMessage, Link, ProgressNote, Spinner, TextButton } from "@terramath/ui";
 import { Send } from "lucide-react";
 import { useState } from "react";
-import { useLocation } from "react-router";
-import { signInPath } from "../auth/returnPath.ts";
 import { FailureAction } from "../byok/FailureAction.tsx";
 import { useAnthropicKey } from "../byok/useAnthropicKey.ts";
 import { errorMessage, TUTORING_FAILURE_LABELS, TUTORING_OFF_TOPIC } from "../i18n/labels.ts";
@@ -12,31 +10,11 @@ import styles from "./Tutoring.module.css";
 import { isReplying, useTutoring } from "./useTutoring.ts";
 
 /**
- * Working on an exercise with Claude (docs/tutoring.md): the student writes where they stand,
- * Claude guides them with questions and hints, on the student's own key. Signed-in students only:
- * the page shows a visitor the `TutoringInvitation` instead.
+ * Working on an exercise with Claude (docs/tutoring.md), for a signed-in student: the thread, what
+ * follows its last message, and the field to write the next one. The student writes where they
+ * stand, Claude guides them with questions and hints, on the student's own key.
  */
 export function Tutoring({ questionId }: { questionId: string }) {
-  return <SignedInTutoring questionId={questionId} />;
-}
-
-/** What working with Claude brings, told to a visitor, with the way to sign in. */
-export function TutoringInvitation() {
-  const { pathname, search } = useLocation();
-  return (
-    <Card>
-      <Prose>
-        <p>
-          Avec un compte et ta clé API Anthropic, Claude t'accompagne sur cet exercice : il te guide par des questions et des indices, sans
-          te donner la réponse. <Link href={signInPath(pathname + search)}>Se connecter</Link>
-        </p>
-      </Prose>
-    </Card>
-  );
-}
-
-/** The thread, what follows its last message, and the field to write the next one. */
-function SignedInTutoring({ questionId }: { questionId: string }) {
   const { state, send, retry, restart } = useTutoring(questionId);
   const { state: keyState } = useAnthropicKey();
   const [draft, setDraft] = useState("");

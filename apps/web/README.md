@@ -49,11 +49,16 @@ Tout ce que l'app sait de la session vit dans `src/auth/`, derrière un contexte
 | `client.ts` | l'adaptateur Neon Auth, seul fichier qui connaît `@neon/neon-js` : envoyer un code, se connecter, le jeton pour l'API |
 | `CurrentUserProvider.tsx` | le provider, monté dans `main.tsx` : **seul à lire la session**, il vide le cache du compte quand l'utilisateur change, remarque une session expirée et porte la déconnexion |
 | `useCurrentUser.ts` | le hook des pages : `{ current, expired, signOut }` |
+| `ByAccount.tsx` | la fourche d'une page entre la vue d'un visiteur et celle d'un connecté (`visitor`, `signedIn`) ; rien pendant la lecture de la session |
 | `currentUser.ts` | l'état `CurrentUser` (`loading`, `visitor`, `signedIn` avec `{ id, email }`) et ses règles pures |
 | `sessionRefused.ts` | le signal par lequel `api.ts` prévient le provider qu'un appel a été refusé (`401`) |
 | `returnPath.ts` | l'adresse de connexion qui ramène à une page (`?retour=`), et sa validation |
 
 - **Aucun `authClient.useSession()` hors de `src/auth/`.** Une page lit `useCurrentUser().current.kind`.
+- **Une page qui diffère selon le profil se sépare en une vue par profil**, derrière un seul `ByAccount` : chaque
+  vue rassemble la logique de son profil, et rien en dessous ne redemande qui est connecté. Les parties communes
+  sont des composants sans logique de profil, que chaque vue assemble (la page d'un exercice :
+  `src/exercises/VisitorExercise.tsx`, `StudentExercise.tsx`, `ExerciseParts.tsx`).
 - **L'étudiant reste une lecture du cache** : `useStudent` s'appuie sur `useCurrentUser` et n'interroge l'API
   que pour un utilisateur connecté. Pas de second contexte.
 - **Les règles sont des fonctions pures**, testées sans DOM (`currentUserState`, `sessionExpired`,

@@ -1,0 +1,4 @@
+/* The invitation to work with Claude: more room around it than between the sections. */
+.invitation {
+  margin-block: var(--space-6);
+}

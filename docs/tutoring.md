@@ -52,7 +52,7 @@ après le corrigé :
   sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message.
 - **Sans clé**, le champ est inactif, sous un bandeau qui mène à Paramètres › Compte.
 - **Un visiteur** n'a pas la section, qu'il ne pourrait pas utiliser : à sa place, une carte dit en une phrase
-  ce qu'un compte et une clé permettent, avec le lien « Se connecter » en fin de phrase (`TutoringInvitation`).
+  ce qu'un compte et une clé permettent, avec le lien « Se connecter » en fin de phrase (`apps/web/src/exercises/VisitorExercise.tsx`).
 
 **C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affiche que les énoncés et leurs
 corrigés ; on n'y répond pas et Claude n'y corrige rien ([Quiz](quiz.md#les-pages)). Le lien « Voir l'exercice »
