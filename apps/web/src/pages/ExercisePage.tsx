@@ -13,7 +13,8 @@ import {
 } from '@terramath/ui';
 import { SearchX } from 'lucide-react';
 import { useParams } from 'react-router';
-import { Tutoring } from '../exercises/Tutoring.tsx';
+import { useCurrentUser } from '../auth/useCurrentUser.ts';
+import { Tutoring, TutoringInvitation } from '../exercises/Tutoring.tsx';
 import { useExercise } from '../exercises/useExercise.ts';
 import { DOMAIN_LABELS, LEVEL_LABELS } from '../i18n/labels.ts';
 import { Md } from '../math/Md.tsx';
@@ -24,12 +25,13 @@ import styles from './ExercisePage.module.css';
 
 /**
  * The page of an exercise (/exercice/:questionId), open to everyone: a verified question of the
- * bank, the notions it touches in a discreet line, its statement, working on it with Claude (for a
- * signed-in student), its solution (folded), then its readings.
+ * bank, the notions it touches in a discreet line, its statement, its solution (folded), working on
+ * it with Claude (for a signed-in student; an invitation to sign in for a visitor), then its readings.
  */
 export function ExercisePage() {
   const { questionId = '' } = useParams();
   const state = useExercise(questionId);
+  const { current } = useCurrentUser();
 
   if (state.kind === 'loading') {
     return (
@@ -95,9 +97,17 @@ export function ExercisePage() {
         <Solution reveal={exercise} withReferences={false} />
       </Section>
 
-      <Section variant="default" title="Travailler avec Claude">
-        <Tutoring questionId={exercise.id} />
-      </Section>
+      {/* A section only for those who can use it; a visitor gets an invitation to sign in. */}
+      {current.kind === 'signedIn' && (
+        <Section variant="default" title="Travailler avec Claude">
+          <Tutoring questionId={exercise.id} />
+        </Section>
+      )}
+      {current.kind === 'visitor' && (
+        <div className={styles.invitation}>
+          <TutoringInvitation />
+        </div>
+      )}
 
       {/* Visible whether the solution is folded or not: readings on the topic. */}
       <References reveal={exercise} placement="page" />

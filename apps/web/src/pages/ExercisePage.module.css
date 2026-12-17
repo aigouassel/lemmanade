@@ -20,3 +20,8 @@
   font-size: var(--text-meta);
   line-height: var(--leading-meta);
 }
+
+/* A visitor's invitation to work with Claude: more room around it than between the sections. */
+.invitation {
+  margin-block: var(--space-6);
+}

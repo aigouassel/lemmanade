@@ -43,7 +43,7 @@ la piste la plus riche pour passer de l'évaluation à l'étude ([Idées](ideas.
 ## Où elle se trouve
 
 Sur la [page d'un exercice](exercises.md#la-page-dun-exercice), une section **« Travailler avec Claude »**,
-entre l'énoncé et le corrigé :
+après le corrigé :
 
 - **Un étudiant connecté, avec sa clé**, voit le fil de la séance (vide au départ), un champ pour écrire
   (« Où en es-tu ? », puis « Ton message » ; formules en LaTeX, avec aperçu), « Envoyer », et une phrase qui
@@ -51,7 +51,8 @@ entre l'énoncé et le corrigé :
   sont signés « Toi », à l'encre bleue, et les répliques « Claude » (`apps/web/src/exercises/Tutoring.tsx`,
   sur le composant `Conversation` du design system). « Recommencer » apparaît dès le premier message.
 - **Sans clé**, le champ est inactif, sous un bandeau qui mène à Paramètres › Compte.
-- **Un visiteur** lit en une phrase ce qu'un compte et une clé permettent, avec « Se connecter ».
+- **Un visiteur** n'a pas la section, qu'il ne pourrait pas utiliser : à sa place, une carte dit en une phrase
+  ce qu'un compte et une clé permettent, avec le lien « Se connecter » en fin de phrase (`TutoringInvitation`).
 
 **C'est le seul endroit où Claude accompagne un exercice.** Un quiz n'affiche que les énoncés et leurs
 corrigés ; on n'y répond pas et Claude n'y corrige rien ([Quiz](quiz.md#les-pages)). Le lien « Voir l'exercice »
