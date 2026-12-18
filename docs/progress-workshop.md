@@ -60,7 +60,7 @@ Son prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la cl�
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
 2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
    - la date du passage et le domaine en cours (`current`) ;
-   - une section par niveau, et dans chacune une ligne par domaine : « il manque x/y fiches de cours, donc z non vérifiées », puis le nombre d'exercices vérifiés.
+   - une section par niveau, et dans chacune un tableau, une ligne par domaine : fiches de cours manquantes (`missing`/`notions`), non vérifiées (`unverified`), exercices vérifiés (`exercises`).
 
    Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
 3. Il n'invente aucun chiffre. Si l'appel échoue encore, la réponse ne donne que la date et l'erreur.
