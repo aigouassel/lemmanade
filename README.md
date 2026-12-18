@@ -21,7 +21,7 @@ Ce fichier est la vue d'ensemble. Le fonctionnement de chaque partie est décrit
 | `/` | tous | Visiteur : la présentation de l'app (explorer, étudier, s'entraîner) et l'inscription. Connecté : l'index des domaines. |
 | `/connexion` | visiteur | Connexion ou inscription, par code reçu par email ou par Google. |
 | `/carte` | tous | La carte des notions, avec ses filtres. |
-| `/domaines`, `/domaines/:domain` | tous | L'index des quinze domaines, puis le programme d'un domaine par niveau. |
+| `/domaines`, `/domaines/:domain` | tous | L'index des domaines, puis le programme d'un domaine par niveau. |
 | `/notions/:slug` | tous | Une notion : sa fiche de cours et sa fiche méthode, ses prérequis, ce à quoi elle mène. |
 | `/bibliotheque` | tous | La recherche dans les fiches, une ligne par notion. |
 | `/exercices` | tous | Tous les exercices de la banque, filtrables par niveau et par domaine. |

@@ -183,6 +183,13 @@
       "when": 1797581262333,
       "tag": "0025_level_m2",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797582192721,
+      "tag": "0026_m2_domains",
+      "breakpoints": true
     }
   ]
 }

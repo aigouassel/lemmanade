@@ -6,7 +6,7 @@ import { capitalized } from "../notions/filters.ts";
 import { formCriteria, toggled, type QuizForm } from "./customQuiz.ts";
 import styles from "./NewQuizDialog.module.css";
 
-/** The fifteen domains, in the order of their French names. */
+/** Every domain, in the order of its French name. */
 const SORTED = [...DOMAINS].sort((a, b) => DOMAIN_LABELS[a].localeCompare(DOMAIN_LABELS[b], "fr"));
 
 type Props = {

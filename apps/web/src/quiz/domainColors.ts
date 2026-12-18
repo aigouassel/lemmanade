@@ -22,7 +22,10 @@ const DOMAIN_BRANCH: Record<Domain, Branch> = {
   combinatorics: "arithmetic",
   topology: "geometry",
   geometry: "geometry",
+  "algebraic-geometry": "geometry",
+  pdes: "analysis",
   probability: "probability",
+  "stochastic-calculus": "probability",
 };
 
 /** The design system's tag tone of a domain: one tone per branch (red is not one of them). */

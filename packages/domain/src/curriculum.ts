@@ -24,5 +24,8 @@ export const DOMAINS = [
   "geometry",
   "odes",
   "series",
+  "algebraic-geometry",
+  "pdes",
+  "stochastic-calculus",
 ] as const;
 export type Domain = (typeof DOMAINS)[number];

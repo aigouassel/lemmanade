@@ -35,6 +35,9 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   geometry: "géométrie",
   odes: "EDO",
   series: "séries",
+  "algebraic-geometry": "géométrie algébrique",
+  pdes: "EDP",
+  "stochastic-calculus": "calcul stochastique",
 };
 
 /** A domain inside a sentence, with its article: "Tu travailles les probabilités en ce moment ?". */
@@ -54,6 +57,9 @@ export const DOMAIN_LABELS_WITH_ARTICLE: Record<Domain, string> = {
   geometry: "la géométrie",
   odes: "les EDO",
   series: "les séries",
+  "algebraic-geometry": "la géométrie algébrique",
+  pdes: "les EDP",
+  "stochastic-calculus": "le calcul stochastique",
 };
 
 /**
@@ -91,6 +97,12 @@ export const DOMAIN_DESCRIPTIONS: Record<Domain, string> = {
     "Une équation qui lie une fonction à sa vitesse de variation décrit presque tout ce qui évolue. On la résout rarement par une formule ; on apprend à savoir qu'une solution existe et à quoi elle ressemble.",
   series:
     "Additionner une infinité de termes et obtenir malgré tout un nombre, ou une fonction. La question est toujours la même : est-ce que cela converge, et vers quoi ?",
+  "algebraic-geometry":
+    "Les solutions d'équations polynomiales forment des figures, et l'algèbre des polynômes en dit la forme. On y passe sans cesse d'un idéal à une courbe, et d'une courbe à un idéal.",
+  pdes:
+    "Une équation qui lie une fonction de plusieurs variables à ses dérivées partielles décrit la chaleur, les ondes, l'équilibre. On cherche le bon espace où une solution existe, puis ce qu'elle hérite des données.",
+  "stochastic-calculus":
+    "Le mouvement brownien n'est dérivable nulle part, et pourtant on sait intégrer contre lui. On y apprend un calcul différentiel où le hasard ajoute un terme, celui de la formule d'Itô.",
 };
 
 export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1", M2: "M2" };

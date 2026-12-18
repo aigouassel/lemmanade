@@ -27,7 +27,6 @@ export const FUNCTIONAL_ANALYSIS = inDomain("functional-analysis", [
   { slug: "tempered-distributions", level: "M2", title: "Distributions tempérées et transformée de Fourier", prerequisites: ["schwartz-distributions", "fourier-transform"] },
   { slug: "sobolev-embeddings", level: "M2", title: "Injections de Sobolev", prerequisites: ["sobolev-spaces"] },
   { slug: "rellich-kondrachov", level: "M2", title: "Théorème de Rellich-Kondrachov", prerequisites: ["sobolev-embeddings", "compact-operators"] },
-  { slug: "elliptic-variational-problems", level: "M2", title: "Problèmes elliptiques : formulation variationnelle", prerequisites: ["lax-milgram", "sobolev-spaces", "distributional-derivatives"] },
   { slug: "fredholm-alternative", level: "M2", title: "Alternative de Fredholm", prerequisites: ["compact-operators", "open-mapping-banach"], related: ["elliptic-variational-problems"] },
   { slug: "unbounded-operators", level: "M2", title: "Opérateurs non bornés et autoadjonction", prerequisites: ["open-mapping-banach", "hilbert-spaces", "operator-spectrum"] },
 ]);

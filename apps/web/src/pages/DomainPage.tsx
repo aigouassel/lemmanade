@@ -76,7 +76,7 @@ export function DomainPage() {
         title="Ce domaine n'existe pas."
         action={<LinkButton href="/domaines">Voir les domaines</LinkButton>}
       >
-        Le lien est peut-être incomplet. Les quinze domaines sont dans leur
+        Le lien est peut-être incomplet. Tous les domaines sont dans leur
         index.
       </EmptyState>
     );

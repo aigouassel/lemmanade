@@ -52,7 +52,8 @@ Ce que la tâche lit avant d'écrire :
 - **`domain`** : le domaine en cours. L'atelier couvre **un domaine à la fois**, dans cet ordre, ceux dont les
   autres dépendent d'abord : analyse réelle, algèbre linéaire, séries, combinatoire, théorie des nombres,
   groupes, anneaux et corps, topologie, calcul différentiel, équations différentielles, mesure et intégration,
-  probabilités, analyse complexe, géométrie, analyse fonctionnelle. Le domaine en cours est le premier qui a
+  probabilités, analyse complexe, géométrie, analyse fonctionnelle, puis les trois domaines du M2 qui
+  s'appuient sur eux : EDP, géométrie algébrique, calcul stochastique. Le domaine en cours est le premier qui a
   encore une notion sans fiche ; `null` quand toutes en ont.
 - **`notions`** : au plus trois notions de ce domaine, **chacune après ses prérequis** quand ils sont aussi
   dans la liste, puis par niveau. Pour chacune :

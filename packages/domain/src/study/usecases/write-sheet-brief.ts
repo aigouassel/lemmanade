@@ -27,6 +27,9 @@ export const SHEET_WORKSHOP_ORDER: readonly Domain[] = [
   "complex-analysis",
   "geometry",
   "functional-analysis",
+  "pdes",
+  "algebraic-geometry",
+  "stochastic-calculus",
 ];
 
 /**

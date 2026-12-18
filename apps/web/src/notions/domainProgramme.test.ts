@@ -1,4 +1,4 @@
-import type { NotionGraph } from "@terramath/sdk";
+import { DOMAINS, type NotionGraph } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
 import { countsByLevel, domainHref, domainLevelHref, domainRows, domainView, indexLevelFrom, indexLevelParams, indexRows, parseDomain } from "./domainProgramme.ts";
 
@@ -26,10 +26,10 @@ describe("countsByLevel", () => {
 });
 
 describe("domainRows", () => {
-  it("lists all fifteen domains by label, with their counts", () => {
+  it("lists every domain by label, with their counts", () => {
     const rows = domainRows(graph, (d) => d);
-    expect(rows).toHaveLength(15);
-    expect(rows[0]!.domain).toBe("combinatorics");
+    expect(rows).toHaveLength(DOMAINS.length);
+    expect(rows[0]!.domain).toBe("algebraic-geometry");
     expect(rows.find((r) => r.domain === "linear-algebra")).toEqual({
       domain: "linear-algebra",
       counts: { "L1-L2": 2, L3: 1, M1: 0, M2: 0 },

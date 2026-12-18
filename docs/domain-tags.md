@@ -13,11 +13,11 @@ La correspondance est définie dans [`apps/web/src/quiz/domainColors.ts`](../app
 
 | Couleur | Teinte (`Tag tone`) | Branche | Domaines (clé → libellé affiché) |
 | --- | --- | --- | --- |
-| Bleu | `analysis` | Analyse | `real-analysis` → analyse réelle, `complex-analysis` → analyse complexe, `functional-analysis` → analyse fonctionnelle, `measure-and-integration` → mesure et intégration, `differential-calculus` → calcul différentiel, `odes` → EDO, `series` → séries |
+| Bleu | `analysis` | Analyse | `real-analysis` → analyse réelle, `complex-analysis` → analyse complexe, `functional-analysis` → analyse fonctionnelle, `measure-and-integration` → mesure et intégration, `differential-calculus` → calcul différentiel, `odes` → EDO, `series` → séries, `pdes` → EDP |
 | Violet | `algebra` | Algèbre | `linear-algebra` → algèbre linéaire, `groups` → groupes, `rings-and-fields` → anneaux et corps |
 | Rose | `arithmetic` | Arithmétique | `number-theory` → arithmétique, `combinatorics` → combinatoire |
-| Vert | `geometry` | Géométrie | `topology` → topologie, `geometry` → géométrie |
-| Orange | `probability` | Probabilités | `probability` → probabilités |
+| Vert | `geometry` | Géométrie | `topology` → topologie, `geometry` → géométrie, `algebraic-geometry` → géométrie algébrique |
+| Orange | `probability` | Probabilités | `probability` → probabilités, `stochastic-calculus` → calcul stochastique |
 
 Les libellés français viennent de `DOMAIN_LABELS`, dans `apps/web/src/i18n/labels.ts`.
 

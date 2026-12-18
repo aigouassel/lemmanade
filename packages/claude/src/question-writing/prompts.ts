@@ -22,6 +22,9 @@ const DOMAIN_TOPICS: Record<Domain, string> = {
   geometry: "geometry",
   odes: "ordinary differential equations",
   series: "series",
+  "algebraic-geometry": "algebraic geometry",
+  pdes: "partial differential equations",
+  "stochastic-calculus": "stochastic calculus",
 };
 
 const LEVEL_GUIDES: Record<Level, string> = {

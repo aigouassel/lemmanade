@@ -165,7 +165,7 @@ Entre le titre et la grille, un segmented control propose « Tous », L1–L2, L
   [couverture](notions.md#le-programme-dun-domaine)) : en M1, l'analyse réelle et les séries disparaissent.
   Chaque cellule montre le nombre de notions du domaine **à ce niveau** et son nom, et mène à la page du
   domaine à ce niveau (`/domaines/probability?niveau=L3`), pour tout le monde.
-- **Sur « Tous »**, les quinze domaines, chacun avec toutes ses notions, et la cellule mène à la page du
+- **Sur « Tous »**, tous les domaines, chacun avec toutes ses notions, et la cellule mène à la page du
   domaine sans niveau.
 - **L'ordre est alphabétique pour tous**, et ne change pas : préférer un domaine ne le déplace pas.
 - **Un domaine préféré porte le citron du logo**, avec l'infobulle « Domaine préféré », que lit aussi un
