@@ -71,41 +71,27 @@ export function indexRows(rows: ReadonlyArray<DomainRow>, student: FocusStudent 
 }
 
 /**
- * How a domain's page shows itself (docs/domain-focus.md). `normal`: the three levels, for a
- * visitor or a student who does not favour the domain. `focus`: one level, for a student who
- * does; no level when they declared none. `full`: the three levels for that same student, who
- * asked for them and can go back to their level.
+ * How a domain's page shows itself (docs/domain-focus.md), the same for every reader. `normal`:
+ * the levels the domain covers, one column each. `focus`: one level it covers, with what it takes
+ * to study it, asked in the address (/domaines/probability?niveau=L3).
  */
-export type DomainView = { kind: "normal" } | { kind: "focus"; level: Level | null } | { kind: "full"; level: Level | null };
+export type DomainView = { kind: "normal" } | { kind: "focus"; level: Level };
+
+/** What the view needs of a student: what they favour. */
+type FocusStudent = { favouriteDomains: ReadonlyArray<Domain> };
 
 /**
- * What the view needs of a student: their level and what they favour. A level kept for one
- * domain is not read: the profile no longer sets it (docs/domain-focus.md).
+ * The view the address asks for, given the levels the domain covers: the focus on a level it
+ * covers, else the normal view (no level asked, one it does not cover, or one that does not exist).
  */
-type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain> };
-
-/** The view of a domain's page for this reader (`null`: a visitor), who may ask for the full programme. */
-export function domainView(student: FocusStudent | null, domain: Domain, asksFull: boolean): DomainView {
-  if (!student || !student.favouriteDomains.includes(domain)) return { kind: "normal" };
-  return { kind: asksFull ? "full" : "focus", level: student.level };
+export function domainView(covered: ReadonlyArray<Level>, params: URLSearchParams): DomainView {
+  const level = covered.find((l) => l === params.get(LEVEL_PARAM));
+  return level ? { kind: "focus", level } : { kind: "normal" };
 }
 
-/*
- * The full programme is asked for in the address (?vue=full), so it survives a reload and "back"
- * leads to the focus. A link to one level's column (#L3, a breadcrumb's) asks for it too: the
- * column only exists there. Any other anchor (a section of the focus) asks for nothing.
- */
-const VIEW_PARAM = "vue";
-const FULL_VIEW = "full";
-
-export function asksFullProgramme(params: URLSearchParams, hash: string): boolean {
-  const anchor = decodeURIComponent(hash.slice(1));
-  return params.get(VIEW_PARAM) === FULL_VIEW || LEVELS.some((level) => levelAnchor(level) === anchor);
-}
-
-/** The address of a domain's page, in its full programme when asked. */
-export function domainHref(domain: Domain, view?: "full"): string {
-  return view ? `/domaines/${domain}?${VIEW_PARAM}=${FULL_VIEW}` : `/domaines/${domain}`;
+/** The address of a domain's page: the normal view (a level's column with `#L3`). */
+export function domainHref(domain: Domain): string {
+  return `/domaines/${domain}`;
 }
 
 /** The address of a domain's page at a level (/domaines/probability?niveau=L3). */

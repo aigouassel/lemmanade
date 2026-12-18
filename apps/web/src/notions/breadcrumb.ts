@@ -8,8 +8,10 @@ import { capitalized } from "./filters.ts";
  * The paths of the breadcrumb, always from the domains index (never from where the user came):
  * Domaines › domain › level › notion. The last item is the current page, without a link.
  */
-export function domainBreadcrumb(domain: Domain): BreadcrumbItem[] {
-  return [{ label: "Domaines", href: "/domaines" }, { label: capitalized(DOMAIN_LABELS[domain]) }];
+export function domainBreadcrumb(domain: Domain, level?: Level): BreadcrumbItem[] {
+  const name = capitalized(DOMAIN_LABELS[domain]);
+  if (!level) return [{ label: "Domaines", href: "/domaines" }, { label: name }];
+  return [{ label: "Domaines", href: "/domaines" }, { label: name, href: `/domaines/${domain}` }, { label: LEVEL_LABELS[level] }];
 }
 
 type NotionRef = { slug: string; title: string; domain: Domain; level: Level };

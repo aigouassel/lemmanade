@@ -127,7 +127,7 @@ déjà terminé à l'ouverture de la page ne dit rien, son exercice est dans la 
 
 ### Depuis la page d'un domaine
 
-La page en focus ([Domaines en focus](domain-focus.md#le-tableau-de-bord-du-mode-focus)) a une section
+La page d'un domaine lue à un niveau ([Domaines en focus](domain-focus.md#le-tableau-de-bord-du-mode-focus)) a une section
 « Exercices » : le tableau des exercices de la banque pour ce domaine, à ce niveau (un énoncé par ligne, la
 ligne mène à la page de l'exercice), puis le même bouton « Tirer un exercice », qui se comporte comme sur une
 notion. Trois différences :

@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
-import { asksFullProgramme, countsByLevel, domainHref, domainLevelHref, domainRows, domainView, indexLevelFrom, indexLevelParams, indexRows, parseDomain } from "./domainProgramme.ts";
+import { countsByLevel, domainHref, domainLevelHref, domainRows, domainView, indexLevelFrom, indexLevelParams, indexRows, parseDomain } from "./domainProgramme.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -74,53 +74,29 @@ describe("indexRows", () => {
   });
 
   it("marks the domains a student favours, without moving them", () => {
-    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"] }, "all");
+    const index = indexRows(rows, { favouriteDomains: ["topology", "groups"] }, "all");
     expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
     expect(index.filter((r) => r.favourite).map((r) => r.domain)).toEqual(["groups", "topology"]);
   });
 });
 
 describe("domainView", () => {
-  const student = { level: "L3", favouriteDomains: ["probability"], domainLevels: {} } as const;
+  const covered = ["L1-L2", "L3"] as const;
+  const params = (query: string) => new URLSearchParams(query);
 
-  it("is normal for a visitor and for a domain the student does not favour", () => {
-    expect(domainView(null, "probability", false)).toEqual({ kind: "normal" });
-    expect(domainView(student, "groups", false)).toEqual({ kind: "normal" });
-    expect(domainView(student, "groups", true)).toEqual({ kind: "normal" });
+  it("focuses on a level the address asks for, when the domain covers it", () => {
+    expect(domainView(covered, params("niveau=L3"))).toEqual({ kind: "focus", level: "L3" });
   });
 
-  it("focuses a favourite domain on the student's level", () => {
-    expect(domainView(student, "probability", false)).toEqual({ kind: "focus", level: "L3" });
+  it("is normal without a level, at a level the domain does not cover, and at one that does not exist", () => {
+    expect(domainView(covered, params(""))).toEqual({ kind: "normal" });
+    expect(domainView(covered, params("niveau=M1"))).toEqual({ kind: "normal" });
+    expect(domainView(covered, params("niveau=M2"))).toEqual({ kind: "normal" });
   });
 
-  it("focuses without a level when none is declared", () => {
-    expect(domainView({ level: null, favouriteDomains: ["probability"] }, "probability", false)).toEqual({ kind: "focus", level: null });
-  });
-
-  it("focuses on the student's level, not on one kept for the domain", () => {
-    const set = { ...student, domainLevels: { probability: "L1-L2" } } as const;
-    expect(domainView(set, "probability", false)).toEqual({ kind: "focus", level: "L3" });
-  });
-
-  it("shows the full programme when asked, and keeps the level to go back to", () => {
-    expect(domainView(student, "probability", true)).toEqual({ kind: "full", level: "L3" });
-  });
-});
-
-describe("asksFullProgramme", () => {
-  it("reads the view in the address, and takes a level's anchor as asking for it", () => {
-    expect(asksFullProgramme(new URLSearchParams(), "")).toBe(false);
-    expect(asksFullProgramme(new URLSearchParams("vue=full"), "")).toBe(true);
-    expect(asksFullProgramme(new URLSearchParams("vue=other"), "")).toBe(false);
-    expect(asksFullProgramme(new URLSearchParams(), "#L3")).toBe(true);
-    expect(asksFullProgramme(new URLSearchParams(), "#L1-L2")).toBe(true);
-    expect(asksFullProgramme(new URLSearchParams(), "#programme")).toBe(false);
-  });
-
-  it("is what domainHref writes", () => {
-    const [path, query] = domainHref("probability", "full").split("?");
-    expect(path).toBe("/domaines/probability");
-    expect(asksFullProgramme(new URLSearchParams(query), "")).toBe(true);
-    expect(domainHref("probability")).toBe("/domaines/probability");
+  it("reads what domainLevelHref writes", () => {
+    const [path, query] = domainLevelHref("probability", "L1-L2").split("?");
+    expect(path).toBe(domainHref("probability"));
+    expect(domainView(covered, params(query!))).toEqual({ kind: "focus", level: "L1-L2" });
   });
 });

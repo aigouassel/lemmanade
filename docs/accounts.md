@@ -62,8 +62,8 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   ([#52](https://github.com/aigouassel/terramath/issues/52)).
 - **Ses domaines préférés** : l'étudiant peut en cocher autant qu'il veut dans la section **Profil**, aucun par
   défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
-  « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place. La page d'un domaine préféré
-  s'ouvre en mode focus, sur le niveau de ce domaine ([Domaines en focus](domain-focus.md)).
+  « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place. Un domaine préféré porte le
+  citron dans l'index des domaines ; il ne change pas la vue de sa page ([Domaines en focus](domain-focus.md)).
 - **Le niveau d'un domaine** ne se règle plus dans l'interface : la section **Profil** ne propose que le
   niveau global, et l'app ne lit que celui-là. Le reste est gardé, sans être affiché : la table
   `student_domain_level` (étudiant, domaine, niveau ; pas de ligne veut dire « suit le niveau de

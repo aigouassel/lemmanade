@@ -39,7 +39,8 @@ export function DrawExercise({ on }: { on: DrawPlace }) {
   if (current.kind !== "signedIn") {
     return (
       <p className={styles.note}>
-        Avec un compte et ta clé API Anthropic, Claude rédige pour toi un nouvel exercice sur cette notion.{" "}
+        Avec un compte et ta clé API Anthropic, Claude rédige pour toi un nouvel exercice{" "}
+        {on.kind === "notion" ? "sur cette notion" : "dans ce programme"}.{" "}
         <Link href={signInPath(pathname + search)}>Se connecter</Link>
       </p>
     );

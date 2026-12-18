@@ -14,7 +14,7 @@ type Props = {
   onClose: () => void;
   /** The student's profile, where the form starts from each time it opens: nothing is remembered. */
   student: { level: Level | null; favouriteDomains: readonly (typeof DOMAINS)[number][] };
-  /** Criteria to start from instead of the profile's (a link from a domain in focus). */
+  /** Criteria to start from instead of the profile's (a link from a domain's page at a level). */
   initial?: QuizInput | null;
   /** Asks for the quiz; throws on failure (the dialog then says why and stays open). */
   onStart: (criteria: QuizInput) => Promise<void>;

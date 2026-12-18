@@ -1,6 +1,6 @@
 import {
-  LEVELS,
   assumedBy,
+  levelsCoveredBy,
   programmeOf,
   type Domain,
   type ExerciseSummary,
@@ -30,6 +30,8 @@ import {
 import { SearchX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router';
+import { signInPath } from '../auth/returnPath.ts';
+import { useCurrentUser } from '../auth/useCurrentUser.ts';
 import {
   DOMAIN_DESCRIPTIONS,
   DOMAIN_LABELS,
@@ -43,9 +45,9 @@ import { MathText } from '../math/MathText.tsx';
 import { domainBreadcrumb } from '../notions/breadcrumb.ts';
 import { NO_LIBRARY_FILTERS } from '../notions/library.ts';
 import {
-  asksFullProgramme,
   countsByLevel,
   domainHref,
+  domainLevelHref,
   domainView,
   levelAnchor,
   parseDomain,
@@ -60,8 +62,9 @@ import styles from './DomainPage.module.css';
 
 /**
  * The page of a domain (/domaines/:domain), open to everyone. Two presentations
- * (docs/domain-focus.md): the programme at each level, one column per level; and, for a student
- * who favours the domain, one level only, with what it takes to study it.
+ * (docs/domain-focus.md), the same for every reader: the programme at each level the domain
+ * covers, one column each; and, at a level asked in the address (?niveau=L3), that level only,
+ * with what it takes to study it.
  */
 export function DomainPage() {
   const domain = parseDomain(useParams().domain ?? '');
@@ -81,8 +84,6 @@ export function DomainPage() {
   return <DomainProgramme domain={domain} />;
 }
 
-const PROFILE = '/parametres/profil';
-
 function DomainProgramme({ domain }: { domain: Domain }) {
   const graph = useNotionGraph();
   const { state: student, chooseFavouriteDomains } = useStudent();
@@ -97,18 +98,18 @@ function DomainProgramme({ domain }: { domain: Domain }) {
         ?.scrollIntoView();
   }, [ready, hash]);
   const label = capitalized(DOMAIN_LABELS[domain]);
-  const breadcrumb = <Breadcrumb items={domainBreadcrumb(domain)} />;
 
   // Adding the domain to the favourites, or taking it out, from its own page: the student's
-  // cache is updated, so the page changes mode at once.
+  // cache is updated, so the mark changes at once. It does not change the view.
   const [change, setChange] = useState<'idle' | 'saving' | 'failed'>('idle');
   const favourites = student.kind === 'ready' ? student.student.favouriteDomains : null;
-  const setFavourite = async (favourite: boolean) => {
+  const favourite = favourites?.includes(domain) ?? false;
+  const setFavourite = async (next: boolean) => {
     if (!favourites) return;
     setChange('saving');
     try {
       await chooseFavouriteDomains(
-        favourite
+        next
           ? [...favourites.filter((d) => d !== domain), domain]
           : favourites.filter((d) => d !== domain)
       );
@@ -125,12 +126,22 @@ function DomainProgramme({ domain }: { domain: Domain }) {
       Réessaie dans un instant.
     </Banner>
   );
+  // Taking a favourite domain out: for a signed-in student only, a visitor has no favourites.
+  const removal = favourites && favourite && (
+    <TextButton
+      disabled={change === 'saving'}
+      onClick={() => void setFavourite(false)}
+    >
+      Retirer des préférés
+    </TextButton>
+  );
+  const eyebrow = favourite ? 'Domaine préféré' : 'Domaine';
 
-  // Who reads decides the view: until the student is known, nothing of the programme is drawn.
+  // Until the student is known, nothing of the page is drawn, so the lemon does not appear late.
   if (graph.kind === 'loading' || student.kind === 'loading') {
     return (
       <Page width="wide">
-        {breadcrumb}
+        <Breadcrumb items={domainBreadcrumb(domain)} />
         <PageTitle>{label}</PageTitle>
         <div
           className={styles.status}
@@ -145,7 +156,7 @@ function DomainProgramme({ domain }: { domain: Domain }) {
   if (graph.kind === 'error') {
     return (
       <Page width="wide">
-        {breadcrumb}
+        <Breadcrumb items={domainBreadcrumb(domain)} />
         <PageTitle>{label}</PageTitle>
         <Banner variant="critical" title="Le programme n'a pas pu être chargé.">
           {graph.message}
@@ -154,29 +165,52 @@ function DomainProgramme({ domain }: { domain: Domain }) {
     );
   }
 
-  // A student whose profile did not load reads the page as a visitor does.
-  const view = domainView(
-    student.kind === 'ready' ? student.student : null,
-    domain,
-    asksFullProgramme(params, hash)
+  // Said to a signed-in student only, in the normal view: a visitor has no favourites to add to.
+  const suggestion = favourites && !favourite && (
+    <Card tone="sunk" className={styles.suggestion}>
+      <Prose>
+        <p>
+          <strong>
+            Tu travailles {DOMAIN_LABELS_WITH_ARTICLE[domain]} en ce moment ?
+          </strong>{' '}
+          Ajoute ce domaine à tes préférés : il portera le citron dans l'index
+          des domaines, et la carte comme la bibliothèque s'ouvriront sur lui.
+        </p>
+      </Prose>
+      <Button
+        variant="secondary"
+        loading={change === 'saving'}
+        onClick={() => void setFavourite(true)}
+      >
+        Ajouter à mes domaines préférés
+      </Button>
+    </Card>
   );
+
+  const covered = levelsCoveredBy(graph.graph.notions, domain);
+  const view = domainView(covered, params);
 
   if (view.kind === 'focus') {
     return (
       <Page width="wider">
-        {breadcrumb}
+        <Breadcrumb items={domainBreadcrumb(domain, view.level)} />
         <FocusedDomain
           domain={domain}
           level={view.level}
+          covered={covered}
           graph={graph.graph}
+          eyebrow={eyebrow}
           failure={failure}
-          removal={
-            <TextButton
-              disabled={change === 'saving'}
-              onClick={() => void setFavourite(false)}
-            >
-              Retirer des préférés
-            </TextButton>
+          favouriteAction={
+            favourites &&
+            (removal || (
+              <TextButton
+                disabled={change === 'saving'}
+                onClick={() => void setFavourite(true)}
+              >
+                Ajouter à mes domaines préférés
+              </TextButton>
+            ))
           }
         />
       </Page>
@@ -184,50 +218,19 @@ function DomainProgramme({ domain }: { domain: Domain }) {
   }
   return (
     <Page width="wider">
-      {breadcrumb}
+      <Breadcrumb items={domainBreadcrumb(domain)} />
       <FullProgramme
         domain={domain}
+        covered={covered}
         graph={graph.graph}
+        eyebrow={eyebrow}
+        removal={removal}
         notice={
-          view.kind === 'normal' ? (
-            // Said to a signed-in student only: a visitor has no favourites to add to.
-            favourites && (
-              <>
-                {failure}
-                <Card tone="sunk" className={styles.suggestion}>
-                  <Prose>
-                    <p>
-                      <strong>
-                        Tu travailles {DOMAIN_LABELS_WITH_ARTICLE[domain]} en ce
-                        moment ?
-                      </strong>{' '}
-                      Ajoute ce domaine à tes préférés : sa page s'ouvrira sur
-                      ton niveau, avec de quoi le travailler.
-                    </p>
-                  </Prose>
-                  <Button
-                    variant="secondary"
-                    loading={change === 'saving'}
-                    onClick={() => void setFavourite(true)}
-                  >
-                    Ajouter à mes domaines préférés
-                  </Button>
-                </Card>
-              </>
-            )
-          ) : (
-            <Banner
-              title="Tu vois le programme complet."
-              action={
-                <Link href={domainHref(domain)} tone="inherit">
-                  {view.level
-                    ? `Revenir à ton niveau (${LEVEL_LABELS[view.level]})`
-                    : 'Revenir à ta page'}
-                </Link>
-              }
-            >
-              {label} reste dans tes domaines préférés.
-            </Banner>
+          (failure || suggestion) && (
+            <>
+              {failure}
+              {suggestion}
+            </>
           )
         }
       />
@@ -247,7 +250,7 @@ function libraryHref(domain: Domain, level: Level): string {
 /**
  * The header of a domain's page, in both modes: the level the page is set on (focus only), a
  * small label over the domain's name, then what the domain is, as a lead. `aside` sits across
- * from the title (the note on the level) or across from the lead (the way to the map).
+ * from the title (the favourite, in focus) or across from the lead (the way to the map).
  */
 function DomainHeader({
   domain,
@@ -267,7 +270,7 @@ function DomainHeader({
       <div className={styles.identity}>
         {level && (
           <Card tone="sunk" className={styles.level}>
-            <Eyebrow>Ton niveau</Eyebrow>
+            <Eyebrow>Niveau</Eyebrow>
             <p className={styles.levelName}>{LEVEL_LABELS[level]}</p>
           </Card>
         )}
@@ -291,17 +294,24 @@ function DomainHeader({
 }
 
 /**
- * The normal mode: what the domain is, and its programme at each level. `notice` is said under
- * the title to a student who came from their level.
+ * The normal mode: what the domain is, and its programme at each level it covers, each leading
+ * to its focus. `notice` is said under the title (the favourite to add, a failure to save it).
  */
 function FullProgramme({
   domain,
+  covered,
   graph,
+  eyebrow,
+  removal,
   notice,
 }: {
   domain: Domain;
+  covered: Level[];
   graph: NotionGraph;
-  notice?: ReactNode;
+  eyebrow: string;
+  /** Across from the lead, after the way to the map: taking a favourite domain out. */
+  removal: ReactNode;
+  notice: ReactNode;
 }) {
   const counts = countsByLevel(graph, domain);
   return (
@@ -309,12 +319,15 @@ function FullProgramme({
       {/* What the domain is, and across from it the way to the map framed on it. */}
       <DomainHeader
         domain={domain}
-        eyebrow="Domaine"
+        eyebrow={eyebrow}
         asideBeside="lead"
         aside={
-          <LinkButton size="sm" variant="primary" href={mapHref(domain, null)}>
-            Voir ce domaine sur la carte
-          </LinkButton>
+          <div className={styles.aside}>
+            <LinkButton size="sm" variant="primary" href={mapHref(domain, null)}>
+              Voir ce domaine sur la carte
+            </LinkButton>
+            {removal}
+          </div>
         }
       />
       {notice && <div className={styles.notice}>{notice}</div>}
@@ -328,30 +341,27 @@ function FullProgramme({
       </div>
 
       <div className={styles.levels}>
-        {LEVELS.map((level) => {
-          const notions = programmeOf(
-            graph.notions,
-            graph.links,
-            domain,
-            level
-          );
-          return (
-            <Section
-              variant="default"
-              key={level}
-              id={levelAnchor(level)}
-              title={`${LEVEL_LABELS[level]} (${counts[level]})`}
-            >
-              {notions.length > 0 ? (
-                <Programme notions={notions} />
-              ) : (
-                <Prose>
-                  <p>Pas encore de notion à ce niveau.</p>
-                </Prose>
-              )}
-            </Section>
-          );
-        })}
+        {covered.map((level) => (
+          <Section
+            variant="default"
+            key={level}
+            id={levelAnchor(level)}
+            title={`${LEVEL_LABELS[level]} (${counts[level]})`}
+          >
+            <div>
+              <LinkButton
+                size="sm"
+                variant="secondary"
+                href={domainLevelHref(domain, level)}
+              >
+                Travailler ce niveau
+              </LinkButton>
+            </div>
+            <Programme
+              notions={programmeOf(graph.notions, graph.links, domain, level)}
+            />
+          </Section>
+        ))}
       </div>
     </>
   );
@@ -377,50 +387,42 @@ function Programme({
 }
 
 /**
- * The focus mode: the domain at the student's level, read from top to bottom like a study
- * session. It measures nothing: it gathers what exists, framed on one level.
+ * The focus mode: the domain at one level it covers, read from top to bottom like a study
+ * session, for every reader. It measures nothing: it gathers what exists, framed on one level.
  */
 function FocusedDomain({
   domain,
   level,
+  covered,
   graph,
-  removal,
+  eyebrow,
+  favouriteAction,
   failure,
 }: {
   domain: Domain;
-  level: Level | null;
+  level: Level;
+  covered: Level[];
   graph: NotionGraph;
-  /** Across from the title: the way to take the domain out of the favourites. */
-  removal: ReactNode;
+  eyebrow: string;
+  /** Across from the title: adding the domain to the favourites or taking it out (signed in only). */
+  favouriteAction: ReactNode;
   /** Under the header: what is said when that did not work. */
   failure: ReactNode;
 }) {
   const label = DOMAIN_LABELS[domain];
-  // The header; across from the title, where the level comes from and the way out of the
-  // favourites.
   const heading = (
     <>
       <DomainHeader
         domain={domain}
-        eyebrow="Domaine préféré"
+        eyebrow={eyebrow}
         level={level}
         asideBeside="title"
-        aside={
-          <div className={styles.aside}>
-            {removal}
-            {level && (
-              <p className={styles.note}>
-                Ce niveau est celui de ton profil.
-                <br />
-                <Link href={PROFILE}>Le modifier dans ton profil</Link>
-              </p>
-            )}
-          </div>
-        }
+        aside={favouriteAction ? <div className={styles.aside}>{favouriteAction}</div> : undefined}
       />
       {failure && <div className={styles.notice}>{failure}</div>}
     </>
   );
+  const others = covered.filter((l) => l !== level);
   const fullProgramme = (
     <Section
       variant="default"
@@ -430,63 +432,31 @@ function FocusedDomain({
     >
       <Prose>
         <p>
-          Le programme aux trois niveaux, côte à côte. {capitalized(label)}{' '}
-          reste dans tes domaines préférés.
+          {others.length === 0
+            ? `${capitalized(label)} n'a de notions qu'en ${LEVEL_LABELS[level]} pour l'instant.`
+            : `Le programme de ${label} à chacun de ses niveaux, côte à côte.`}
         </p>
       </Prose>
-      <div>
-        <LinkButton variant="secondary" href={domainHref(domain, 'full')}>
-          Voir les 3 niveaux
+      <div className={styles.actions}>
+        <LinkButton variant="secondary" href={domainHref(domain)}>
+          Voir tout le domaine
         </LinkButton>
+        {others.map((other) => (
+          <LinkButton
+            key={other}
+            variant="invisible"
+            href={domainLevelHref(domain, other)}
+          >
+            Passer en {LEVEL_LABELS[other]}
+          </LinkButton>
+        ))}
       </div>
     </Section>
   );
 
-  if (!level) {
-    return (
-      <>
-        {heading}
-        <Card className={styles.invitation}>
-          <Prose>
-            <p>
-              Cette page se règle sur ton niveau, et tu n'en as pas encore
-              choisi. Choisis-le dans ton profil pour voir ton programme, ou
-              regarde le programme complet en attendant.
-            </p>
-          </Prose>
-          <div className={styles.actions}>
-            <LinkButton variant="primary" href={PROFILE}>
-              Choisir mon niveau
-            </LinkButton>
-            <LinkButton variant="secondary" href={domainHref(domain, 'full')}>
-              Voir les 3 niveaux
-            </LinkButton>
-          </div>
-        </Card>
-      </>
-    );
-  }
-
   const notions = programmeOf(graph.notions, graph.links, domain, level);
   const assumed = assumedBy(graph.notions, graph.links, domain, level);
   const levelLabel = LEVEL_LABELS[level];
-  if (notions.length === 0) {
-    return (
-      <>
-        {heading}
-        <Section variant="default" id="programme" title="Ton programme">
-          <Prose>
-            <p>
-              Pas encore de notion au niveau {levelLabel} dans ce domaine. Le
-              programme complet montre ce qu'il contient aux autres niveaux.
-            </p>
-          </Prose>
-        </Section>
-        {fullProgramme}
-      </>
-    );
-  }
-
   return (
     <>
       {heading}
@@ -495,7 +465,7 @@ function FocusedDomain({
         <Section
           variant="default"
           id="programme"
-          title="Ton programme"
+          title="Le programme"
           subtitle={
             notions.length === 1
               ? `La notion du niveau ${levelLabel}.`
@@ -579,9 +549,30 @@ function FocusedDomain({
 
 /**
  * "Vérifier ce que tu as compris": a custom quiz on this domain, at this level only, the page's
- * one main action. It opens the quiz form on those criteria; its cost is said here.
+ * one main action. It opens the quiz form on those criteria; its cost is said here. A visitor is
+ * told what an account brings.
  */
 function FocusQuiz({ domain, level }: { domain: Domain; level: Level }) {
+  const { current } = useCurrentUser();
+  const { pathname, search } = useLocation();
+  if (current.kind === 'loading') return null;
+  if (current.kind !== 'signedIn') {
+    return (
+      <CardGridItem title="Vérifier ce que tu as compris">
+        <Prose>
+          <p>
+            Avec un compte et ta clé API Anthropic, un quiz de trois questions
+            sur ce domaine, en {LEVEL_LABELS[level]} seulement.{' '}
+            <Link href={signInPath(pathname + search)}>Se connecter</Link>
+          </p>
+        </Prose>
+      </CardGridItem>
+    );
+  }
+  return <SignedInFocusQuiz domain={domain} level={level} />;
+}
+
+function SignedInFocusQuiz({ domain, level }: { domain: Domain; level: Level }) {
   const { state: keyState } = useAnthropicKey();
   // A quiz may need Claude, on the student's own key: without one, say so and where to add it.
   const missingKey = keyState.kind === 'ready' && !keyState.status.present;

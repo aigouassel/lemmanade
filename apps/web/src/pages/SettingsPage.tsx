@@ -108,9 +108,9 @@ function ProfileSection() {
         <section aria-labelledby="favourite-domains-title" className={styles.section}>
           <SectionTitle id="favourite-domains-title">Domaines préférés</SectionTitle>
           <p className={styles.text}>
-            Les domaines que tu travailles en ce moment. La page de chacun s’ouvre sur ton niveau, avec de quoi le
-            travailler, et la carte des notions s’ouvre sur eux ; tu peux toujours en choisir d’autres sur place.
-            Sans aucun domaine coché, elle les montre tous.
+            Les domaines que tu travailles en ce moment. Ils portent le citron dans l’index des domaines, et la carte
+            des notions comme la bibliothèque s’ouvrent sur eux ; tu peux toujours en choisir d’autres sur place.
+            Sans aucun domaine coché, elles les montrent tous.
           </p>
           <FavouriteDomainsField
             value={state.student.favouriteDomains}

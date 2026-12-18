@@ -193,13 +193,15 @@ Il est idempotent : relancé, il ne change rien.
   niveau n'y est pas. L'ordre est alphabétique pour tous ; un domaine préféré d'un étudiant porte le citron
   (`indexRows`) : voir [Domaines en focus](domain-focus.md#laccueil-et-lindex-des-domaines).
 - **`/domaines/:domain`** (clé anglaise : `/domaines/linear-algebra`) présente un domaine, puis son **programme
-  à chaque niveau**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans l'ordre des
-  prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un bouton
-  « Voir ce domaine sur la carte », en face de la présentation du domaine, ouvre `/carte?domaine=…`, cadrée sur le domaine.
-  Pour un étudiant dont ce domaine est préféré, la page s'ouvre sur un seul niveau, le sien, avec de quoi
-  le travailler : voir [Domaines en focus](domain-focus.md).
+  à chaque niveau qu'il couvre**, une colonne par niveau (`#L3` mène à celle d'un niveau) : ses notions dans
+  l'ordre des prérequis, chacune liée à sa page ([Le programme d'un domaine](#le-programme-dun-domaine)). Un
+  bouton « Voir ce domaine sur la carte », en face de la présentation du domaine, ouvre `/carte?domaine=…`,
+  cadrée sur le domaine. Avec un niveau couvert dans l'adresse (`/domaines/linear-algebra?niveau=L3`), la page
+  ne montre que ce niveau, avec de quoi le travailler, pour tout le monde : voir
+  [Domaines en focus](domain-focus.md).
 - **Fil d'Ariane** : les pages d'un domaine et d'une notion commencent par le même fil, toujours
-  enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation).
+  enraciné dans l'index des domaines (Domaines › Algèbre linéaire › L1–L2 › Diagonalisation ; Domaines ›
+  Algèbre linéaire › L3 pour un domaine lu à un niveau).
 
 ## La page notion
 

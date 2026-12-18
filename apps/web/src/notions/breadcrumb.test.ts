@@ -11,6 +11,14 @@ describe("breadcrumb paths", () => {
     ]);
   });
 
+  it("a domain at a level: the domain leads to its page, the level is the current page", () => {
+    expect(domainBreadcrumb("linear-algebra", "L3")).toEqual([
+      { label: "Domaines", href: "/domaines" },
+      { label: "Algèbre linéaire", href: "/domaines/linear-algebra" },
+      { label: "L3" },
+    ]);
+  });
+
   it("a notion: domain and level link to the domain's programme at that level", () => {
     expect(notionBreadcrumb(notion)).toEqual([
       { label: "Domaines", href: "/domaines" },
