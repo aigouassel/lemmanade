@@ -43,6 +43,7 @@ L'avancement est désormais suivi dans le projet GitHub [TerraMath](https://gith
 - [x] Quiz sur mesure : l'étudiant choisit ses domaines et ses niveaux, à partir de son profil ; le mode découverte proposé en retrait ([quiz](quiz.md#le-quiz-sur-mesure)) ([#66](https://github.com/aigouassel/terramath/issues/66))
 - [x] Tuteur conversationnel : sur la page d'un exercice, une séance avec Claude qui guide par des questions et des indices ; le quiz n'affiche plus que l'énoncé et le corrigé ([conception](tutoring.md)) ([#23](https://github.com/aigouassel/terramath/issues/23))
 - [x] Un domaine lu à un niveau : l'index des domaines filtré par niveau, la page d'un domaine limitée aux niveaux qu'il couvre et en focus sur le niveau demandé, pour tous ; plus de niveau par domaine dans le profil ; le quiz sur mesure part du niveau seul ([conception](domain-focus.md)) ([#102](https://github.com/aigouassel/terramath/issues/102))
+- [ ] Niveau M2 : le niveau dans le code, 16 notions en analyse fonctionnelle et en probabilités ; leurs fiches et leurs questions par les ateliers ([suivi](m2.md)) ([#98](https://github.com/aigouassel/terramath/issues/98))
 - [ ] Page d'une notion : sa place dans le programme de son domaine, avec la notion précédente et la suivante, pour tous (pas d'issue pour l'instant)
 
 ## Épopées à investiguer
