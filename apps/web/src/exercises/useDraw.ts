@@ -1,4 +1,4 @@
-import { Draw, ExerciseList, LatestDraw, NotionDetail, type Domain } from "@terramath/sdk";
+import { Draw, ExerciseList, LatestDraw, NotionDetail, type Domain, type DomainDrawInput, type Level } from "@terramath/sdk";
 import { keys } from "@terramath/sdk/cache";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiGet, apiRequest, publicRequest } from "../api.ts";
@@ -23,8 +23,8 @@ export function followDraw(before: Followed | undefined, draw: Draw | null): Fol
   return { draw, followed: generating || wasFollowed, justEnded: wasFollowed && !generating && before.draw?.status === "generating" };
 }
 
-/** Where a draw starts from: the page of a notion, or the page of a favourite domain. */
-export type DrawTarget = { notion: string } | { domain: Domain };
+/** Where a draw starts from: the page of a notion, or the page of a domain at a level. */
+export type DrawTarget = { notion: string } | { domain: Domain; level: Level };
 
 /**
  * The lists that show exercises (a notion's, the bank's) come from public resources the browser
@@ -63,8 +63,11 @@ export function useDraw() {
 
   /** Starts a draw; throws on a refusal (no key, a draw already generating, nothing to draw on). */
   const start = async (target: DrawTarget) => {
-    const path = "notion" in target ? `/notions/${encodeURIComponent(target.notion)}/draws` : `/domains/${target.domain}/draws`;
-    const draw = Draw.parse(await apiRequest("POST", path));
+    const draw = Draw.parse(
+      "notion" in target
+        ? await apiRequest("POST", `/notions/${encodeURIComponent(target.notion)}/draws`)
+        : await apiRequest("POST", `/domains/${target.domain}/draws`, { body: { level: target.level } satisfies DomainDrawInput }),
+    );
     client.setQueryData<Followed>(keys.latestDraw(), { draw, followed: true });
   };
 

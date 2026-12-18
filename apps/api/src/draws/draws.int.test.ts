@@ -218,7 +218,7 @@ describe("POST /api/notions/:slug/draws", () => {
 describe("POST /api/domains/:domain/draws", () => {
   const DOMAIN = "linear-algebra";
 
-  /** The test student: what they favour, their own level, and the level set for the domain. */
+  /** The test student: what they favour, their own level, and the level kept for the domain. */
   async function asStudent(tx: Db, favourites: ("linear-algebra" | "groups")[], level: "L1-L2" | "L3" | "M1" | null, domainLevel?: "L1-L2" | "L3" | "M1") {
     await tx
       .insert(student)
@@ -228,10 +228,22 @@ describe("POST /api/domains/:domain/draws", () => {
     if (domainLevel) await tx.insert(studentDomainLevel).values({ studentId: testUserId, domain: DOMAIN, level: domainLevel });
   }
 
-  it("draws on a notion of the domain at the student's level for it, one with the fewest exercises", async () => {
+  /** Asks for a draw from a domain's page, with this body. */
+  async function drawFrom(tx: Db, domain: string, body: unknown, overrides: Partial<AppDeps> = {}) {
+    const app = createTestApp(tx, issuer, overrides);
+    const token = await issuer.sign(testUserId, { email: TEST_EMAIL });
+    return app.request(`/api/domains/${domain}/draws`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("draws on a notion of the domain at the level asked, one with the fewest exercises, whatever the student favours", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
-      await asStudent(tx, [DOMAIN], "M1", "L1-L2");
+      // Neither a favourite, nor the student's level, nor the one kept for the domain: the level asked decides.
+      await asStudent(tx, ["groups"], "M1", "L3");
       const programme = await tx.select().from(notion).where(and(eq(notion.domain, DOMAIN), eq(notion.level, "L1-L2")));
       // Every notion of the programme but one gets an exercise more than it.
       const [spared, ...others] = programme;
@@ -246,7 +258,7 @@ describe("POST /api/domains/:domain/draws", () => {
       expect(others.length).toBeGreaterThan(0);
       const background = backgroundTasks();
 
-      const res = await call(tx, "POST", `/domains/${DOMAIN}/draws`, { runInBackground: background.runInBackground });
+      const res = await drawFrom(tx, DOMAIN, { level: "L1-L2" }, { runInBackground: background.runInBackground });
 
       expect(res.status).toBe(202);
       expect(await res.json()).toMatchObject({ status: "generating", notion: { slug: spared!.slug, domain: DOMAIN, level: "L1-L2" } });
@@ -258,19 +270,21 @@ describe("POST /api/domains/:domain/draws", () => {
     });
   });
 
-  it("refuses a domain the student does not favour, or has no level for", async () => {
+  it("refuses a level the domain does not cover, and a body without a level", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
+      const realAnalysisM1 = await tx.select().from(notion).where(and(eq(notion.domain, "real-analysis"), eq(notion.level, "M1")));
+      expect(realAnalysisM1).toEqual([]);
 
-      await asStudent(tx, ["groups"], "L3", "L3");
-      const notFavourite = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
-      expect(notFavourite.status).toBe(409);
-      expect(await notFavourite.json()).toEqual({ error: DRAW_ERRORS.notInFocus });
+      const uncovered = await drawFrom(tx, "real-analysis", { level: "M1" });
+      expect(uncovered.status).toBe(409);
+      expect(await uncovered.json()).toEqual({ error: DRAW_ERRORS.noNotion });
 
-      await asStudent(tx, [DOMAIN], null);
-      const noLevel = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
-      expect(noLevel.status).toBe(409);
-      expect(await noLevel.json()).toEqual({ error: DRAW_ERRORS.notInFocus });
+      for (const body of [{}, { level: "M2" }, null]) {
+        const invalid = await drawFrom(tx, DOMAIN, body);
+        expect(invalid.status).toBe(400);
+        expect(await invalid.json()).toEqual({ error: DRAW_ERRORS.invalidLevel });
+      }
       expect(await latest(tx)).toBeNull();
     });
   });
@@ -280,10 +294,10 @@ describe("POST /api/domains/:domain/draws", () => {
       await resetTestAccount(tx, { withKey: false });
       await asStudent(tx, [DOMAIN], "L3");
 
-      const noKey = await call(tx, "POST", `/domains/${DOMAIN}/draws`);
+      const noKey = await drawFrom(tx, DOMAIN, { level: "L3" });
       expect(noKey.status).toBe(409);
       expect(await noKey.json()).toEqual({ error: DRAW_ERRORS.keyRequired });
-      expect((await call(tx, "POST", "/domains/alchemy/draws")).status).toBe(404);
+      expect((await drawFrom(tx, "alchemy", { level: "L3" })).status).toBe(404);
     });
   });
 });

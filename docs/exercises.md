@@ -13,7 +13,7 @@ d'une notion) et sur une page qui les rassemble tous, avec les quiz.
 > | La section « Exercices » de la page d'une notion | fait ([#82](https://github.com/aigouassel/terramath/issues/82)) |
 > | La page Exercices : la banque et les quiz | fait ([#83](https://github.com/aigouassel/terramath/issues/83)) |
 > | Tirer un exercice depuis une notion | fait ([#84](https://github.com/aigouassel/terramath/issues/84)) |
-> | Tirer un exercice depuis un domaine préféré | fait ([#85](https://github.com/aigouassel/terramath/issues/85)) |
+> | Tirer un exercice depuis un domaine | fait ([#85](https://github.com/aigouassel/terramath/issues/85)), au niveau demandé ([#106](https://github.com/aigouassel/terramath/issues/106)) |
 >
 > Suivi : [#79](https://github.com/aigouassel/terramath/issues/79)
 
@@ -94,9 +94,9 @@ Tirer, c'est faire rédiger un nouvel exercice par Claude. Cela coûte une gén�
 [clé Anthropic](accounts.md#clé-api-anthropic-byok) de l'étudiant : il faut donc un compte et une clé.
 
 - **Depuis la page d'une notion** : l'exercice porte sur cette notion, dans son domaine et à son niveau.
-- **Depuis la page d'un domaine**, si et seulement si l'étudiant est connecté, que le domaine est dans ses
-  [domaines préférés](domain-focus.md), et que le niveau de ce domaine est défini. Le code choisit alors
-  une notion dans le programme de ce niveau, et l'exercice porte sur elle.
+- **Depuis la page d'un domaine**, au niveau que la page montre, si ce niveau est
+  [couvert](notions.md#le-programme-dun-domaine) par le domaine. Le code choisit alors une notion dans le
+  programme de ce niveau, et l'exercice porte sur elle. Que le domaine soit préféré ou non n'y change rien.
 - **Nulle part ailleurs.**
 
 L'étudiant attend la génération **et** la vérification : un exercice tiré n'apparaît, pour lui comme pour les
@@ -125,17 +125,16 @@ devient « Réessayer ». Ces bandeaux ne s'affichent que pour un tirage que la 
 déjà terminé à l'ouverture de la page ne dit rien, son exercice est dans la liste et son coût dans la
 [consommation](quiz.md#consommation), qui le compte avec les générations.
 
-### Depuis la page d'un domaine préféré
+### Depuis la page d'un domaine
 
 La page en focus ([Domaines en focus](domain-focus.md#le-tableau-de-bord-du-mode-focus)) a une section
 « Exercices » : le tableau des exercices de la banque pour ce domaine, à ce niveau (un énoncé par ligne, la
 ligne mène à la page de l'exercice), puis le même bouton « Tirer un exercice », qui se comporte comme sur une
 notion. Trois différences :
 
-- **Les trois conditions** : un compte, le domaine parmi les préférés, un niveau pour ce domaine (celui
-  réglé pour lui, sinon celui du profil). La règle est `drawLevelOf`
-  (`packages/domain/src/study/entities/student.ts`) ; la page en focus n'existe que si les deux premières
-  sont remplies, et sans niveau elle invite à le choisir, sans proposer de tirage.
+- **Les deux conditions** : un compte, et un niveau que le domaine couvre. La page envoie le niveau
+  qu'elle montre ; un niveau sans notion n'a pas de programme où choisir, et rien n'est tiré
+  (`startDomainDraw`, `packages/domain/src/quiz/usecases/draw-exercise.ts`).
 - **La notion est choisie par le code** (`pickDrawNotion`) : dans le programme du niveau, une de celles qui
   ont le moins d'exercices (refusés mis à part), au hasard entre elles, pour que la banque se remplisse
   partout. Le tirage est ensuite exactement celui de cette notion ; la page dit sur laquelle Claude rédige,
@@ -143,9 +142,10 @@ notion. Trois différences :
 - **C'est une action secondaire** de la page : la place d'action principale reste au
   [quiz du mode focus](https://github.com/aigouassel/terramath/issues/71).
 
-`POST /api/domains/:domain/draws` (compte requis) répond comme la route d'une notion, et refuse en plus par
-`409 domain_not_in_focus` si le domaine n'est pas préféré ou n'a pas de niveau, `409 no_notion_at_level` si
-le domaine n'a aucune notion à ce niveau, `404 domain_not_found` pour un domaine inconnu. Dans la réponse
+`POST /api/domains/:domain/draws` (compte requis), avec le corps `{ "level": "L3" }` (`DomainDrawInput`),
+répond comme la route d'une notion, et refuse en plus par `400 invalid_level` sans niveau valide,
+`409 no_notion_at_level` si le domaine n'a aucune notion à ce niveau (un niveau qu'il ne couvre pas),
+`404 domain_not_found` pour un domaine inconnu. Dans la réponse
 comme dans `GET /api/draws/latest`, `notion` porte `{ slug, title, domain, level }`.
 
 ### Ce que fait un tirage

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DOMAINS } from "../../curriculum.ts";
-import { drawLevelOf, favouriteDomainsOf, levelOf } from "../entities/student.ts";
+import { favouriteDomainsOf, levelOf } from "../entities/student.ts";
 
 describe("favouriteDomainsOf", () => {
   it("keeps each chosen domain once, in the curriculum's order", () => {
@@ -33,23 +33,5 @@ describe("levelOf", () => {
   it("has no level when none is declared anywhere, and one as soon as the domain has its own", () => {
     expect(levelOf({ level: null, domainLevels: {} }, "probability")).toBeNull();
     expect(levelOf({ level: null, domainLevels: { probability: "M1" } }, "probability")).toBe("M1");
-  });
-});
-
-describe("drawLevelOf", () => {
-  const student = { level: "L3", favouriteDomains: ["probability", "groups"], domainLevels: { groups: "M1" } } as const;
-
-  it("is the level of a favourite domain: the one set for it, else the student's own", () => {
-    expect(drawLevelOf(student, "probability")).toBe("L3");
-    expect(drawLevelOf(student, "groups")).toBe("M1");
-  });
-
-  it("is nothing for a domain that is not a favourite, even with a level set for it", () => {
-    expect(drawLevelOf(student, "topology")).toBeNull();
-    expect(drawLevelOf({ ...student, domainLevels: { topology: "L3" } }, "topology")).toBeNull();
-  });
-
-  it("is nothing for a favourite domain without any level", () => {
-    expect(drawLevelOf({ level: null, favouriteDomains: ["probability"], domainLevels: {} }, "probability")).toBeNull();
   });
 });

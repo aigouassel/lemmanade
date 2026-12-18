@@ -2,6 +2,7 @@ import {
   ANTHROPIC_KEY_ERRORS,
   DISCOVERY_ERRORS,
   EXERCISE_ERRORS,
+  DomainDrawInput,
   DRAW_ERRORS,
   Exercise,
   type Draw,
@@ -68,7 +69,7 @@ import {
   type TutoringJob,
   type TutoringRefusal,
 } from "@terramath/domain/quiz";
-import { drawLevelOf, listLibrary, NotionSlug as NotionSlugValue, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
+import { listLibrary, NotionSlug as NotionSlugValue, type Notion, type NotionGraph, type NotionNeighbourhood, type Sheet, type SheetSummary } from "@terramath/domain/study";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authenticate, identify, type AuthEnv, type VerifyToken } from "./auth.ts";
@@ -202,18 +203,18 @@ export function createApp(deps: AppDeps) {
     return launchDraw(c, apiKey.reveal(), await startDraw(draws, userId, slug.data));
   });
 
-  // The same from a domain's page, for a student who favours the domain and has a level for it:
-  // the code chooses the notion in the programme of that level.
+  // The same from a domain's page, at the level it shows: the code chooses the notion in the
+  // programme of that level, which must be one the domain covers.
   app.post("/domains/:domain/draws", authenticated, async (c) => {
     const domain = Domain.safeParse(c.req.param("domain"));
     if (!domain.success) return c.json({ error: STUDENT_ERRORS.domainNotFound }, 404);
+    const body = DomainDrawInput.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: DRAW_ERRORS.invalidLevel }, 400);
     const { userId } = c.get("identity");
-    const level = drawLevelOf(await students.find(userId), domain.data);
-    if (!level) return c.json({ error: DRAW_ERRORS.notInFocus }, 409);
     const apiKey = await keys.load(userId);
     if (!apiKey) return c.json({ error: DRAW_ERRORS.keyRequired }, 409);
 
-    return launchDraw(c, apiKey.reveal(), await startDomainDraw(draws, userId, { domain: domain.data, level }));
+    return launchDraw(c, apiKey.reveal(), await startDomainDraw(draws, userId, { domain: domain.data, level: body.data.level }));
   });
 
   /** Answers a draw that could not start, or runs it in the background and answers 202. */

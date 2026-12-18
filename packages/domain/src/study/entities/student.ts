@@ -13,14 +13,3 @@ export function favouriteDomainsOf(chosen: ReadonlyArray<Domain>, all: ReadonlyA
 export function levelOf(student: { level: Level | null; domainLevels: Partial<Record<Domain, Level>> }, domain: Domain): Level | null {
   return student.domainLevels[domain] ?? student.level;
 }
-
-/**
- * The level a student may draw an exercise at from a domain's page: the domain is among their
- * favourites, and has a level (`levelOf`). `null`: one of the two is missing, and nothing is drawn.
- */
-export function drawLevelOf(
-  student: { level: Level | null; favouriteDomains: ReadonlyArray<Domain>; domainLevels: Partial<Record<Domain, Level>> },
-  domain: Domain,
-): Level | null {
-  return student.favouriteDomains.includes(domain) ? levelOf(student, domain) : null;
-}

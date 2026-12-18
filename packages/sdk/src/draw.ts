@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { NotionSlug } from "./notion.ts";
 import { Domain, GenerationFailure, Level, QUIZ_ERRORS, QuizUsage } from "./quiz.ts";
+import { STUDENT_ERRORS } from "./student.ts";
 
 /*
  * Drawing an exercise: a signed-in user has Claude write a new one on a notion, with their own
@@ -25,6 +26,13 @@ export const LatestDraw = z.object({ draw: Draw.nullable() });
 export type LatestDraw = z.infer<typeof LatestDraw>;
 
 /**
+ * Body of `POST /api/domains/:domain/draws`: the level of the programme the notion is chosen in,
+ * one the domain covers (docs/exercises.md).
+ */
+export const DomainDrawInput = z.object({ level: Level });
+export type DomainDrawInput = z.infer<typeof DomainDrawInput>;
+
+/**
  * Refusals of `POST /api/notions/:slug/draws` and `POST /api/domains/:domain/draws` (an unknown
  * notion answers `notion_not_found`, an unknown domain `domain_not_found`).
  */
@@ -33,8 +41,8 @@ export const DRAW_ERRORS = {
   keyRequired: QUIZ_ERRORS.keyRequired,
   /** 409: this user already has a draw generating (one at a time). */
   inProgress: "draw_in_progress",
-  /** 409, from a domain: it is not among the student's favourites, or they have no level for it. */
-  notInFocus: "domain_not_in_focus",
-  /** 409, from a domain: it has no notion at the student's level. */
+  /** 400, from a domain: the body names no level. The same code as for the student's level. */
+  invalidLevel: STUDENT_ERRORS.invalidLevel,
+  /** 409, from a domain: it has no notion at that level, a level it does not cover. */
   noNotion: "no_notion_at_level",
 } as const;

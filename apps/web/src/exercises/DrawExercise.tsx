@@ -14,7 +14,7 @@ import { useDraw } from "./useDraw.ts";
 
 /**
  * Where an exercise is drawn from: the page of a notion (the exercise works on it), or the page
- * of a favourite domain at the student's level for it (the notion is chosen in that programme).
+ * of a domain at the level it shows (the notion is chosen in that programme).
  */
 export type DrawPlace = { kind: "notion"; notion: NotionNode } | { kind: "domain"; domain: Domain; level: Level };
 
@@ -61,7 +61,7 @@ function SignedInDraw({ on }: { on: DrawPlace }) {
     setStarting(true);
     setError(null);
     try {
-      await start(fromNotion ? { notion: on.notion.slug } : { domain: on.domain });
+      await start(fromNotion ? { notion: on.notion.slug } : { domain: on.domain, level: on.level });
     } catch (err) {
       setError(errorMessage(err));
     } finally {

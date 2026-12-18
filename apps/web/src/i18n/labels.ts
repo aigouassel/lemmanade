@@ -152,10 +152,8 @@ export function apiErrorMessage(code: string | undefined, status: number): strin
       return "Ajoute d'abord ta clé API Anthropic dans les paramètres.";
     case DRAW_ERRORS.inProgress:
       return "Claude rédige déjà un exercice : attends qu'il ait fini.";
-    case DRAW_ERRORS.notInFocus:
-      return "Pour tirer un exercice ici, ce domaine doit être dans tes domaines préférés, avec un niveau.";
     case DRAW_ERRORS.noNotion:
-      return "Ce domaine n'a pas encore de notion à ton niveau.";
+      return "Ce domaine n'a pas encore de notion à ce niveau.";
     case QUIZ_ERRORS.generationInProgress:
       return "Claude prépare déjà un quiz : attends qu'il soit prêt.";
     case QUIZ_ERRORS.notFound:

@@ -51,7 +51,7 @@ contexte il parle.
 | `entities/notion-graph.ts` | `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `edgesOf`, `findCycle` |
 | `entities/programme.ts` | `levelsCoveredBy` : les niveaux où un domaine a au moins une notion ; `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
 | `entities/sheet.ts` | `Sheet` (`summary`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
-| `entities/student.ts` | `favouriteDomainsOf` |
+| `entities/student.ts` | `favouriteDomainsOf`, `levelOf` (le niveau gardé pour un domaine, sinon le niveau global ; plus lu par l'app) |
 | `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts` |
 | `repositories/notion-repository.ts` | le port `NotionRepository` (`graph`, `neighbourhood`) |
 | `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`), qui ne lit que les fiches vérifiées |
@@ -166,7 +166,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `usecases/read-exercise.ts` | `readExercise` : une question de la banque lue comme un exercice, si elle est vérifiée |
 | `usecases/generate-questions.ts` | la politique de vérification : `writeVerified` (une question : vérifiée, ou son dernier brouillon), `generateQuestions` (les questions manquantes d'un quiz), au plus `MAX_ATTEMPTS` brouillons par question, chaque rejet renvoyé au rédacteur |
 | `usecases/run-generation.ts` | la tâche `runGeneration` : contexte, rédaction sous la politique de vérification, coût enregistré **avant** que le quiz quitte `generating`, questions déjà vérifiées gardées en banque si un niveau échoue |
-| `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine préféré : la notion choisie par `pickDrawNotion`), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
+| `usecases/draw-exercise.ts` | tirer un exercice sur une notion, hors d'un quiz : `startDraw` (un tirage à la fois), `startDomainDraw` (depuis un domaine, au niveau demandé : la notion choisie par `pickDrawNotion`, rien sur un niveau sans notion), la tâche `runDraw` (la politique de vérification sur une question, coût enregistré avant la fin, dernier brouillon non vérifié gardé `pending`), `latestDraw` |
 | `usecases/tutoring.ts` | le tutorat ([Tuteur conversationnel](tutoring.md)) : `readTutoring` (la séance la plus récente), `sendTutoringMessage` (ouvre une séance s'il n'y en a pas ; seulement sur un exercice vérifié), `retryTutoringReply`, `restartTutoring` (une nouvelle séance, les autres gardées), la tâche `runTutoringReply` (coût enregistré avant la réplique) |
 | `repositories/quiz-repository.ts` | `QuizRepository` : `compose`, `listRegistry`, `summary`, `findById` (l'agrégat), `usage`, `remove` |
 | `repositories/bank-repository.ts` | `BankRepository` : une question de la banque, son statut et ses notions, en lecture seule |

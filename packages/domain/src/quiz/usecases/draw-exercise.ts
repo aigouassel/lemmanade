@@ -22,8 +22,9 @@ export async function startDraw(draws: DrawRepository, userId: string, notionSlu
 }
 
 /**
- * Opens a draw from a domain's page, at the level its student studies it at: the code chooses the
- * notion in the programme of that level (`pickDrawNotion`), and the draw is then the one of that notion.
+ * Opens a draw from a domain's page, at the level the page shows: the code chooses the notion in
+ * the programme of that level (`pickDrawNotion`), and the draw is then the one of that notion. A
+ * level the domain does not cover has no programme: nothing is drawn (`no_notion`).
  */
 export async function startDomainDraw(
   draws: DrawRepository,

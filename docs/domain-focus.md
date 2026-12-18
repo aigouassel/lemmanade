@@ -94,7 +94,7 @@ La page se lit de haut en bas, comme une séance de travail :
 5. **« Exercices » : ceux du niveau.** Le tableau des exercices de la banque pour ce domaine, à ce niveau,
    chacun par son énoncé, la ligne menant à sa page ; dessous, « Tirer un exercice », une action secondaire,
    qui fait rédiger par Claude un nouvel exercice sur une notion du programme
-   ([Exercices](exercises.md#depuis-la-page-dun-domaine-préféré)).
+   ([Exercices](exercises.md#depuis-la-page-dun-domaine)).
 6. **« Pour prendre du recul » : voir tout le domaine.** Le passage au programme complet, qui rappelle que
    le domaine reste dans les préférés. Il n'est proposé qu'ici, une fois, en bas de page.
 
