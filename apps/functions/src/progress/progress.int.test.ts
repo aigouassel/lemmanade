@@ -1,47 +1,72 @@
 import { DrizzleProgressRepository } from '@terramath/db/study';
-import { notion, question, questionNotion, sheet } from '@terramath/db/schema';
-import { eq } from 'drizzle-orm';
+import { notion, question, sheet } from '@terramath/db/schema';
+import { and, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { bankOn, inRolledBackTransaction } from '../../test/db.ts';
 
+type Row = {
+  domain: string;
+  notions: number;
+  courses: { missing: number; unverified: number };
+  exercises: number;
+};
+type Report = { levels: { level: string; domains: Row[] }[] };
+
+const rowOf = (report: Report, level: string, domain: string) =>
+  report.levels.find((l) => l.level === level)?.domains.find((d) => d.domain === domain);
+
 describe('the progress report against the database', () => {
-  it('gives each notion its sheets and its exercises by status, every notion of the graph in it', async () => {
+  it('counts the courses and the verified exercises of a level and domain, every notion in it once', async () => {
     await inRolledBackTransaction(async (tx) => {
-      const [target] = await tx.select({ id: notion.id, slug: notion.slug }).from(notion).limit(1);
+      const [target] = await tx
+        .select({ id: notion.id, level: notion.level, domain: notion.domain })
+        .from(notion)
+        .limit(1);
       if (!target) throw new Error('The dev graph has no notion');
-      // A known state for this notion: no sheet, then one refused course and one pending exercise.
-      await tx.delete(sheet).where(eq(sheet.notionId, target.id));
-      const before = (await new DrizzleProgressRepository(tx).material()).find((n) => n.slug === target.slug);
+      const call = bankOn(tx);
+      const get = async (): Promise<Report> =>
+        (await call('GET', '/progress', 'verifier-key')).json();
+
+      // A known course for this notion: none, then a refused one.
+      await tx
+        .delete(sheet)
+        .where(and(eq(sheet.notionId, target.id), eq(sheet.kind, 'course')));
+      const before = rowOf(await get(), target.level, target.domain);
       if (!before) throw new Error('The notion is not in the report');
       await tx.insert(sheet).values({
         notionId: target.id,
         kind: 'course',
         status: 'refused',
         refusalReason: 'Progress test, never in the bank.',
-        content: { intro: 'Progress test.', definitions: [{ term: 'T', statement: 'S' }], theorems: [], examples: [] },
+        content: {
+          intro: 'Progress test.',
+          definitions: [{ term: 'T', statement: 'S' }],
+          theorems: [],
+          examples: [],
+        },
       });
-      const [q] = await tx
-        .insert(question)
-        .values({
-          level: 'L1-L2',
-          domain: 'real-analysis',
-          statement: 'Progress test question, never in the bank.',
-          solution: '1',
-          explanation: 'E',
-        })
-        .returning({ id: question.id });
-      if (!q) throw new Error('The question was not inserted');
-      await tx.insert(questionNotion).values({ questionId: q.id, notionId: target.id });
+      await tx.insert(question).values({
+        level: target.level,
+        domain: target.domain,
+        statement: 'Progress test question, never in the bank.',
+        solution: '1',
+        explanation: 'E',
+        status: 'verified',
+      });
 
-      const report = await (await bankOn(tx)('GET', '/progress', 'verifier-key')).json();
+      const report = await get();
+      const after = rowOf(report, target.level, target.domain);
+      expect(after).toEqual({
+        ...before,
+        exercises: before.exercises + 1,
+      });
+      // The refused course is still to write and not verified, as no course was.
+      expect(after?.courses).toEqual(before.courses);
 
-      const notions = report.domains.flatMap((d: { notions: unknown[] }) => d.notions);
-      const total = await tx.$count(notion);
-      expect(notions).toHaveLength(total);
-      expect(report.total.notions).toBe(total);
-      const row = notions.find((n: { slug: string }) => n.slug === target.slug);
-      expect(row.sheets).toEqual({ course: 'refused', method: 'missing' });
-      expect(row.exercises).toEqual({ ...before.exercises, pending: before.exercises.pending + 1 });
+      const total = report.levels
+        .flatMap((l) => l.domains)
+        .reduce((sum, d) => sum + d.notions, 0);
+      expect(total).toBe(await tx.$count(notion));
     });
   });
 });

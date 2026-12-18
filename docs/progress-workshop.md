@@ -1,15 +1,15 @@
 # Atelier d'avancement
 
-Une tâche Claude planifiée dit où en est la banque, **notion par notion** :
+Une tâche Claude planifiée dit où en est la banque, **niveau par niveau**, et dans chaque niveau **domaine par domaine** :
 
-- l'état de chaque fiche (cours et méthode) ;
-- le nombre d'exercices qui touchent la notion, par statut.
+- combien de fiches de cours manquent, et combien ne sont pas encore vérifiées ;
+- combien d'exercices vérifiés il y a.
 
 Elle lit ces chiffres dans la fonction Neon `bank`, celle des ateliers de [questions](question-workshop.md) et de [fiches](sheet-workshop.md), et les rend **dans sa propre session** : le rapport est sa réponse finale, sans document externe. Elle n'écrit rien dans la banque : la route est en lecture seule.
 
 ```
 Tâche « avancement »
-  GET /progress      → l'avancement de chaque notion, par domaine
+  GET /progress      → l'avancement par niveau, puis par domaine
          └──── fonction Neon `bank` ────┘
                      ↓
        le rapport, réponse finale de la session
@@ -23,36 +23,25 @@ Pas de clé à part : la route se lit avec **la clé de rédaction ou celle de v
 
 ```json
 {
-  "current": "real-analysis",
-  "total": { "notions": 418, "covered": 120, "sheets": { … }, "exercises": { … }, "withoutExercise": 300 },
-  "domains": [
+  "current": "series",
+  "levels": [
     {
-      "domain": "real-analysis",
-      "summary": { … },
-      "notions": [
-        {
-          "slug": "limit", "title": "Limite d'une suite", "level": "L1-L2", "domain": "real-analysis",
-          "sheets": { "course": "verified", "method": "pending" },
-          "exercises": { "verified": 3, "pending": 1, "refused": 0 }
-        }
+      "level": "L1-L2",
+      "domains": [
+        { "domain": "real-analysis", "notions": 23, "courses": { "missing": 0, "unverified": 0 }, "exercises": 17 }
       ]
     }
   ]
 }
 ```
 
-- **`sheets`** donne chaque type de fiche, tous présents : `verified`, `pending`, `refused` ([le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)), ou `missing` quand aucune n'a été écrite.
-- **`exercises`** compte les questions de la banque reliées à la notion (`question_notion`), à chaque statut ([le statut d'une question](question-bank.md#le-statut-dune-question)). Une question qui touche deux notions compte pour chacune d'elles. Seuls les exercices vérifiés sont servis.
-- **`summary`** (par domaine) et **`total`** (sur tout le graphe) additionnent ces chiffres :
-  - `notions` : combien il y en a ;
-  - `covered` : combien ont toutes leurs fiches vérifiées ;
-  - `sheets` : combien de fiches à chaque état, `missing` compris ;
-  - `exercises` : combien d'exercices à chaque statut ;
-  - `withoutExercise` : combien de notions n'ont aucun exercice vérifié.
+- **`levels`** : les niveaux dans l'ordre du cursus, sans ceux qui n'ont aucune notion. Dans chacun, les domaines qui y ont au moins une notion, dans l'ordre de l'atelier de fiches : un domaine qui couvre deux niveaux apparaît dans les deux.
+- **`notions`** : combien de notions ce domaine a à ce niveau.
+- **`courses`** ne compte que les **fiches de cours** : l'atelier écrit le cours et la méthode d'une notion ensemble, la méthode suit donc le cours.
+  - `missing` : les cours encore à écrire, jamais écrits ou refusés ([le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)) ;
+  - `unverified` : les cours qui ne sont pas vérifiés, ceux qui manquent et ceux qui attendent leur vérification. Toujours au moins `missing`.
+- **`exercises`** : les exercices vérifiés de ce niveau et de ce domaine, ceux que sert l'app. Ils sont comptés par le niveau et le domaine de la question ([le statut d'une question](question-bank.md#le-statut-dune-question)), pas par ses notions : un exercice compte une seule fois.
 - **`current`** est le domaine que couvre l'atelier de fiches, celui que donne son brief ([`GET /sheets/brief`](sheet-workshop.md#get-sheetsbrief)) : le premier, dans l'ordre de l'atelier, où il manque encore une fiche. `null` quand toutes les notions ont leurs fiches.
-- **L'ordre** : les domaines dans l'ordre de l'atelier de fiches, sans ceux qui n'ont aucune notion ; dans un domaine, les notions par niveau, puis par titre.
-
-Toutes les notions du graphe sont dans la réponse, une fois chacune.
 
 ## La tâche
 
@@ -63,16 +52,15 @@ Une tâche planifiée de Claude Code, « TerraMath : avancement de la banque ».
 | Modèle | Sonnet 5.5 |
 | Déclencheur | tous les jours à 7 h 55, heure de Paris |
 | Dépôt | aucun |
-| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets |
+| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_BANK_KEY` |
 | Connecteurs | aucun |
 
-Son prompt vit dans la tâche, avec la clé de vérification : il n'est pas copié ici. Il fait trois choses :
+Son prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la clé : il lit `$TERRAMATH_BANK_KEY`, une variable de l'environnement. Changer le prompt ne touche donc pas à la clé. Il fait trois choses :
 
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
 2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
-   - la date du passage et une vue d'ensemble (`total`, `current`) ;
-   - un tableau par domaine ;
-   - puis, pour chaque domaine, un tableau de ses notions (cours, méthode, exercices).
+   - la date du passage et le domaine en cours (`current`) ;
+   - une section par niveau, et dans chacune une ligne par domaine : « il manque x/y fiches de cours, donc z non vérifiées », puis le nombre d'exercices vérifiés.
 
    Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
 3. Il n'invente aucun chiffre. Si l'appel échoue encore, la réponse ne donne que la date et l'erreur.

@@ -1,64 +1,50 @@
 import { describe, expect, it } from "vitest";
 import type { Domain, Level } from "../../curriculum.ts";
-import type { NotionMaterial } from "../types.ts";
+import type { ExerciseTally, NotionMaterial } from "../types.ts";
 import { reportProgress } from "../usecases/report-progress.ts";
 
-const none = { verified: 0, pending: 0, refused: 0 };
+const notion = (slug: string, domain: Domain, level: Level, sheets: NotionMaterial["sheets"] = {}): NotionMaterial => ({
+  slug,
+  title: slug,
+  domain,
+  level,
+  sheets,
+});
 
-const notion = (
-  slug: string,
-  domain: Domain,
-  level: Level,
-  sheets: NotionMaterial["sheets"] = {},
-  exercises = none,
-): NotionMaterial => ({ slug, title: slug, domain, level, sheets, exercises });
-
-const report = (material: NotionMaterial[]) => reportProgress({ material: async () => material });
+const report = (material: NotionMaterial[], exercises: ExerciseTally[] = []) =>
+  reportProgress({ material: async () => material, verifiedExercises: async () => exercises });
 
 describe("reportProgress", () => {
-  it("gives every kind of sheet of a notion, missing when none was written", async () => {
-    const { domains } = await report([notion("limit", "real-analysis", "L1-L2", { course: "pending" })]);
-    expect(domains[0]!.notions[0]!.sheets).toEqual({ course: "pending", method: "missing" });
-  });
-
-  it("lists the domains in the sheet workshop's order, leaving out those without a notion", async () => {
-    const { domains } = await report([
+  it("lists the levels in order, each with its domains in the sheet workshop's order, a domain once per level", async () => {
+    const { levels } = await report([
       notion("ito-formula", "stochastic-calculus", "M2"),
-      notion("limit", "real-analysis", "L1-L2"),
-      notion("group", "groups", "L1-L2"),
-    ]);
-    expect(domains.map((d) => d.domain)).toEqual(["real-analysis", "groups", "stochastic-calculus"]);
-  });
-
-  it("orders a domain's notions by level, then by title", async () => {
-    const { domains } = await report([
       notion("uniform-convergence", "real-analysis", "L3"),
+      notion("group", "groups", "L1-L2"),
       notion("limit", "real-analysis", "L1-L2"),
-      notion("continuity", "real-analysis", "L1-L2"),
     ]);
-    expect(domains[0]!.notions.map((n) => n.slug)).toEqual(["continuity", "limit", "uniform-convergence"]);
+    expect(levels.map((l) => [l.level, l.domains.map((d) => d.domain)])).toEqual([
+      ["L1-L2", ["real-analysis", "groups"]],
+      ["L3", ["real-analysis"]],
+      ["M2", ["stochastic-calculus"]],
+    ]);
   });
 
-  it("adds up sheets and exercises per domain and overall", async () => {
-    const { domains, total } = await report([
-      notion("limit", "real-analysis", "L1-L2", { course: "verified", method: "verified" }, { verified: 3, pending: 1, refused: 0 }),
-      notion("continuity", "real-analysis", "L1-L2", { course: "refused" }, { verified: 0, pending: 2, refused: 1 }),
-      notion("group", "groups", "L1-L2", { course: "verified" }, { verified: 1, pending: 0, refused: 0 }),
+  it("counts the courses still to write, and those not verified, leaving the method out", async () => {
+    const { levels } = await report([
+      notion("a", "real-analysis", "L1-L2", { course: "verified" }),
+      notion("b", "real-analysis", "L1-L2", { course: "pending" }),
+      notion("c", "real-analysis", "L1-L2", { course: "refused", method: "verified" }),
+      notion("d", "real-analysis", "L1-L2"),
     ]);
-    expect(domains[0]!.summary).toEqual({
-      notions: 2,
-      covered: 1,
-      sheets: { verified: 2, pending: 0, refused: 1, missing: 1 },
-      exercises: { verified: 3, pending: 3, refused: 1 },
-      withoutExercise: 1,
-    });
-    expect(total).toEqual({
-      notions: 3,
-      covered: 1,
-      sheets: { verified: 3, pending: 0, refused: 1, missing: 2 },
-      exercises: { verified: 4, pending: 3, refused: 1 },
-      withoutExercise: 1,
-    });
+    expect(levels[0]!.domains[0]).toMatchObject({ notions: 4, courses: { missing: 2, unverified: 3 } });
+  });
+
+  it("gives the verified exercises of each level and domain, 0 when there are none", async () => {
+    const { levels } = await report(
+      [notion("limit", "real-analysis", "L1-L2"), notion("group", "groups", "L1-L2")],
+      [{ level: "L1-L2", domain: "real-analysis", verified: 7 }, { level: "L3", domain: "real-analysis", verified: 2 }],
+    );
+    expect(levels[0]!.domains.map((d) => d.exercises)).toEqual([7, 0]);
   });
 
   it("names the domain the sheet workshop is covering: the first with a sheet missing or refused", async () => {

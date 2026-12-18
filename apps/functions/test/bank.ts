@@ -42,7 +42,7 @@ export const idleSheets: BankDeps["sheets"] = {
 
 /** An empty bank for the progress report, for a test that is about something else. */
 export const idleProgress: BankDeps["progress"] = {
-  bank: { material: async () => [] } satisfies ProgressRepository,
+  bank: { material: async () => [], verifiedExercises: async () => [] } satisfies ProgressRepository,
 };
 
 /** The function with the test keys; each workshop idle unless the test gives its own. */

@@ -174,43 +174,39 @@ export type RefusedSheet = { id: SheetId; kind: SheetKind; notion: WorkshopNotio
 export type Student = { level: Level | null; favouriteDomains: Domain[]; domainLevels: Partial<Record<Domain, Level>> };
 
 /*
- * The progress report: where the bank stands, notion by notion. A scheduled Claude task reads it
- * from the Neon Function `bank` and renders it (docs/progress-workshop.md).
+ * The progress report: where the bank stands, level by level and domain by domain. A scheduled
+ * Claude task reads it from the Neon Function `bank` and gives it (docs/progress-workshop.md).
  */
 
-/** Where a sheet of a notion stands: its status in the bank, or `missing` when none was written. */
-export type SheetProgress = SheetStatus | "missing";
+/** A notion as the bank holds it: the status of each sheet it has. */
+export type NotionMaterial = WorkshopNotion & { sheets: Partial<Record<SheetKind, SheetStatus>> };
 
-/** How many exercises (questions of the bank) touch a notion, at each status of the question bank. */
-export type ExerciseCounts = { verified: number; pending: number; refused: number };
+/** How many verified exercises (questions of the bank) are of a level and a domain. */
+export type ExerciseTally = { level: Level; domain: Domain; verified: number };
 
-/** A notion as the bank holds it: the status of each sheet it has, and its exercises by status. */
-export type NotionMaterial = WorkshopNotion & {
-  sheets: Partial<Record<SheetKind, SheetStatus>>;
-  exercises: ExerciseCounts;
-};
-
-/** A notion in the report: every kind of sheet, `missing` included. */
-export type NotionProgress = WorkshopNotion & { sheets: Record<SheetKind, SheetProgress>; exercises: ExerciseCounts };
-
-/** What a set of notions adds up to. */
-export type ProgressSummary = {
+/**
+ * A domain at one level. Only the course is counted: the workshop writes a notion's course and
+ * method together.
+ */
+export type DomainProgress = {
+  domain: Domain;
   notions: number;
-  /** Notions whose sheets are all verified. */
-  covered: number;
-  /** Sheets at each progress, across every kind. */
-  sheets: Record<SheetProgress, number>;
-  exercises: ExerciseCounts;
-  /** Notions with no verified exercise. */
-  withoutExercise: number;
+  courses: {
+    /** Courses still to write: none written, or the one written was refused. */
+    missing: number;
+    /** Courses not verified: the missing ones, and those awaiting their check. */
+    unverified: number;
+  };
+  /** Verified exercises of this level and this domain. */
+  exercises: number;
 };
 
-export type DomainProgress = { domain: Domain; summary: ProgressSummary; notions: NotionProgress[] };
+/** A level: its domains, those with at least one notion at it, in the sheet workshop's order. */
+export type LevelProgress = { level: Level; domains: DomainProgress[] };
 
 export type ProgressReport = {
   /** The domain the sheet workshop is covering, as its brief gives it; `null` when every notion has its sheets. */
   current: Domain | null;
-  total: ProgressSummary;
-  /** In the sheet workshop's order; each domain's notions by level, then by title. */
-  domains: DomainProgress[];
+  /** In the order of the levels, without those with no notion. */
+  levels: LevelProgress[];
 };
