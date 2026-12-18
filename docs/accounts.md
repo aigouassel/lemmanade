@@ -49,7 +49,7 @@ pas encore envoyé est perdu. Une déconnexion voulue n'affiche pas ce bandeau.
 ## L'étudiant : son niveau, ses domaines préférés
 
 Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par profil, créée avec lui), qui porte le
-**niveau auquel il s'identifie** : L1–L2, L3 ou M1. C'est une déclaration, pas une mesure tirée des quiz.
+**niveau auquel il s'identifie** : L1–L2, L3, M1 ou M2. C'est une déclaration, pas une mesure tirée des quiz.
 
 - **Où il se déclare** : une **modale d'accueil** le demande, sans obliger à répondre (« Plus tard »). Elle
   s'affiche si et seulement si elle n'a jamais été fermée dans ce navigateur (clé `TerraMath:student-welcome` du

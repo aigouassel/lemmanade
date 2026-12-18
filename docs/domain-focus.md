@@ -1,8 +1,8 @@
 # Domaines en focus
 
 La page d'un domaine se lit **à un niveau**. Un domaine ne couvre pas tous les niveaux : l'analyse réelle
-n'a que du L1–L2, l'analyse complexe commence plus haut. Plutôt que de supposer que chaque domaine a ses
-trois niveaux, on lit un domaine à un niveau qu'il couvre : c'est le **mode focus**, un tableau de bord pour
+n'a que du L1–L2, l'analyse complexe commence plus haut, et seuls deux domaines ont du M2. Plutôt que de
+supposer que chaque domaine a tous les niveaux, on lit un domaine à un niveau qu'il couvre : c'est le **mode focus**, un tableau de bord pour
 travailler ce domaine à ce niveau, ouvert à tous.
 
 Les **domaines préférés** restent ceux que l'étudiant travaille en ce moment : une marque (le citron), qui
@@ -27,7 +27,7 @@ ne décide plus de la vue de leur page.
 | --- | --- |
 | **Domaine préféré** | Un domaine que l'étudiant a coché parce qu'il le travaille en ce moment. Il porte le citron dans l'index, et la carte comme la bibliothèque s'ouvrent sur lui. « Préféré » (`favourite`) est aussi le nom dans le code. |
 | **Niveaux couverts** | Les niveaux où un domaine a au moins une notion ([couverture](notions.md#le-programme-dun-domaine)). |
-| **Niveau global** | Le niveau auquel l'étudiant s'identifie (L1–L2, L3, M1), déclaré une fois pour tout. |
+| **Niveau global** | Le niveau auquel l'étudiant s'identifie (L1–L2, L3, M1, M2), déclaré une fois pour tout. |
 | **Niveau d'un domaine** | Le niveau auquel l'étudiant travaillait un domaine donné, réglé à part du niveau global. Il n'est plus proposé ([Le niveau d'un domaine](#le-niveau-dun-domaine)). |
 | **Mode normal** | La page d'un domaine sans niveau : elle présente chacun des niveaux qu'il couvre. |
 | **Mode focus** | La page d'un domaine à un niveau qu'il couvre, avec de quoi le travailler. |
@@ -66,7 +66,7 @@ choisi sur place ([#102](https://github.com/aigouassel/terramath/issues/102)), p
 fois pour toutes. Le niveau global sert de point de départ à l'index des domaines.
 
 - **Ce qui était réglé reste enregistré, sans servir.** Un niveau choisi pour un domaine (« comme mon niveau
-  global », L1–L2, L3 ou M1) était une ligne de la table `student_domain_level`. La table, la route qui la
+  global », ou un niveau) était une ligne de la table `student_domain_level`. La table, la route qui la
   remplit, la règle `levelOf` et le champ du web (`DomainLevelsField`) sont gardés, pour le jour où il
   reviendrait ; seul l'affichage a disparu. Les routes et la table sont dans
   [Comptes](accounts.md#létudiant--son-niveau-ses-domaines-préférés).
@@ -156,7 +156,7 @@ domaines.**
   lien existant ne change.
 
 L'index est une grille des domaines, **lue à un niveau** ([#107](https://github.com/aigouassel/terramath/issues/107)).
-Entre le titre et la grille, un segmented control propose « Tous », L1–L2, L3 et M1.
+Entre le titre et la grille, un segmented control propose « Tous », L1–L2, L3, M1 et M2.
 
 - **Le niveau est gardé dans l'adresse** (`/domaines?niveau=L3`, `?niveau=all` pour « Tous »), comme les
   filtres de la carte ; le changer remplace l'adresse sans ajouter d'entrée à l'historique. Sans paramètre,

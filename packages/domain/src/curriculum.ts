@@ -3,8 +3,8 @@
  * the web app maps them to French labels for display.
  */
 
-/** University levels, from the first years to the master's first year. */
-export const LEVELS = ["L1-L2", "L3", "M1"] as const;
+/** University levels, from the first years to the master's second year. */
+export const LEVELS = ["L1-L2", "L3", "M1", "M2"] as const;
 export type Level = (typeof LEVELS)[number];
 
 /** The branches of mathematics a notion or a question belongs to. */

@@ -16,7 +16,7 @@ vérifiée une fois (et payée sur la clé de quelqu'un) peut ainsi servir à to
 | `quiz_question` | quelle question occupe quel emplacement d'un quiz             | `(quiz_id, position)`     |
 | `question_notion` | les notions d'une question, une ou plusieurs ([notions](notions.md#modèle-de-données)) | `(question_id, notion_id)` |
 
-- **Emplacement et niveau** : la position 1 est le niveau L1–L2, la 2 le L3, la 3 le M1.
+- **Emplacement** : la position (1 à 3) ordonne les questions d'un quiz ; elle ne dit rien de leur niveau ([Composer un quiz](#composer-un-quiz)).
 - **Statut d'une question** (`question.status`) : voir [Le statut d'une question](#le-statut-dune-question).
 - **Une question ne disparaît pas avec son quiz** : `quiz_question → question` est en `ON DELETE RESTRICT`.
 - **Rien ne retient ce qu'un utilisateur a déjà rencontré** : la table `question_seen`, qui le faisait, a été

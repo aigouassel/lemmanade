@@ -28,6 +28,7 @@ const LEVEL_GUIDES: Record<Level, string> = {
   "L1-L2": "L1-L2, the first two years of a French licence (undergraduate) in mathematics",
   L3: "L3, the third year of a French licence in mathematics",
   M1: "M1, the first year of a master's in mathematics",
+  M2: "M2, the second year of a master's in mathematics. Keep the question short and checkable: a computation or a direct application of a result of the course, never a long proof",
 };
 
 /** Where the question stands: its domain, its level and, for a drawn exercise, its notion (a title of the notion graph, in French). */

@@ -21,7 +21,7 @@ describe("parseDomain", () => {
 
 describe("countsByLevel", () => {
   it("counts the notions of the domain per level", () => {
-    expect(countsByLevel(graph, "linear-algebra")).toEqual({ "L1-L2": 2, L3: 1, M1: 0 });
+    expect(countsByLevel(graph, "linear-algebra")).toEqual({ "L1-L2": 2, L3: 1, M1: 0, M2: 0 });
   });
 });
 
@@ -32,7 +32,7 @@ describe("domainRows", () => {
     expect(rows[0]!.domain).toBe("combinatorics");
     expect(rows.find((r) => r.domain === "linear-algebra")).toEqual({
       domain: "linear-algebra",
-      counts: { "L1-L2": 2, L3: 1, M1: 0 },
+      counts: { "L1-L2": 2, L3: 1, M1: 0, M2: 0 },
       total: 3,
       covered: ["L1-L2", "L3"],
     });
@@ -50,7 +50,7 @@ describe("indexLevelFrom", () => {
   it("opens at the student's level without one, else at all levels, and ignores what it can't read", () => {
     expect(indexLevelFrom(params(""), "L3")).toBe("L3");
     expect(indexLevelFrom(params(""), null)).toBe("all");
-    expect(indexLevelFrom(params("niveau=M2"), null)).toBe("all");
+    expect(indexLevelFrom(params("niveau=M3"), null)).toBe("all");
   });
 
   it("writes the level back as it reads it", () => {
@@ -91,7 +91,7 @@ describe("domainView", () => {
   it("is normal without a level, at a level the domain does not cover, and at one that does not exist", () => {
     expect(domainView(covered, params(""))).toEqual({ kind: "normal" });
     expect(domainView(covered, params("niveau=M1"))).toEqual({ kind: "normal" });
-    expect(domainView(covered, params("niveau=M2"))).toEqual({ kind: "normal" });
+    expect(domainView(covered, params("niveau=M3"))).toEqual({ kind: "normal" });
   });
 
   it("reads what domainLevelHref writes", () => {

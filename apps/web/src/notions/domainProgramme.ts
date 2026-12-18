@@ -7,7 +7,8 @@ export function parseDomain(segment: string): Domain | null {
 
 /** How many notions the domain has at each level. */
 export function countsByLevel(graph: NotionGraph, domain: Domain): Record<Level, number> {
-  const counts = { "L1-L2": 0, L3: 0, M1: 0 } satisfies Record<Level, number>;
+  // Every level, typed: a level added to the curriculum fails here until it is counted.
+  const counts: Record<Level, number> = { "L1-L2": 0, L3: 0, M1: 0, M2: 0 };
   for (const n of graph.notions) if (n.domain === domain) counts[n.level] += 1;
   return counts;
 }
@@ -24,7 +25,7 @@ export function domainRows(graph: NotionGraph, label: (domain: Domain) => string
     .sort((a, b) => label(a).localeCompare(label(b), "fr"))
     .map((domain) => {
       const counts = countsByLevel(graph, domain);
-      return { domain, counts, total: counts["L1-L2"] + counts.L3 + counts.M1, covered: levelsCoveredBy(graph.notions, domain) };
+      return { domain, counts, total: LEVELS.reduce((sum, level) => sum + counts[level], 0), covered: levelsCoveredBy(graph.notions, domain) };
     });
 }
 

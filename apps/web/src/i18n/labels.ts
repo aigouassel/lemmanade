@@ -93,7 +93,7 @@ export const DOMAIN_DESCRIPTIONS: Record<Domain, string> = {
     "Additionner une infinité de termes et obtenir malgré tout un nombre, ou une fonction. La question est toujours la même : est-ce que cela converge, et vers quoi ?",
 };
 
-export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1" };
+export const LEVEL_LABELS: Record<Level, string> = { "L1-L2": "L1–L2", L3: "L3", M1: "M1", M2: "M2" };
 
 /** The two sheets of a notion, as the tabs of its page. */
 export const SHEET_KIND_LABELS: Record<SheetKind, string> = { course: "Cours", method: "Méthode" };

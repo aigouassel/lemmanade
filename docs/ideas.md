@@ -28,7 +28,7 @@ Suivi : [#24](https://github.com/aigouassel/terramath/issues/24), fermée.
 
 ## Niveau de l'utilisateur
 
-Demander à l'utilisateur à quel **niveau** il s'identifie (L1–L2, L3, M1), et s'en servir pour mettre en
+Demander à l'utilisateur à quel **niveau** il s'identifie (L1–L2, L3, M1, M2), et s'en servir pour mettre en
 avant ce qui est de son niveau, le reste restant visible, en retrait. Sans niveau connu, tout est montré
 de la même façon.
 

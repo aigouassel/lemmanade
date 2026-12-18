@@ -280,7 +280,7 @@ describe("POST /api/domains/:domain/draws", () => {
       expect(uncovered.status).toBe(409);
       expect(await uncovered.json()).toEqual({ error: DRAW_ERRORS.noNotion });
 
-      for (const body of [{}, { level: "M2" }, null]) {
+      for (const body of [{}, { level: "M3" }, null]) {
         const invalid = await drawFrom(tx, DOMAIN, body);
         expect(invalid.status).toBe(400);
         expect(await invalid.json()).toEqual({ error: DRAW_ERRORS.invalidLevel });
