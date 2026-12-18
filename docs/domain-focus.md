@@ -11,7 +11,7 @@ s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le 
 > | --- | --- |
 > | Le mode focus de la page d'un domaine | en place ([#68](https://github.com/aigouassel/terramath/issues/68)) |
 > | Ajouter et retirer un domaine depuis sa page | en place ([#69](https://github.com/aigouassel/terramath/issues/69)) |
-> | Le niveau par domaine | en place ([#70](https://github.com/aigouassel/terramath/issues/70)) |
+> | Le niveau par domaine | retiré de l'interface ([#105](https://github.com/aigouassel/terramath/issues/105)), après [#70](https://github.com/aigouassel/terramath/issues/70) |
 > | Le quiz du mode focus | en place ([#71](https://github.com/aigouassel/terramath/issues/71)) |
 > | L'index des domaines, qui devient l'accueil de l'étudiant connecté | en place ([#73](https://github.com/aigouassel/terramath/issues/73)) |
 >
@@ -23,7 +23,7 @@ s'ouvre en **mode focus**, sur un seul niveau, comme un tableau de bord pour le 
 | --- | --- |
 | **Domaine préféré**, **domaine en focus** | La même chose : un domaine que l'étudiant a coché parce qu'il le travaille en ce moment. « Focus » est le mot du produit, « préféré » (`favourite`) reste le nom dans le code. |
 | **Niveau global** | Le niveau auquel l'étudiant s'identifie (L1–L2, L3, M1), déclaré une fois pour tout. |
-| **Niveau d'un domaine** | Le niveau auquel l'étudiant travaille un domaine donné. Par défaut, c'est son niveau global. |
+| **Niveau d'un domaine** | Le niveau auquel l'étudiant travaillait un domaine donné, réglé à part du niveau global. Il n'est plus proposé ([Le niveau d'un domaine](#le-niveau-dun-domaine)). |
 | **Mode normal** | La page d'un domaine qui ne se concentre sur aucun niveau : elle présente les trois. |
 | **Mode focus** | La page d'un domaine en focus : elle se concentre sur le niveau de ce domaine. |
 
@@ -50,23 +50,18 @@ les trois niveaux, le mode focus n'en regarde qu'un**.
 
 ## Le niveau d'un domaine
 
-- **Le niveau global est gardé**, et il est le niveau de départ de chaque domaine. On peut être en L3 et
-  reprendre les probabilités au niveau L1–L2 : le niveau d'un domaine, une fois réglé, remplace le niveau
-  global pour ce domaine seulement.
-- **Un domaine suit le niveau global tant qu'il n'a pas été réglé.** Un étudiant en L3 qui passe son niveau
-  global à M1 voit passer à M1 les domaines qu'il n'a pas réglés ; un domaine réglé sur L3 y reste. « Comme
-  mon niveau global » et « L3, choisi exprès » sont donc deux états distincts, même quand ils donnent le
-  même niveau : le réglage d'un domaine a quatre choix, « comme mon niveau global », L1–L2, L3 et M1.
-- **Il se règle dans Paramètres › Profil** (`/parametres/profil`), pour les domaines préférés seulement :
-  chaque domaine coché y reçoit son choix de niveau. Un domaine qui n'est pas préféré n'y a pas de réglage.
-- **Il appartient à l'étudiant et au domaine**, pas au fait que le domaine soit en focus. Retirer le domaine
-  de ses domaines en focus ne l'efface pas : il n'est plus affiché dans les Paramètres, et il est retrouvé
-  tel quel si le domaine y revient.
-- **Sans niveau global ni niveau réglé**, le mode focus n'a pas de niveau à regarder : la page invite à le
+**Il ne se règle plus dans l'interface** ([#105](https://github.com/aigouassel/terramath/issues/105)) :
+Paramètres › Profil ne propose que le niveau global, et l'app ne lit que celui-là. Un domaine se consulte
+désormais à un niveau qu'il couvre, choisi sur place ([#102](https://github.com/aigouassel/terramath/issues/102)),
+plutôt qu'à un niveau réglé une fois pour toutes.
+
+- **Le mode focus regarde le niveau global.** Sans niveau global, il n'a rien à regarder : la page invite à le
   choisir.
-- **C'est une déclaration, pas une mesure**, comme le niveau global : rien n'est déduit des quiz.
-- **Il peut être réglé pour n'importe quel domaine** du côté de l'API ; seule l'interface le réserve aux
-  domaines préférés. Les routes et la table sont dans [Comptes](accounts.md#létudiant--son-niveau-ses-domaines-préférés).
+- **Ce qui était réglé reste enregistré, sans servir.** Un niveau choisi pour un domaine (« comme mon niveau
+  global », L1–L2, L3 ou M1) était une ligne de la table `student_domain_level`. La table, la route qui la
+  remplit, la règle `levelOf` et le champ du web (`DomainLevelsField`) sont gardés, pour le jour où il
+  reviendrait ; seul l'affichage a disparu. Les routes et la table sont dans
+  [Comptes](accounts.md#létudiant--son-niveau-ses-domaines-préférés).
 
 ## Le tableau de bord du mode focus
 
@@ -78,7 +73,7 @@ La page se lit de haut en bas, comme une séance de travail :
 
 1. **L'en-tête** : à gauche, le niveau du domaine dans un cadre (« Ton niveau ») ; puis le surtitre « Domaine
    préféré » et le nom du domaine, en grand ; dessous, la présentation du domaine en chapeau
-   (`DOMAIN_DESCRIPTIONS`). En face du titre, derrière un trait, une note dit d'où vient ce niveau (celui du profil, ou celui réglé pour ce domaine), avec un
+   (`DOMAIN_DESCRIPTIONS`). En face du titre, derrière un trait, une note dit que ce niveau est celui du profil, avec un
    lien pour le changer dans le profil : il ne se règle pas sur la page. « Retirer des préférés » est à
    gauche de cette note, hors du trait. Sur un téléphone, tout s'empile : le nom, le chapeau, la note.
 2. **« Ton programme »** : les notions du niveau, numérotées dans l'ordre des prérequis
@@ -160,7 +155,7 @@ niveau.
 
 - **L'ordre est alphabétique pour tous**, et ne change pas : préférer un domaine ne le déplace pas.
 - **Un domaine préféré porte le citron du logo**, avec l'infobulle « Domaine préféré », que lit aussi un
-  lecteur d'écran. À côté, son niveau quand il en a un (celui du domaine, sinon le niveau global).
+  lecteur d'écran. À côté, le niveau global de l'étudiant quand il en a un.
 - **Aucun ajout depuis l'index** : c'est le rôle de la page du domaine, qui explique ce que l'ajout change.
 - **Un étudiant connecté sans domaine préféré** lit, dans l'en-tête, une phrase qui dit ce qu'est un domaine
   préféré et qu'il s'ajoute depuis la page d'un domaine. Il n'y a pas de bouton.
@@ -174,7 +169,7 @@ chaque cellule. Un second prototype, celui d'un tableau de bord d'accueil, a ét
 - **La page d'une notion** : montrer sa place dans le programme (la précédente, la suivante) ne dépend ni
   du compte ni du focus. Ce n'est pas dans cette épopée.
 - **La carte et la bibliothèque** restent comme elles sont : leur filtre par niveau part du niveau global,
-  leur filtre par domaine des domaines en focus. Le niveau d'un domaine ne les touche pas.
+  leur filtre par domaine des domaines en focus.
 - **Le nombre de domaines en focus n'est pas plafonné** : l'étudiant en coche autant qu'il veut.
 - **Le libellé dans l'interface** : le titre reste « Domaines préférés » dans les Paramètres.
 - **Le nom dans le code** : `favourite_domains`, `favouriteDomains`, `PUT /api/student/domains`. Le nouveau

@@ -1,4 +1,4 @@
-import { DOMAINS, LEVELS, levelOf, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
+import { DOMAINS, LEVELS, type Domain, type Level, type NotionGraph } from "@terramath/sdk";
 
 /** The domain named by an address segment, or null: the key is the stable English one. */
 export function parseDomain(segment: string): Domain | null {
@@ -33,13 +33,12 @@ export type IndexRow = DomainRow & { favourite: boolean; level: Level | null };
 
 /**
  * The index of the domains for this reader (`null`: a visitor), in the order of the rows: favouring
- * a domain does not move it. A favoured domain carries its level: the one set for it, else the
- * student's, else none.
+ * a domain does not move it. A favoured domain carries the student's level, or none.
  */
 export function indexRows(rows: ReadonlyArray<DomainRow>, student: FocusStudent | null): IndexRow[] {
   return rows.map((row) => {
     const favourite = student?.favouriteDomains.includes(row.domain) ?? false;
-    return { ...row, favourite, level: student && favourite ? levelOf(student, row.domain) : null };
+    return { ...row, favourite, level: student && favourite ? student.level : null };
   });
 }
 
@@ -51,13 +50,16 @@ export function indexRows(rows: ReadonlyArray<DomainRow>, student: FocusStudent 
  */
 export type DomainView = { kind: "normal" } | { kind: "focus"; level: Level | null } | { kind: "full"; level: Level | null };
 
-/** What the view needs of a student: their level, the ones they set per domain, and what they favour. */
-type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain>; domainLevels: Partial<Record<Domain, Level>> };
+/**
+ * What the view needs of a student: their level and what they favour. A level kept for one
+ * domain is not read: the profile no longer sets it (docs/domain-focus.md).
+ */
+type FocusStudent = { level: Level | null; favouriteDomains: ReadonlyArray<Domain> };
 
 /** The view of a domain's page for this reader (`null`: a visitor), who may ask for the full programme. */
 export function domainView(student: FocusStudent | null, domain: Domain, asksFull: boolean): DomainView {
   if (!student || !student.favouriteDomains.includes(domain)) return { kind: "normal" };
-  return { kind: asksFull ? "full" : "focus", level: levelOf(student, domain) };
+  return { kind: asksFull ? "full" : "focus", level: student.level };
 }
 
 /*

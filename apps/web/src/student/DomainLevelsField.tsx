@@ -21,6 +21,9 @@ type Props = {
 /**
  * The level of each favourite domain, as a field: one line per domain, in the order of their
  * French names, with four choices. The first one follows the student's own level, and says it.
+ *
+ * Not shown at the moment: the profile only sets the student's own level, and the app reads no
+ * other (docs/domain-focus.md). The field, its route and its table stay for when it comes back.
  */
 export function DomainLevelsField({ domains, level, value, onChange }: Props) {
   const options: { value: Choice; label: string }[] = [

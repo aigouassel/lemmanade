@@ -64,11 +64,11 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
   défaut. Ils sont stockés avec lui (colonne `favourite_domains`) et sont la valeur de départ du filtre
   « Domaines » de la carte et de la bibliothèque, qu'on élargit sur place. La page d'un domaine préféré
   s'ouvre en mode focus, sur le niveau de ce domaine ([Domaines en focus](domain-focus.md)).
-- **Le niveau d'un domaine** : chaque domaine préféré suit le niveau de l'étudiant, tant qu'il ne lui en a
-  pas choisi un autre dans la section **Profil** (« Niveau par domaine » : « Mon niveau », L1–L2, L3 ou M1).
-  Un niveau choisi est une ligne de la table `student_domain_level` (étudiant, domaine, niveau) ; pas de
-  ligne veut dire « suit le niveau de l'étudiant ». La règle est `levelOf`, dans
-  `packages/domain/src/study/entities/student.ts`. Le détail : [Domaines en focus](domain-focus.md#le-niveau-dun-domaine).
+- **Le niveau d'un domaine** ne se règle plus dans l'interface : la section **Profil** ne propose que le
+  niveau global, et l'app ne lit que celui-là. Le reste est gardé, sans être affiché : la table
+  `student_domain_level` (étudiant, domaine, niveau ; pas de ligne veut dire « suit le niveau de
+  l'étudiant »), la route qui la remplit, la règle `levelOf` (`packages/domain/src/study/entities/student.ts`)
+  et le champ `DomainLevelsField` du web. Le détail : [Domaines en focus](domain-focus.md#le-niveau-dun-domaine).
 - **API** : `GET /api/student` renvoie `{ level, favouriteDomains, domainLevels }` (`null` sans niveau, liste
   vide sans domaine, objet vide sans niveau choisi pour un domaine) ; les trois `PUT` renvoient la même chose.
   `PUT /api/student/level` avec `{ level }` déclare ou change le niveau (`400 invalid_level` sinon) ;
@@ -83,7 +83,7 @@ Chaque utilisateur est aussi un **étudiant** (table `student`, une ligne par pr
 
 | Adresse | Ce qu'on y règle |
 | --- | --- |
-| `/parametres/profil` | le niveau auquel on s'identifie, les domaines préférés, le niveau de chacun d'eux |
+| `/parametres/profil` | le niveau auquel on s'identifie, les domaines préférés |
 | `/parametres/carte` | comment la carte des notions s'ouvre : voilé ou masqué, portée d'un focus (gardé dans le navigateur, voir [Notions](notions.md#la-carte)) |
 | `/parametres/compte` | l'adresse de connexion, l'accès aux réglages d'affichage, la clé Anthropic |
 | `/parametres/consommation` | ce que les appels à Claude ont coûté (voir [Quiz](quiz.md#consommation)) |

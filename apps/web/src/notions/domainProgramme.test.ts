@@ -48,18 +48,18 @@ describe("indexRows", () => {
   });
 
   it("keeps the order of the rows for a student too: a favoured domain does not move", () => {
-    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: {} });
+    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"] });
     expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
     expect(index.filter((r) => r.favourite).map((r) => r.domain)).toEqual(["groups", "topology"]);
   });
 
-  it("gives a favoured domain its own level, else the student's, else none", () => {
-    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: { groups: "M1", probability: "M1" } });
-    expect(index.find((r) => r.domain === "groups")!.level).toBe("M1");
+  it("gives a favoured domain the student's level, or none, whatever was set for the domain", () => {
+    const student = { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: { groups: "M1" } } as const;
+    const index = indexRows(rows, student);
+    expect(index.find((r) => r.domain === "groups")!.level).toBe("L3");
     expect(index.find((r) => r.domain === "topology")!.level).toBe("L3");
-    // A level kept for a domain that is no longer favoured is not shown.
     expect(index.find((r) => r.domain === "probability")!.level).toBeNull();
-    const noLevel = indexRows(rows, { level: null, favouriteDomains: ["topology"], domainLevels: {} });
+    const noLevel = indexRows(rows, { level: null, favouriteDomains: ["topology"] });
     expect(noLevel.find((r) => r.domain === "topology")).toMatchObject({ favourite: true, level: null });
   });
 });
@@ -78,13 +78,12 @@ describe("domainView", () => {
   });
 
   it("focuses without a level when none is declared", () => {
-    expect(domainView({ level: null, favouriteDomains: ["probability"], domainLevels: {} }, "probability", false)).toEqual({ kind: "focus", level: null });
+    expect(domainView({ level: null, favouriteDomains: ["probability"] }, "probability", false)).toEqual({ kind: "focus", level: null });
   });
 
-  it("focuses on the level set for the domain, over the student's own", () => {
+  it("focuses on the student's level, not on one kept for the domain", () => {
     const set = { ...student, domainLevels: { probability: "L1-L2" } } as const;
-    expect(domainView(set, "probability", false)).toEqual({ kind: "focus", level: "L1-L2" });
-    expect(domainView(set, "probability", true)).toEqual({ kind: "full", level: "L1-L2" });
+    expect(domainView(set, "probability", false)).toEqual({ kind: "focus", level: "L3" });
   });
 
   it("shows the full programme when asked, and keeps the level to go back to", () => {
