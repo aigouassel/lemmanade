@@ -7,7 +7,7 @@ import { bankOn, inRolledBackTransaction } from '../../test/db.ts';
 type Row = {
   domain: string;
   notions: number;
-  courses: { missing: number; unverified: number };
+  courses: { missing: number; refused: number; unverified: number };
   exercises: number;
 };
 type Report = { levels: { level: string; domains: Row[] }[] };
@@ -56,12 +56,16 @@ describe('the progress report against the database', () => {
 
       const report = await get();
       const after = rowOf(report, target.level, target.domain);
+      // The course, missing before, is now refused; it is still not verified.
       expect(after).toEqual({
         ...before,
+        courses: {
+          missing: before.courses.missing - 1,
+          refused: before.courses.refused + 1,
+          unverified: before.courses.unverified,
+        },
         exercises: before.exercises + 1,
       });
-      // The refused course is still to write and not verified, as no course was.
-      expect(after?.courses).toEqual(before.courses);
 
       const total = report.levels
         .flatMap((l) => l.domains)

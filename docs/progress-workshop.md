@@ -28,7 +28,7 @@ Pas de clé à part : la route se lit avec **la clé de rédaction ou celle de v
     {
       "level": "L1-L2",
       "domains": [
-        { "domain": "real-analysis", "notions": 23, "courses": { "missing": 0, "unverified": 0 }, "exercises": 17 }
+        { "domain": "real-analysis", "notions": 23, "courses": { "missing": 0, "refused": 0, "unverified": 0 }, "exercises": 17 }
       ]
     }
   ]
@@ -38,8 +38,9 @@ Pas de clé à part : la route se lit avec **la clé de rédaction ou celle de v
 - **`levels`** : les niveaux dans l'ordre du cursus, sans ceux qui n'ont aucune notion. Dans chacun, les domaines qui y ont au moins une notion, dans l'ordre de l'atelier de fiches : un domaine qui couvre deux niveaux apparaît dans les deux.
 - **`notions`** : combien de notions ce domaine a à ce niveau.
 - **`courses`** ne compte que les **fiches de cours** : l'atelier écrit le cours et la méthode d'une notion ensemble, la méthode suit donc le cours.
-  - `missing` : les cours encore à écrire, jamais écrits ou refusés ([le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)) ;
-  - `unverified` : les cours qui ne sont pas vérifiés, ceux qui manquent et ceux qui attendent leur vérification. Toujours au moins `missing`.
+  - `missing` : les cours jamais écrits ;
+  - `refused` : les cours écrits puis refusés, que l'atelier réécrit ([le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)) ;
+  - `unverified` : les cours qui ne sont pas vérifiés : ceux qui manquent, ceux qui sont refusés et ceux qui attendent leur vérification. Toujours au moins `missing` + `refused`.
 - **`exercises`** : les exercices vérifiés de ce niveau et de ce domaine, ceux que sert l'app. Ils sont comptés par le niveau et le domaine de la question ([le statut d'une question](question-bank.md#le-statut-dune-question)), pas par ses notions : un exercice compte une seule fois.
 - **`current`** est le domaine que couvre l'atelier de fiches, celui que donne son brief ([`GET /sheets/brief`](sheet-workshop.md#get-sheetsbrief)) : le premier, dans l'ordre de l'atelier, où il manque encore une fiche. `null` quand toutes les notions ont leurs fiches.
 
@@ -60,7 +61,7 @@ Son prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la cl�
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
 2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
    - la date du passage et le domaine en cours (`current`) ;
-   - une section par niveau, et dans chacune un tableau, une ligne par domaine : fiches de cours manquantes (`missing`/`notions`), non vérifiées (`unverified`), exercices vérifiés (`exercises`).
+   - une section par niveau, et dans chacune un tableau, une ligne par domaine : fiches de cours manquantes (`missing`), refusées (`refused`), non vérifiées (`unverified`). Le nombre d'exercices reste dans la réponse de l'API, mais n'est pas affiché.
 
    Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
 3. Il n'invente aucun chiffre. Si l'appel échoue encore, la réponse ne donne que la date et l'erreur.

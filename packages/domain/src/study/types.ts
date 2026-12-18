@@ -192,9 +192,11 @@ export type DomainProgress = {
   domain: Domain;
   notions: number;
   courses: {
-    /** Courses still to write: none written, or the one written was refused. */
+    /** Courses never written. */
     missing: number;
-    /** Courses not verified: the missing ones, and those awaiting their check. */
+    /** Courses written and refused: the workshop writes them again. */
+    refused: number;
+    /** Courses not verified: the missing ones, the refused ones, and those awaiting their check. */
     unverified: number;
   };
   /** Verified exercises of this level and this domain. */

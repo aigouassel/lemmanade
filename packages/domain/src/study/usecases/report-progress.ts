@@ -4,8 +4,8 @@ import { SHEET_KINDS, type DomainProgress, type LevelProgress, type NotionMateri
 import { SHEET_WORKSHOP_ORDER, sheetWorkshopDomain } from "./write-sheet-brief.ts";
 
 /**
- * Where the bank stands, by level, then by domain within each level: the courses still to write
- * and not yet verified, and the verified exercises. A domain comes once per level it covers.
+ * Where the bank stands, by level, then by domain within each level: the courses never written,
+ * refused and not yet verified, and the verified exercises. A domain comes once per level it covers.
  */
 export async function reportProgress(progress: ProgressRepository): Promise<ProgressReport> {
   const [notions, exercises] = await Promise.all([progress.material(), progress.verifiedExercises()]);
@@ -19,7 +19,8 @@ export async function reportProgress(progress: ProgressRepository): Promise<Prog
           domain,
           notions: own.length,
           courses: {
-            missing: own.filter((n) => !isTaken(n.sheets.course)).length,
+            missing: own.filter((n) => n.sheets.course === undefined).length,
+            refused: own.filter((n) => n.sheets.course === "refused").length,
             unverified: own.filter((n) => n.sheets.course !== "verified").length,
           },
           exercises: exercises.find((e) => e.level === level && e.domain === domain)?.verified ?? 0,
