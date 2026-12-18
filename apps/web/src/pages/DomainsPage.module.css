@@ -8,7 +8,7 @@
 .header {
   display: grid;
   gap: var(--space-4) var(--space-8);
-  margin: var(--space-2) 0 var(--space-8);
+  margin: var(--space-2) 0 var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
@@ -34,9 +34,7 @@
   line-height: var(--leading-meta);
 }
 
-/* A favourite domain's mark: its level, then the lemon. */
-.favourite {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
+/* The level the index is read at: between the title and the grid. */
+.levels {
+  margin-bottom: var(--space-6);
 }

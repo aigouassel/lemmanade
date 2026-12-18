@@ -1,6 +1,6 @@
 import type { NotionGraph } from "@terramath/sdk";
 import { describe, expect, it } from "vitest";
-import { asksFullProgramme, countsByLevel, domainHref, domainRows, domainView, indexRows, parseDomain } from "./domainProgramme.ts";
+import { asksFullProgramme, countsByLevel, domainHref, domainLevelHref, domainRows, domainView, indexLevelFrom, indexLevelParams, indexRows, parseDomain } from "./domainProgramme.ts";
 
 const graph: NotionGraph = {
   notions: [
@@ -34,33 +34,49 @@ describe("domainRows", () => {
       domain: "linear-algebra",
       counts: { "L1-L2": 2, L3: 1, M1: 0 },
       total: 3,
+      covered: ["L1-L2", "L3"],
     });
+  });
+});
+
+describe("indexLevelFrom", () => {
+  const params = (query: string) => new URLSearchParams(query);
+
+  it("reads the level the address asks for, all levels included", () => {
+    expect(indexLevelFrom(params("niveau=M1"), "L3")).toBe("M1");
+    expect(indexLevelFrom(params("niveau=all"), "L3")).toBe("all");
+  });
+
+  it("opens at the student's level without one, else at all levels, and ignores what it can't read", () => {
+    expect(indexLevelFrom(params(""), "L3")).toBe("L3");
+    expect(indexLevelFrom(params(""), null)).toBe("all");
+    expect(indexLevelFrom(params("niveau=M2"), null)).toBe("all");
+  });
+
+  it("writes the level back as it reads it", () => {
+    for (const level of ["L1-L2", "M1", "all"] as const) expect(indexLevelFrom(indexLevelParams(level), null)).toBe(level);
   });
 });
 
 describe("indexRows", () => {
   const rows = domainRows(graph, (d) => d);
 
-  it("keeps the order of the rows for a visitor, none favoured", () => {
-    const index = indexRows(rows, null);
+  it("shows every domain at all levels, with all its notions, leading to its page", () => {
+    const index = indexRows(rows, null, "all");
     expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
-    expect(index.every((r) => !r.favourite && r.level === null)).toBe(true);
+    expect(index.find((r) => r.domain === "linear-algebra")).toEqual({ domain: "linear-algebra", count: 3, favourite: false, href: domainHref("linear-algebra") });
   });
 
-  it("keeps the order of the rows for a student too: a favoured domain does not move", () => {
-    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"] });
+  it("keeps at one level only the domains that cover it, with their notions at that level, leading to that level", () => {
+    const index = indexRows(rows, null, "L3");
+    expect(index).toEqual([{ domain: "linear-algebra", count: 1, favourite: false, href: domainLevelHref("linear-algebra", "L3") }]);
+    expect(indexRows(rows, null, "M1")).toEqual([]);
+  });
+
+  it("marks the domains a student favours, without moving them", () => {
+    const index = indexRows(rows, { level: "L3", favouriteDomains: ["topology", "groups"] }, "all");
     expect(index.map((r) => r.domain)).toEqual(rows.map((r) => r.domain));
     expect(index.filter((r) => r.favourite).map((r) => r.domain)).toEqual(["groups", "topology"]);
-  });
-
-  it("gives a favoured domain the student's level, or none, whatever was set for the domain", () => {
-    const student = { level: "L3", favouriteDomains: ["topology", "groups"], domainLevels: { groups: "M1" } } as const;
-    const index = indexRows(rows, student);
-    expect(index.find((r) => r.domain === "groups")!.level).toBe("L3");
-    expect(index.find((r) => r.domain === "topology")!.level).toBe("L3");
-    expect(index.find((r) => r.domain === "probability")!.level).toBeNull();
-    const noLevel = indexRows(rows, { level: null, favouriteDomains: ["topology"] });
-    expect(noLevel.find((r) => r.domain === "topology")).toMatchObject({ favourite: true, level: null });
   });
 });
 
