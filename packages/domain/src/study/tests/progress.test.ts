@@ -29,14 +29,14 @@ describe("reportProgress", () => {
     ]);
   });
 
-  it("counts the courses never written, refused and not verified, leaving the method out", async () => {
+  it("counts the courses never written, refused and awaiting their check, leaving the method out", async () => {
     const { levels } = await report([
       notion("a", "real-analysis", "L1-L2", { course: "verified" }),
       notion("b", "real-analysis", "L1-L2", { course: "pending" }),
       notion("c", "real-analysis", "L1-L2", { course: "refused", method: "verified" }),
       notion("d", "real-analysis", "L1-L2"),
     ]);
-    expect(levels[0]!.domains[0]).toMatchObject({ notions: 4, courses: { missing: 1, refused: 1, unverified: 3 } });
+    expect(levels[0]!.domains[0]).toMatchObject({ notions: 4, courses: { missing: 1, refused: 1, unverified: 1 } });
   });
 
   it("gives the verified exercises of each level and domain, 0 when there are none", async () => {

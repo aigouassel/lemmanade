@@ -21,7 +21,7 @@ export async function reportProgress(progress: ProgressRepository): Promise<Prog
           courses: {
             missing: own.filter((n) => n.sheets.course === undefined).length,
             refused: own.filter((n) => n.sheets.course === "refused").length,
-            unverified: own.filter((n) => n.sheets.course !== "verified").length,
+            unverified: own.filter((n) => n.sheets.course === "pending").length,
           },
           exercises: exercises.find((e) => e.level === level && e.domain === domain)?.verified ?? 0,
         },

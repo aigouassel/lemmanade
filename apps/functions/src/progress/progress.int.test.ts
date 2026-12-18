@@ -56,7 +56,7 @@ describe('the progress report against the database', () => {
 
       const report = await get();
       const after = rowOf(report, target.level, target.domain);
-      // The course, missing before, is now refused; it is still not verified.
+      // The course, missing before, is now refused; it awaits no check.
       expect(after).toEqual({
         ...before,
         courses: {

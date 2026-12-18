@@ -40,7 +40,7 @@ Pas de clé à part : la route se lit avec **la clé de rédaction ou celle de v
 - **`courses`** ne compte que les **fiches de cours** : l'atelier écrit le cours et la méthode d'une notion ensemble, la méthode suit donc le cours.
   - `missing` : les cours jamais écrits ;
   - `refused` : les cours écrits puis refusés, que l'atelier réécrit ([le statut d'une fiche](sheet-workshop.md#le-statut-dune-fiche)) ;
-  - `unverified` : les cours qui ne sont pas vérifiés : ceux qui manquent, ceux qui sont refusés et ceux qui attendent leur vérification. Toujours au moins `missing` + `refused`.
+  - `unverified` : les cours écrits qui attendent leur vérification. Ni les cours manquants ni les refusés n'y sont comptés : les trois nombres ne se recoupent pas.
 - **`exercises`** : les exercices vérifiés de ce niveau et de ce domaine, ceux que sert l'app. Ils sont comptés par le niveau et le domaine de la question ([le statut d'une question](question-bank.md#le-statut-dune-question)), pas par ses notions : un exercice compte une seule fois.
 - **`current`** est le domaine que couvre l'atelier de fiches, celui que donne son brief ([`GET /sheets/brief`](sheet-workshop.md#get-sheetsbrief)) : le premier, dans l'ordre de l'atelier, où il manque encore une fiche. `null` quand toutes les notions ont leurs fiches.
 

@@ -196,7 +196,7 @@ export type DomainProgress = {
     missing: number;
     /** Courses written and refused: the workshop writes them again. */
     refused: number;
-    /** Courses not verified: the missing ones, the refused ones, and those awaiting their check. */
+    /** Courses written and awaiting their check; neither the missing nor the refused ones. */
     unverified: number;
   };
   /** Verified exercises of this level and this domain. */
