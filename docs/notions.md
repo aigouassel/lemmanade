@@ -136,7 +136,9 @@ graphe est invalide ou si une question rattachée n'existe pas sur la branche. S
 Il est idempotent : relancé, il ne change rien.
 
 **Une modification des fichiers de notions se synchronise sur les deux branches.** Une question copiée de
-`dev` vers `main` par `db:copy-bank` n'emporte pas ses notions : relancer `db:seed-notions:main` ensuite.
+`dev` vers `main` par `db:copy-bank` emporte ses notions, retrouvées sur `main` par leur slug, si elle n'en a
+encore aucune sur `main` : des liens déjà présents sur `main` ne sont jamais changés. Une notion de `dev`
+que `main` ne connaît pas arrête toute la copie, sans rien écrire : lancer d'abord `db:seed-notions:main`.
 
 ## La carte
 

@@ -65,7 +65,7 @@ n'en a qu'une copie. Chaque question est vérifiée et payée, sur une clé Anth
 
 ```zsh
 pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
-pnpm --filter @terramath/api db:copy-bank      # puis : questions, références et verdicts, dev → main
+pnpm --filter @terramath/api db:copy-bank      # puis : questions, références, verdicts et notions, dev → main
 ```
 
 - `db:copy-bank` refuse de copier si `dev` ou `main` n'a pas toutes les migrations du dépôt.
@@ -101,7 +101,7 @@ réinitialiser `dev` depuis son parent, dans la console Neon ou avec `neon branc
 | `start` | lance l'API (lit `.env` s'il existe ; sert le front si `WEB_DIST_DIR` est défini) |
 | `db:generate` | génère une migration SQL depuis le schéma |
 | `db:migrate` / `db:migrate:main` | applique les migrations en attente sur `dev` / sur `main` |
-| `db:copy-bank` | copie la banque de questions de `dev` vers `main`, avec leurs références et leurs verdicts |
+| `db:copy-bank` | copie la banque de questions de `dev` vers `main`, avec leurs références, leurs verdicts et leurs notions ([notions.md](../../docs/notions.md)) |
 | `db:seed <email>` | (ré)initialise 3 quiz d'exemple pour un compte |
 | `db:seed-bank` | ajoute à la banque de `dev` les questions rédigées de `src/db/bank-questions.ts` et `src/db/notion-questions/` |
 | `db:seed-notions` / `db:seed-notions:main` | synchronise le graphe de notions de `src/db/notions/` |
@@ -130,7 +130,7 @@ pnpm test --project api:int    # contre la branche dev
 
 | Projet | Ce qui est testé | Besoins |
 | --- | --- | --- |
-| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel, rythme des tâches de fond. | aucun (clés générées en test) |
+| `api:unit` | JWT et middleware d'auth, chiffrement BYOK, validation des fiches, des questions écrites à la main et du graphe réel, rythme des tâches de fond, liens vers les notions que copie `db:copy-bank`. | aucun (clés générées en test) |
 | `api:int` | Les routes contre la vraie base : quiz, tutorat, consommation, clé Anthropic, étudiant, notions, fiches. | `apps/api/.env` (branche `dev`) et le compte de test |
 
 - **Compte de test** de la branche `dev` : `dev@terramath.local`, mot de passe dans `apps/api/.env`

@@ -122,7 +122,7 @@ sur `main` avant sa fin. Dans l'autre sens, `dev` se remet à jour depuis `main`
 
 ```sh
 pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
-pnpm --filter @terramath/api db:copy-bank      # puis : questions, références et verdicts, dev → main
+pnpm --filter @terramath/api db:copy-bank      # puis : questions, références, verdicts et notions, dev → main
 ```
 
 ## Tests
