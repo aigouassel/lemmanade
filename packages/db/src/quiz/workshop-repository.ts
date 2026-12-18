@@ -135,7 +135,9 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
     return counts;
   }
 
-  refused(limit: number): Promise<RefusedQuestion[]> {
+  async refused(limit: number, cells?: BankCell[]): Promise<RefusedQuestion[]> {
+    if (cells?.length === 0) return [];
+    const inCells = cells && or(...cells.map((c) => and(eq(question.level, c.level), eq(question.domain, c.domain))));
     return this.db
       .select({
         id: question.id,
@@ -150,7 +152,7 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       .from(question)
       .leftJoin(questionNotion, eq(questionNotion.questionId, question.id))
       .leftJoin(notion, eq(notion.id, questionNotion.notionId))
-      .where(eq(question.status, "refused"))
+      .where(and(eq(question.status, "refused"), inCells))
       .groupBy(question.id)
       .orderBy(desc(question.createdAt), desc(question.id))
       .limit(limit);

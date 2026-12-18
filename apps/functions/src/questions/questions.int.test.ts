@@ -121,6 +121,13 @@ describe("the question workshop against the database", () => {
           writtenAt: expect.any(Date),
         },
       ]);
+      // Asked for its cell, the refusal is there; asked for another cell, it is not.
+      const [ofItsCell] = await workshop.refused(1, [{ level: someNotion!.level, domain: someNotion!.domain }]);
+      expect(ofItsCell?.id).toBe(id);
+      const otherLevel = someNotion!.level === "L3" ? "M1" : "L3";
+      const ofAnother = await workshop.refused(1000, [{ level: otherLevel, domain: someNotion!.domain }]);
+      expect(ofAnother.map((q) => q.id)).not.toContain(id);
+      expect(await workshop.refused(1000, [])).toEqual([]);
     });
   });
 });

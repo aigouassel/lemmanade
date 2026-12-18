@@ -41,6 +41,10 @@ Ce que la tâche lit avant d'écrire :
 - **`thinnest`** : les six cases les moins fournies, vides d'abord. C'est pour elles qu'il faut écrire.
 - **`notions`** : les notions de ces cases, celles sans aucune question d'abord.
 - **`statements`** : tous les énoncés déjà présents dans ces cases, quel que soit leur statut.
+- **`refusals`** : les 10 derniers refus de ces cases, les plus récents d'abord, chacun avec sa case, son énoncé,
+  ses notions et le motif de la tâche de vérification. Une question refusée n'est jamais réécrite : son motif
+  sert de leçon pour la case, pour ne pas refaire la même erreur (un exercice trop élémentaire pour son niveau,
+  un calcul faux dans l'explication).
 
 Le doublon **de sens** se traite ici : c'est la tâche qui juge, à partir de ces énoncés, qu'elle n'écrit pas
 la même question avec d'autres mots. La fonction ne sait reconnaître qu'un doublon exact.
@@ -100,7 +104,7 @@ pas son prompt :
 - **Une question se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
   (`404 question_not_pending`).
 - **Une question refusée reste dans la banque**, jamais servie. Son énoncé compte toujours comme connu : elle
-  n'est pas réécrite à l'identique.
+  n'est pas réécrite à l'identique. Son motif est donné à la tâche de rédaction par le brief (`refusals`).
 
 ## Où est le code
 

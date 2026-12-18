@@ -4,7 +4,7 @@ import type { WorkshopRepository } from "../repositories/workshop-repository.ts"
 import type { SubmittedQuestion, Verdict } from "../types.ts";
 import { submitQuestions } from "../usecases/submit-questions.ts";
 import { openSolution, settleQuestion, type VerdictTicket } from "../usecases/verify-question.ts";
-import { MAX_PENDING, thinnestCells, writeBrief } from "../usecases/write-brief.ts";
+import { BRIEF_REFUSALS, MAX_PENDING, thinnestCells, writeBrief } from "../usecases/write-brief.ts";
 
 type Stored = SubmittedQuestion & { id: string; status: "pending" | "verified" | "refused"; reason?: string };
 
@@ -69,10 +69,10 @@ function fakeWorkshop(stored: Stored[] = []) {
       for (const q of stored) counts[q.status]++;
       return counts;
     },
-    async refused(limit) {
+    async refused(limit, cells) {
       // The fake has no dates: the order of storage stands for time, latest last.
       return stored
-        .filter((q) => q.status === "refused")
+        .filter((q) => q.status === "refused" && (!cells || inCells(cells)(q)))
         .reverse()
         .slice(0, limit)
         .map(({ id, level, domain, statement, notions, reason }) => ({
@@ -218,5 +218,34 @@ describe("writeBrief", () => {
       ["sylow-theorems", 1],
     ]);
     expect(brief.statements).toEqual([{ level: "L3", domain: "groups", statement: "Known" }]);
+    expect(brief.refusals).toEqual([]);
+  });
+
+  it("gives the latest refusals of the thinnest cells with their reason, the latest first", async () => {
+    const refused = (statement: string, reason: string): Stored => ({
+      ...question(statement, { notions: ["sylow-theorems"] }),
+      id: statement,
+      status: "refused",
+      reason,
+    });
+    const { workshop } = fakeWorkshop([
+      refused("Older", "Too elementary for L3"),
+      { ...question("Kept"), id: "q2", status: "verified" },
+      ...Array.from({ length: BRIEF_REFUSALS }, (_, i) => refused(`Later ${i}`, `Reason ${i}`)),
+    ]);
+
+    const brief = await writeBrief(workshop, () => 0);
+
+    expect(brief.refusals).toHaveLength(BRIEF_REFUSALS);
+    expect(brief.refusals[0]).toEqual({
+      level: "L3",
+      domain: "groups",
+      statement: `Later ${BRIEF_REFUSALS - 1}`,
+      notions: ["sylow-theorems"],
+      reason: `Reason ${BRIEF_REFUSALS - 1}`,
+    });
+    // Beyond the limit, the oldest refusal is left out; a verified question is never one.
+    expect(brief.refusals.map((r) => r.statement)).not.toContain("Older");
+    expect(brief.refusals.map((r) => r.statement)).not.toContain("Kept");
   });
 });

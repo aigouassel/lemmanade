@@ -35,6 +35,6 @@ export interface WorkshopRepository {
   settle(questionId: string, verdict: Verdict): Promise<boolean>;
   /** How many questions are at each status, every status present. */
   countByStatus(): Promise<QuestionStatusCounts>;
-  /** The `limit` latest refused questions, most recently written first. */
-  refused(limit: number): Promise<RefusedQuestion[]>;
+  /** The `limit` latest refused questions, most recently written first; only those of `cells` when given. */
+  refused(limit: number, cells?: BankCell[]): Promise<RefusedQuestion[]>;
 }

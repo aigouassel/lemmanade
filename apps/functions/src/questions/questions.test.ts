@@ -26,7 +26,7 @@ describe("writing", () => {
     const res = await call("GET", "/brief", "writer-key");
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ room: 11, statements: [] });
+    expect(await res.json()).toMatchObject({ room: 11, statements: [], refusals: [] });
   });
 
   it("refuses a body outside the contract: no notion, no reference", async () => {

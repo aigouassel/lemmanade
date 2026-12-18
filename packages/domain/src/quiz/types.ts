@@ -274,6 +274,9 @@ export type BriefNotion = BankCell & { slug: string; title: string };
 /** A statement already in the bank, whatever its status: the writer must not write it again. */
 export type KnownStatement = BankCell & { statement: string };
 
+/** A refused question as the writer reads it: what was wrong, so as not to make the same mistake. */
+export type BriefRefusal = KnownStatement & { notions: string[]; reason: string | null };
+
 /** What the writer reads before writing: where the bank is thin, and what is already there. */
 export type Brief = {
   /** How many more questions the workshop accepts before the pending ones are checked. */
@@ -285,6 +288,8 @@ export type Brief = {
   notions: (BriefNotion & { questions: number })[];
   /** Every statement of the thinnest cells. */
   statements: KnownStatement[];
+  /** The latest refused questions of the thinnest cells, with why, most recently written first. */
+  refusals: BriefRefusal[];
 };
 
 /** A question as the writing task submits it: with its references and the notions it works on. */
