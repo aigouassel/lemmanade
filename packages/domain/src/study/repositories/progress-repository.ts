@@ -4,6 +4,6 @@ import type { ExerciseTally, NotionMaterial } from "../types.ts";
 export interface ProgressRepository {
   /** Every notion of the graph, in any order, with the status of each sheet it has. */
   material(): Promise<NotionMaterial[]>;
-  /** The verified exercises, counted by their level and domain; a pair with none is absent. */
-  verifiedExercises(): Promise<ExerciseTally[]>;
+  /** The exercises, counted by their level, domain and status; a triple with none is absent. */
+  exercises(): Promise<ExerciseTally[]>;
 }

@@ -181,8 +181,14 @@ export type Student = { level: Level | null; favouriteDomains: Domain[]; domainL
 /** A notion as the bank holds it: the status of each sheet it has. */
 export type NotionMaterial = WorkshopNotion & { sheets: Partial<Record<SheetKind, SheetStatus>> };
 
-/** How many verified exercises (questions of the bank) are of a level and a domain. */
-export type ExerciseTally = { level: Level; domain: Domain; verified: number };
+/**
+ * The exercises (questions of the bank) of a level and a domain, by status: `pending` written and
+ * awaiting their check, `verified` served by the app, `refused` turned down by the check.
+ */
+export type ExerciseCounts = { pending: number; verified: number; refused: number };
+
+/** How many exercises of a level and a domain have a status. */
+export type ExerciseTally = { level: Level; domain: Domain; status: keyof ExerciseCounts; count: number };
 
 /**
  * A domain at one level. Only the course is counted: the workshop writes a notion's course and
@@ -199,8 +205,8 @@ export type DomainProgress = {
     /** Courses written and awaiting their check; neither the missing nor the refused ones. */
     unverified: number;
   };
-  /** Verified exercises of this level and this domain. */
-  exercises: number;
+  /** The exercises of this level and this domain, by status. */
+  exercises: ExerciseCounts;
 };
 
 /** A level: its domains, those with at least one notion at it, in the sheet workshop's order. */

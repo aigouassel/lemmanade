@@ -1,5 +1,5 @@
 import type { ExerciseTally, NotionMaterial, ProgressRepository } from "@terramath/domain/study";
-import { count, eq } from "drizzle-orm";
+import { count } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { notion, question, sheet } from "../schema.ts";
 
@@ -22,11 +22,10 @@ export class DrizzleProgressRepository implements ProgressRepository {
     });
   }
 
-  verifiedExercises(): Promise<ExerciseTally[]> {
+  exercises(): Promise<ExerciseTally[]> {
     return this.db
-      .select({ level: question.level, domain: question.domain, verified: count() })
+      .select({ level: question.level, domain: question.domain, status: question.status, count: count() })
       .from(question)
-      .where(eq(question.status, "verified"))
-      .groupBy(question.level, question.domain);
+      .groupBy(question.level, question.domain, question.status);
   }
 }

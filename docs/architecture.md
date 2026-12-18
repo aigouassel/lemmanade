@@ -55,7 +55,7 @@ contexte il parle.
 | `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts` (`sheetWorkshopDomain` : le domaine en cours), `submit-sheets.ts`, `settle-sheet.ts` ; l'[atelier d'avancement](progress-workshop.md) : `report-progress.ts` (`reportProgress`) |
 | `repositories/notion-repository.ts` | le port `NotionRepository` (`graph`, `neighbourhood`) |
 | `repositories/sheet-repository.ts` | le port `SheetRepository` (`findById`, `listBank`), qui ne lit que les fiches vérifiées |
-| `repositories/progress-repository.ts` | le port `ProgressRepository` (`material` : chaque notion avec ses fiches ; `verifiedExercises` : les exercices vérifiés par niveau et par domaine) |
+| `repositories/progress-repository.ts` | le port `ProgressRepository` (`material` : chaque notion avec ses fiches ; `exercises` : les exercices par niveau, domaine et statut) |
 | `repositories/sheet-workshop-repository.ts` | le port `SheetWorkshopRepository` (`lackingSheets`, `takenKinds`, `countPending`, `addPending`, `pending`, `settle`, `countByStatus`, `refused`) |
 | `repositories/student-repository.ts` | le port `StudentRepository` (`enroll`, `find`, `declareLevel`, `chooseFavouriteDomains`) |
 | `types.ts` | le vocabulaire (`NOTION_LINK_KINDS`, `SHEET_KINDS`, `SHEET_STATUSES`), les types de l'atelier de fiches et de celui d'avancement, `NotionSlug`, `NotionLink`, `NotionSource` (une notion telle qu'on la définit), le contenu des fiches, les projections (`SheetSummary`, `NotionNeighbourhood`) et `Student` (le niveau auquel l'utilisateur s'identifie, ou aucun, et ses domaines préférés) |

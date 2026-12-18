@@ -8,7 +8,7 @@ type Row = {
   domain: string;
   notions: number;
   courses: { missing: number; refused: number; unverified: number };
-  exercises: number;
+  exercises: { pending: number; verified: number; refused: number };
 };
 type Report = { levels: { level: string; domains: Row[] }[] };
 
@@ -16,7 +16,7 @@ const rowOf = (report: Report, level: string, domain: string) =>
   report.levels.find((l) => l.level === level)?.domains.find((d) => d.domain === domain);
 
 describe('the progress report against the database', () => {
-  it('counts the courses and the verified exercises of a level and domain, every notion in it once', async () => {
+  it('counts the courses and the exercises by status of a level and domain, every notion in it once', async () => {
     await inRolledBackTransaction(async (tx) => {
       const [target] = await tx
         .select({ id: notion.id, level: notion.level, domain: notion.domain })
@@ -64,7 +64,7 @@ describe('the progress report against the database', () => {
           refused: before.courses.refused + 1,
           unverified: before.courses.unverified,
         },
-        exercises: before.exercises + 1,
+        exercises: { ...before.exercises, verified: before.exercises.verified + 1 },
       });
 
       const total = report.levels

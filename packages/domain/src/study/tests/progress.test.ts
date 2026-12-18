@@ -12,7 +12,7 @@ const notion = (slug: string, domain: Domain, level: Level, sheets: NotionMateri
 });
 
 const report = (material: NotionMaterial[], exercises: ExerciseTally[] = []) =>
-  reportProgress({ material: async () => material, verifiedExercises: async () => exercises });
+  reportProgress({ material: async () => material, exercises: async () => exercises });
 
 describe("reportProgress", () => {
   it("lists the levels in order, each with its domains in the sheet workshop's order, a domain once per level", async () => {
@@ -39,12 +39,19 @@ describe("reportProgress", () => {
     expect(levels[0]!.domains[0]).toMatchObject({ notions: 4, courses: { missing: 1, refused: 1, unverified: 1 } });
   });
 
-  it("gives the verified exercises of each level and domain, 0 when there are none", async () => {
+  it("gives the exercises of each level and domain by status, 0 for a status with none", async () => {
     const { levels } = await report(
       [notion("limit", "real-analysis", "L1-L2"), notion("group", "groups", "L1-L2")],
-      [{ level: "L1-L2", domain: "real-analysis", verified: 7 }, { level: "L3", domain: "real-analysis", verified: 2 }],
+      [
+        { level: "L1-L2", domain: "real-analysis", status: "verified", count: 7 },
+        { level: "L1-L2", domain: "real-analysis", status: "refused", count: 1 },
+        { level: "L3", domain: "real-analysis", status: "pending", count: 2 },
+      ],
     );
-    expect(levels[0]!.domains.map((d) => d.exercises)).toEqual([7, 0]);
+    expect(levels[0]!.domains.map((d) => d.exercises)).toEqual([
+      { pending: 0, verified: 7, refused: 1 },
+      { pending: 0, verified: 0, refused: 0 },
+    ]);
   });
 
   it("names the domain the sheet workshop is covering: the first with a sheet missing or refused", async () => {
