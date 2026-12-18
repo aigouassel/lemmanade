@@ -59,7 +59,7 @@ corps, du profil de l'étudiant. Le plan des trois questions est décidé d'un c
 1. **Les domaines** : à partir de trois domaines choisis, les trois questions sont dans trois domaines
    différents. Avec moins de trois, chaque domaine choisi est dans le quiz, et l'un revient : un seul domaine
    remplit tout le quiz.
-2. **Les niveaux** sont pris parmi ceux permis, sans place réservée à un niveau : avec « L3 et en dessous »,
+2. **Les niveaux** sont pris parmi ceux permis, sans place réservée à un niveau : avec L1–L2 et L3 permis,
    un quiz peut avoir trois questions L3.
 3. **La banque d'abord** : parmi les questions **vérifiées** qui conviennent (au plus trois tirées au hasard
    par domaine et par niveau), on garde les combinaisons qui en prennent le plus, puis on en tire une au

@@ -41,11 +41,10 @@ compte et une [clé Anthropic](accounts.md#clé-api-anthropic-byok).
 
 « Nouveau quiz » ouvre une boîte de dialogue où l'étudiant choisit les **domaines** et les **niveaux** du quiz
 (`apps/web/src/quiz/NewQuizDialog.tsx`). Elle repart à chaque ouverture de son profil, comme la route sans corps
-(`startingQuizCriteria`) : ses domaines préférés, ou tous s'il n'en a pas ; son niveau et ceux du dessous, ou
-tous s'il n'en a pas déclaré. Le dernier choix n'est pas gardé.
+(`startingQuizCriteria`) : ses domaines préférés, ou tous s'il n'en a pas ; son niveau seul, sans ceux du
+dessous, ou tous s'il n'en a pas déclaré. L'étudiant coche d'autres niveaux pour élargir. Le dernier choix
+n'est pas gardé.
 
-- **« Mon niveau seulement »**, proposé à qui a déclaré un niveau, restreint le quiz à ce niveau, sans ceux
-  du dessous.
 - **Un seul domaine suffit** : il remplit alors tout le quiz ; à partir de trois, les trois questions sont
   dans trois domaines différents ([Composer un quiz](question-bank.md#composer-un-quiz)).
 - **« Lancer le quiz »** reste inactif tant qu'il manque un domaine ou un niveau. La boîte dit où va le coût :
@@ -65,8 +64,7 @@ domaines, a disparu.
 
 - **Ses critères** : le corps `{ "domains": [...], "levels": [...] }` (`QuizInput`), au moins un domaine et un
   niveau ; sinon `400 { "error": "invalid_quiz_criteria" }`. **Sans corps**, le quiz part du profil : les
-  domaines préférés (tous s'il n'y en a pas), le niveau de l'étudiant et ceux du dessous (tous s'il n'en a pas
-  déclaré).
+  domaines préférés (tous s'il n'y en a pas), le niveau de l'étudiant seul (tous s'il n'en a pas déclaré).
 - **Banque suffisante** : le quiz est prêt tout de suite (`201`), sans appel à Claude, pour 0 $.
 - **Sinon** : réponse `202` avec un quiz `generating`, et Claude génère en tâche de fond **seulement les
   questions manquantes**. Le quiz passe ensuite `ready` ou `failed` (avec une raison).

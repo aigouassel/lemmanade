@@ -157,7 +157,7 @@ et son statut. C'est la route qui transforme `KeyStatus` en indice masqué pour 
 | `entities/quiz.ts` | l'agrégat `Quiz` : trois questions à lire avec leur corrigé ; `isOwnedBy` (seul l'auteur voit le coût), `isRemovable` (seulement un quiz échoué) |
 | `entities/tutoring-session.ts` | l'agrégat `TutoringSession` : une séance de tutorat sur un exercice, ses tours (un message et sa réplique : `pending`, `ready` ou `failed`) ; `send` et `retry` décident (un tour à la fois, une réplique échouée se relance avant tout nouveau message), ou disent pourquoi c'est refusé ; `format()` ne montre ni son propriétaire ni la solution |
 | `entities/generation-error.ts` | `GenerationError` |
-| `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau et ceux du dessous, ou ce niveau seul), `allows`, `InvalidQuizCriteriaError` |
+| `value-objects/quiz-criteria.ts` | `QuizCriteria` : les domaines et les niveaux d'un quiz sur mesure (`create` en exige au moins un de chaque), `fromProfile` (les domaines préférés, le niveau de l'étudiant seul), `allows`, `InvalidQuizCriteriaError` |
 | `entities/plan-quiz.ts` | `planQuiz` : les trois questions d'un quiz sur mesure, prises dans la banque autant que possible, puis le domaine et le niveau de celles à générer ; `QUIZ_SIZE` |
 | `usecases/read-quiz.ts` | `readQuiz`, `readQuizBySlug` (page complète, avec le coût, pour l'auteur ; questions et solutions pour les autres) |
 | `usecases/remove-quiz.ts` | charger l'agrégat, le laisser décider, supprimer sous condition |

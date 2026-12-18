@@ -31,20 +31,14 @@ describe("QuizCriteria", () => {
   });
 
   describe("fromProfile", () => {
-    it("starts from the favourite domains, and the student's level with those below", () => {
+    it("starts from the favourite domains, and the student's level alone, without those below", () => {
       const start = QuizCriteria.fromProfile({ level: "L3", favouriteDomains: ["probability", "groups"] });
 
-      expect(start.format()).toEqual({ domains: ["groups", "probability"], levels: ["L1-L2", "L3"] });
-    });
-
-    it("keeps only the student's level when asked", () => {
-      const start = QuizCriteria.fromProfile({ level: "M1", favouriteDomains: ["topology"] }, { onlyMyLevel: true });
-
-      expect(start.levels).toEqual(["M1"]);
+      expect(start.format()).toEqual({ domains: ["groups", "probability"], levels: ["L3"] });
     });
 
     it("offers every domain and every level to a student who declared neither", () => {
-      const start = QuizCriteria.fromProfile({ level: null, favouriteDomains: [] }, { onlyMyLevel: true });
+      const start = QuizCriteria.fromProfile({ level: null, favouriteDomains: [] });
 
       expect(start.format()).toEqual({ domains: [...DOMAINS], levels: [...LEVELS] });
     });

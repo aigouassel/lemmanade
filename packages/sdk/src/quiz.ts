@@ -170,21 +170,17 @@ export type QuizBySlug = z.infer<typeof QuizBySlug>;
 /**
  * Body of `POST /api/quizzes`, a custom quiz: the domains and the levels its questions may come
  * from, at least one of each. Without a body, the quiz starts from the student's profile
- * (their favourite domains, their level and those below it).
+ * (their favourite domains, their level alone).
  */
 export const QuizInput = z.object({ domains: z.array(Domain).min(1), levels: z.array(Level).min(1) });
 export type QuizInput = z.infer<typeof QuizInput>;
 
 /**
  * The criteria a custom quiz starts from, the same as the API's without a body: the favourite
- * domains (all without any), the student's level and those below it (only theirs with
- * `onlyMyLevel`; all without a level).
+ * domains (all without any), the student's level alone (all without a level).
  */
-export function startingQuizCriteria(
-  student: { level: Level | null; favouriteDomains: readonly Domain[] },
-  options: { onlyMyLevel?: boolean } = {},
-): QuizInput {
-  return QuizCriteria.fromProfile(student, options).format();
+export function startingQuizCriteria(student: { level: Level | null; favouriteDomains: readonly Domain[] }): QuizInput {
+  return QuizCriteria.fromProfile(student).format();
 }
 
 /** Error codes of the quiz routes, in `{ error }` bodies. */

@@ -91,8 +91,7 @@ La page se lit de haut en bas, comme une séance de travail :
    écran large, ce bloc se place à côté du programme, pour qu'on les voie ensemble ; sur un écran étroit, il
    le suit.
 4. **« Pour travailler »** : deux entrées, la bibliothèque et la carte ouvertes sur ce domaine, puis
-   « Vérifier ce que tu as compris » : un quiz sur ce domaine, à ce niveau seulement, et non « ce niveau et
-   en dessous ». « Composer le quiz » ouvre le [quiz sur mesure](quiz.md#le-quiz-sur-mesure) pré-rempli avec
+   « Vérifier ce que tu as compris » : un quiz sur ce domaine, à ce niveau seulement. « Composer le quiz » ouvre le [quiz sur mesure](quiz.md#le-quiz-sur-mesure) pré-rempli avec
    ce domaine et ce niveau (`/quiz?domaine=…&niveau=…`), que l'étudiant peut encore changer. C'est la seule
    action principale de la page, et son coût est dit sur place : les questions que la banque a déjà sont
    gratuites, les autres sont rédigées par Claude sur la clé de l'étudiant, et le quiz affiche ce qu'il a

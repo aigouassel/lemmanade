@@ -359,22 +359,23 @@ describe("a custom quiz", () => {
     });
   });
 
-  it("starts from the student's profile without a body: favourite domains, their level and those below", async () => {
+  it("starts from the student's profile without a body: favourite domains, their level alone", async () => {
     await inRolledBackTransaction(async (tx) => {
       await resetTestAccount(tx);
       await tx
         .update(student)
-        .set({ level: "L1-L2", favouriteDomains: ["groups", "series", "topology"] })
+        .set({ level: "L3", favouriteDomains: ["groups", "series", "topology"] })
         .where(eq(student.id, testUserId));
-      // Above the student's level: never served.
-      await bankQuestion(tx, "L3", "groups");
+      // Below and above the student's level: never served.
+      await bankQuestion(tx, "L1-L2", "groups");
+      await bankQuestion(tx, "M1", "groups");
       const written: Slot[] = [];
       const background = backgroundTasks();
 
       await call(tx, "POST", "/quizzes", { createWriter: recordingWriter(written), runInBackground: background.runInBackground });
       await background.settle();
 
-      expect(written.map((s) => s.level)).toEqual(["L1-L2", "L1-L2", "L1-L2"]);
+      expect(written.map((s) => s.level)).toEqual(["L3", "L3", "L3"]);
       expect(written.map((s) => s.domain).sort()).toEqual(["groups", "series", "topology"]);
     });
   });

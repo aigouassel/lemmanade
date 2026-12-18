@@ -1,9 +1,9 @@
 import { DOMAINS, LEVELS, startingQuizCriteria, type Level, type QuizInput } from "@terramath/sdk";
-import { Banner, Button, Checkbox, CheckboxGroup, Dialog, Switch, TextButton } from "@terramath/ui";
+import { Banner, Button, Checkbox, CheckboxGroup, Dialog, TextButton } from "@terramath/ui";
 import { useState } from "react";
 import { DOMAIN_LABELS, errorMessage, LEVEL_LABELS } from "../i18n/labels.ts";
 import { capitalized } from "../notions/filters.ts";
-import { formCriteria, formLevels, toggled, type QuizForm } from "./customQuiz.ts";
+import { formCriteria, toggled, type QuizForm } from "./customQuiz.ts";
 import styles from "./NewQuizDialog.module.css";
 
 /** The fifteen domains, in the order of their French names. */
@@ -25,12 +25,10 @@ type Props = {
  * Give it a new `key` each time it opens, so that it starts again from the profile.
  */
 export function NewQuizDialog({ open, onClose, student, initial, onStart }: Props) {
-  const [form, setForm] = useState<QuizForm>(() => ({ ...(initial ?? startingQuizCriteria(student)), onlyMyLevel: false }));
+  const [form, setForm] = useState<QuizForm>(() => initial ?? startingQuizCriteria(student));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { level } = student;
-  const criteria = formCriteria(form, level);
-  const levels = formLevels(form, level);
+  const criteria = formCriteria(form);
   const allDomains = form.domains.length === DOMAINS.length;
 
   async function start() {
@@ -87,20 +85,11 @@ export function NewQuizDialog({ open, onClose, student, initial, onStart }: Prop
             <Checkbox
               key={l}
               label={LEVEL_LABELS[l]}
-              checked={levels.includes(l)}
-              disabled={form.onlyMyLevel && level !== null}
+              checked={form.levels.includes(l)}
               onChange={(on) => setForm({ ...form, levels: toggled(form.levels, l, on) })}
             />
           ))}
         </CheckboxGroup>
-        {level !== null && (
-          <Switch
-            label="Mon niveau seulement"
-            hint={`Seulement des questions ${LEVEL_LABELS[level]}, sans les niveaux en dessous.`}
-            checked={form.onlyMyLevel}
-            onChange={(onlyMyLevel) => setForm({ ...form, onlyMyLevel })}
-          />
-        )}
       </div>
     </Dialog>
   );

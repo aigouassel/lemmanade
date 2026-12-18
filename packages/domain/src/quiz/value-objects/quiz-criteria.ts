@@ -38,19 +38,13 @@ export class QuizCriteria extends ValueObject<QuizCriteriaProperties> {
   }
 
   /**
-   * The criteria a student starts from: their favourite domains, and their level with the ones
-   * below it (only their level with `onlyMyLevel`). Without favourites, every domain; without a
-   * level, every level.
+   * The criteria a student starts from: their favourite domains, and their level alone, not the
+   * ones below it. Without favourites, every domain; without a level, every level.
    */
-  static fromProfile(
-    profile: { level: Level | null; favouriteDomains: readonly Domain[] },
-    { onlyMyLevel = false }: { onlyMyLevel?: boolean } = {},
-  ): QuizCriteria {
+  static fromProfile(profile: { level: Level | null; favouriteDomains: readonly Domain[] }): QuizCriteria {
     const domains = profile.favouriteDomains.length > 0 ? profile.favouriteDomains : DOMAINS;
-    const { level } = profile;
-    if (level === null) return QuizCriteria.restore({ domains: [...domains], levels: [...LEVELS] });
-    const levels = onlyMyLevel ? [level] : LEVELS.slice(0, LEVELS.indexOf(level) + 1);
-    return QuizCriteria.restore({ domains: [...domains], levels });
+    const levels = profile.level === null ? LEVELS : [profile.level];
+    return QuizCriteria.restore({ domains: [...domains], levels: [...levels] });
   }
 
   get domains(): readonly Domain[] {
