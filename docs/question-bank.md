@@ -33,7 +33,7 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 | ---------- | ------------------------------------------------------------------------------------ |
 | `pending`  | écrite, pas encore vérifiée par un second regard : elle n'est servie à personne       |
 | `verified` | vérifiée : elle peut entrer dans un quiz                                              |
-| `refused`  | le second regard n'est pas arrivé à la même réponse ; `refusal_reason` dit pourquoi   |
+| `refused`  | le second regard n'est pas arrivé à la même réponse ; son verdict dit pourquoi        |
 
 - **Ce qui écrit `verified`** : la génération d'un quiz et le [tirage d'un exercice](exercises.md#ce-que-fait-un-tirage)
   par l'API, dont chaque question passe la vérification à l'aveugle, et les questions écrites à la main
@@ -45,7 +45,11 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
   question que personne ne reçoit, jamais une question servie sans vérification. `addToBank`
   (`packages/db/src/quiz/bank.ts`) demande le statut à chaque appel.
-- **Un motif de refus n'existe que sur une question refusée** (contrainte `question_refusal_reason_check`).
+- **Chaque verdict de l'atelier est gardé** dans `question_verification` : la question, son niveau au moment
+  du verdict, `verified` ou `refused`, et le motif d'un refus (obligatoire pour un refus, absent sinon :
+  contrainte `question_verification_reason_check`). Le statut de la question est l'état courant ; cette
+  table en est l'historique. Les refus d'avant cette table y ont été repris, datés du jour d'écriture de
+  leur question ; les questions déjà vérifiées n'y ont pas de ligne.
 - **Seules les `verified` comptent** : la composition d'un quiz ne pioche que parmi elles, et le nombre de
   questions affiché sur la page d'une notion ne compte qu'elles.
 
@@ -116,7 +120,7 @@ sur `main` avant sa fin. Dans l'autre sens, `dev` se remet à jour depuis `main`
 
 ```sh
 pnpm --filter @terramath/api db:migrate:main   # d'abord : toutes les migrations sur main
-pnpm --filter @terramath/api db:copy-bank      # puis : questions + références, dev → main
+pnpm --filter @terramath/api db:copy-bank      # puis : questions, références et verdicts, dev → main
 ```
 
 ## Tests

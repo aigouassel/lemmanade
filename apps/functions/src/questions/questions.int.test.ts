@@ -1,5 +1,5 @@
 import { DrizzleWorkshopRepository } from "@terramath/db/quiz";
-import { notion, question, questionNotion, reference } from "@terramath/db/schema";
+import { notion, question, questionNotion, questionVerification, reference } from "@terramath/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { bankOn, inRolledBackTransaction } from "../../test/db.ts";
@@ -28,7 +28,7 @@ describe("the question workshop against the database", () => {
       const id: string = results[0].id;
 
       const [stored] = await tx.select().from(question).where(eq(question.id, id));
-      expect(stored).toMatchObject({ status: "pending", refusalReason: null });
+      expect(stored).toMatchObject({ status: "pending" });
       expect(await tx.select().from(reference).where(eq(reference.questionId, id))).toHaveLength(1);
       expect(await tx.select().from(questionNotion).where(eq(questionNotion.questionId, id))).toEqual([
         { questionId: id, notionId: someNotion!.id },
@@ -44,6 +44,9 @@ describe("the question workshop against the database", () => {
 
       const [settled] = await tx.select().from(question).where(eq(question.id, id));
       expect(settled!.status).toBe("verified");
+      expect(await tx.select().from(questionVerification).where(eq(questionVerification.questionId, id))).toEqual([
+        expect.objectContaining({ level: submitted.level, outcome: "verified", reason: null }),
+      ]);
       // Settled once: it is no longer pending.
       expect((await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "42" })).status).toBe(404);
     });
@@ -76,7 +79,11 @@ describe("the question workshop against the database", () => {
       await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: false, ticket: opened.ticket, reason: "I find T, not S" });
 
       const [refused] = await tx.select().from(question).where(eq(question.id, id));
-      expect(refused).toMatchObject({ status: "refused", refusalReason: "I find T, not S" });
+      expect(refused).toMatchObject({ status: "refused" });
+      // The verdict is kept in the history, with the level the question was judged at.
+      expect(await tx.select().from(questionVerification).where(eq(questionVerification.questionId, id))).toEqual([
+        expect.objectContaining({ level: someNotion!.level, outcome: "refused", reason: "I find T, not S" }),
+      ]);
     });
   });
 

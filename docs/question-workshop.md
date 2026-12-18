@@ -94,8 +94,9 @@ pas son prompt :
 2. **`POST /pending/:id/answer`** avec `{ "answer": … }` : la tâche dépose sa propre réponse. En échange,
    elle reçoit la solution de référence, l'explication, et un **jeton** propre à cette question.
 3. **`POST /pending/:id/verdict`** avec le jeton : `{ "agrees": true, "ticket": … }` rend la question
-   `verified` ; `{ "agrees": false, "ticket": …, "reason": … }` la rend `refused`, et le motif est gardé
-   (`question.refusal_reason`).
+   `verified` ; `{ "agrees": false, "ticket": …, "reason": … }` la rend `refused`, et le motif est gardé.
+   Chaque verdict entre dans l'historique de la question (`question_verification`,
+   [le statut d'une question](question-bank.md#le-statut-dune-question)).
 
 - **Le jeton** est une signature (HMAC) de l'identifiant de la question, faite avec un secret que seule la
   fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une question sans y

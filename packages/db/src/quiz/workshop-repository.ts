@@ -13,7 +13,7 @@ import type {
 } from "@terramath/domain/quiz";
 import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
-import { notion, question, questionNotion } from "../schema.ts";
+import { notion, question, questionNotion, questionVerification } from "../schema.ts";
 import { addToBank } from "./bank.ts";
 
 /** The bank as the question workshop uses it, in Postgres with Drizzle. */
@@ -118,13 +118,21 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
   }
 
   async settle(questionId: string, verdict: Verdict): Promise<boolean> {
-    // One statement: two verdicts on the same question cannot both find it pending.
-    const settled = await this.db
-      .update(question)
-      .set(verdict.agrees ? { status: "verified" } : { status: "refused", refusalReason: verdict.reason })
-      .where(and(eq(question.id, questionId), eq(question.status, "pending")))
-      .returning({ id: question.id });
-    return settled.length === 1;
+    return this.db.transaction(async (tx) => {
+      // One statement: two verdicts on the same question cannot both find it pending.
+      const [settled] = await tx
+        .update(question)
+        .set({ status: verdict.agrees ? "verified" : "refused" })
+        .where(and(eq(question.id, questionId), eq(question.status, "pending")))
+        .returning({ id: question.id, level: question.level });
+      if (!settled) return false;
+      await tx.insert(questionVerification).values({
+        questionId,
+        level: settled.level,
+        ...(verdict.agrees ? { outcome: "verified" } : { outcome: "refused", reason: verdict.reason }),
+      });
+      return true;
+    });
   }
 
   async countByStatus(): Promise<QuestionStatusCounts> {
@@ -146,7 +154,11 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
         statement: question.statement,
         // A question with no notion gets an empty list, not `{NULL}`.
         notions: sql<string[]>`coalesce(array_agg(${notion.slug} order by ${notion.slug}) filter (where ${notion.slug} is not null), '{}')`,
-        reason: question.refusalReason,
+        // The reason of its latest refusal.
+        reason: sql<string | null>`(
+          select ${questionVerification.reason} from ${questionVerification}
+          where ${questionVerification.questionId} = ${question.id} and ${questionVerification.outcome} = 'refused'
+          order by ${questionVerification.createdAt} desc limit 1)`,
         writtenAt: question.createdAt,
       })
       .from(question)

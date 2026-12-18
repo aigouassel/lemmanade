@@ -82,7 +82,7 @@ Ce qui naît en `dev` monte toujours vers `main`. **Quand une session a introdui
 
 ```zsh
 pnpm --filter @terramath/api db:migrate:main   # 1. toutes les migrations sur main
-pnpm --filter @terramath/api db:copy-bank      # 2. questions + références, dev → main
+pnpm --filter @terramath/api db:copy-bank      # 2. questions, références et verdicts, dev → main
 ```
 
 Une session qui a modifié les fichiers de notions (`apps/api/src/db/notions/`), ou copié de nouvelles questions, synchronise aussi le graphe sur les deux branches : `db:seed-notions` puis `db:seed-notions:main`. Une session qui a modifié les fiches écrites à la main (`apps/api/src/db/sheets/`) lance ensuite `db:seed-sheets` puis `db:seed-sheets:main`. Des questions écrites avec leurs notions (`apps/api/src/db/notion-questions/`) se synchronisent dans cet ordre : `db:seed-bank`, `db:migrate:main`, `db:copy-bank`, puis `db:seed-notions` et `db:seed-notions:main`. Le slug d'une notion est figé une fois synchronisé : le choisir assez précis pour ne jamais devenir ambigu ([docs/notions.md](docs/notions.md)).

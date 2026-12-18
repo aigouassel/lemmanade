@@ -17,6 +17,10 @@ export type ReferenceScope = (typeof REFERENCE_SCOPES)[number];
 export const QUESTION_STATUSES = ["pending", "verified", "refused"] as const;
 export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
 
+/** What a verdict on a question can be: the statuses a pending question leaves for. */
+export const VERDICT_OUTCOMES = ["verified", "refused"] as const;
+export type VerdictOutcome = (typeof VERDICT_OUTCOMES)[number];
+
 /**
  * Lifecycle of a quiz. Its missing questions are generated in the background: the quiz exists
  * as soon as the user asks for it (`generating`), then gets its questions (`ready`) or a failure

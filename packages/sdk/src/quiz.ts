@@ -11,7 +11,7 @@ import { z } from "zod";
 
 // The vocabulary belongs to the domain; the contract validates it and passes it on.
 export { DOMAINS, LEVELS } from "@terramath/domain/curriculum";
-export { GENERATION_FAILURES, QUESTION_STATUSES, QUIZ_STATUSES, REPLY_STATUSES } from "@terramath/domain/quiz";
+export { GENERATION_FAILURES, QUESTION_STATUSES, QUIZ_STATUSES, REPLY_STATUSES, VERDICT_OUTCOMES } from "@terramath/domain/quiz";
 
 /**
  * Data contract shared by the API and the web app.

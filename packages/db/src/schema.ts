@@ -9,6 +9,7 @@ import {
   SCOPES,
   SHEET_KINDS,
   SHEET_STATUSES,
+  VERDICT_OUTCOMES,
   type SheetBody,
 } from "@terramath/sdk";
 import { drawQuizTitle } from "./quiz/title.ts";
@@ -41,6 +42,7 @@ export const levelEnum = pgEnum("level", LEVELS);
 export const domainEnum = pgEnum("domain", DOMAINS);
 export const scopeEnum = pgEnum("scope", SCOPES);
 export const questionStatusEnum = pgEnum("question_status", QUESTION_STATUSES);
+export const verdictOutcomeEnum = pgEnum("verdict_outcome", VERDICT_OUTCOMES);
 export const quizStatusEnum = pgEnum("quiz_status", QUIZ_STATUSES);
 export const generationFailureEnum = pgEnum("generation_failure", GENERATION_FAILURES);
 /** What a batch of Claude calls was for. */
@@ -148,7 +150,10 @@ export const question = pgTable(
     explanation: text("explanation").notNull(),
     // `pending` by default: a write that forgets the status gives a question nobody is served.
     status: questionStatusEnum("status").notNull().default("pending"),
-    /** Why the independent solver refused it. */
+    /**
+     * No longer read nor written: the reasons live in `question_verification`. Dropped by a
+     * later migration, once the deployed API no longer selects it.
+     */
     refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
   },
@@ -156,6 +161,30 @@ export const question = pgTable(
     // Composing a quiz looks for questions of a given level and domain.
     index("question_level_domain_idx").on(t.level, t.domain),
     check("question_refusal_reason_check", sql`${t.refusalReason} is null or ${t.status} = 'refused'`),
+  ],
+);
+
+/**
+ * Every verdict of the verification workshop on a question, oldest first: the history of its
+ * checks, where `question.status` is only the current state. A refusal says why. `level` is the
+ * question's level when it was judged: a question refused for its level is moved to another one.
+ */
+export const questionVerification = pgTable(
+  "question_verification",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    level: levelEnum("level").notNull(),
+    outcome: verdictOutcomeEnum("outcome").notNull(),
+    reason: text("reason"),
+    createdAt: timestampNow("created_at"),
+  },
+  (t) => [
+    index("question_verification_question_idx").on(t.questionId, t.createdAt),
+    // A reason exactly when the question was refused.
+    check("question_verification_reason_check", sql`(${t.reason} is not null) = (${t.outcome} = 'refused')`),
   ],
 );
 
