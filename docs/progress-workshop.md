@@ -56,19 +56,26 @@ Toutes les notions du graphe sont dans la réponse, une fois chacune.
 
 ## La tâche
 
-Une tâche planifiée de Claude (Cowork), avec le connecteur Claude Docs. Son prompt, à coller tel quel en remplaçant l'URL et la clé :
+Une tâche planifiée de Claude Code, « TerraMath : avancement de la banque », réglée comme celles des deux autres ateliers :
 
-> Tu rends l'avancement de la banque de TerraMath dans un Claude Doc.
->
-> 1. Appelle `GET <URL de la fonction bank>/progress` avec l'en-tête `Authorization: Bearer <clé de vérification>`. Tu ne fais aucun autre appel à cette fonction.
-> 2. Ouvre le Claude Doc intitulé « TerraMath — Avancement de la banque ». S'il n'existe pas, crée-le. Remplace tout son contenu, en français :
->    - la date du passage ;
->    - **Vue d'ensemble** : les chiffres de `total`, et le domaine en cours (`current`) ;
->    - **Par domaine** : un tableau, une ligne par domaine dans l'ordre reçu, avec les notions, les notions couvertes, les fiches vérifiées, en attente, refusées et manquantes, les exercices vérifiés, en attente et refusés, et les notions sans exercice vérifié ;
->    - **Par notion** : pour chaque domaine, un tableau avec le titre de la notion, son niveau, l'état du cours, l'état de la méthode, et ses exercices « vérifiés / en attente / refusés ». Écris les états en français : vérifiée, en attente, refusée, manquante.
-> 3. N'invente aucun chiffre : si l'appel échoue, écris seulement dans le doc la date, le code d'erreur et le corps de la réponse.
+| Réglage | Valeur |
+| --- | --- |
+| Modèle | Opus 5.5 |
+| Déclencheur | tous les jours à 7 h 55, heure de Paris |
+| Dépôt | aucun |
+| Environnement cloud | Default |
+| Connecteurs | Claude Docs seulement |
 
-Les noms des domaines sont les clés anglaises (`real-analysis`) : la tâche les traduit. Les libellés de l'app sont dans `apps/web/src/i18n/labels.ts` (`DOMAIN_LABELS`).
+Son prompt vit dans la tâche, avec la clé de vérification : il n'est pas copié ici. Il fait trois choses :
+
+1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
+2. Il réécrit le Claude Doc « TerraMath — Avancement de la banque » (il le crée s'il n'existe pas), en français :
+   - la date du passage et une vue d'ensemble (`total`, `current`) ;
+   - un tableau par domaine ;
+   - puis, pour chaque domaine, un tableau de ses notions (cours, méthode, exercices).
+
+   Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
+3. Il n'invente aucun chiffre. Si l'appel échoue encore, le doc ne donne que la date et l'erreur.
 
 L'hôte de la fonction doit être dans les domaines autorisés du compte, comme pour les autres tâches ([apps/functions](../apps/functions/README.md#déployer)).
 
