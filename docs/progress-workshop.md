@@ -52,10 +52,10 @@ Une tâche planifiée de Claude Code, « TerraMath : avancement de la banque ».
 | Modèle | Sonnet 5.5 |
 | Déclencheur | tous les jours à 7 h 55, heure de Paris |
 | Dépôt | aucun |
-| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_BANK_KEY` |
+| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_VERIFIER_KEY` |
 | Connecteurs | aucun |
 
-Son prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la clé : il lit `$TERRAMATH_BANK_KEY`, une variable de l'environnement. Changer le prompt ne touche donc pas à la clé. Il fait trois choses :
+Son prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la clé : il lit `$TERRAMATH_VERIFIER_KEY`, une variable de l'environnement, partagé avec les autres ateliers ([apps/functions](../apps/functions/README.md#déployer)). Changer le prompt ne touche donc pas à la clé. Il fait trois choses :
 
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
 2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
