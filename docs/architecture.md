@@ -49,7 +49,7 @@ contexte il parle.
 | `entities/notion.ts` | `Notion` (`create` vérifie le titre, `restore`, `byTitle`, `mayPrecede`), `InvalidNotionError` |
 | `value-objects/notion-slug.ts` | `NotionSlug` (`create` vérifie le motif, `restore`, `problemOf`), `NOTION_SLUG_PATTERN`, `InvalidNotionSlugError` |
 | `entities/notion-graph.ts` | `NotionGraph` (`restore`, `validate` : tout ce qui ne va pas dans les fichiers de notions), `edgesOf`, `findCycle` |
-| `entities/programme.ts` | `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
+| `entities/programme.ts` | `levelsCoveredBy` : les niveaux où un domaine a au moins une notion ; `programmeOf` : les notions d'un domaine et d'un niveau, chacune après ses prérequis |
 | `entities/sheet.ts` | `Sheet` (`summary`, `unclosedFormulas`), `libraryOrder`, `closesFormulas` |
 | `entities/student.ts` | `favouriteDomainsOf` |
 | `usecases/` | `list-library.ts` (`listLibrary` applique l'ordre de la bibliothèque) ; l'[atelier de fiches](sheet-workshop.md) : `write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts` |

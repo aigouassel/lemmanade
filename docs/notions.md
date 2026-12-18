@@ -220,6 +220,11 @@ groupés par provenance, le domaine lui-même d'abord (à un autre niveau), puis
 du cursus ; dans un groupe, par niveau puis par titre. Les prérequis des prérequis n'y sont pas. Le mode focus
 de la page d'un domaine les affiche ([Domaines en focus](domain-focus.md)).
 
+**Les niveaux qu'un domaine couvre** sont ceux où il a au moins une notion (`levelsCoveredBy`, même
+fichier), dans l'ordre du cursus. Tous les domaines ne couvrent pas tous les niveaux : l'analyse réelle n'a
+que du L1–L2, l'analyse complexe n'a aucune notion de L1–L2. Un domaine ne se consulte qu'à un niveau qu'il couvre
+([#102](https://github.com/aigouassel/terramath/issues/102)).
+
 Le front calcule les deux à partir de `GET /api/notions`, déjà public et en cache : pas de route dédiée.
 
 La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : `/carte?domaine=<clé>`. La carte s'ouvre cadrée sur ce domaine, les autres domaines écartés (et, pour un étudiant, les autres niveaux que le sien) ; le panneau de filtres permet d'élargir.

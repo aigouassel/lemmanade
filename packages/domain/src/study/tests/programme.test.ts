@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { Domain, Level } from "../../curriculum.ts";
-import { assumedBy, programmeOf } from "../entities/programme.ts";
+import { assumedBy, levelsCoveredBy, programmeOf } from "../entities/programme.ts";
 
 const n = (slug: string, title = slug, domain: Domain = "linear-algebra", level: Level = "L1-L2") => ({ slug, domain, level, title });
 const pre = (from: string, to: string) => ({ from, to, kind: "prerequisite" });
 const slugs = (list: { slug: string }[]) => list.map((x) => x.slug);
+
+describe("levelsCoveredBy", () => {
+  it("keeps the levels where the domain has a notion, in the order of the curriculum", () => {
+    const notions = [n("m", "m", "linear-algebra", "M1"), n("a"), n("b"), n("g", "g", "groups", "L3")];
+    expect(levelsCoveredBy(notions, "linear-algebra")).toEqual(["L1-L2", "M1"]);
+  });
+
+  it("covers nothing for a domain without notions", () => {
+    expect(levelsCoveredBy([n("a")], "topology")).toEqual([]);
+  });
+});
 
 describe("programmeOf", () => {
   it("keeps only the domain and the level asked", () => {

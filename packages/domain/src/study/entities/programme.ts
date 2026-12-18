@@ -7,6 +7,16 @@ type ProgrammeLink = { from: string; to: string; kind: string };
 const titleCollator = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
 
 /**
+ * The levels a domain covers: those where it has at least one notion, in the order of the
+ * curriculum. A domain is read only at a level it covers (docs/domain-focus.md); one with no
+ * notion covers none.
+ */
+export function levelsCoveredBy(notions: ReadonlyArray<{ domain: Domain; level: Level }>, domain: Domain): Level[] {
+  const present = new Set(notions.filter((n) => n.domain === domain).map((n) => n.level));
+  return LEVELS.filter((level) => present.has(level));
+}
+
+/**
  * The programme of a domain at a level: its notions, each after its prerequisites. Only the
  * prerequisites inside the selection order it (one from another domain or an earlier level is
  * known beforehand). Among notions ready at the same time, the title decides (French collation),
