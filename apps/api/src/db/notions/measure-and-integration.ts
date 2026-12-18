@@ -23,4 +23,9 @@ export const MEASURE_AND_INTEGRATION = inDomain("measure-and-integration", [
   { slug: "convolution", level: "M1", title: "Produit de convolution et approximations de l'unité", prerequisites: ["fubini-tonelli", "density-in-lp"] },
   { slug: "fourier-transform", level: "M1", title: "Transformée de Fourier", prerequisites: ["convolution", "dominated-convergence"], related: ["fourier-series"] },
   { slug: "radon-nikodym", level: "M1", title: "Théorème de Radon-Nikodym", prerequisites: ["lebesgue-integral", "riesz-representation"] },
+  { slug: "hardy-littlewood-maximal", level: "M2", title: "Fonction maximale de Hardy-Littlewood", prerequisites: ["lebesgue-regularity", "lp-spaces"] },
+  { slug: "lebesgue-differentiation", level: "M2", title: "Théorème de différentiation de Lebesgue", prerequisites: ["hardy-littlewood-maximal", "density-in-lp"] },
+  { slug: "plancherel-theorem", level: "M2", title: "Théorème de Plancherel", prerequisites: ["fourier-transform", "density-in-lp"] },
+  { slug: "riesz-thorin-interpolation", level: "M2", title: "Interpolation de Riesz-Thorin", prerequisites: ["holder-minkowski", "maximum-modulus"] },
+  { slug: "haar-measure", level: "M2", title: "Mesure de Haar", prerequisites: ["lebesgue-regularity", "compactness"] },
 ]);

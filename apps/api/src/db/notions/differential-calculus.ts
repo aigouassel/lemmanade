@@ -20,4 +20,9 @@ export const DIFFERENTIAL_CALCULUS = inDomain("differential-calculus", [
   { slug: "convex-optimization", level: "L3", title: "Convexité et optimisation", prerequisites: ["hessian", "convex-functions"] },
   { slug: "submanifolds", level: "M1", title: "Sous-variétés de ℝⁿ", prerequisites: ["implicit-function-theorem"] },
   { slug: "differential-forms", level: "M1", title: "Formes différentielles et formule de Stokes", prerequisites: ["differential-of-a-map", "change-of-variables"] },
+  { slug: "abstract-manifolds", level: "M2", title: "Variétés différentielles", prerequisites: ["submanifolds", "topological-spaces"] },
+  { slug: "manifold-vector-fields", level: "M2", title: "Champs de vecteurs et flots sur une variété", prerequisites: ["abstract-manifolds", "cauchy-lipschitz"] },
+  { slug: "de-rham-cohomology", level: "M2", title: "Cohomologie de de Rham", prerequisites: ["differential-forms", "abstract-manifolds"] },
+  { slug: "riemannian-metrics", level: "M2", title: "Métriques riemanniennes et géodésiques", prerequisites: ["manifold-vector-fields", "surfaces"] },
+  { slug: "sard-theorem", level: "M2", title: "Théorème de Sard et transversalité", prerequisites: ["abstract-manifolds", "null-sets"] },
 ]);

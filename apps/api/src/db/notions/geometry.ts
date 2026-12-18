@@ -23,4 +23,8 @@ export const GEOMETRY = inDomain("geometry", [
   { slug: "polyhedral-symmetry-groups", level: "M1", title: "Groupes d'isométries des polyèdres réguliers", prerequisites: ["isometry-classification", "group-actions"], related: ["burnside-lemma"] },
   { slug: "hyperbolic-geometry", level: "M1", title: "Géométrie hyperbolique (demi-plan de Poincaré)", prerequisites: ["homographies-cross-ratio", "curve-curvature"] },
   { slug: "surfaces", level: "M1", title: "Surfaces : première forme fondamentale et courbure de Gauss", prerequisites: ["curve-curvature", "submanifolds"] },
+  { slug: "gauss-bonnet", level: "M2", title: "Théorème de Gauss-Bonnet", prerequisites: ["surfaces", "differential-forms"] },
+  { slug: "constant-curvature-surfaces", level: "M2", title: "Surfaces à courbure constante", prerequisites: ["surfaces", "hyperbolic-geometry"] },
+  { slug: "fuchsian-groups", level: "M2", title: "Groupes fuchsiens et pavages hyperboliques", prerequisites: ["hyperbolic-geometry", "homographies-cross-ratio"] },
+  { slug: "compact-surfaces-classification", level: "M2", title: "Classification des surfaces compactes", prerequisites: ["quotient-topology", "fundamental-group"] },
 ]);

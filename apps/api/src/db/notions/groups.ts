@@ -24,4 +24,9 @@ export const GROUPS = inDomain("groups", [
   { slug: "semidirect-products", level: "M1", title: "Produits semi-directs", prerequisites: ["direct-products", "normal-subgroups-quotients", "group-actions"] },
   { slug: "solvable-groups", level: "M1", title: "Groupes résolubles", prerequisites: ["isomorphism-theorems"] },
   { slug: "group-representations", level: "M1", title: "Représentations et caractères des groupes finis", prerequisites: ["group-actions", "diagonalization", "inner-product-spaces"] },
+  { slug: "linear-lie-groups", level: "M2", title: "Groupes de Lie linéaires", prerequisites: ["matrix-groups-topology", "matrix-exponential"] },
+  { slug: "lie-algebra-of-linear-group", level: "M2", title: "Algèbre de Lie d'un groupe linéaire", prerequisites: ["linear-lie-groups"] },
+  { slug: "su2-so3-quaternions", level: "M2", title: "SU(2), SO(3) et quaternions", prerequisites: ["linear-lie-groups", "orthogonal-group"] },
+  { slug: "compact-group-representations", level: "M2", title: "Représentations des groupes compacts", prerequisites: ["group-representations", "haar-measure"] },
+  { slug: "peter-weyl-theorem", level: "M2", title: "Théorème de Peter-Weyl", prerequisites: ["compact-group-representations", "spectral-theorem-compact"] },
 ]);

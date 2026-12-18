@@ -6,7 +6,7 @@ intermédiaires »… Plus fine qu'un domaine, plus large qu'une question. Les n
 le socle des fiches à venir (voir [Fiches et notions](study-sheets.md)).
 
 Le graphe est **partagé par tous les utilisateurs**, comme la banque de questions, et **écrit à la main**
-dans le dépôt : 363 notions sur les 15 domaines, de L1 à M2.
+dans le dépôt : 418 notions sur les 18 domaines, de L1 à M2.
 
 Ce document décrit le graphe (modèle, slugs, fichiers sources, validation, synchronisation), puis les pages
 publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines),
@@ -144,7 +144,7 @@ Il est idempotent : relancé, il ne change rien.
 
 ### Ce qu'on y fait
 
-- **Trois niveaux de vue**, selon le zoom. De loin, le *Continent* : les 15 domaines en grille, chacun avec ses 8
+- **Trois niveaux de vue**, selon le zoom. De loin, le *Continent* : les domaines qui ont des notions, en grille, chacun avec ses 8
   notions les plus reliées. Plus près, la *Région* : les notions, leurs titres et leurs liens (une dépendance
   porte une pointe à mi-chemin). Enfin le *Lieu* : la fiche d'une notion.
 - **La fiche d'une notion** s'ouvre au survol, à partir de la Région, ou au clic (le seul moyen au doigt) : son
@@ -186,7 +186,7 @@ Il est idempotent : relancé, il ne change rien.
 
 ## Les domaines
 
-- **`/domaines`** est l'index des quinze domaines, ouvert à tous ; c'est aussi l'accueil de l'étudiant
+- **`/domaines`** est l'index des domaines, ouvert à tous ; c'est aussi l'accueil de l'étudiant
   connecté, sur `/`. Une grille (`IndexGrid`, `IndexCard` du design system), lue à un niveau ou à tous
   (un `SegmentedControl`, gardé dans l'adresse) : chaque cellule montre le nombre de notions du domaine à ce
   niveau et son nom, et mène tout entière à la page du domaine à ce niveau ; un domaine qui ne couvre pas le
@@ -254,14 +254,14 @@ La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : 
 
 ## État actuel
 
-363 notions (138 en L1-L2, 135 en L3, 74 en M1, 16 en M2), 567 liens de prérequis, 20 liens « à explorer ». Les 162
+418 notions (138 en L1-L2, 135 en L3, 74 en M1, 71 en M2), 667 liens de prérequis, 24 liens « à explorer ». Les 162
 questions de la banque sont toutes rattachées, à une ou plusieurs notions : les 72 premières par leur `id`,
 les 90 écrites avec leurs notions (deux pour chacune de 45 notions, trois par domaine) par leur énoncé.
 
 158 notions ont leurs deux fiches, cours et méthode (316 fiches écrites à la main), dont toutes celles de M1 :
-voir [Fiches et notions](study-sheets.md). Les 205 autres n'en ont pas encore (70 en L1-L2, 119 en L3, 16 en M2) :
-l'[atelier de fiches](sheet-workshop.md) les écrit, domaine par domaine. Les notions de M2, en analyse fonctionnelle et
-en probabilités, sont entrées dans le graphe sans fiche ([Le niveau M2](m2.md)).
+voir [Fiches et notions](study-sheets.md). Les 260 autres n'en ont pas encore (70 en L1-L2, 119 en L3, 71 en M2) :
+l'[atelier de fiches](sheet-workshop.md) les écrit, domaine par domaine. Les notions de M2, dans quatorze domaines dont
+les trois qui n'ont que ce niveau, sont entrées dans le graphe sans fiche ([Le niveau M2](m2.md)).
 
 - Les fondations (ensembles et applications, relations d'équivalence, récurrence, dénombrabilité) sont
   rangées en combinatoire, faute de domaine dédié.

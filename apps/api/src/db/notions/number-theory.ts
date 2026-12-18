@@ -25,4 +25,9 @@ export const NUMBER_THEORY = inDomain("number-theory", [
   { slug: "pell-equation", level: "M1", title: "Équation de Pell-Fermat", prerequisites: ["continued-fractions"] },
   { slug: "riemann-zeta", level: "M1", title: "Fonction zêta de Riemann", prerequisites: ["riemann-series", "holomorphic-functions"] },
   { slug: "prime-number-theorem", level: "M1", title: "Théorème des nombres premiers", prerequisites: ["arithmetic-functions", "riemann-zeta"] },
+  { slug: "dirichlet-characters", level: "M2", title: "Caractères de Dirichlet", prerequisites: ["unit-group-mod-n", "finite-abelian-groups"] },
+  { slug: "dirichlet-l-functions", level: "M2", title: "Fonctions L de Dirichlet", prerequisites: ["dirichlet-characters", "riemann-zeta"] },
+  { slug: "dirichlet-arithmetic-progressions", level: "M2", title: "Théorème de la progression arithmétique", prerequisites: ["dirichlet-l-functions"] },
+  { slug: "zeta-functional-equation", level: "M2", title: "Équation fonctionnelle de la fonction zêta", prerequisites: ["riemann-zeta", "fourier-transform"] },
+  { slug: "p-adic-numbers", level: "M2", title: "Nombres p-adiques et lemme de Hensel", prerequisites: ["metric-completeness", "primitive-roots"] },
 ]);

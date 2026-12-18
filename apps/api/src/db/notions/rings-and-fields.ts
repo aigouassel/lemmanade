@@ -26,4 +26,9 @@ export const RINGS_AND_FIELDS = inDomain("rings-and-fields", [
   { slug: "galois-correspondence", level: "M1", title: "Correspondance de Galois", prerequisites: ["splitting-fields", "group-actions"] },
   { slug: "galois-group-of-polynomial", level: "M1", title: "Groupe de Galois d'un polynôme", prerequisites: ["galois-correspondence", "symmetric-group"] },
   { slug: "solvability-by-radicals", level: "M1", title: "Résolubilité par radicaux", prerequisites: ["galois-correspondence", "solvable-groups"] },
+  { slug: "noetherian-rings", level: "M2", title: "Anneaux noethériens et théorème de la base de Hilbert", prerequisites: ["rings-ideals", "ring-quotients"] },
+  { slug: "modules-over-pid", level: "M2", title: "Modules de type fini sur un anneau principal", prerequisites: ["principal-ideal-domains"], related: ["finite-abelian-groups"] },
+  { slug: "ring-localization", level: "M2", title: "Localisation et anneaux locaux", prerequisites: ["integral-domains", "rings-ideals"] },
+  { slug: "algebraic-integers", level: "M2", title: "Entiers algébriques et extensions entières", prerequisites: ["algebraic-elements", "noetherian-rings"] },
+  { slug: "dedekind-domains", level: "M2", title: "Anneaux de Dedekind et factorisation des idéaux", prerequisites: ["algebraic-integers", "ring-localization"] },
 ]);

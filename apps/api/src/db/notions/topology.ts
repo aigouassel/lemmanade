@@ -23,4 +23,9 @@ export const TOPOLOGY = inDomain("topology", [
   { slug: "tychonoff-theorem", level: "M1", title: "Théorème de Tychonoff", prerequisites: ["compactness", "induced-product-topology"] },
   { slug: "fundamental-group", level: "M1", title: "Homotopie et groupe fondamental", prerequisites: ["path-connectedness", "group-definition"] },
   { slug: "covering-spaces", level: "M1", title: "Revêtements", prerequisites: ["fundamental-group"] },
+  { slug: "van-kampen-theorem", level: "M2", title: "Théorème de Van Kampen", prerequisites: ["fundamental-group"] },
+  { slug: "universal-covering", level: "M2", title: "Revêtement universel et classification des revêtements", prerequisites: ["covering-spaces"] },
+  { slug: "simplicial-homology", level: "M2", title: "Homologie simpliciale", prerequisites: ["finite-abelian-groups", "quotient-topology"] },
+  { slug: "singular-homology", level: "M2", title: "Homologie singulière et invariance par homotopie", prerequisites: ["simplicial-homology", "fundamental-group"] },
+  { slug: "brouwer-fixed-point", level: "M2", title: "Théorème du point fixe de Brouwer", prerequisites: ["singular-homology"] },
 ]);

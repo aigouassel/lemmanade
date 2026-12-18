@@ -24,4 +24,9 @@ export const COMPLEX_ANALYSIS = inDomain("complex-analysis", [
   { slug: "schwarz-lemma", level: "M1", title: "Lemme de Schwarz", prerequisites: ["maximum-modulus"] },
   { slug: "conformal-maps", level: "M1", title: "Applications conformes et automorphismes du disque", prerequisites: ["open-mapping-holomorphic", "schwarz-lemma"] },
   { slug: "riemann-mapping-theorem", level: "M1", title: "Théorème de représentation conforme de Riemann", prerequisites: ["conformal-maps", "arzela-ascoli"] },
+  { slug: "weierstrass-factorization", level: "M2", title: "Produits infinis et factorisation de Weierstrass", prerequisites: ["identity-theorem", "complex-exponential-logarithm"] },
+  { slug: "mittag-leffler-theorem", level: "M2", title: "Théorème de Mittag-Leffler", prerequisites: ["laurent-series"], related: ["weierstrass-factorization"] },
+  { slug: "analytic-continuation", level: "M2", title: "Prolongement analytique et monodromie", prerequisites: ["identity-theorem", "covering-spaces"] },
+  { slug: "riemann-surfaces", level: "M2", title: "Surfaces de Riemann", prerequisites: ["analytic-continuation", "conformal-maps"] },
+  { slug: "weierstrass-elliptic-functions", level: "M2", title: "Fonctions elliptiques de Weierstrass", prerequisites: ["liouville-theorem", "residue-theorem"], related: ["elliptic-curves-group-law"] },
 ]);

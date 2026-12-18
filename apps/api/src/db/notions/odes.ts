@@ -18,4 +18,9 @@ export const ODES = inDomain("odes", [
   { slug: "peano-theorem", level: "M1", title: "Théorème de Cauchy-Peano : existence sans unicité", prerequisites: ["cauchy-lipschitz", "arzela-ascoli"] },
   { slug: "lyapunov-stability", level: "M1", title: "Stabilité des équilibres (linéarisation, Lyapunov)", prerequisites: ["autonomous-systems", "linear-differential-systems"] },
   { slug: "sturm-liouville", level: "M1", title: "Problèmes aux limites de Sturm-Liouville", prerequisites: ["second-order-variable-coefficients", "hilbert-spaces"] },
+  { slug: "phase-portraits-flows", level: "M2", title: "Flot d'une équation autonome et portraits de phase", prerequisites: ["autonomous-systems", "maximal-solutions"] },
+  { slug: "hartman-grobman", level: "M2", title: "Théorème de Hartman-Grobman", prerequisites: ["lyapunov-stability", "phase-portraits-flows"] },
+  { slug: "poincare-bendixson", level: "M2", title: "Théorème de Poincaré-Bendixson", prerequisites: ["phase-portraits-flows"] },
+  { slug: "limit-cycles-poincare-map", level: "M2", title: "Cycles limites et application de premier retour", prerequisites: ["poincare-bendixson"] },
+  { slug: "equilibrium-bifurcations", level: "M2", title: "Bifurcations des équilibres", prerequisites: ["lyapunov-stability", "implicit-function-theorem"] },
 ]);
