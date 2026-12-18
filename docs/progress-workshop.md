@@ -5,14 +5,14 @@ Une tâche Claude planifiée dit où en est la banque, **notion par notion** :
 - l'état de chaque fiche (cours et méthode) ;
 - le nombre d'exercices qui touchent la notion, par statut.
 
-Elle lit ces chiffres dans la fonction Neon `bank`, celle des ateliers de [questions](question-workshop.md) et de [fiches](sheet-workshop.md), et les rend dans un **Claude Doc**, qu'elle réécrit à chaque passage. Elle n'écrit rien dans la banque : la route est en lecture seule.
+Elle lit ces chiffres dans la fonction Neon `bank`, celle des ateliers de [questions](question-workshop.md) et de [fiches](sheet-workshop.md), et les rend **dans sa propre session** : le rapport est sa réponse finale, sans document externe. Elle n'écrit rien dans la banque : la route est en lecture seule.
 
 ```
 Tâche « avancement »
   GET /progress      → l'avancement de chaque notion, par domaine
          └──── fonction Neon `bank` ────┘
                      ↓
-       Claude Doc « TerraMath — Avancement de la banque »
+       le rapport, réponse finale de la session
 ```
 
 ## Qui appelle
@@ -56,28 +56,28 @@ Toutes les notions du graphe sont dans la réponse, une fois chacune.
 
 ## La tâche
 
-Une tâche planifiée de Claude Code, « TerraMath : avancement de la banque », réglée comme celles des deux autres ateliers :
+Une tâche planifiée de Claude Code, « TerraMath : avancement de la banque ». Chaque passage est une session, que l'on ouvre depuis l'historique de la tâche : le rapport y est la dernière réponse.
 
 | Réglage | Valeur |
 | --- | --- |
-| Modèle | Opus 5.5 |
+| Modèle | Sonnet 5.5 |
 | Déclencheur | tous les jours à 7 h 55, heure de Paris |
 | Dépôt | aucun |
-| Environnement cloud | Default |
-| Connecteurs | Claude Docs seulement |
+| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets |
+| Connecteurs | aucun |
 
 Son prompt vit dans la tâche, avec la clé de vérification : il n'est pas copié ici. Il fait trois choses :
 
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
-2. Il réécrit le Claude Doc « TerraMath — Avancement de la banque » (il le crée s'il n'existe pas), en français :
+2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
    - la date du passage et une vue d'ensemble (`total`, `current`) ;
    - un tableau par domaine ;
    - puis, pour chaque domaine, un tableau de ses notions (cours, méthode, exercices).
 
    Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
-3. Il n'invente aucun chiffre. Si l'appel échoue encore, le doc ne donne que la date et l'erreur.
+3. Il n'invente aucun chiffre. Si l'appel échoue encore, la réponse ne donne que la date et l'erreur.
 
-L'hôte de la fonction doit être dans les domaines autorisés du compte, comme pour les autres tâches ([apps/functions](../apps/functions/README.md#déployer)).
+L'environnement « Default » refuse l'hôte de la fonction (`connect_rejected, HTTP 403`) : la tâche a besoin du sien. Le connecteur Claude Docs ne se charge pas dans une tâche planifiée de Claude Code, d'où un rapport dans la session.
 
 ## Où est le code
 
