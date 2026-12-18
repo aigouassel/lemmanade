@@ -33,12 +33,20 @@ export const SHEET_WORKSHOP_ORDER: readonly Domain[] = [
 ];
 
 /**
+ * The domain the workshop is covering: the first of its order that still lacks a sheet. `null`
+ * when none does.
+ */
+export function sheetWorkshopDomain(lacksASheet: (domain: Domain) => boolean): Domain | null {
+  return SHEET_WORKSHOP_ORDER.find(lacksASheet) ?? null;
+}
+
+/**
  * What the writing task reads before writing: the room left, and the notions of the first
  * domain (in the workshop's order) that still lack a sheet, a notion's prerequisites first.
  */
 export async function writeSheetBrief(workshop: SheetWorkshopRepository): Promise<SheetBrief> {
   const [lacking, pending] = await Promise.all([workshop.lackingSheets(), workshop.countPending()]);
-  const domain = SHEET_WORKSHOP_ORDER.find((d) => lacking.some((n) => n.domain === d)) ?? null;
+  const domain = sheetWorkshopDomain((d) => lacking.some((n) => n.domain === d));
   return {
     room: Math.max(0, MAX_PENDING_SHEETS - pending),
     domain,

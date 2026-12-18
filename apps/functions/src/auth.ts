@@ -8,19 +8,19 @@ import { timingSafeEqual } from "node:crypto";
  */
 export type Role = "writer" | "verifier";
 
-/** Lets a request through only with the key of this role. */
-export type Guard = (role: Role) => MiddlewareHandler;
+/** Lets a request through only with the key of one of these roles. */
+export type Guard = (...roles: Role[]) => MiddlewareHandler;
 
 /**
  * The guard of the function, on the key of each role sent as `Authorization: Bearer …`. No key,
- * or an unknown one: 401. The key of the other role: 403, a role cannot do the other's work.
+ * or an unknown one: 401. The key of a role not let in: 403, a role cannot do the other's work.
  */
 export function keyGuard(keys: Record<Role, string>): Guard {
-  return (role) => async (c, next) => {
+  return (...roles) => async (c, next) => {
     const key = /^Bearer (.+)$/.exec(c.req.header("authorization") ?? "")?.[1];
     const caller = key && (Object.keys(keys) as Role[]).find((r) => sameText(key, keys[r]));
     if (!caller) return c.json({ error: WORKSHOP_ERRORS.unauthorized }, 401);
-    if (caller !== role) return c.json({ error: WORKSHOP_ERRORS.wrongRole }, 403);
+    if (!roles.includes(caller)) return c.json({ error: WORKSHOP_ERRORS.wrongRole }, 403);
     return next();
   };
 }

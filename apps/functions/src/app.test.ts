@@ -19,6 +19,13 @@ describe("who may call", () => {
     expect((await call("POST", "/questions", "verifier-key", { questions: [] })).status).toBe(403);
   });
 
+  it("lets both keys read the progress report, and no other", async () => {
+    expect((await call("GET", "/progress")).status).toBe(401);
+    expect((await call("GET", "/progress", "nope")).status).toBe(401);
+    expect((await call("GET", "/progress", "writer-key")).status).toBe(200);
+    expect((await call("GET", "/progress", "verifier-key")).status).toBe(200);
+  });
+
   it("keeps each role to its own work on sheets too", async () => {
     expect((await call("GET", "/sheets/pending", "writer-key")).status).toBe(403);
     expect((await call("POST", `/sheets/pending/${ID}/verdict`, "writer-key", { agrees: true })).status).toBe(403);

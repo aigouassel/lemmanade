@@ -172,3 +172,45 @@ export type RefusedSheet = { id: SheetId; kind: SheetKind; notion: WorkshopNotio
  * level they set for a domain, apart from their own. A domain without one follows `level`.
  */
 export type Student = { level: Level | null; favouriteDomains: Domain[]; domainLevels: Partial<Record<Domain, Level>> };
+
+/*
+ * The progress report: where the bank stands, notion by notion. A scheduled Claude task reads it
+ * from the Neon Function `bank` and renders it (docs/progress-workshop.md).
+ */
+
+/** Where a sheet of a notion stands: its status in the bank, or `missing` when none was written. */
+export type SheetProgress = SheetStatus | "missing";
+
+/** How many exercises (questions of the bank) touch a notion, at each status of the question bank. */
+export type ExerciseCounts = { verified: number; pending: number; refused: number };
+
+/** A notion as the bank holds it: the status of each sheet it has, and its exercises by status. */
+export type NotionMaterial = WorkshopNotion & {
+  sheets: Partial<Record<SheetKind, SheetStatus>>;
+  exercises: ExerciseCounts;
+};
+
+/** A notion in the report: every kind of sheet, `missing` included. */
+export type NotionProgress = WorkshopNotion & { sheets: Record<SheetKind, SheetProgress>; exercises: ExerciseCounts };
+
+/** What a set of notions adds up to. */
+export type ProgressSummary = {
+  notions: number;
+  /** Notions whose sheets are all verified. */
+  covered: number;
+  /** Sheets at each progress, across every kind. */
+  sheets: Record<SheetProgress, number>;
+  exercises: ExerciseCounts;
+  /** Notions with no verified exercise. */
+  withoutExercise: number;
+};
+
+export type DomainProgress = { domain: Domain; summary: ProgressSummary; notions: NotionProgress[] };
+
+export type ProgressReport = {
+  /** The domain the sheet workshop is covering, as its brief gives it; `null` when every notion has its sheets. */
+  current: Domain | null;
+  total: ProgressSummary;
+  /** In the sheet workshop's order; each domain's notions by level, then by title. */
+  domains: DomainProgress[];
+};

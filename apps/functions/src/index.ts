@@ -1,6 +1,6 @@
 import { createDb } from "@terramath/db";
 import { DrizzleWorkshopRepository, urlLoads } from "@terramath/db/quiz";
-import { DrizzleSheetWorkshopRepository } from "@terramath/db/study";
+import { DrizzleProgressRepository, DrizzleSheetWorkshopRepository } from "@terramath/db/study";
 import { z } from "zod";
 import { createBankApp } from "./app.ts";
 import { hmacTickets } from "./questions/tickets.ts";
@@ -35,4 +35,5 @@ export default createBankApp({
     tickets: hmacTickets(env.TICKET_SECRET),
   },
   sheets: { workshop: new DrizzleSheetWorkshopRepository(db) },
+  progress: { bank: new DrizzleProgressRepository(db) },
 });

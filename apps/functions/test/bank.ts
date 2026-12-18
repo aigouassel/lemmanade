@@ -1,5 +1,5 @@
 import type { WorkshopRepository } from "@terramath/domain/quiz";
-import type { SheetWorkshopRepository } from "@terramath/domain/study";
+import type { ProgressRepository, SheetWorkshopRepository } from "@terramath/domain/study";
 import type { Hono } from "hono";
 import { createBankApp, type BankDeps } from "../src/app.ts";
 import { hmacTickets } from "../src/questions/tickets.ts";
@@ -40,9 +40,14 @@ export const idleSheets: BankDeps["sheets"] = {
   } satisfies SheetWorkshopRepository,
 };
 
+/** An empty bank for the progress report, for a test that is about something else. */
+export const idleProgress: BankDeps["progress"] = {
+  bank: { material: async () => [] } satisfies ProgressRepository,
+};
+
 /** The function with the test keys; each workshop idle unless the test gives its own. */
 export function testBank(deps: Partial<Omit<BankDeps, "keys">> = {}) {
-  return createBankApp({ keys: TEST_KEYS, questions: idleQuestions, sheets: idleSheets, ...deps });
+  return createBankApp({ keys: TEST_KEYS, questions: idleQuestions, sheets: idleSheets, progress: idleProgress, ...deps });
 }
 
 /** A request to the function, with a key when one is given, and a JSON body. */

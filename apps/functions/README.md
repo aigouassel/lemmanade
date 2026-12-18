@@ -2,22 +2,24 @@
 
 Les [fonctions Neon](https://neon.com/docs/compute/functions/overview) de TerraMath : du code déployé sur
 une branche Neon, à côté de la base. Il y en a une, `bank`, la porte d'entrée de la banque pour les tâches
-Claude planifiées : les questions et les fiches. Ce qu'elle fait est décrit dans
-[Atelier de questions](../../docs/question-workshop.md) et [Atelier de fiches](../../docs/sheet-workshop.md).
+Claude planifiées : les questions, les fiches, et l'avancement des deux. Ce qu'elle fait est décrit dans
+[Atelier de questions](../../docs/question-workshop.md), [Atelier de fiches](../../docs/sheet-workshop.md) et
+[Atelier d'avancement](../../docs/progress-workshop.md).
 
 ```
 src/index.ts             l'entrée que Neon exécute : lit ses variables, ouvre la base, monte l'app
-src/app.ts               l'app (Hono) : les deux modules derrière les mêmes clés (BankDeps)
+src/app.ts               l'app (Hono) : les trois modules derrière les mêmes clés (BankDeps)
 src/auth.ts              les rôles et leurs clés (keyGuard), la comparaison en temps constant
 src/questions/           l'atelier de questions : ses routes, les jetons de verdict (HMAC)
 src/sheets/              l'atelier de fiches : ses routes, montées sous /sheets
+src/progress/            l'atelier d'avancement : sa route, en lecture seule, montée sous /progress
 scripts/build.mjs        l'assemblage local, celui que fait la CLI Neon au déploiement
 scripts/deploy.mjs       le déploiement sur une branche
 test/                    l'app de test (clés, ateliers au repos), la base de test
 ```
 
-**Un module par atelier.** Chacun exporte ses routes (`questionRoutes`, `sheetRoutes`), montées par
-`createBankApp` sur ses propres dépendances (`QuestionDeps`, `SheetDeps`) et sur la garde commune
+**Un module par atelier.** Chacun exporte ses routes (`questionRoutes`, `sheetRoutes`, `progressRoutes`), montées par
+`createBankApp` sur ses propres dépendances (`QuestionDeps`, `SheetDeps`, `ProgressDeps`) et sur la garde commune
 (`keyGuard`) ; ses tests sont à côté, `*.test.ts` hors base, `*.int.test.ts` contre la base. Un nouvel
 atelier est un nouveau dossier, monté de la même façon.
 

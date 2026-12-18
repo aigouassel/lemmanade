@@ -1,6 +1,6 @@
 import { createDb, type Db } from "@terramath/db";
 import { DrizzleWorkshopRepository } from "@terramath/db/quiz";
-import { DrizzleSheetWorkshopRepository } from "@terramath/db/study";
+import { DrizzleProgressRepository, DrizzleSheetWorkshopRepository } from "@terramath/db/study";
 import { TransactionRollbackError } from "drizzle-orm";
 import { afterAll } from "vitest";
 import { hmacTickets } from "../src/questions/tickets.ts";
@@ -29,6 +29,7 @@ export function bankOn(tx: Db) {
     testBank({
       questions: { workshop: new DrizzleWorkshopRepository(tx), checkUrl: async () => true, tickets: hmacTickets("ticket-secret") },
       sheets: { workshop: new DrizzleSheetWorkshopRepository(tx) },
+      progress: { bank: new DrizzleProgressRepository(tx) },
     }),
   );
 }

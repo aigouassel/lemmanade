@@ -49,6 +49,7 @@ Le comportement du produit est décrit **par sujet** dans `docs/` :
 | L'ajout du niveau M2 : décisions, questions ouvertes, avancement (en pause) | [Niveau M2](docs/m2.md) |
 | Les tâches Claude qui rédigent et vérifient des questions | [Atelier de questions](docs/question-workshop.md) |
 | Les tâches Claude qui rédigent et vérifient des fiches | [Atelier de fiches](docs/sheet-workshop.md) |
+| La tâche Claude qui rend l'avancement des fiches et des exercices, notion par notion | [Atelier d'avancement](docs/progress-workshop.md) |
 | Essayer un quiz sans compte | [Mode découverte](docs/discovery-mode.md) |
 | La couleur des domaines | [Tags de domaine](docs/domain-tags.md) |
 | Le citron, et sa page | [Le citron, objet mathématique](docs/citron-mathematique.md) |
