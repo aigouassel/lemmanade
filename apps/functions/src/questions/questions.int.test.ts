@@ -171,7 +171,7 @@ describe("the question workshop against the database", () => {
       await refuse(id, `BAD_LEVEL: ${to}`);
       expect((await relevelQuestions(workshop)).find((r) => r.id === id)).toEqual({ id, from, to, outcome: "relevelled" });
       const [moved] = await tx.select().from(question).where(eq(question.id, id));
-      expect(moved).toMatchObject({ level: to, status: "pending", refusalReason: null });
+      expect(moved).toMatchObject({ level: to, status: "pending" });
 
       // Refused for its level again: it was moved once, it stays refused.
       await refuse(id, `BAD_LEVEL: ${from}`);

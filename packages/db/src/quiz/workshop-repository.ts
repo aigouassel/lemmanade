@@ -161,8 +161,7 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
     // One statement: two runs cannot both move the same question.
     const moved = await this.db
       .update(question)
-      // refusal_reason is no longer used, but still checked (null unless refused) until it is dropped.
-      .set({ level: to, status: "pending", refusalReason: null })
+      .set({ level: to, status: "pending" })
       .where(and(eq(question.id, questionId), eq(question.status, "refused"), eq(question.level, from)))
       .returning({ id: question.id });
     return moved.length === 1;

@@ -150,17 +150,11 @@ export const question = pgTable(
     explanation: text("explanation").notNull(),
     // `pending` by default: a write that forgets the status gives a question nobody is served.
     status: questionStatusEnum("status").notNull().default("pending"),
-    /**
-     * No longer read nor written: the reasons live in `question_verification`. Dropped by a
-     * later migration, once the deployed API no longer selects it.
-     */
-    refusalReason: text("refusal_reason"),
     createdAt: timestampNow("created_at"),
   },
   (t) => [
     // Composing a quiz looks for questions of a given level and domain.
     index("question_level_domain_idx").on(t.level, t.domain),
-    check("question_refusal_reason_check", sql`${t.refusalReason} is null or ${t.status} = 'refused'`),
   ],
 );
 
