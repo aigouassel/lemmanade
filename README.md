@@ -1,6 +1,6 @@
 # TerraMath 🍋
 
-Étudier les maths, une notion à la fois, du L1 au M1. TerraMath réunit trois choses :
+Étudier les maths, une notion à la fois, du L1 au M2. TerraMath réunit trois choses :
 
 - **une carte** de 347 notions reliées par leurs prérequis, pour se repérer ;
 - **des fiches** de cours et de méthode, une par notion, pour revoir ;

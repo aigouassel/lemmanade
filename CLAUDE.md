@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-TerraMath : étudier les maths, une notion à la fois, du L1 au M1. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
+TerraMath : étudier les maths, une notion à la fois, du L1 au M2. Une **carte** de notions reliées par leurs prérequis, des **fiches** de cours et de méthode, et des **quiz** courts que Claude prépare et corrige. La carte, les domaines, les notions et les fiches sont publics ; les quiz demandent un compte, et chaque utilisateur fournit sa propre clé Anthropic (BYOK).
 
 Le [README](README.md) est la vue d'ensemble : les pages, le repo, démarrer, et où trouver le reste. Le comportement du produit est décrit par sujet dans `docs/`, le fonctionnement de chaque workspace dans son README. Ce fichier ne garde que l'essentiel et les règles à respecter.
 

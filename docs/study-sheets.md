@@ -55,7 +55,7 @@ question seule est trop étroite. L'échelle retenue est la **notion** : « diag
 des valeurs intermédiaires »…
 
 Les notions forment un **vocabulaire partagé**, comme les domaines : un utilisateur n'en crée pas.
-Le graphe est écrit à la main dans le dépôt (347 notions, de L1 à M1) : voir [Notions](notions.md).
+Le graphe est écrit à la main dans le dépôt (363 notions, de L1 à M2) : voir [Notions](notions.md).
 
 Le **slug** d'une notion est unique dans tout le graphe, et figé une fois synchronisé : il doit être assez
 précis pour ne jamais devenir ambigu (`open-mapping-banach` et `open-mapping-holomorphic` pour deux

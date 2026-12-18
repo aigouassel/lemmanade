@@ -6,7 +6,7 @@ intermédiaires »… Plus fine qu'un domaine, plus large qu'une question. Les n
 le socle des fiches à venir (voir [Fiches et notions](study-sheets.md)).
 
 Le graphe est **partagé par tous les utilisateurs**, comme la banque de questions, et **écrit à la main**
-dans le dépôt : 347 notions sur les 15 domaines, de L1 à M1.
+dans le dépôt : 363 notions sur les 15 domaines, de L1 à M2.
 
 Ce document décrit le graphe (modèle, slugs, fichiers sources, validation, synchronisation), puis les pages
 publiques qui le montrent : [la carte](#la-carte), [les domaines](#les-domaines),
@@ -254,13 +254,14 @@ La page d'un domaine mène à la carte par « Voir ce domaine sur la carte » : 
 
 ## État actuel
 
-347 notions (138 en L1-L2, 135 en L3, 74 en M1), 537 liens de prérequis, 18 liens « à explorer ». Les 162
+363 notions (138 en L1-L2, 135 en L3, 74 en M1, 16 en M2), 567 liens de prérequis, 20 liens « à explorer ». Les 162
 questions de la banque sont toutes rattachées, à une ou plusieurs notions : les 72 premières par leur `id`,
 les 90 écrites avec leurs notions (deux pour chacune de 45 notions, trois par domaine) par leur énoncé.
 
 158 notions ont leurs deux fiches, cours et méthode (316 fiches écrites à la main), dont toutes celles de M1 :
-voir [Fiches et notions](study-sheets.md). Les 189 autres n'en ont pas encore (70 en L1-L2, 119 en L3) :
-l'[atelier de fiches](sheet-workshop.md) les écrit, domaine par domaine.
+voir [Fiches et notions](study-sheets.md). Les 205 autres n'en ont pas encore (70 en L1-L2, 119 en L3, 16 en M2) :
+l'[atelier de fiches](sheet-workshop.md) les écrit, domaine par domaine. Les notions de M2, en analyse fonctionnelle et
+en probabilités, sont entrées dans le graphe sans fiche ([Le niveau M2](m2.md)).
 
 - Les fondations (ensembles et applications, relations d'équivalence, récurrence, dénombrabilité) sont
   rangées en combinatoire, faute de domaine dédié.

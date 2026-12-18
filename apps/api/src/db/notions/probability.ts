@@ -26,4 +26,12 @@ export const PROBABILITY = inDomain("probability", [
   { slug: "recurrence-transience", level: "M1", title: "Récurrence et transience", prerequisites: ["markov-chains", "stirling-formula"] },
   { slug: "conditional-expectation", level: "M1", title: "Espérance conditionnelle", prerequisites: ["measure-theoretic-random-variables", "projection-theorem"] },
   { slug: "martingales", level: "M1", title: "Martingales", prerequisites: ["conditional-expectation"] },
+  { slug: "continuous-time-martingales", level: "M2", title: "Martingales à temps continu", prerequisites: ["martingales"] },
+  { slug: "brownian-motion", level: "M2", title: "Mouvement brownien", prerequisites: ["characteristic-functions", "central-limit-theorem"], related: ["random-walks"] },
+  { slug: "brownian-paths", level: "M2", title: "Trajectoires du mouvement brownien", prerequisites: ["brownian-motion", "borel-cantelli"] },
+  { slug: "brownian-strong-markov", level: "M2", title: "Propriété de Markov forte du mouvement brownien", prerequisites: ["brownian-motion", "continuous-time-martingales"] },
+  { slug: "ito-integral", level: "M2", title: "Intégrale stochastique d'Itô", prerequisites: ["brownian-motion", "continuous-time-martingales"] },
+  { slug: "ito-formula", level: "M2", title: "Formule d'Itô", prerequisites: ["ito-integral"] },
+  { slug: "stochastic-differential-equations", level: "M2", title: "Équations différentielles stochastiques", prerequisites: ["ito-formula", "cauchy-lipschitz"] },
+  { slug: "girsanov-theorem", level: "M2", title: "Théorème de Girsanov", prerequisites: ["ito-formula", "radon-nikodym"] },
 ]);
