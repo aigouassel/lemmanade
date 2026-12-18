@@ -1,13 +1,19 @@
+import type { Level } from "../../curriculum.ts";
 import type { WorkshopRepository } from "../repositories/workshop-repository.ts";
 import type { ReferenceAnswer, Verdict } from "../types.ts";
+import { BadLevelReason } from "../value-objects/bad-level-reason.ts";
+
+/** What a ticket is for: a question at its level. Moved to another level, it needs a new one. */
+export type TicketSubject = { id: string; level: Level };
 
 /**
  * Proof that the verifier answered a question before seeing its solution. The application
- * signs it (an HMAC): a ticket cannot be forged, nor used for another question.
+ * signs it (an HMAC): a ticket cannot be forged, nor used for another question, nor for the same
+ * question once moved to another level and pending again.
  */
 export type VerdictTicket = {
-  issue(questionId: string): string;
-  isValid(ticket: string, questionId: string): boolean;
+  issue(subject: TicketSubject): string;
+  isValid(ticket: string, subject: TicketSubject): boolean;
 };
 
 export type SolutionOpening = "not_pending" | "blank_answer" | (ReferenceAnswer & { ticket: string });
@@ -26,14 +32,17 @@ export async function openSolution(
   if (answer.trim() === "") return "blank_answer";
   const reference = await workshop.referenceAnswer(questionId);
   if (!reference) return "not_pending";
-  return { ...reference, ticket: tickets.issue(questionId) };
+  const { level, ...shown } = reference;
+  return { ...shown, ticket: tickets.issue({ id: questionId, level }) };
 }
 
-export type Settlement = "settled" | "not_pending" | "invalid_ticket" | "reason_required";
+export type Settlement = "settled" | "not_pending" | "invalid_ticket" | "reason_required" | "malformed_bad_level";
 
 /**
  * The blind check, second half: the verdict. It needs the ticket of this question, so nobody
  * judges a question without having answered it; a refusal says why, for whoever tunes the writer.
+ * A refusal for the level alone is written exactly `BAD_LEVEL: <level>`: any other reason that
+ * starts with `BAD_LEVEL` is refused, so that such a question is never lost to a typo.
  */
 export async function settleQuestion(
   workshop: WorkshopRepository,
@@ -42,7 +51,21 @@ export async function settleQuestion(
   ticket: string,
   verdict: Verdict,
 ): Promise<Settlement> {
-  if (!tickets.isValid(ticket, questionId)) return "invalid_ticket";
-  if (!verdict.agrees && verdict.reason.trim() === "") return "reason_required";
+  const pending = await workshop.referenceAnswer(questionId);
+  if (!pending) return "not_pending";
+  if (!tickets.isValid(ticket, { id: questionId, level: pending.level })) return "invalid_ticket";
+  if (!verdict.agrees) {
+    if (verdict.reason.trim() === "") return "reason_required";
+    if (BadLevelReason.claims(verdict.reason) && !isWellWritten(verdict.reason)) return "malformed_bad_level";
+  }
   return (await workshop.settle(questionId, verdict)) ? "settled" : "not_pending";
+}
+
+function isWellWritten(reason: string): boolean {
+  try {
+    BadLevelReason.parse(reason);
+    return true;
+  } catch {
+    return false;
+  }
 }

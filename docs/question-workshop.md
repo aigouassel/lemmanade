@@ -98,23 +98,47 @@ pas son prompt :
    Chaque verdict entre dans l'historique de la question (`question_verification`,
    [le statut d'une question](question-bank.md#le-statut-dune-question)).
 
-- **Le jeton** est une signature (HMAC) de l'identifiant de la question, faite avec un secret que seule la
-  fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une question sans y
-  avoir d'abord répondu.
+- **Le jeton** est une signature (HMAC) de l'identifiant de la question et de son niveau, faite avec un secret
+  que seule la fonction connaît. Sans lui, pas de verdict (`403 invalid_ticket`) : on ne juge pas une
+  question sans y avoir d'abord répondu. Une question [reclassée](#refusée-pour-son-niveau) change de
+  niveau, donc de jeton : il faut y répondre à nouveau.
 - **La réponse de la tâche n'est pas conservée.** Seul le motif d'un refus l'est.
 - **Une question se règle une fois** : `verified` ou `refused`, elle n'est plus en attente
   (`404 question_not_pending`).
 - **Une question refusée reste dans la banque**, jamais servie. Son énoncé compte toujours comme connu : elle
   n'est pas réécrite à l'identique. Son motif est donné à la tâche de rédaction par le brief (`refusals`).
 
+## Refusée pour son niveau
+
+Une question juste, mais d'un autre niveau que celui qu'elle annonce, n'est pas perdue : elle est reclassée,
+puis vérifiée à nouveau.
+
+- **Le motif a une forme exacte** : `BAD_LEVEL: <niveau>`, par exemple `BAD_LEVEL: L1-L2`, où le niveau est
+  celui auquel la question appartient (`L1-L2`, `L3`, `M1` ou `M2`). La tâche de vérification ne l'écrit que
+  si le niveau est le seul défaut ; une erreur de mathématiques donne un motif ordinaire.
+- **Un motif qui commence par `BAD_LEVEL` sans cette forme est refusé** (`400 invalid_body`) : une faute de
+  frappe ne doit pas faire manquer le reclassement. La règle vit dans `BadLevelReason`
+  (`packages/domain/src/quiz/value-objects/`).
+- **Le reclassement** (`relevelQuestions`, `packages/domain/src/quiz/usecases/relevel-questions.ts`) prend
+  chaque question `refused` dont le dernier refus est un `BAD_LEVEL`, la place au niveau nommé, et la remet
+  en `pending`. Le refus reste dans l'historique (`question_verification`) ; la question n'a plus de motif
+  courant, et la tâche de vérification la revoit à son nouveau niveau.
+- **Une question ne se reclasse qu'une fois.** Elle reste refusée si elle a déjà un `BAD_LEVEL` plus ancien
+  dans son historique, si le motif nomme le niveau qu'elle a déjà, ou si la case visée contient déjà le même
+  énoncé.
+- **C'est l'API qui le lance**, dans son propre processus : au démarrage, puis toutes les 5 minutes
+  ([apps/api](../apps/api/README.md#tâches-de-fond)). Sur Render, le service s'endort quand personne ne
+  l'appelle : le reclassement attend alors son réveil, ce qui ne perd rien.
+
 ## Où est le code
 
 | Quoi | Où |
 | --- | --- |
-| Les règles : le brief, le dépôt, le frein, la vérification à l'aveugle | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`) |
+| Les règles : le brief, le dépôt, le frein, la vérification à l'aveugle, le reclassement | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`, `relevel-questions.ts`) |
 | Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
 | Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
 | Les routes, les jetons | `apps/functions/src/questions/` ; les clés : `apps/functions/src/auth.ts` |
+| Le lancement du reclassement, toutes les 5 minutes | `apps/api/src/workshop/relevel-job.ts` |
 | Les derniers refus, en lecture seule | `scripts/src/workshop/refused-questions.ts` ([scripts](../scripts/README.md#les-refus-des-ateliers)) |
 
 ## Tests
@@ -122,4 +146,5 @@ pas son prompt :
 - `packages/domain/src/quiz/tests/workshop.test.ts` : les règles, sur une banque en mémoire.
 - `apps/functions/src/app.test.ts` : les rôles, hors base.
 - `apps/functions/src/questions/questions.test.ts` : les routes, hors base.
-- `apps/functions/src/questions/questions.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée.
+- `apps/functions/src/questions/questions.int.test.ts` : le parcours complet contre la branche `dev`, dans une transaction annulée, reclassement compris.
+- `apps/api/src/workshop/relevel-job.test.ts` : le rythme du reclassement (au démarrage, puis à intervalle, sans chevauchement).

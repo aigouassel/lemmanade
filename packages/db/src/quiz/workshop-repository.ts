@@ -3,6 +3,7 @@ import type {
   BriefNotion,
   CellCoverage,
   KnownStatement,
+  MisleveledQuestion,
   PendingQuestion,
   QuestionStatusCounts,
   ReferenceAnswer,
@@ -11,6 +12,7 @@ import type {
   Verdict,
   WorkshopRepository,
 } from "@terramath/domain/quiz";
+import type { Level } from "@terramath/domain/curriculum";
 import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { notion, question, questionNotion, questionVerification } from "../schema.ts";
@@ -109,9 +111,9 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       .orderBy(asc(question.createdAt), asc(question.id));
   }
 
-  async referenceAnswer(questionId: string): Promise<ReferenceAnswer | null> {
+  async referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level }) | null> {
     const [found] = await this.db
-      .select({ solution: question.solution, explanation: question.explanation })
+      .select({ solution: question.solution, explanation: question.explanation, level: question.level })
       .from(question)
       .where(and(eq(question.id, questionId), eq(question.status, "pending")));
     return found ?? null;
@@ -133,6 +135,37 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
       });
       return true;
     });
+  }
+
+  async misleveled(): Promise<MisleveledQuestion[]> {
+    const badLevel = sql`${questionVerification.reason} like 'BAD_LEVEL%'`;
+    const rows = await this.db
+      .select({
+        id: question.id,
+        level: question.level,
+        domain: question.domain,
+        statement: question.statement,
+        reason: sql<string>`(array_agg(${questionVerification.reason} order by ${questionVerification.createdAt} desc))[1]`,
+        badLevelRefusals: sql<number>`(count(*) filter (where ${badLevel}))::int`,
+      })
+      .from(question)
+      .innerJoin(questionVerification, eq(questionVerification.questionId, question.id))
+      .where(and(eq(question.status, "refused"), eq(questionVerification.outcome, "refused")))
+      .groupBy(question.id)
+      .orderBy(asc(question.createdAt), asc(question.id));
+    // Only those whose latest refusal is for the level: an older one does not count.
+    return rows.filter((r) => r.reason.trimStart().startsWith("BAD_LEVEL"));
+  }
+
+  async relevel(questionId: string, from: Level, to: Level): Promise<boolean> {
+    // One statement: two runs cannot both move the same question.
+    const moved = await this.db
+      .update(question)
+      // refusal_reason is no longer used, but still checked (null unless refused) until it is dropped.
+      .set({ level: to, status: "pending", refusalReason: null })
+      .where(and(eq(question.id, questionId), eq(question.status, "refused"), eq(question.level, from)))
+      .returning({ id: question.id });
+    return moved.length === 1;
   }
 
   async countByStatus(): Promise<QuestionStatusCounts> {

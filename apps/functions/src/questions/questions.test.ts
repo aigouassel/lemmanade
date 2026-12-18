@@ -1,6 +1,7 @@
 import type { WorkshopRepository } from "@terramath/domain/quiz";
 import { describe, expect, it } from "vitest";
 import { caller, idleQuestions, testBank } from "../../test/bank.ts";
+import { hmacTickets } from "./tickets.ts";
 
 const ID = "00000000-0000-4000-8000-000000000001";
 
@@ -13,10 +14,12 @@ const workshop: WorkshopRepository = {
   countPending: async () => 1,
   addPending: async (questions) => questions.map((_, i) => `new-${i}`),
   pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement" }],
-  referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E" } : null),
+  referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E", level: "L3" } : null),
   settle: async (id) => id === ID,
   countByStatus: async () => ({ pending: 1, verified: 0, refused: 0 }),
   refused: async () => [],
+  misleveled: async () => [],
+  relevel: async () => false,
 };
 
 const call = caller(testBank({ questions: { ...idleQuestions, workshop } }));
@@ -71,6 +74,24 @@ describe("verifying", () => {
 
     const res = await call("POST", `/pending/${ID}/verdict`, "verifier-key", { agrees: true, ticket: opened.ticket });
     expect(await res.json()).toEqual({ status: "verified" });
+  });
+
+  it("refuses a BAD_LEVEL reason that names no level, and shows no level with the solution", async () => {
+    const opened = await (await call("POST", `/pending/${ID}/answer`, "verifier-key", { answer: "Mine" })).json();
+    expect(Object.keys(opened).sort()).toEqual(["explanation", "solution", "ticket"]);
+
+    const vague = { agrees: false, ticket: opened.ticket, reason: "BAD_LEVEL: lower" };
+    const res = await call("POST", `/pending/${ID}/verdict`, "verifier-key", vague);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "invalid_body" });
+  });
+
+  it("binds a ticket to the question's level", () => {
+    const tickets = hmacTickets("secret");
+    const ticket = tickets.issue({ id: ID, level: "L3" });
+
+    expect(tickets.isValid(ticket, { id: ID, level: "L3" })).toBe(true);
+    expect(tickets.isValid(ticket, { id: ID, level: "L1-L2" })).toBe(false);
   });
 
   it("requires an answer to open a solution, and a reason to refuse", async () => {

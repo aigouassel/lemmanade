@@ -1,4 +1,5 @@
 import { DrizzleWorkshopRepository } from "@terramath/db/quiz";
+import { relevelQuestions } from "@terramath/domain/quiz";
 import { notion, question, questionNotion, questionVerification, reference } from "@terramath/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -135,6 +136,51 @@ describe("the question workshop against the database", () => {
       const ofAnother = await workshop.refused(1000, [{ level: otherLevel, domain: someNotion!.domain }]);
       expect(ofAnother.map((q) => q.id)).not.toContain(id);
       expect(await workshop.refused(1000, [])).toEqual([]);
+    });
+  });
+
+  it("moves a question refused for its level to that level, pending again, and leaves it refused the second time", async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const call = bankOn(tx);
+      const workshop = new DrizzleWorkshopRepository(tx);
+      const [someNotion] = await tx.select().from(notion).limit(1);
+      const from = someNotion!.level;
+      const to = from === "L3" ? "M1" : "L3";
+      const refuse = async (id: string, reason: string) => {
+        const opened = await (await call("POST", `/pending/${id}/answer`, "verifier-key", { answer: "T" })).json();
+        const res = await call("POST", `/pending/${id}/verdict`, "verifier-key", { agrees: false, ticket: opened.ticket, reason });
+        expect(res.status).toBe(200);
+      };
+      const { results } = await (
+        await call("POST", "/questions", "writer-key", {
+          questions: [
+            {
+              level: from,
+              domain: someNotion!.domain,
+              statement: "Workshop test, at the wrong level",
+              solution: "S",
+              explanation: "E",
+              references: [{ title: "Lemme", url: "https://fr.wikipedia.org/wiki/Lemme", source: "Wikipédia", scope: "topic" }],
+              notions: [someNotion!.slug],
+            },
+          ],
+        })
+      ).json();
+      const id: string = results[0].id;
+
+      await refuse(id, `BAD_LEVEL: ${to}`);
+      expect((await relevelQuestions(workshop)).find((r) => r.id === id)).toEqual({ id, from, to, outcome: "relevelled" });
+      const [moved] = await tx.select().from(question).where(eq(question.id, id));
+      expect(moved).toMatchObject({ level: to, status: "pending", refusalReason: null });
+
+      // Refused for its level again: it was moved once, it stays refused.
+      await refuse(id, `BAD_LEVEL: ${from}`);
+      expect((await relevelQuestions(workshop)).find((r) => r.id === id)?.outcome).toBe("moved_before");
+      const history = await tx.select().from(questionVerification).where(eq(questionVerification.questionId, id));
+      expect(history.map((v) => [v.level, v.reason])).toEqual([
+        [from, `BAD_LEVEL: ${to}`],
+        [to, `BAD_LEVEL: ${from}`],
+      ]);
     });
   });
 });

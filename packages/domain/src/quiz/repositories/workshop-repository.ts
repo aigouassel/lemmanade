@@ -1,8 +1,10 @@
+import type { Level } from "../../curriculum.ts";
 import type {
   BankCell,
   BriefNotion,
   CellCoverage,
   KnownStatement,
+  MisleveledQuestion,
   PendingQuestion,
   QuestionStatusCounts,
   ReferenceAnswer,
@@ -29,10 +31,17 @@ export interface WorkshopRepository {
   addPending(questions: SubmittedQuestion[]): Promise<string[]>;
   /** The pending questions, oldest first. */
   pending(): Promise<PendingQuestion[]>;
-  /** The reference answer of a pending question; `null`: no such pending question. */
-  referenceAnswer(questionId: string): Promise<ReferenceAnswer | null>;
-  /** Makes a pending question `verified` or `refused`; `false`: it was not pending. */
+  /** The reference answer of a pending question, and its level; `null`: no such pending question. */
+  referenceAnswer(questionId: string): Promise<(ReferenceAnswer & { level: Level }) | null>;
+  /** Makes a pending question `verified` or `refused`, and keeps the verdict; `false`: it was not pending. */
   settle(questionId: string, verdict: Verdict): Promise<boolean>;
+  /** The refused questions whose latest refusal is for the level (its reason starts with `BAD_LEVEL`). */
+  misleveled(): Promise<MisleveledQuestion[]>;
+  /**
+   * Moves a refused question from level `from` to level `to`, and makes it `pending` again;
+   * `false`: it is no longer refused at level `from` (another run moved it first).
+   */
+  relevel(questionId: string, from: Level, to: Level): Promise<boolean>;
   /** How many questions are at each status, every status present. */
   countByStatus(): Promise<QuestionStatusCounts>;
   /** The `limit` latest refused questions, most recently written first; only those of `cells` when given. */

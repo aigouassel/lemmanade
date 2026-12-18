@@ -40,6 +40,8 @@ Une question n'est servie que si elle a été vérifiée. Son statut prend trois
   (`db:seed-bank`).
 - **Ce qui écrit `pending`, puis `verified` ou `refused`** : l'[atelier de questions](question-workshop.md),
   deux tâches Claude planifiées, l'une qui rédige, l'autre qui vérifie.
+- **Ce qui remet une question `refused` en `pending`** : le [reclassement](question-workshop.md#refusée-pour-son-niveau)
+  d'une question refusée pour son seul niveau (`BAD_LEVEL: <niveau>`), qui change son niveau, une fois au plus.
 - **Ce qui écrit `pending` sans vérifier ensuite** : un tirage dont aucun brouillon n'a passé la vérification
   y laisse le dernier. C'est la tâche de vérification de l'atelier qui tranche.
 - **`pending` est la valeur par défaut de la colonne** : une écriture qui oublie le statut donne une
