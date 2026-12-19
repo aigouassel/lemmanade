@@ -172,7 +172,7 @@ vérification d'un quiz, sur une seule question :
 6. **Aucun brouillon ne passe la vérification** : le tirage échoue (`unverified`), mais le dernier brouillon
    n'est pas jeté. Il entre dans la banque `pending`, rattaché à sa notion et sans référence : personne ne le
    reçoit, et la tâche de vérification de l'[atelier](question-workshop.md#vérifier-à-laveugle) le reprendra,
-   pour le valider ou le refuser. Il compte dans le [frein](question-workshop.md#le-frein) de l'atelier.
+   pour le valider ou le refuser.
 7. **Tout autre échec** (clé refusée, crédit épuisé, Anthropic indisponible, refus de Claude) ne laisse rien
    dans la banque.
 

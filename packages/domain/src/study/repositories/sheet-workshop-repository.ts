@@ -20,7 +20,6 @@ export interface SheetWorkshopRepository {
    * A slug that names no notion is absent from the map.
    */
   takenKinds(slugs: string[]): Promise<Map<string, SheetKind[]>>;
-  countPending(): Promise<number>;
   /**
    * Adds the sheets as `pending`; their ids, in order. A refused sheet of the same notion and kind
    * is replaced, its reason dropped.

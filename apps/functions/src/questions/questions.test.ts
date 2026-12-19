@@ -11,7 +11,6 @@ const workshop: WorkshopRepository = {
   notionsOf: async () => [],
   statementsOf: async () => [],
   unknownNotions: async () => [],
-  countPending: async () => 1,
   addPending: async (questions) => questions.map((_, i) => `new-${i}`),
   pending: async () => [{ id: ID, level: "L3", domain: "groups", statement: "Statement" }],
   referenceAnswer: async (id) => (id === ID ? { solution: "S", explanation: "E", level: "L3" } : null),
@@ -29,7 +28,7 @@ describe("writing", () => {
     const res = await call("GET", "/brief", "writer-key");
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ room: 11, statements: [], refusals: [] });
+    expect(await res.json()).toMatchObject({ statements: [], refusals: [] });
   });
 
   it("refuses a body outside the contract: no notion, no reference", async () => {

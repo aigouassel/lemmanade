@@ -120,8 +120,6 @@ export type NotionLackingSheets = WorkshopNotion & {
 
 /** What the writing task reads before writing. */
 export type SheetBrief = {
-  /** How many more sheets the workshop accepts before the pending ones are checked. */
-  room: number;
   /** The domain being covered: the first of the workshop's order with a notion lacking a sheet. */
   domain: Domain | null;
   /** The notions of that domain to write for, prerequisites before what builds on them. */
@@ -139,8 +137,6 @@ export const SHEET_SUBMISSION_REJECTIONS = [
   "already_written",
   /** A text leaves a formula open (an odd number of `$`). */
   "unclosed_formula",
-  /** Too many sheets are awaiting their check: nothing more until the verifier has run. */
-  "backlog_full",
 ] as const;
 export type SheetSubmissionRejection = (typeof SHEET_SUBMISSION_REJECTIONS)[number];
 

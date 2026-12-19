@@ -2,9 +2,7 @@ import { LEVELS, type Domain } from '../../curriculum.ts';
 import type { SheetWorkshopRepository } from '../repositories/sheet-workshop-repository.ts';
 import type { NotionLackingSheets, SheetBrief } from '../types.ts';
 
-/** How many sheets may await their check at once: beyond it, the workshop accepts nothing. */
-export const MAX_PENDING_SHEETS = 14;
-/** How many notions a brief offers: a course and a method each fill the room. */
+/** How many notions a brief offers, a course and a method to write for each. */
 export const BRIEF_NOTIONS = 5;
 
 /**
@@ -43,21 +41,17 @@ export function sheetWorkshopDomain(
 }
 
 /**
- * What the writing task reads before writing: the room left, and the notions of the first
- * domain (in the workshop's order) that still lack a sheet, a notion's prerequisites first.
+ * What the writing task reads before writing: the notions of the first domain (in the
+ * workshop's order) that still lack a sheet, a notion's prerequisites first.
  */
 export async function writeSheetBrief(
   workshop: SheetWorkshopRepository
 ): Promise<SheetBrief> {
-  const [lacking, pending] = await Promise.all([
-    workshop.lackingSheets(),
-    workshop.countPending(),
-  ]);
+  const lacking = await workshop.lackingSheets();
   const domain = sheetWorkshopDomain((d) =>
     lacking.some((n) => n.domain === d)
   );
   return {
-    room: Math.max(0, MAX_PENDING_SHEETS - pending),
     domain,
     notions: prerequisitesFirst(
       lacking.filter((n) => n.domain === domain)

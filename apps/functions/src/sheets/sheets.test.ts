@@ -28,7 +28,6 @@ const workshop: SheetWorkshopRepository = {
   ],
   takenKinds: async (slugs) =>
     new Map(slugs.filter((s) => s === 'limit').map((s) => [s, []])),
-  countPending: async () => 1,
   addPending: async (submitted) => submitted.map((_, i) => `sheet-${i}`),
   pending: async () => [
     {
@@ -47,11 +46,10 @@ const workshop: SheetWorkshopRepository = {
 const call = caller(testBank({ sheets: { workshop } }));
 
 describe('the sheet workshop', () => {
-  it('gives the writer its brief: the room left and the notions to write for', async () => {
+  it('gives the writer its brief: the notions to write for', async () => {
     const res = await call('GET', '/sheets/brief', 'writer-key');
 
     expect(await res.json()).toEqual({
-      room: 5,
       domain: 'real-analysis',
       notions: [
         {

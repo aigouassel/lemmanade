@@ -74,10 +74,6 @@ export class DrizzleWorkshopRepository implements WorkshopRepository {
     return slugs.filter((slug) => !found.has(slug));
   }
 
-  countPending(): Promise<number> {
-    return this.db.$count(question, eq(question.status, "pending"));
-  }
-
   async addPending(questions: SubmittedQuestion[]): Promise<string[]> {
     if (questions.length === 0) return [];
     return this.db.transaction(async (tx) => {

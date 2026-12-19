@@ -1,7 +1,6 @@
 import { unclosedFormulas } from "../entities/sheet.ts";
 import type { SheetWorkshopRepository } from "../repositories/sheet-workshop-repository.ts";
 import type { SheetSubmissionResult, SubmittedSheet } from "../types.ts";
-import { MAX_PENDING_SHEETS } from "./write-sheet-brief.ts";
 
 /**
  * Takes a batch from the writing task, its shape already checked against the shared schema.
@@ -12,12 +11,8 @@ export async function submitSheets(
   workshop: SheetWorkshopRepository,
   sheets: SubmittedSheet[],
 ): Promise<SheetSubmissionResult[]> {
-  const [taken, pending] = await Promise.all([
-    workshop.takenKinds([...new Set(sheets.map((s) => s.notion))]),
-    workshop.countPending(),
-  ]);
+  const taken = await workshop.takenKinds([...new Set(sheets.map((s) => s.notion))]);
   const written = new Set([...taken].flatMap(([slug, kinds]) => kinds.map((kind) => `${slug}\n${kind}`)));
-  let room = Math.max(0, MAX_PENDING_SHEETS - pending);
 
   // Sequential: a sheet of the batch is already written when an earlier one was accepted.
   const verdicts: (SheetSubmissionResult | { accepted: true; sheet: SubmittedSheet })[] = sheets.map((s) => {
@@ -26,9 +21,7 @@ export async function submitSheets(
     if (!taken.has(s.notion)) return { accepted: false, reason: "unknown_notion", detail: s.notion };
     if (written.has(key)) return { accepted: false, reason: "already_written" };
     if (open !== undefined) return { accepted: false, reason: "unclosed_formula", detail: open };
-    if (room === 0) return { accepted: false, reason: "backlog_full" };
     written.add(key);
-    room -= 1;
     return { accepted: true, sheet: s };
   });
 

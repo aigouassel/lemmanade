@@ -26,7 +26,6 @@ export interface WorkshopRepository {
   statementsOf(cells: BankCell[]): Promise<KnownStatement[]>;
   /** Among these slugs, those that name no notion. */
   unknownNotions(slugs: string[]): Promise<string[]>;
-  countPending(): Promise<number>;
   /** Adds the questions as `pending`, with their references and notions; their ids, in order. */
   addPending(questions: SubmittedQuestion[]): Promise<string[]>;
   /** The pending questions, oldest first. */

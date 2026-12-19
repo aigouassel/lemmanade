@@ -35,7 +35,6 @@ Sans clé, ou avec une clé inconnue : `401 unauthorized`. Avec la clé de l'aut
 
 Ce que la tâche lit avant d'écrire :
 
-- **`room`** : combien de questions l'atelier accepte encore (voir [le frein](#le-frein)).
 - **`coverage`** : pour chaque case du programme, le nombre de questions vérifiées et en attente. Une case
   est un niveau d'un domaine **qui a au moins une notion** : l'analyse fonctionnelle n'en a pas en L1–L2.
 - **`thinnest`** : les six cases les moins fournies, vides d'abord. C'est pour elles qu'il faut écrire.
@@ -64,7 +63,6 @@ donne un résultat par question, dans l'ordre d'envoi : `{ "accepted": true, "id
 | `duplicate` | même niveau, même domaine et même énoncé qu'une question de la banque, ou du lot |
 | `unknown_notion` | un des slugs ne désigne aucune notion (`detail` : le slug) |
 | `broken_reference` | un des liens ne répond pas (`detail` : l'URL), voir ci-dessous |
-| `backlog_full` | trop de questions attendent leur vérification |
 
 **Un lien répond** quand il est en https et qu'il renvoie un succès (2xx), redirections suivies, en 15 secondes
 au plus. Une réponse qui peut n'être que passagère (pas de réponse du tout, une erreur du serveur 5xx, un 429
@@ -77,13 +75,6 @@ qui se laissent lire sans obstacle. C'est la même règle pour `db:seed-bank` (`
 Les questions acceptées entrent dans la banque en `pending`, avec leurs références et leurs notions, en une
 seule transaction. La tâche lit les refus, corrige et renvoie : un énoncé déjà accepté serait un doublon, donc
 renvoyer le même lot ne crée rien en double.
-
-### Le frein
-
-Au plus **12 questions** attendent leur vérification à la fois. Au-delà, tout dépôt est refusé
-(`backlog_full`) : si la tâche de vérification ne tourne plus, la rédaction s'arrête d'elle-même. Le
-brouillon qu'un [tirage non vérifié](exercises.md#ce-que-fait-un-tirage) laisse en attente compte parmi
-elles, sans jamais être refusé pour autant : le frein ne retient que les dépôts de la tâche de rédaction.
 
 ## Vérifier, à l'aveugle
 
@@ -134,7 +125,7 @@ puis vérifiée à nouveau.
 
 | Quoi | Où |
 | --- | --- |
-| Les règles : le brief, le dépôt, le frein, la vérification à l'aveugle, le reclassement | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`, `relevel-questions.ts`) |
+| Les règles : le brief, le dépôt, la vérification à l'aveugle, le reclassement | `packages/domain/src/quiz/usecases/` (`write-brief.ts`, `submit-questions.ts`, `verify-question.ts`, `relevel-questions.ts`) |
 | Le port vers la base, et son implémentation | `WorkshopRepository` (`packages/domain`), `DrizzleWorkshopRepository` (`packages/db/src/quiz/`) |
 | Le contrat : corps des requêtes, codes d'erreur | `packages/sdk/src/workshop.ts` |
 | Les routes, les jetons | `apps/functions/src/questions/` ; les clés : `apps/functions/src/auth.ts` |

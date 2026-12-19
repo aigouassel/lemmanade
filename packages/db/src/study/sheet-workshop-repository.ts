@@ -54,10 +54,6 @@ export class DrizzleSheetWorkshopRepository implements SheetWorkshopRepository {
     return taken;
   }
 
-  countPending(): Promise<number> {
-    return this.db.$count(sheet, eq(sheet.status, "pending"));
-  }
-
   async addPending(sheets: SubmittedSheet[]): Promise<string[]> {
     if (sheets.length === 0) return [];
     return this.db.transaction(async (tx) => {

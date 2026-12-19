@@ -6,7 +6,7 @@ import { submitQuestions } from "../usecases/submit-questions.ts";
 import { relevelQuestions } from "../usecases/relevel-questions.ts";
 import { openSolution, settleQuestion, type VerdictTicket } from "../usecases/verify-question.ts";
 import { BadLevelReason, MalformedBadLevelReasonError } from "../value-objects/bad-level-reason.ts";
-import { BRIEF_REFUSALS, MAX_PENDING, thinnestCells, writeBrief } from "../usecases/write-brief.ts";
+import { BRIEF_REFUSALS, thinnestCells, writeBrief } from "../usecases/write-brief.ts";
 
 type Stored = SubmittedQuestion & {
   id: string;
@@ -47,9 +47,6 @@ function fakeWorkshop(stored: Stored[] = []) {
     },
     async unknownNotions(slugs) {
       return slugs.filter((slug) => !notions.some((n) => n.slug === slug));
-    },
-    async countPending() {
-      return stored.filter((q) => q.status === "pending").length;
     },
     async addPending(questions) {
       return questions.map((q) => {
@@ -176,15 +173,6 @@ describe("submitQuestions", () => {
     ]);
     expect(stored.map((q) => q.statement)).toEqual(["Fine"]);
   });
-
-  it("stops accepting once too many questions await their check", async () => {
-    const waiting = Array.from({ length: MAX_PENDING - 1 }, (_, i) => ({ ...question(`W${i}`), id: `w${i}`, status: "pending" as const }));
-    const { workshop } = fakeWorkshop(waiting);
-
-    const results = await submitQuestions(workshop, everyUrlLoads, [question("Last room"), question("One too many")]);
-
-    expect(results.map((r) => (r.accepted ? "accepted" : r.reason))).toEqual(["accepted", "backlog_full"]);
-  });
 });
 
 describe("the blind check", () => {
@@ -251,7 +239,6 @@ describe("writeBrief", () => {
 
     const brief = await writeBrief(workshop, () => 0);
 
-    expect(brief.room).toBe(MAX_PENDING - 1);
     // The empty cell first, then the one that holds a question.
     expect(brief.thinnest).toEqual([
       { level: "L1-L2", domain: "series" },

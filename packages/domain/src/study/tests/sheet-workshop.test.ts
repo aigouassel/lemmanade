@@ -6,7 +6,6 @@ import { settleSheet } from "../usecases/settle-sheet.ts";
 import { submitSheets } from "../usecases/submit-sheets.ts";
 import {
   BRIEF_NOTIONS,
-  MAX_PENDING_SHEETS,
   SHEET_WORKSHOP_ORDER,
   prerequisitesFirst,
   writeSheetBrief,
@@ -43,9 +42,6 @@ function fakeWorkshop(graph: GraphNotion[], stored: Stored[] = []) {
     },
     async takenKinds(slugs) {
       return new Map(slugs.filter((s) => bySlug.has(s)).map((s) => [s, takenOf(s)]));
-    },
-    async countPending() {
-      return stored.filter((s) => s.status === "pending").length;
     },
     async addPending(sheets) {
       return sheets.map((sheet) => {
@@ -163,7 +159,6 @@ describe("writeSheetBrief", () => {
 
     const brief = await writeSheetBrief(workshop);
 
-    expect(brief.room).toBe(MAX_PENDING_SHEETS - 1);
     expect(brief.notions).toEqual([
       expect.objectContaining({ slug: "limit", missing: ["method"], refusals: [{ kind: "method", reason: "Le contre-exemple est faux." }] }),
     ]);
@@ -172,7 +167,7 @@ describe("writeSheetBrief", () => {
   it("has nothing to offer once every notion has its sheets", async () => {
     const { workshop } = fakeWorkshop([notion("limit", "real-analysis", "L1-L2")], both("limit"));
 
-    expect(await writeSheetBrief(workshop)).toEqual({ room: MAX_PENDING_SHEETS, domain: null, notions: [] });
+    expect(await writeSheetBrief(workshop)).toEqual({ domain: null, notions: [] });
   });
 });
 
@@ -246,15 +241,6 @@ describe("submitSheets", () => {
     expect(results).toEqual([{ accepted: true, id: "s1" }]);
     expect(stored).toEqual([expect.objectContaining({ id: "s1", status: "pending", content: expect.objectContaining({ intro: "Mieux." }) })]);
     expect(stored[0]!.reason).toBeUndefined();
-  });
-
-  it("stops taking sheets once the backlog is full", async () => {
-    const pending = Array.from({ length: MAX_PENDING_SHEETS - 1 }, (_, i): Stored => ({ ...course(`n${i}`), id: `p${i}`, status: "pending" }));
-    const { workshop } = fakeWorkshop([...graph, ...pending.map((p) => notion(p.notion, "groups", "L3"))], pending);
-
-    const results = await submitSheets(workshop, [course("limit"), method("limit")]);
-
-    expect(results).toEqual([{ accepted: true, id: `s${MAX_PENDING_SHEETS}` }, { accepted: false, reason: "backlog_full" }]);
   });
 });
 

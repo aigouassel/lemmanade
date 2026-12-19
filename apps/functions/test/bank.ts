@@ -14,7 +14,6 @@ export const idleQuestions: BankDeps["questions"] = {
     notionsOf: async () => [],
     statementsOf: async () => [],
     unknownNotions: async () => [],
-    countPending: async () => 0,
     addPending: async () => [],
     pending: async () => [],
     referenceAnswer: async () => null,
@@ -33,7 +32,6 @@ export const idleSheets: BankDeps["sheets"] = {
   workshop: {
     lackingSheets: async () => [],
     takenKinds: async () => new Map(),
-    countPending: async () => 0,
     addPending: async () => [],
     pending: async () => [],
     settle: async () => false,

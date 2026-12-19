@@ -48,14 +48,13 @@ Sans clé, ou avec une clé inconnue : `401 unauthorized`. Avec la clé de l'aut
 
 Ce que la tâche lit avant d'écrire :
 
-- **`room`** : combien de fiches l'atelier accepte encore (voir [le frein](#le-frein)).
 - **`domain`** : le domaine en cours. L'atelier couvre **un domaine à la fois**, dans cet ordre, ceux dont les
   autres dépendent d'abord : analyse réelle, algèbre linéaire, séries, combinatoire, théorie des nombres,
   groupes, anneaux et corps, topologie, calcul différentiel, équations différentielles, mesure et intégration,
   probabilités, analyse complexe, géométrie, analyse fonctionnelle, puis les trois domaines du M2 qui
   s'appuient sur eux : EDP, géométrie algébrique, calcul stochastique. Le domaine en cours est le premier qui a
   encore une notion sans fiche ; `null` quand toutes en ont.
-- **`notions`** : au plus trois notions de ce domaine, **chacune après ses prérequis** quand ils sont aussi
+- **`notions`** : au plus cinq notions de ce domaine, **chacune après ses prérequis** quand ils sont aussi
   dans la liste, puis par niveau. Pour chacune :
   - `missing` : les types qui lui manquent, ni vérifiés ni en attente ;
   - `prerequisites` : ses prérequis, sur lesquels la fiche s'appuie ;
@@ -78,17 +77,10 @@ Sinon **chaque fiche est jugée seule**. La réponse donne un résultat par fich
 | `unknown_notion` | le slug ne désigne aucune notion (`detail` : le slug) |
 | `already_written` | la notion a déjà une fiche de ce type, vérifiée ou en attente, ou le lot en contient déjà une |
 | `unclosed_formula` | un texte laisse une formule ouverte, un nombre impair de `$` (`detail` : le chemin du texte, `steps.2.detail`) |
-| `backlog_full` | trop de fiches attendent leur vérification |
 
 Une fiche acceptée entre dans la banque en `pending`. **Une fiche refusée se réécrit** : déposer à nouveau le
 même type pour la même notion remplace la fiche refusée, qui repasse en `pending` sous le même identifiant,
 sans son ancien motif.
-
-### Le frein
-
-Au plus **6 fiches** attendent leur vérification à la fois, le cours et la méthode de trois notions. Au-delà,
-tout dépôt est refusé (`backlog_full`) : si la tâche de vérification ne tourne plus, la rédaction s'arrête
-d'elle-même.
 
 ## Vérifier
 
@@ -117,7 +109,7 @@ monte pas. `dev` retrouve les fiches de `main` par une réinitialisation depuis 
 
 | Quoi | Où |
 | --- | --- |
-| Les règles : le brief et l'ordre des domaines, le dépôt, le frein, le verdict | `packages/domain/src/study/usecases/` (`write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts`) |
+| Les règles : le brief et l'ordre des domaines, le dépôt, le verdict | `packages/domain/src/study/usecases/` (`write-sheet-brief.ts`, `submit-sheets.ts`, `settle-sheet.ts`) |
 | Le port vers la base, et son implémentation | `SheetWorkshopRepository` (`packages/domain`), `DrizzleSheetWorkshopRepository` (`packages/db/src/study/`) |
 | Le contrat : corps des requêtes | `packages/sdk/src/sheet-workshop.ts` ; codes d'erreur : `WORKSHOP_ERRORS` (`workshop.ts`) |
 | Les routes | `apps/functions/src/sheets/` ; les clés : `apps/functions/src/auth.ts` |

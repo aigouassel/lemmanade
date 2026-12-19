@@ -283,8 +283,6 @@ export type BriefRefusal = KnownStatement & { notions: string[]; reason: string 
 
 /** What the writer reads before writing: where the bank is thin, and what is already there. */
 export type Brief = {
-  /** How many more questions the workshop accepts before the pending ones are checked. */
-  room: number;
   coverage: CellCoverage[];
   /** The thinnest cells, the ones to write for first. */
   thinnest: BankCell[];
@@ -307,8 +305,6 @@ export const SUBMISSION_REJECTIONS = [
   "unknown_notion",
   /** One of its reference URLs does not load. */
   "broken_reference",
-  /** Too many questions are awaiting their check: nothing more until the verifier has run. */
-  "backlog_full",
 ] as const;
 export type SubmissionRejection = (typeof SUBMISSION_REJECTIONS)[number];
 

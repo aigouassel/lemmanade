@@ -39,7 +39,7 @@ pnpm refused-questions:main --limit 5    # questions, sur main, les 5 dernières
   `DrizzleSheetWorkshopRepository` (`packages/db`), dans une transaction `read only` : Postgres y refuse toute
   écriture, même sur `main`.
 - **`--limit n`** : le nombre de refus affichés, 20 par défaut.
-- **Ce qui n'y figure pas** : un dépôt rejeté à l'envoi (`invalid_body`, `backlog_full`) n'est enregistré nulle
+- **Ce qui n'y figure pas** : un dépôt rejeté à l'envoi (`invalid_body`) n'est enregistré nulle
   part. Une fiche refusée puis réécrite repasse en `pending` et perd son motif : le rapport montre les fiches
   refusées aujourd'hui, pas tous les refus passés. Une question n'a pas de date de verdict : les questions sont
   rangées par date d'écriture.
