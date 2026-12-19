@@ -128,8 +128,8 @@ Deux tâches planifiées de Claude Code. Leur prompt est versionné dans
 
 | Tâche | Prompt | Déclencheur | Modèle | Environnement cloud |
 | --- | --- | --- | --- | --- |
-| « TerraMath : rédaction de questions » | `question-writer.md` | toutes les 3 heures | Fable 5.2 | le sien, ouvert au web pour lire les références ; la clé de rédaction est dans le prompt |
-| « TerraMath : vérification des questions » | `question-verifier.md` | toutes les 3 heures | Fable 5.2 | « TerraMath bank » |
+| « TerraMath : rédaction de questions » | `question-writer.md` | toutes les 3 heures | Fable 5.2 | « TerraMath - public », ouvert au web pour lire les références |
+| « TerraMath : vérification des questions » | `question-verifier.md` | toutes les 3 heures | Fable 5.2 | « TerraMath - private » |
 
 - **La rédaction** écrit au plus 3 questions par passage, chacune pour une case différente de `thinnest`.
 - **La vérification** traite au plus 6 questions par passage, les plus anciennes d'abord ; le reste attend le

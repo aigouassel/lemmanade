@@ -53,7 +53,7 @@ Deux tâches planifiées de Claude Code, « TerraMath : avancement des fiches »
 | Modèle | Sonnet 5.5, effort moyen |
 | Déclencheur | tous les jours à 7 h 55, heure de Paris |
 | Dépôt | aucun |
-| Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_VERIFIER_KEY` |
+| Environnement cloud | « TerraMath - private » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_VERIFIER_KEY` |
 | Connecteurs | aucun |
 
 Leur prompt est versionné dans [`apps/functions/prompts/`](../apps/functions/README.md#les-prompts-des-tâches) (`sheet-progress.md`, `exercise-progress.md`). Il ne contient pas la clé : il lit `$TERRAMATH_VERIFIER_KEY`, une variable de l'environnement, partagé avec les autres ateliers ([apps/functions](../apps/functions/README.md#déployer)). Changer le prompt ne touche donc pas à la clé. Il fait trois choses :

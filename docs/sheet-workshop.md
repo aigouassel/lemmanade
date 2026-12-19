@@ -107,7 +107,7 @@ monte pas. `dev` retrouve les fiches de `main` par une réinitialisation depuis 
 
 ## Les tâches
 
-Deux tâches planifiées de Claude Code, dans l'environnement cloud « TerraMath bank ». Leur prompt est
+Deux tâches planifiées de Claude Code, dans l'environnement cloud « TerraMath - private ». Leur prompt est
 versionné dans [`apps/functions/prompts/`](../apps/functions/README.md#les-prompts-des-tâches).
 
 | Tâche | Prompt | Déclencheur | Modèle |

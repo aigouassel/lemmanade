@@ -19,7 +19,7 @@ Rien d'autre. En particulier :
 ## Étape 1 : lire la file d'attente
 
 ```
-curl -sS -m 60 '$TERRAMATH_URL/sheets/pending' -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY"
+curl -sS -m 60 "$TERRAMATH_URL/sheets/pending" -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY"
 ```
 
 La réponse est `{ "sheets": [ … ] }`, les plus anciennes d'abord. Chaque fiche a `id`, `notion` (`slug`, `title`, `level`, `domain`), `prerequisites` (les notions que la sienne suppose connues), `kind` (`course` ou `method`) et `content` :
@@ -69,7 +69,7 @@ python3 corps.py
 N'utilise jamais `python3 -c "…"`, `echo` ni un JSON tapé à la main dans la commande. Relis le fichier produit (`cat`) avant l'envoi.
 
 ```
-curl -sS -m 60 -X POST '$TERRAMATH_URL/sheets/pending/ID/verdict' \
+curl -sS -m 60 -X POST "$TERRAMATH_URL/sheets/pending/ID/verdict" \
   -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY" \
   -H 'Content-Type: application/json' \
   -d @verdict.json

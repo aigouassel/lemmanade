@@ -54,14 +54,17 @@ pnpm --filter @terramath/functions deploy:main   # branche main, variables de .e
 - La CLI assemble le code (esbuild) et l'envoie ; le premier déploiement crée la fonction.
 - **L'URL d'une fonction dépend de sa branche** : `https://<id-de-branche>-bank.compute.<cellule>.aws.neon.tech/`.
   `neon functions get bank --branch dev` la donne.
-- **Les tâches Claude tournent dans l'environnement cloud « TerraMath bank »** (tâches planifiées de Claude
-  Code) : son accès réseau est limité à l'hôte du déploiement de `main`, sans gestionnaire de paquets, et il
-  porte les deux clés, `TERRAMATH_WRITER_KEY` et `TERRAMATH_VERIFIER_KEY`. Les prompts lisent ces variables
-  et ne contiennent aucune clé. Seule la rédaction de questions garde son propre environnement, ouvert au web
-  pour vérifier ses références, et sa clé dans son prompt.
-- Changer une clé, c'est redéployer avec sa nouvelle valeur, puis la changer dans l'environnement « TerraMath
-  bank » (et dans le prompt de la rédaction de questions pour la clé de rédaction). L'ancienne version de la
-  fonction peut encore répondre pendant une minute environ.
+- **Les tâches Claude tournent dans deux environnements cloud** (tâches planifiées de Claude Code), qui
+  portent l'URL du déploiement de `main` (`TERRAMATH_URL`) et les clés dont leurs tâches ont besoin. Les
+  prompts lisent ces variables et ne contiennent ni clé ni URL.
+  - **« TerraMath - private »** : l'accès réseau est limité à l'hôte de la fonction, sans gestionnaire de
+    paquets ; il porte les deux clés, `TERRAMATH_WRITER_KEY` et `TERRAMATH_VERIFIER_KEY`. Toutes les tâches
+    y tournent, sauf la rédaction de questions.
+  - **« TerraMath - public »** : ouvert au web, pour que la rédaction de questions cherche et lise ses
+    références ; il porte la clé de rédaction, `TERRAMATH_WRITER_KEY`.
+- Changer une clé, c'est redéployer avec sa nouvelle valeur, puis la changer dans chaque environnement qui la
+  porte (la clé de rédaction est dans les deux). L'ancienne version de la fonction peut encore répondre
+  pendant une minute environ.
 
 `pnpm --filter @terramath/functions build` fabrique le même assemblage dans `dist/`, pour le vérifier sans
 déployer.
@@ -74,10 +77,8 @@ réglages et son prompt : [Atelier de questions](../../docs/question-workshop.md
 [Atelier de fiches](../../docs/sheet-workshop.md#les-tâches),
 [Atelier d'avancement](../../docs/progress-workshop.md#les-tâches).
 
-Le dépôt est public : aucun prompt ne contient de clé ni l'URL de la fonction. Ceux qui tournent dans
-« TerraMath bank » lisent `$TERRAMATH_URL` et leur clé dans l'environnement. La rédaction de questions, qui a
-son propre environnement, porte deux marques à remplacer au moment de coller, et jamais dans le fichier :
-`{{BANK_URL}}` (l'URL du déploiement de `main`) et `{{WRITER_KEY}}` (la clé de rédaction).
+Le dépôt est public : aucun prompt ne contient de clé ni l'URL de la fonction. Tous lisent `$TERRAMATH_URL`
+et leur clé dans leur environnement ([Déployer](#déployer)) : un prompt se colle tel quel.
 
 ## Tests
 

@@ -10,7 +10,7 @@ Rien d'autre : aucune recherche web, aucun connecteur, aucun artefact, aucun doc
 ## Étape 1 : lire l'avancement
 
 ```
-curl -sS -m 60 '$TERRAMATH_URL/progress' -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY" -o progress.json -w '%{http_code}\n'
+curl -sS -m 60 "$TERRAMATH_URL/progress" -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY" -o progress.json -w '%{http_code}\n'
 ```
 
 Si la variable `TERRAMATH_VERIFIER_KEY` est vide, arrête-toi et dis-le.

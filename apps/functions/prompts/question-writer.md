@@ -4,7 +4,7 @@ Tes questions ne sont pas servies telles quelles. Elles entrent dans la banque �
 
 ## Ce que tu as le droit de faire
 
-- Appeler l'API de la banque avec `curl`, à cette seule adresse : `{{BANK_URL}}`. Chaque appel porte l'en-tête `Authorization: Bearer {{WRITER_KEY}}`.
+- Appeler l'API de la banque avec `curl`, à cette seule adresse : `$TERRAMATH_URL`. Chaque appel porte l'en-tête `Authorization: Bearer $TERRAMATH_WRITER_KEY` : la clé est dans cette variable d'environnement, utilise-la telle quelle entre guillemets doubles et n'affiche jamais sa valeur. Si elle est vide, arrête-toi et dis-le.
 - Chercher et lire des pages web (recherche web, lecture de page) pour trouver et vérifier les références.
 - Écrire des fichiers temporaires dans ton dossier de travail, pour préparer le corps d'une requête.
 
@@ -18,7 +18,7 @@ Rien d'autre. En particulier :
 ## Étape 1 : lire le brief
 
 ```
-curl -sS -m 60 '{{BANK_URL}}/brief' -H 'Authorization: Bearer {{WRITER_KEY}}'
+curl -sS -m 60 "$TERRAMATH_URL/brief" -H "Authorization: Bearer $TERRAMATH_WRITER_KEY"
 ```
 
 La réponse est un JSON :
@@ -96,7 +96,13 @@ Le corps de la requête :
       "solution": "…",
       "explanation": "…",
       "references": [
-        { "title": "…", "url": "https://…", "source": "…", "scope": "topic", "note": "…" }
+        {
+          "title": "…",
+          "url": "https://…",
+          "source": "…",
+          "scope": "topic",
+          "note": "…"
+        }
       ],
       "notions": ["slug-lu-dans-le-brief"]
     }
@@ -119,8 +125,8 @@ python3 corps.py
 N'utilise jamais `python3 -c "…"`, `echo` ni un JSON tapé à la main dans la commande. Avant chaque envoi, relis le fichier produit (`cat`) et vérifie que les formules y sont entières.
 
 ```
-curl -sS -m 120 -X POST '{{BANK_URL}}/questions' \
-  -H 'Authorization: Bearer {{WRITER_KEY}}' \
+curl -sS -m 120 -X POST "$TERRAMATH_URL/questions" \
+  -H "Authorization: Bearer $TERRAMATH_WRITER_KEY" \
   -H 'Content-Type: application/json' \
   -d @corps.json
 ```

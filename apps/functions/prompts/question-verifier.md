@@ -19,7 +19,7 @@ Rien d'autre. En particulier :
 ## Étape 1 : lire la file d'attente
 
 ```
-curl -sS -m 60 '$TERRAMATH_URL/pending' -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY"
+curl -sS -m 60 "$TERRAMATH_URL/pending" -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY"
 ```
 
 La réponse est `{ "questions": [ … ] }`, les plus anciennes d'abord. Chaque question a `id`, `level` (`L1-L2`, `L3`, `M1` ou `M2`), `domain` et `statement`. Elle n'a pas de solution : c'est voulu.
@@ -65,7 +65,7 @@ N'utilise jamais `python3 -c "…"`, `echo` ni un JSON tapé à la main dans la 
 Le corps : `{ "answer": "…" }`
 
 ```
-curl -sS -m 60 -X POST '$TERRAMATH_URL/pending/ID/answer' \
+curl -sS -m 60 -X POST "$TERRAMATH_URL/pending/ID/answer" \
   -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY" \
   -H 'Content-Type: application/json' \
   -d @reponse.json
@@ -102,7 +102,7 @@ Pas d'accord : `{ "agrees": false, "ticket": "…", "reason": "…" }`
 **Refus pour le seul niveau.** Quand les trois premières conditions sont réunies (la réponse est juste, l'explication correcte, l'énoncé bien posé) et que seul le niveau ne va pas, le motif s'écrit exactement `BAD_LEVEL: <niveau>`, sans rien d'autre : `<niveau>` est le niveau auquel la question appartient vraiment, parmi `L1-L2`, `L3`, `M1` et `M2`, et jamais le niveau qu'elle annonce. Exemple : `{ "agrees": false, "ticket": "…", "reason": "BAD_LEVEL: L1-L2" }`. La question sera alors reclassée à ce niveau et reviendra dans ta file, où tu la jugeras à nouveau, comme une autre. Si tu hésites entre deux niveaux, choisis celui où un étudiant la rencontrerait le plus naturellement. S'il y a un autre défaut, même en plus du niveau (une étape fausse, un énoncé ambigu), écris un motif ordinaire, qui peut parler du niveau mais ne commence jamais par `BAD_LEVEL`.
 
 ```
-curl -sS -m 60 -X POST '$TERRAMATH_URL/pending/ID/verdict' \
+curl -sS -m 60 -X POST "$TERRAMATH_URL/pending/ID/verdict" \
   -H "Authorization: Bearer $TERRAMATH_VERIFIER_KEY" \
   -H 'Content-Type: application/json' \
   -d @verdict.json

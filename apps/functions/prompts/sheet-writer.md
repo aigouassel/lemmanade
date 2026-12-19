@@ -19,7 +19,7 @@ Rien d'autre. En particulier :
 ## Étape 1 : lire le brief
 
 ```
-curl -sS -m 60 '$TERRAMATH_URL/sheets/brief' -H "Authorization: Bearer $TERRAMATH_WRITER_KEY"
+curl -sS -m 60 "$TERRAMATH_URL/sheets/brief" -H "Authorization: Bearer $TERRAMATH_WRITER_KEY"
 ```
 
 La réponse est un JSON :
@@ -104,7 +104,7 @@ python3 corps.py
 N'utilise jamais `python3 -c "…"`, `echo` ni un JSON tapé à la main dans la commande. Avant chaque envoi, relis le fichier produit (`cat`) et vérifie que les formules y sont entières.
 
 ```
-curl -sS -m 120 -X POST '$TERRAMATH_URL/sheets' \
+curl -sS -m 120 -X POST "$TERRAMATH_URL/sheets" \
   -H "Authorization: Bearer $TERRAMATH_WRITER_KEY" \
   -H 'Content-Type: application/json' \
   -d @corps.json
