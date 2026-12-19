@@ -121,6 +121,20 @@ puis vérifiée à nouveau.
   ([apps/api](../apps/api/README.md#tâches-de-fond)). Sur Render, le service s'endort quand personne ne
   l'appelle : le reclassement attend alors son réveil, ce qui ne perd rien.
 
+## Les tâches
+
+Deux tâches planifiées de Claude Code. Leur prompt est versionné dans
+[`apps/functions/prompts/`](../apps/functions/README.md#les-prompts-des-tâches).
+
+| Tâche | Prompt | Déclencheur | Modèle | Environnement cloud |
+| --- | --- | --- | --- | --- |
+| « TerraMath : rédaction de questions » | `question-writer.md` | toutes les 3 heures | Fable 5.2 | le sien, ouvert au web pour lire les références ; la clé de rédaction est dans le prompt |
+| « TerraMath : vérification des questions » | `question-verifier.md` | toutes les 3 heures | Fable 5.2 | « TerraMath bank » |
+
+- **La rédaction** écrit au plus 3 questions par passage, chacune pour une case différente de `thinnest`.
+- **La vérification** traite au plus 6 questions par passage, les plus anciennes d'abord ; le reste attend le
+  passage suivant.
+
 ## Où est le code
 
 | Quoi | Où |

@@ -11,7 +11,7 @@ Monorepo en workspaces pnpm, Node ≥ 24, TypeScript.
 ```
 apps/web         React 19 + Vite : l'interface, construite avec @terramath/ui ; lectures de l'API par TanStack Query
 apps/api         Hono sur Node (Postgres Neon) : routes, câblage de Claude et de la base, scripts de données
-apps/functions   Les fonctions Neon : `bank`, par laquelle les tâches Claude planifiées alimentent la banque en questions et en fiches, et en lisent l'avancement (docs/question-workshop.md, docs/sheet-workshop.md, docs/progress-workshop.md)
+apps/functions   Les fonctions Neon : `bank`, par laquelle les tâches Claude planifiées alimentent la banque en questions et en fiches, et en lisent l'avancement (docs/question-workshop.md, docs/sheet-workshop.md, docs/progress-workshop.md) ; prompts/ versionne les instructions de ces tâches
 packages/claude  Tout ce qui parle à Claude, derrière une seule classe ClaudeModule : un module par besoin métier (contexte de prompt), anthropic/ pour SDK, tarification, erreurs
 packages/kernel  Entity, Aggregate et ValueObject, les briques du modèle métier (ne dépend de rien)
 packages/domain  Modèle métier en TypeScript pur, une entrée par contexte (curriculum, study, quiz, account) : voir docs/architecture.md

@@ -13,6 +13,7 @@ src/auth.ts              les rôles et leurs clés (keyGuard), la comparaison en
 src/questions/           l'atelier de questions : ses routes, les jetons de verdict (HMAC)
 src/sheets/              l'atelier de fiches : ses routes, montées sous /sheets
 src/progress/            l'atelier d'avancement : sa route, en lecture seule, montée sous /progress
+prompts/                 les instructions des tâches Claude planifiées qui l'appellent (voir plus bas)
 scripts/build.mjs        l'assemblage local, celui que fait la CLI Neon au déploiement
 scripts/deploy.mjs       le déploiement sur une branche
 test/                    l'app de test (clés, ateliers au repos), la base de test
@@ -64,6 +65,19 @@ pnpm --filter @terramath/functions deploy:main   # branche main, variables de .e
 
 `pnpm --filter @terramath/functions build` fabrique le même assemblage dans `dist/`, pour le vérifier sans
 déployer.
+
+## Les prompts des tâches
+
+`prompts/` versionne les instructions des six tâches planifiées qui appellent la fonction : on modifie le
+fichier ici, puis on le colle dans la tâche (*Modifier* → *Instructions*). Ce que fait chaque tâche, ses
+réglages et son prompt : [Atelier de questions](../../docs/question-workshop.md#les-tâches),
+[Atelier de fiches](../../docs/sheet-workshop.md#les-tâches),
+[Atelier d'avancement](../../docs/progress-workshop.md#les-tâches).
+
+Le dépôt est public : aucun prompt ne contient de clé ni l'URL de la fonction. Ceux qui tournent dans
+« TerraMath bank » lisent `$TERRAMATH_URL` et leur clé dans l'environnement. La rédaction de questions, qui a
+son propre environnement, porte deux marques à remplacer au moment de coller, et jamais dans le fichier :
+`{{BANK_URL}}` (l'URL du déploiement de `main`) et `{{WRITER_KEY}}` (la clé de rédaction).
 
 ## Tests
 

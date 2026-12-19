@@ -50,13 +50,13 @@ Deux tâches planifiées de Claude Code, « TerraMath : avancement des fiches »
 
 | Réglage | Valeur |
 | --- | --- |
-| Modèle | Sonnet 5.5 |
+| Modèle | Sonnet 5.5, effort moyen |
 | Déclencheur | tous les jours à 7 h 55, heure de Paris |
 | Dépôt | aucun |
 | Environnement cloud | « TerraMath bank » : accès réseau limité à l'hôte de la fonction, sans gestionnaire de paquets ; la clé de vérification dans sa variable `TERRAMATH_VERIFIER_KEY` |
 | Connecteurs | aucun |
 
-Leur prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la clé : il lit `$TERRAMATH_VERIFIER_KEY`, une variable de l'environnement, partagé avec les autres ateliers ([apps/functions](../apps/functions/README.md#déployer)). Changer le prompt ne touche donc pas à la clé. Il fait trois choses :
+Leur prompt est versionné dans [`apps/functions/prompts/`](../apps/functions/README.md#les-prompts-des-tâches) (`sheet-progress.md`, `exercise-progress.md`). Il ne contient pas la clé : il lit `$TERRAMATH_VERIFIER_KEY`, une variable de l'environnement, partagé avec les autres ateliers ([apps/functions](../apps/functions/README.md#déployer)). Changer le prompt ne touche donc pas à la clé. Il fait trois choses :
 
 1. Il lit `GET /progress`, sa seule route, et réessaie une fois après une minute si l'appel échoue.
 2. Il construit le rapport avec Python à partir de la réponse, pour qu'aucun chiffre ne soit recopié à la main, et le donne en réponse finale, en Markdown et en français :
@@ -65,7 +65,7 @@ Leur prompt vit dans la tâche et n'est pas copié ici. Il ne contient pas la cl
      - **fiches** : fiches de cours manquantes (`courses.missing`), refusées (`courses.refused`), non vérifiées (`courses.unverified`) ;
      - **exercices** : vérifiés (`exercises.verified`), en attente (`exercises.pending`), refusés (`exercises.refused`).
 
-   Les noms des domaines sont traduits avec les libellés de l'app (`DOMAIN_LABELS`, `apps/web/src/i18n/labels.ts`).
+   Les noms des domaines sont traduits par une liste écrite dans le prompt.
 3. Il n'invente aucun chiffre. Si l'appel échoue encore, la réponse ne donne que la date et l'erreur.
 
 L'environnement « Default » refuse l'hôte de la fonction (`connect_rejected, HTTP 403`) : la tâche a besoin du sien. Le connecteur Claude Docs ne se charge pas dans une tâche planifiée de Claude Code, d'où un rapport dans la session.

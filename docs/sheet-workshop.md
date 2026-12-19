@@ -105,6 +105,21 @@ banque. `db:copy-bank` ne copie que les questions : une fiche écrite par une fo
 monte pas. `dev` retrouve les fiches de `main` par une réinitialisation depuis son parent
 ([apps/api](../apps/api/README.md#remettre-dev-à-jour-depuis-main)).
 
+## Les tâches
+
+Deux tâches planifiées de Claude Code, dans l'environnement cloud « TerraMath bank ». Leur prompt est
+versionné dans [`apps/functions/prompts/`](../apps/functions/README.md#les-prompts-des-tâches).
+
+| Tâche | Prompt | Déclencheur | Modèle |
+| --- | --- | --- | --- |
+| « TerraMath : rédaction de fiches » | `sheet-writer.md` | toutes les heures, à la 21e minute | Fable 5.2 |
+| « TerraMath : vérification des fiches » | `sheet-verifier.md` | toutes les heures, à la 50e minute | Fable 5.2 |
+
+- **La rédaction** écrit, pour chaque notion du brief dans l'ordre, le cours et la méthode qui lui manquent,
+  en un lot par notion, sans recherche web.
+- **La vérification** relit au plus 6 fiches par passage, les plus anciennes d'abord ; le reste attend le
+  passage suivant.
+
 ## Où est le code
 
 | Quoi | Où |
