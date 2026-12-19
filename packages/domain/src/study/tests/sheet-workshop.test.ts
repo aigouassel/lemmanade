@@ -149,7 +149,7 @@ describe("writeSheetBrief", () => {
     const brief = await writeSheetBrief(workshop);
 
     // a-first is L3 but comes before b-second, which needs it; d-fourth is ready and L1-L2.
-    expect(brief.notions.map((n) => n.slug)).toEqual(["d-fourth", "a-first", "b-second"].slice(0, BRIEF_NOTIONS));
+    expect(brief.notions.map((n) => n.slug)).toEqual(["d-fourth", "a-first", "b-second", "c-third"].slice(0, BRIEF_NOTIONS));
   });
 
   it("does not offer a kind that is pending, and offers again a kind that was refused, with why", async () => {
